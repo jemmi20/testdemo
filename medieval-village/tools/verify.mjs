@@ -1,14 +1,18 @@
 // Checks the village in a real browser and measures its speed.
 //   node tools/verify.mjs             run every check, then the speed test
 //   node tools/verify.mjs player npc  run only these parts
-//   node tools/verify.mjs evidence    retake the pictures in docs/evidence
+//   node tools/verify.mjs evidence    retake the VIL-0 pictures in docs/evidence
+//   node tools/verify.mjs evidence1   retake the VIL-1 pictures in docs/evidence/vil-1
+//   node tools/verify.mjs compare     speed of the accepted VIL-0 version against this one
+//   add --json <file> to save the results
 // Parts use separate browsers, a few at a time. Speed runs alone, so nothing else skews it.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
-import { open } from './browser.mjs';
+import { open, PAGE } from './browser.mjs';
+import { CORE_PARTS, browserParts, baseline, BASELINE } from './simulation-checks.mjs';
 
-const ROOT = resolve(import.meta.dirname, '..'), results = [];
+const ROOT = resolve(import.meta.dirname, '..'), results = [], report = {};
 const ready = async (o, preset = 'low') => { const b = await open(o); if (b.errors.length) throw Error(b.errors[0]); await b.run(`Village.app.paused = true; localStorage.clear(); Village.app.gfx.choose('${preset}');`); return b; };
 // Helpers available inside the page.
 const HELP = `const V = Village, A = V.app, { Nav, Agents, Locations } = V, NONE = { x: 0, y: 0, drag: { x: 0, y: 0, panX: 0, panY: 0, zoom: 0 }, lookX: 0, lookY: 0, zoom: 0, run: false, pressed: {} };
@@ -110,11 +114,13 @@ const PARTS = {
   },
 };
 
+Object.assign(PARTS, CORE_PARTS, browserParts({ open, ready, HELP }));
+
 // Frame cost with the GPU forced to finish each frame, so it can't hide behind vsync.
-async function speed() {
-  const b = await ready({ width: 1920, height: 1080 }), rows = []; try {
-    const gpu = await b.run(`const g = Village.app.gfx.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)`); for (const preset of ['low', 'medium', 'high', 'ultra']) for (const mode of ['overview', 'explore']) rows.push({ preset, mode, ...await b.run(`${HELP} const G = A.gfx, gl = G.renderer.getContext(), one = new Uint8Array(4), ms = []; G.choose('${preset}', 100); A.setMode('${mode}'); A.player.put(2.5, 2.8, Math.PI); A.cam.reset(A.player); for (let i = 0; i < 170; i++) { const t = performance.now(); A.advance(1 / 60); A.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); if (i >= 50) ms.push(performance.now() - t); if (i % 30 === 0) await new Promise(r => setTimeout(r)); } ms.sort((a, c) => a - c); const r = G.renderer.info.render; return { height: G.settings.height, median: +ms[60].toFixed(2), p95: +ms[114].toFixed(2), calls: r.calls, triangles: r.triangles };`) });
-    const live = await b.run(`const A = Village.app; A.gfx.choose('high', 100); A.setMode('overview'); A.paused = false; let n = 0, t0; await new Promise(done => { const f = t => { if (t0 === undefined) t0 = t; if (t - t0 > 4000) return done(); n++; requestAnimationFrame(f); }; setTimeout(() => requestAnimationFrame(f), 500); }); return +(n / 4).toFixed(1);`);
+async function speed({ url = PAGE, minute = null, quiet = false } = {}) {
+  const b = await ready({ url, width: 1920, height: 1080 }), rows = []; try {
+    const gpu = await b.run(`const g = Village.app.gfx.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)`); for (const preset of ['low', 'medium', 'high', 'ultra']) for (const mode of ['overview', 'explore']) rows.push({ preset, mode, ...await b.run(`${HELP} const G = A.gfx, gl = G.renderer.getContext(), one = new Uint8Array(4), ms = []; G.choose('${preset}', 100); A.setMode('${mode}'); A.player.put(2.5, 2.8, Math.PI); A.cam.reset(A.player); if (${minute} !== null) { const s = A.sim.exportState(); s.clock.tick = ${minute} * 10; A.sim.importState(s); } for (let i = 0; i < 170; i++) { const t = performance.now(); if (A.tickWorld) A.tickWorld(1 / 60); A.advance(1 / 60); A.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); if (i >= 50) ms.push(performance.now() - t); if (i % 30 === 0) await new Promise(r => setTimeout(r)); } ms.sort((a, c) => a - c); const r = G.renderer.info.render; return { height: G.settings.height, median: +ms[60].toFixed(2), p95: +ms[114].toFixed(2), calls: r.calls, triangles: r.triangles };`) });
+    if (quiet) return { gpu, rows }; const live = await b.run(`const A = Village.app; A.gfx.choose('high', 100); A.setMode('overview'); A.paused = false; let n = 0, t0; await new Promise(done => { const f = t => { if (t0 === undefined) t0 = t; if (t - t0 > 4000) return done(); n++; requestAnimationFrame(f); }; setTimeout(() => requestAnimationFrame(f), 500); }); return +(n / 4).toFixed(1);`);
     console.log(`\nSpeed at 1920 x 1080 on ${gpu}`); for (const r of rows) console.log(`  ${r.preset.padEnd(7)} ${r.mode.padEnd(9)} ${String(r.height).padStart(4)}p  median ${r.median} ms  95th ${r.p95} ms  ${r.calls} calls  ${(r.triangles / 1e6).toFixed(2)}M triangles`); console.log(`  live frame rate at High, overview: ${live} per second (limited by the browser's refresh rate)`); return { gpu, rows, live };
   } finally { await b.close(); }
 }
@@ -129,7 +135,19 @@ async function evidence() {
   const dir = join(ROOT, 'docs/evidence'); mkdirSync(dir, { recursive: true }); const names = Object.keys(SHOTS), take = async list => { const b = await ready({ width: 1600, height: 900 }, 'ultra'); try { await b.run('document.querySelector(".bar").style.display = "none"'); for (const n of list) { await b.run(`${HELP} A.setMode('overview'); A.cam.reset(A.player); ${SHOTS[n]}; for (let i = 0; i < 40; i++) A.advance(0.05); A.draw(); await new Promise(r => requestAnimationFrame(() => { A.draw(); setTimeout(r, 150); }));`); writeFileSync(join(dir, n + '.jpg'), await b.shot(90)); console.log('saved docs/evidence/' + n + '.jpg'); } } finally { await b.close(); } }; await Promise.all([take(names.slice(0, 4)), take(names.slice(4))]);
 }
 
-const asked = process.argv.slice(2), all = Object.keys(PARTS), unknown = asked.filter(a => !all.includes(a) && !['speed', 'evidence'].includes(a)); if (unknown.length) { console.error(`Unknown part: ${unknown.join(', ')}. Choose from: ${[...all, 'speed', 'evidence'].join(', ')}`); process.exit(2); }
-const todo = asked.length ? all.filter(p => asked.includes(p)) : [...all]; const lanes = Array.from({ length: 4 }, async () => { for (let p; (p = todo.shift());) { const mine = [], began = Date.now(); try { await PARTS[p]((name, pass, note = '') => mine.push({ part: p, name, pass: !!pass, note })); } catch (e) { mine.push({ part: p, name: 'ran to the end', pass: false, note: e.message.slice(0, 400) }); } results.push(...mine); console.log(`\n${p} (${((Date.now() - began) / 1000).toFixed(1)} s)\n` + mine.map(r => `  ${r.pass ? 'pass' : 'FAIL'}  ${r.name}${r.note ? `  (${r.note})` : ''}`).join('\n')); } }); await Promise.all(lanes);
-if (!asked.length || asked.includes('speed')) await speed(); if (asked.includes('evidence')) await evidence();
-const failed = results.filter(r => !r.pass).length; if (results.length) console.log(`\n${results.length - failed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);
+// Pictures for VIL-1: light through the day, and the Simulation panel.
+async function evidence1() {
+  const dir = join(ROOT, 'docs/evidence/vil-1'), clock = m => `const s = A.sim.exportState(); s.clock.tick = ${m} * 10; A.sim.importState(s);`, views = { '1-day-12h': clock(720), '2-sunset-18h30': clock(1110), '3-night-22h': clock(1320), '4-dawn-6h15': clock(375), '5-night-exploration': `${clock(1320)} A.setMode('explore'); A.player.put(2.9, -4.6, 2.75); A.cam.reset(A.player);` }, panels = { '6-inspector-villager': `${clock(735)} document.querySelector('#simOpen').click();`, '7-inspector-developer-tools': `${clock(1125)} document.querySelector('#simOpen').click(); const q = s => document.querySelector(s); q('#dev').open = true; q('#devFrom').value = 'loc.farm'; q('#devTo').value = 'npc.baker'; q('#devCount').value = 5; q('#who').value = 'npc.baker'; q('#devMove').click(); q('#sim').scrollTop = 9999;` }; mkdirSync(dir, { recursive: true });
+  const take = async (list, bar) => { for (const [n, code] of Object.entries(list)) { const b = await ready({ width: 1600, height: 900 }, 'ultra'); try { await b.sleep(700); await b.run(`${HELP} document.querySelector('.bar').style.display = '${bar}'; A.sim.configure({ paused: true }); ${code} for (let i = 0; i < 40; i++) A.advance(0.05); A.draw(); await new Promise(r => requestAnimationFrame(() => { A.draw(); setTimeout(r, 200); }));`); writeFileSync(join(dir, n + '.jpg'), await b.shot(90)); console.log('saved docs/evidence/vil-1/' + n + '.jpg'); } finally { await b.close(); } } }; await Promise.all([take(views, 'none'), take(panels, '')]);
+}
+
+// Old and new in turn, twice, keeping the better median of each, so a passing hiccup does not decide it.
+async function compare() {
+  const base = baseline(), best = {}; let gpu; try { for (let round = 0; round < 2; round++) for (const [name, o] of [['VIL-0', { url: base.url }], ['VIL-1 day', {}], ['VIL-1 night', { minute: 1320 }]]) { const r = await speed({ ...o, quiet: true }); gpu = r.gpu; for (const x of r.rows) { const k = `${x.preset} ${x.mode}`, c = (best[k] = best[k] || {}); if (!c[name] || x.median < c[name].median) c[name] = x; } } } finally { base.remove(); }
+  console.log(`\nMedian frame time at 1920 x 1080 on ${gpu}`); for (const [k, c] of Object.entries(best)) console.log(`  ${k.padEnd(17)} ` + Object.entries(c).map(([n, x]) => `${n} ${x.median} ms (95th ${x.p95})`).join('   ')); return { gpu, baseline: BASELINE, best };
+}
+
+const argv = process.argv.slice(2), at = argv.indexOf('--json'), jsonFile = at < 0 ? null : argv.splice(at, 2)[1], asked = argv, all = Object.keys(PARTS), unknown = asked.filter(a => !all.includes(a) && !['speed', 'evidence', 'evidence1', 'compare'].includes(a)); if (unknown.length) { console.error(`Unknown part: ${unknown.join(', ')}. Choose from: ${[...all, 'speed', 'compare', 'evidence', 'evidence1'].join(', ')}`); process.exit(2); }
+const todo = asked.length ? all.filter(p => asked.includes(p)) : [...all]; const lanes = Array.from({ length: 4 }, async () => { for (let p; (p = todo.shift());) { const mine = [], began = Date.now(); try { await PARTS[p]((name, pass, note = '') => mine.push({ part: p, name, pass: !!pass, note }), report); } catch (e) { mine.push({ part: p, name: 'ran to the end', pass: false, note: e.message.slice(0, 400) }); } results.push(...mine); console.log(`\n${p} (${((Date.now() - began) / 1000).toFixed(1)} s)\n` + mine.map(r => `  ${r.pass ? 'pass' : 'FAIL'}  ${r.name}${r.note ? `  (${r.note})` : ''}`).join('\n')); } }); await Promise.all(lanes);
+if (!asked.length || asked.includes('speed')) report.speed = await speed(); if (asked.includes('compare')) report.compare = await compare(); if (asked.includes('evidence')) await evidence(); if (asked.includes('evidence1')) await evidence1();
+const failed = results.filter(r => !r.pass).length; if (results.length) console.log(`\n${results.length - failed} passed, ${failed} failed`); if (jsonFile) writeFileSync(jsonFile, JSON.stringify({ baseline: BASELINE, passed: results.length - failed, failed, checks: results, ...report }, null, 2) + '\n'); process.exit(failed ? 1 : 0);

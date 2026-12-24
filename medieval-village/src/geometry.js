@@ -14,6 +14,7 @@ Village.Geo = (() => {
   const range = (a, b) => a + rand() * (b - a), pick = a => a[rand() * a.length | 0];
 
   // Colours registered here are drawn with grain: [strength, streaks per unit].
+  // Strength -1 marks window glass, which lights up at night.
   const grain = {};
   const wood = (hex, strength = 0.2, streaks = 9) => { grain[hex] = [strength, streaks]; return hex; };
 
@@ -111,7 +112,7 @@ Village.Geo = (() => {
         const j = flip ? i - i % 3 + (3 - i % 3) % 3 : i;
         if (k) { const r = p.round; n.fromBufferAttribute(N, j); v.set(k[j * 3] * (size[0] / 2 - r) + n.x * r, k[j * 3 + 1] * (size[1] / 2 - r) + n.y * r, k[j * 3 + 2] * (size[2] / 2 - r) + n.z * r); }
         else { v.fromBufferAttribute(a, j); if (size) v.set(v.x * size[0], v.y * size[1], v.z * size[2]); }
-        if (gw) { const l = [v.x * sc[0], v.y * sc[1], v.z * sc[2]]; gr[q] = l[s1] * gw[1] + id * 3.7; gr[q + 1] = l[s2] * gw[1] + id; gr[q + 2] = l[long] * 1.1 + id * 1.3; gr[q + 3] = gw[0]; }
+        if (gw && gw[0] < 0) { gr[q] = h - Math.floor(h); gr[q + 3] = -1; } else if (gw) { const l = [v.x * sc[0], v.y * sc[1], v.z * sc[2]]; gr[q] = l[s1] * gw[1] + id * 3.7; gr[q + 1] = l[s2] * gw[1] + id; gr[q + 2] = l[long] * 1.1 + id * 1.3; gr[q + 3] = gw[0]; }
         v.applyMatrix4(p.m).toArray(pos, o);
         const f = ground === null ? tone : tone * (0.76 + 0.24 * Math.min(1, Math.max(0, v.y - ground) / 1.1)); col[o] = c.r * f; col[o + 1] = c.g * f; col[o + 2] = c.b * f;
         if (!flat) n.fromBufferAttribute(N, j).applyMatrix3(nm).normalize().toArray(nor, o);
@@ -140,15 +141,20 @@ Village.Geo = (() => {
   const NOISE = `float hash3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     float noise3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
       return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
-  const clock = { value: 0 }, wind = { value: 1 }, mats = {};
+  const clock = { value: 0 }, wind = { value: 1 }, night = { value: 0 }, mats = {};
   // Painted look: soft blotches everywhere, plus streaks on wood and straw.
   mats.solid = new T.MeshLambertMaterial({ vertexColors: true });
   mats.solid.onBeforeCompile = s => {
+    s.uniforms.uNight = night;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 grain; varying vec4 vGrain; varying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = grain; vAt = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vGrain; varying vec3 vAt;\n' + NOISE).replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; varying vec4 vGrain; varying vec3 vAt;\n' + NOISE).replace('#include <color_fragment>', `#include <color_fragment>
       float tone = 1. + (noise3(vAt * 2.6) - .5) * .13;
       if (vGrain.w > 0.) { float g = noise3(vGrain.xyz); tone += (g - .55) * vGrain.w * 1.6 - smoothstep(.62, .8, noise3(vGrain.xyz * vec3(1.9, 1.9, 1.3) + 9.)) * vGrain.w; }
-      diffuseColor.rgb = clamp(diffuseColor.rgb * clamp(tone, .3, 1.7), 0., 1.5); // slivers can overshoot under anti-aliasing`);
+      // Each window comes on at its own moment, and a few stay dark.
+      if (vGrain.w < -.5) totalEmissiveRadiance += vec3(1.5, .82, .3) * (.7 + vGrain.x * .5) * smoothstep(vGrain.x * .5, vGrain.x * .5 + .25, uNight) * step(.1, vGrain.x);
+      diffuseColor.rgb = clamp(diffuseColor.rgb * clamp(tone, .3, 1.7), 0., 1.5); // slivers can overshoot under anti-aliasing`)
+      // Metal right beside a lantern's flame would otherwise be lit without limit.
+      .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(10.));\n#include <opaque_fragment>');
   };
   // Leaves and grass: lit from both sides the same way, and moved by the wind.
   mats.foliage = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
@@ -166,5 +172,5 @@ Village.Geo = (() => {
   };
   mats.glow = new T.MeshBasicMaterial({ vertexColors: true, fog: false });
 
-  return { part, place, box, beam, cyl, ball, lump, turned, sweep, plate, poly, arch, archRing, ringPlate, bow, merge, model, tiered, solid, instanced, setTier, wood, mats, clock, wind, NOISE, rand, range, pick, reseed, vec, get tier() { return tier; } };
+  return { part, place, box, beam, cyl, ball, lump, turned, sweep, plate, poly, arch, archRing, ringPlate, bow, merge, model, tiered, solid, instanced, setTier, wood, mats, clock, wind, night, NOISE, rand, range, pick, reseed, vec, get tier() { return tier; } };
 })();

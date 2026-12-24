@@ -1,0 +1,120 @@
+{
+  "baseline": "3b5d9c47e18c0f3566969e3b3191912fc037b7e5",
+  "allUnchanged": true,
+  "files": [
+    {
+      "path": "gem-rumble/art.js",
+      "sha256Before": "89e8a95a6da45d914d5ba8b7345439ca2bd2f4193fc24a2bcd8f8dedf2d629c5",
+      "sha256After": "89e8a95a6da45d914d5ba8b7345439ca2bd2f4193fc24a2bcd8f8dedf2d629c5",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/audio.js",
+      "sha256Before": "7b359f2fa13010e2fb3e5aeec275356dc08d707de7a6af9d2776de61441b266c",
+      "sha256After": "7b359f2fa13010e2fb3e5aeec275356dc08d707de7a6af9d2776de61441b266c",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/city.js",
+      "sha256Before": "7262f1f2ef17b380f3f70ce7cccb3c6b3a03324a55b75c23da3b85d6b3b8ce59",
+      "sha256After": "7262f1f2ef17b380f3f70ce7cccb3c6b3a03324a55b75c23da3b85d6b3b8ce59",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/game.js",
+      "sha256Before": "56d59ffb5782bd2f1227479db6a6985988a32a3c4fcc57a3a9a6fffc485705aa",
+      "sha256After": "56d59ffb5782bd2f1227479db6a6985988a32a3c4fcc57a3a9a6fffc485705aa",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/index.html",
+      "sha256Before": "e53dc7222b37b9429b97ce7ef65a4152db5a20f92c3dbe6b23868c32e418afe7",
+      "sha256After": "e53dc7222b37b9429b97ce7ef65a4152db5a20f92c3dbe6b23868c32e418afe7",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/post.js",
+      "sha256Before": "21519973fc1a040ad0954201bffe7c12c55025498fc113df7a1a0814f4885bdb",
+      "sha256After": "21519973fc1a040ad0954201bffe7c12c55025498fc113df7a1a0814f4885bdb",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/traffic.js",
+      "sha256Before": "9936f62afad96f4991b84ef300c664ca6787aeede41c35e607fc7fe13732a055",
+      "sha256After": "9936f62afad96f4991b84ef300c664ca6787aeede41c35e607fc7fe13732a055",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/lib/three.min.js",
+      "sha256Before": "13767d37502d7b7b72296eac9bc699d083743de85b7ba17557f6842fe789b857",
+      "sha256After": "13767d37502d7b7b72296eac9bc699d083743de85b7ba17557f6842fe789b857",
+      "unchanged": true
+    },
+    {
+      "path": "reference/chibi midevil village.webp",
+      "sha256Before": "0460057e8da0dacaaf757b144a8f5a1d9f1735ba0caa240efc515f2f7c71e02d",
+      "sha256After": "0460057e8da0dacaaf757b144a8f5a1d9f1735ba0caa240efc515f2f7c71e02d",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/1-overview-reference.jpg",
+      "sha256Before": "d4a60643e0d8f99063abe055902e8443609f89e6d4ba5fc4e89a6b3970d0dd5b",
+      "sha256After": "d4a60643e0d8f99063abe055902e8443609f89e6d4ba5fc4e89a6b3970d0dd5b",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/2-alternate-angle.jpg",
+      "sha256Before": "11a486c679aa24cc100eeecf12466eec47307f6c5f7099d9ed080c4eeed02d80",
+      "sha256After": "11a486c679aa24cc100eeecf12466eec47307f6c5f7099d9ed080c4eeed02d80",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/3-ground-exploration.jpg",
+      "sha256Before": "49d2d38700d9fecfb537461129cadeb5095452a4a96cb8e1da28d29ac31c5339",
+      "sha256After": "49d2d38700d9fecfb537461129cadeb5095452a4a96cb8e1da28d29ac31c5339",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/4-character-close-up.jpg",
+      "sha256Before": "3d5238ad8a16259ff288282469f3e414f1b082003fb66f0a4c2287b1785144b6",
+      "sha256After": "3d5238ad8a16259ff288282469f3e414f1b082003fb66f0a4c2287b1785144b6",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/5-blacksmith-and-bakery.jpg",
+      "sha256Before": "bc1bb994db0c6ca716b3b215fe49bc562bf2720b5be72827fc01c462846a8a8a",
+      "sha256After": "bc1bb994db0c6ca716b3b215fe49bc562bf2720b5be72827fc01c462846a8a8a",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/6-farm-and-windmill.jpg",
+      "sha256Before": "06197860c5a86d0550e1cdfedf696b00b23cb667147ae2edcced39112aee1e5b",
+      "sha256After": "06197860c5a86d0550e1cdfedf696b00b23cb667147ae2edcced39112aee1e5b",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/7-stream-and-bridge.jpg",
+      "sha256Before": "edf55d98f00530270e4070fbba10e606d23ebc1f5ea8d6d432c018712518db6a",
+      "sha256After": "edf55d98f00530270e4070fbba10e606d23ebc1f5ea8d6d432c018712518db6a",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/8-six-occupations.jpg",
+      "sha256Before": "1fae447d0491c580bd4634826d02037f30e237fb3418efe86def80449a955313",
+      "sha256After": "1fae447d0491c580bd4634826d02037f30e237fb3418efe86def80449a955313",
+      "unchanged": true
+    },
+    {
+      "path": "review/VIL-0-implementation.patch",
+      "sha256Before": "73d9b9fe5fb71294291821668c78bb8117ed99f64a546740be8043d832ec354a",
+      "sha256After": "73d9b9fe5fb71294291821668c78bb8117ed99f64a546740be8043d832ec354a",
+      "unchanged": true
+    },
+    {
+      "path": "review/VIL-0-visual-evidence.patch",
+      "sha256Before": "ca36548fc474330b40da6569ed423136cf22ea5d161fe3aae9a6b2824c97642e",
+      "sha256After": "ca36548fc474330b40da6569ed423136cf22ea5d161fe3aae9a6b2824c97642e",
+      "unchanged": true
+    }
+  ]
+}

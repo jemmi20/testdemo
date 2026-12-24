@@ -5,7 +5,7 @@ Village.Colors = (() => {
   return {
     beam: w('#8a5a33', 0.22, 8), beamDark: w('#6f4527', 0.22, 8), plank: w('#b07a45', 0.24, 9), plankLight: w('#c8935a', 0.24, 9), plankDark: w('#94602f', 0.24, 9), door: w('#8d5a30', 0.26, 10),
     barrel: w('#a56f3f', 0.26, 9), iron: '#4b5058', ironLight: '#8d96a0', steel: '#b9cbd8', stone: ['#9a9ba0', '#8b8d94', '#a8a7a6', '#7f828b', '#b0aca4'], cobble: ['#aba49a', '#b9b0a2', '#9b979a', '#c4b7a2', '#a3a1a5', '#b5a392'],
-    plaster: '#f0e4c8', plasterWarm: '#eec978', mortar: '#8d857a', glass: '#35424f', glassLight: '#5b7285', straw: w('#cf9c45', 0.32, 16), strawLight: w('#dcae58', 0.32, 16), soil: '#7a5030', soilDark: '#65401f',
+    plaster: '#f0e4c8', plasterWarm: '#eec978', mortar: '#8d857a', glass: w('#35424f', -1), glassLight: w('#5b7285', -1), straw: w('#cf9c45', 0.32, 16), strawLight: w('#dcae58', 0.32, 16), soil: '#7a5030', soilDark: '#65401f',
     leaf: '#5fae35', leafDark: '#3f8a2c', bread: '#d98f3f', breadDark: '#b96f28', flour: '#f7f2e6', sack: '#d9bd8b', rope: '#c9a468', lamp: '#ffe08a', petals: ['#f58fb8', '#ffffff', '#ffd84a', '#f26d7f'],
   };
 })();

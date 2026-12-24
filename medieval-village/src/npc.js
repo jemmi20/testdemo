@@ -6,7 +6,7 @@
 //   Village.Agents.request('npc.baker', { type: 'move_to', location: 'loc.fountain' })
 //   Village.Agents.snapshot('npc.baker')
 Village.Agents = (() => {
-  const npcs = new Map(), jobs = new Map(), listeners = new Set(), SPEED = 1.5; let nextJob = 1, clock = 0;
+  const npcs = new Map(), jobs = new Map(), listeners = new Set(), SPEED = 1.5; let nextJob = 1, clock = 0, workplaceOf = () => null;
   const TYPES = {
     move_to: { needs: 'location (a location id) or position ({ x, z })', check(a) { if (a.location !== undefined) return Village.Locations.get(a.location) ? null : 'unknown_location'; return a.position && Number.isFinite(a.position.x) && Number.isFinite(a.position.z) ? null : 'bad_position'; } },
     face: { needs: 'facing (radians), or toward (an NPC or location id)', check: a => Number.isFinite(a.facing) || where(a.toward) ? null : 'bad_target' },
@@ -15,9 +15,9 @@ Village.Agents = (() => {
     work: { needs: 'nothing: go to the workplace and do the usual job', check: () => null },
   };
   const where = id => { const n = npcs.get(id), l = Village.Locations.get(id); return n ? n.position : l ? l.position : null; };
-  function create({ id, name, occupation, x, z, facing = 0, workplace = null, action = null }) {
-    if (npcs.has(id)) throw Error('NPC already exists: ' + id); if (workplace && !Village.Locations.get(workplace)) throw Error('Unknown workplace: ' + workplace);
-    const n = { id, name, occupation, workplace, position: { x, y: Village.Nav.height(x, z), z }, facing, animation: { base: 'idle', action }, speed: 0, home: { x, z, facing, action }, queue: [], job: null }; npcs.set(id, n); return n;
+  function create({ id, name, occupation, x, z, facing = 0, action = null }) {
+    if (npcs.has(id)) throw Error('NPC already exists: ' + id);
+    const n = { id, name, occupation, position: { x, y: Village.Nav.height(x, z), z }, facing, animation: { base: 'idle', action }, speed: 0, home: { x, z, facing, action }, queue: [], job: null }; npcs.set(id, n); return n;
   }
   const emit = (type, j) => { for (const f of listeners) f({ type, job: view(j), time: clock }); };
   const view = j => j && { id: j.id, npc: j.npc, action: { ...j.action }, status: j.status, reason: j.reason || null };
@@ -62,6 +62,8 @@ Village.Agents = (() => {
   function update(dt, extra = []) { clock += dt; const all = [...npcs.values()], blockers = [...all.map(n => n.position), ...extra]; for (const n of all) { step(n, dt, blockers); n.position.y = Village.Nav.height(n.position.x, n.position.z); } }
 
   // Copies only, so callers cannot change the simulation by accident.
-  const snapshot = id => { const n = npcs.get(id); return n ? { id: n.id, name: n.name, occupation: n.occupation, workplace: n.workplace, position: { ...n.position }, facing: n.facing, animation: { ...n.animation }, job: view(n.job), queued: n.queue.length } : null; };
-  return { create, request, cancel, update, snapshot, list: () => [...npcs.keys()].map(snapshot), job: id => view(jobs.get(id)) || null, onEvent(f) { listeners.add(f); return () => listeners.delete(f); }, actions: () => Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v.needs])), read: () => npcs.values() };
+  const snapshot = id => { const n = npcs.get(id); return n ? { id: n.id, name: n.name, occupation: n.occupation, workplace: workplaceOf(n.id), position: { ...n.position }, facing: n.facing, animation: { ...n.animation }, job: view(n.job), queued: n.queue.length } : null; };
+  // Workplaces belong to the simulation; it supplies this lookup so there is only one copy.
+  const useWorkplaces = f => { workplaceOf = f; };
+  return { create, useWorkplaces, request, cancel, update, snapshot, list: () => [...npcs.keys()].map(snapshot), job: id => view(jobs.get(id)) || null, onEvent(f) { listeners.add(f); return () => listeners.delete(f); }, actions: () => Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v.needs])), read: () => npcs.values() };
 })();

@@ -72,9 +72,9 @@ The Resolution slider scales the picture from 50% to 200% of the setting. Lower 
 
 ![A chibi medieval village with a fountain, bakery, forge, tavern, market stall, windmill and stone bridge](medieval-village/docs/evidence/1-overview-reference.jpg)
 
-A small village to look around, built entirely in code. View it from above or walk through it. Twelve villagers stand at their places, the forge burns, the stream flows and the windmill turns.
+A small village to look around, built entirely in code. View it from above or walk through it. Twelve villagers stand at their places, the forge burns, the stream flows and the windmill turns. Day turns to night, when windows and lanterns light up.
 
-This is a foundation for later work. The villagers have no AI yet: they idle, or follow a fixed route when you press **Scripted walk**.
+This is a foundation for later work. Time passes, villagers get hungry and tired, and places hold goods, but nobody acts on it. The villagers have no AI yet: they idle, or follow a fixed route when you press **Scripted walk**.
 
 ### Play
 
@@ -89,8 +89,16 @@ Open `medieval-village/index.html` in a desktop browser. There is nothing to ins
 | Reset the view | R | Press the right stick |
 | Labels for people and places | L | |
 | Settings | Esc | Menu button |
+| Simulation panel | I | |
+| Pause or resume time | P | |
 
 Settings has the same Auto, Low, Medium, High and Ultra choices as Gem Rumble, a resolution slider, and the current frame rate.
+
+### Time and saving
+
+A day lasts 24 real minutes. The Simulation panel can pause time or run it at 1, 2, 5 or 10 times speed. It also shows each villager's needs, coins and belongings, and what each place has in stock. Pausing stops only the clock and needs: you can still look around and walk.
+
+The village saves itself in your browser every 15 seconds and when you leave. **Reset simulation** starts again from Day 1. Clearing your browser's site data deletes the save.
 
 ### Code
 

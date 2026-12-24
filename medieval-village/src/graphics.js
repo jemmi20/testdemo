@@ -3,10 +3,10 @@
 // the frame rate holds. The picture is then scaled up to the window.
 Village.Graphics = (() => {
   const PRESETS = {
-    low: { height: 540, shadow: 1024, tier: 0, ground: 1024, plants: 0.3, puffs: 0.4 },
-    medium: { height: 900, shadow: 2048, tier: 1, ground: 2048, plants: 0.6, puffs: 0.7 },
-    high: { height: 1440, shadow: 3072, tier: 2, ground: 4096, plants: 1, puffs: 1, post: true, ao: 10 },
-    ultra: { height: 2160, shadow: 4096, tier: 3, ground: 4096, plants: 1, puffs: 1, post: true, ao: 20 },
+    low: { height: 540, shadow: 1024, tier: 0, ground: 1024, plants: 0.3, puffs: 0.4, lamps: 0 },
+    medium: { height: 900, shadow: 2048, tier: 1, ground: 2048, plants: 0.6, puffs: 0.7, lamps: 3 },
+    high: { height: 1440, shadow: 3072, tier: 2, ground: 4096, plants: 1, puffs: 1, lamps: 6, post: true, ao: 10 },
+    ultra: { height: 2160, shadow: 4096, tier: 3, ground: 4096, plants: 1, puffs: 1, lamps: 6, post: true, ao: 20 },
   }, AUTO = [['high', 1440], ['medium', 900], ['medium', 720], ['low', 540]], KEY = 'medieval-village-gfx';
 
   function create(canvas) {
@@ -30,7 +30,7 @@ Village.Graphics = (() => {
     function render() { renderer.info.reset(); post.render(); }
     // Counts frames; in Auto, three slow seconds in a row drop one step.
     function tick(dt) { frames++; since += dt; if (since < 1) return; fps = frames / since; frames = since = 0; if (set.preset !== 'auto' || fps >= 55) slow = 0; else if (++slow >= 3 && step < AUTO.length - 1) { step++; slow = 0; apply(); } }
-    addEventListener('resize', apply); return { renderer, scene, camera, sun, sky, post, apply, choose, shadowArea, render, tick, attach(w, e) { world = w; effects = e; apply(); }, onChange: f => listeners.push(f), get settings() { return { ...set, active: now()[0], height: post.height }; }, get fps() { return fps; } };
+    addEventListener('resize', apply); return { renderer, scene, camera, sun, sky, post, apply, choose, shadowArea, render, tick, setSun: v => SUN.copy(v), attach(w, e) { world = w; effects = e; apply(); }, onChange: f => listeners.push(f), get settings() { return { ...set, active: now()[0], height: post.height }; }, get fps() { return fps; } };
   }
   return { create, PRESETS };
 })();

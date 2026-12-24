@@ -1,0 +1,2563 @@
+diff --git a/README.md b/README.md
+index 27f405b..cb771d9 100644
+--- a/README.md
++++ b/README.md
+@@ -72,9 +72,9 @@ The Resolution slider scales the picture from 50% to 200% of the setting. Lower
+ 
+ ![A chibi medieval village with a fountain, bakery, forge, tavern, market stall, windmill and stone bridge](medieval-village/docs/evidence/1-overview-reference.jpg)
+ 
+-A small village to look around, built entirely in code. View it from above or walk through it. Twelve villagers stand at their places, the forge burns, the stream flows and the windmill turns.
++A small village to look around, built entirely in code. View it from above or walk through it. Twelve villagers stand at their places, the forge burns, the stream flows and the windmill turns. Day turns to night, when windows and lanterns light up.
+ 
+-This is a foundation for later work. The villagers have no AI yet: they idle, or follow a fixed route when you press **Scripted walk**.
++This is a foundation for later work. Time passes, villagers get hungry and tired, and places hold goods, but nobody acts on it. The villagers have no AI yet: they idle, or follow a fixed route when you press **Scripted walk**.
+ 
+ ### Play
+ 
+@@ -89,9 +89,17 @@ Open `medieval-village/index.html` in a desktop browser. There is nothing to ins
+ | Reset the view | R | Press the right stick |
+ | Labels for people and places | L | |
+ | Settings | Esc | Menu button |
++| Simulation panel | I | |
++| Pause or resume time | P | |
+ 
+ Settings has the same Auto, Low, Medium, High and Ultra choices as Gem Rumble, a resolution slider, and the current frame rate.
+ 
++### Time and saving
++
++A day lasts 24 real minutes. The Simulation panel can pause time or run it at 1, 2, 5 or 10 times speed. It also shows each villager's needs, coins and belongings, and what each place has in stock. Pausing stops only the clock and needs: you can still look around and walk.
++
++The village saves itself in your browser every 15 seconds and when you leave. **Reset simulation** starts again from Day 1. Clearing your browser's site data deletes the save.
++
+ ### Code
+ 
+ The code is in `medieval-village/src/`. [Architecture](medieval-village/docs/ARCHITECTURE.md) explains how it fits together and how to control villagers from code. The [verification report](medieval-village/docs/VERIFICATION.md) lists what was tested, the measured speed and the known limits.
+diff --git a/medieval-village/docs/ARCHITECTURE.md b/medieval-village/docs/ARCHITECTURE.md
+index d338b41..6f486ef 100644
+--- a/medieval-village/docs/ARCHITECTURE.md
++++ b/medieval-village/docs/ARCHITECTURE.md
+@@ -16,8 +16,11 @@ Each file uses only the ones above it, apart from the exceptions noted.
+ | Places | `locations.js` | Named locations for agents |
+ | Characters | `character.js`, `animation.js` | One rig generator; animation clips |
+ | NPC state | `npc.js` | Villager data and the action interface |
++| World simulation | `people.js`, `sim-config.js`, `simulation.js`, `save.js` | The villager roster; starting values; time, needs, resources and money; saving |
+ | Composition | `village.js`, `villagers.js` | Builds the world; defines and draws the villagers |
+ | Effects | `effects.js` | Water, smoke, forge, windmill, hens, wind |
++| Light | `daylight.js` | Turns simulated time into sky, sun, moon, windows and lanterns |
++| Inspection | `inspector.js` | The Simulation panel |
+ | Rendering | `post.js`, `graphics.js` | Screen effects; presets, lights, resolution |
+ | Control | `input.js`, `camera.js`, `player.js`, `demo.js`, `main.js` | Devices, cameras, the visitor, the scripted walk, the frame loop |
+ 
+@@ -52,6 +55,59 @@ Village.Animation.add('knead', (pose, t) => { pose.armL = pose.armR = [-0.9 + Ma
+   access: { x, y, z } }              // where to walk to
+ ```
+ 
++## World simulation
++
++`Village.Simulation` is the only authority on time, needs, resources and money. It never touches Three.js, the page, storage, the wall clock or random numbers, so it runs in plain Node.
++
++```
++Future AI -> checked operations -> simulation state -> daylight, panel, saving
++          -> action requests    -> Village.Agents   -> character drawing
++```
++
++| Who owns it | What |
++|---|---|
++| `Simulation` | Clock, pause, speed, need rates, needs, inventories, coins, each villager's home and workplace |
++| `Agents` | Where each villager stands, what they are doing, their action queue |
++| `People` | Ids, names and occupations, which never change |
++
++`Agents` asks the simulation for workplaces instead of keeping a copy. Positions and actions are not saved, and neither pause nor speed affects them: villagers still walk in real time while the clock is stopped.
++
++```js
++const sim = Village.app.sim;
++sim.snapshot();                    // a copy of everything: time, settings, villagers, locations, totals
++sim.villager('npc.baker');         // needs, inventory, currency, homeLocationId, workplaceLocationId
++sim.transferResource('loc.farm', 'npc.baker', 'resource.wheat', 5);  // { ok: true }
++sim.transferCurrency('npc.baker', 'npc.guard', 999);                 // { ok: false, reason: 'not_enough' }
++sim.addResource(owner, resource, n);     // the only ways to create
++sim.removeResource(owner, resource, n);  // or destroy goods
++sim.setNeed('npc.guard', 'energy', 50);
++sim.configure({ speed: 5, paused: false });
++```
++
++Every reading is a copy, so changing it has no effect. Every operation checks everything first, and a refused one changes nothing. Quantities are whole numbers, and only villagers hold coins. Operations also work while time is paused.
++
++**Time.** The clock is one whole number that counts fixed steps: ten per simulated minute. `advance(seconds)` turns real time into whole steps and carries the remainder, so the frame rate does not matter. The same start and the same operations at the same steps always give the same state. One real frame counts for at most a second, so a hidden tab or sleeping computer does not cause a jump.
++
++**Starting values** are all in `sim-config.js`. Homes and workplaces are in `people.js`, and are checked against the location registry at start-up.
++
++### Saving
++
++`Village.SaveStore` keeps three entries in the browser's local storage:
++
++| Entry | Contents |
++|---|---|
++| `medieval-village-sim` | The latest save: format, save version, time and the whole state |
++| `medieval-village-sim-backup` | The good save before it |
++| `medieval-village-sim-refused` | A copy of the last save that could not be used |
++
++It saves every 15 seconds, when the page is hidden or closed, after a reset, and when you press **Save now**. Each write is read back to confirm it. A save loads only if every value in it is valid. Otherwise the village uses the backup, then the starting values, and says so in the panel. If the refused text cannot be copied, autosave stays off until you press **Save now**. If another tab has saved since, autosave stops instead of overwriting it.
++
++When the saved shape changes, raise `SCHEMA` in `simulation.js` and convert older saves in `save.js`. There is no conversion today, because there is only version 1.
++
++### Day and night
++
++`daylight.js` blends between a short table of light settings. From 9:30 to 15:30 it uses exactly the original VIL-0 values. It changes only colours and strengths, so nothing is rebuilt. Sun and moon share one light, which swaps while its strength is zero. Six lantern lights always exist and are dark by day; Medium uses three and Low none, though windows and lanterns glow on every setting.
++
+ ## NPC action interface
+ 
+ `Village.Agents` holds plain data and never touches Three.js, the scene or the renderer. The checks load `npc.js` with no scene at all to prove it.
+@@ -76,11 +132,11 @@ Village.Agents.actions();                // every action and what it needs
+ 
+ A bad request returns `rejected` with a reason and changes nothing. A new request replaces the current one unless you pass `{ replace: false }`, which queues it.
+ 
+-This is where a local LLM would connect: read snapshots and locations, send an action, wait for the event. There is no model, decision-making, dialogue or memory in the demo today. Villagers idle where they start. The **Scripted walk** button runs the fixed list in `demo.js`.
++This, with the simulation's operations, is where a local LLM would connect: read snapshots and locations, send an action, wait for the event. There is no model, decision-making, dialogue or memory in the demo today. Needs rise and fall, but nothing acts on them. Villagers idle where they start. The **Scripted walk** button runs the fixed list in `demo.js`.
+ 
+ ## Frame order
+ 
+-`main.js` runs input, player, NPC state, effects, character drawing, camera, then rendering. Effects run from the clock alone, so they carry on whatever the villagers do.
++`main.js` runs input, simulation time, player, NPC state, daylight, effects, character drawing, camera, then rendering. Effects run from the clock alone, so they carry on whatever the villagers do.
+ 
+ ## Movement
+ 
+diff --git a/medieval-village/docs/VERIFICATION.md b/medieval-village/docs/VERIFICATION.md
+index 9a9cd8e..b2131fe 100644
+--- a/medieval-village/docs/VERIFICATION.md
++++ b/medieval-village/docs/VERIFICATION.md
+@@ -1,5 +1,7 @@
+ # Medieval Village: verification report
+ 
++This page covers the original village (VIL-0). The world simulation added in VIL-1 has its own [review report](../../review/VIL-1/REVIEW.md).
++
+ Checked on 24 December 2026 in headless Chrome on Windows 11, with an NVIDIA RTX 4070 Super.
+ 
+ **Result:** all 46 checks pass. No required feature is missing. The differences from the reference picture and the untested areas are listed below.
+diff --git a/medieval-village/index.html b/medieval-village/index.html
+index 22fa06f..cde8d50 100644
+--- a/medieval-village/index.html
++++ b/medieval-village/index.html
+@@ -18,7 +18,7 @@
+   .bar > button { border: 1px solid var(--line); border-radius: 9px; }
+   button:hover { background: #f3e4c1; }
+   button[aria-pressed=true] { background: var(--accent); color: #fff; }
+-  button:focus-visible, input:focus-visible { outline: 3px solid #1f6f8b; outline-offset: -3px; }
++  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #1f6f8b; outline-offset: -3px; }
+   #help { background: rgba(251, 243, 223, .88); border-radius: 9px; padding: 8px 12px; }
+   #settings { position: fixed; right: 16px; bottom: 16px; width: 376px; max-width: calc(100% - 32px); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+   #settings[hidden], #tags[hidden] { display: none; }
+@@ -28,20 +28,69 @@
+   #settings label { display: flex; justify-content: space-between; }
+   #scale { width: 100%; accent-color: var(--accent); }
+   #stats { margin: 8px 0 0; font-size: 13px; min-height: 18px; font-variant-numeric: tabular-nums; }
++  #sim { position: fixed; right: 16px; top: 16px; bottom: 16px; width: 340px; max-width: calc(100% - 32px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
++  #sim[hidden], #sim [hidden] { display: none; }
++  #sim header, #sim .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
++  #sim:not([hidden]) ~ .bar #help { display: none; }
++  #sim h2 { font-size: 17px; margin: 0; }
++  #sim h3 { font-size: 15px; margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
++  #clock { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
++  #sim button { border: 1px solid var(--line); border-radius: 8px; min-height: 34px; padding: 5px 11px; }
++  #sim .group { margin: 8px 0; } #sim .group button { border: 0; border-radius: 0; flex: 1; }
++  #sim select, #sim input { font: inherit; color: var(--ink); background: #fffaf0; border: 1px solid #b59a6a; border-radius: 7px; padding: 5px 7px; width: 100%; min-width: 0; }
++  #sim dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 10px 0; } #sim dt { color: #6b533c; } #sim dd { margin: 0; text-align: right; } #sim dd::first-letter { text-transform: capitalize; }
++  #sim ul { list-style: none; margin: 6px 0; padding: 0; } #sim li { display: flex; justify-content: space-between; } #sim b { font-variant-numeric: tabular-nums; font-weight: 600; }
++  .need { display: grid; grid-template-columns: 1fr auto; margin: 7px 0; } .need span { grid-column: 1 / 3; height: 8px; border-radius: 4px; background: #e6d4ae; overflow: hidden; } .need i { display: block; height: 100%; background: #4d7f43; } #n-hunger i { background: var(--accent); }
++  #saved { margin: 8px 0; font-size: 13px; } #saved[data-state=recovered], #saved[data-state=failed], #saved[data-state=conflict], #saved[data-state=unavailable] { color: #8f2414; font-weight: 600; }
++  #dev { margin-top: 18px; border: 2px dashed #b59a6a; border-radius: 9px; padding: 10px; } #dev summary { cursor: pointer; font-weight: 600; } #dev label { display: block; margin-top: 8px; font-size: 13px; } #dev .row { margin-top: 8px; justify-content: flex-start; } #devSays { min-height: 20px; margin: 8px 0 0; font-size: 13px; } #devSays[data-ok=false] { color: #8f2414; }
+   #tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+   .tag { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 7px; font-size: 13px; white-space: nowrap; background: var(--paper); }
+   .tag.place { background: var(--ink); color: var(--paper); font-weight: 600; }
+-  @media (max-width: 760px) { #help { display: none; } #settings { bottom: 116px; } }
++  @media (max-width: 760px) { #sim { bottom: 116px; } #help { display: none; } #settings { bottom: 116px; } }
+ </style>
+ </head>
+ <body>
+ <canvas id="view" aria-label="3D view of the village"></canvas>
+ <div id="tags" hidden></div>
++<section id="sim" hidden aria-label="Simulation">
++  <header><h2>Simulation</h2><button id="simClose">Close</button></header>
++  <div class="row"><span id="clock"></span><span id="phase"></span></div>
++  <div class="row"><button id="pause">Pause</button><div class="group" id="speeds" aria-label="Speed" style="flex:1"></div></div>
++  <p id="saved" role="status"></p>
++  <div class="row"><button id="simSave">Save now</button><button id="simReset">Reset simulation</button></div>
++  <div id="resetAsk" hidden><p>Reset the clock, needs, inventories, coins and speed to their starting values?</p><div class="row"><button id="resetYes">Yes, reset</button><button id="resetNo">Cancel</button></div></div>
++  <h3>Villager</h3>
++  <select id="who" aria-label="Villager"></select>
++  <dl><dt>Occupation</dt><dd id="vJob"></dd><dt>Home</dt><dd id="vHome"></dd><dt>Workplace</dt><dd id="vWork"></dd><dt>Doing</dt><dd id="vDoing"></dd><dt>Coins</dt><dd id="vCoins"></dd></dl>
++  <div class="need" id="n-hunger">Hunger <b></b><span><i></i></span></div>
++  <div class="need" id="n-energy">Energy <b></b><span><i></i></span></div>
++  <div class="need" id="n-social">Social satisfaction <b></b><span><i></i></span></div>
++  Carrying
++  <ul id="vStock"></ul>
++  <h3>Resources</h3>
++  <select id="place" aria-label="Location"></select>
++  <ul id="pStock"></ul>
++  <h3>Whole village</h3>
++  <ul id="tStock"></ul>
++  <ul><li><span>Coins in circulation</span><b id="tCoins"></b></li></ul>
++  <details id="dev"><summary>Developer tools, for testing only</summary>
++    <label>From <select id="devFrom"></select></label>
++    <label>To <select id="devTo"></select></label>
++    <label>Item <select id="devWhat"></select></label>
++    <label>Quantity <input id="devCount" type="number" min="1" step="1" value="1"></label>
++    <div class="row"><button id="devMove">Transfer</button><button id="devAdd">Create</button><button id="devRemove">Remove</button></div>
++    <label>Need of the villager chosen above <select id="devNeed"><option value="hunger">Hunger</option><option value="energy">Energy</option><option value="social">Social satisfaction</option></select></label>
++    <label>Level, 0 to 100 <input id="devLevel" type="number" min="0" max="100" value="50"></label>
++    <div class="row"><button id="devNeedSet">Set need</button></div>
++    <p id="devSays" role="status"></p>
++  </details>
++</section>
+ <div class="bar">
+   <div class="group"><button data-mode="overview">Overview</button><button data-mode="explore">Explore</button></div>
+   <button id="reset">Reset view</button>
+   <button id="demo" aria-pressed="false" title="Villagers follow a fixed list of places, then return to work">Scripted walk</button>
+   <button id="labels" aria-pressed="false">Labels</button>
++  <button id="simOpen" aria-expanded="false" aria-controls="sim">Simulation</button>
+   <button id="gear" aria-expanded="false" aria-controls="settings">Settings</button>
+   <span id="help"></span>
+ </div>
+@@ -66,11 +115,17 @@
+ <script src="src/character.js"></script>
+ <script src="src/animation.js"></script>
+ <script src="src/npc.js"></script>
++<script src="src/people.js"></script>
++<script src="src/sim-config.js"></script>
++<script src="src/simulation.js"></script>
++<script src="src/save.js"></script>
+ <script src="src/village.js"></script>
+ <script src="src/villagers.js"></script>
+ <script src="src/effects.js"></script>
+ <script src="src/post.js"></script>
+ <script src="src/graphics.js"></script>
++<script src="src/daylight.js"></script>
++<script src="src/inspector.js"></script>
+ <script src="src/input.js"></script>
+ <script src="src/camera.js"></script>
+ <script src="src/player.js"></script>
+diff --git a/medieval-village/src/daylight.js b/medieval-village/src/daylight.js
+new file mode 100644
+index 0000000..1084994
+--- /dev/null
++++ b/medieval-village/src/daylight.js
+@@ -0,0 +1,30 @@
++// Turns simulated time into light: sky, fog, sun or moon, windows and lanterns.
++// It only changes colours and strengths; no model, texture or material is rebuilt.
++// Between 9:30 and 15:30 every value is exactly the original daytime look.
++Village.Daylight = (() => {
++  const T = THREE, h = (a, b = 0) => a * 60 + b;
++  // minute, sky and fog, light from above, light from below, its strength, sun colour, strength, direction, smoke colour, lamps 0 to 1
++  const EAST = [0.86, 0.3, 0.4], SUN = [-9, 17, 8], WEST = [-0.88, 0.27, 0.38], MOON = [0.4, 0.8, 0.45], NIGHT = ['#17264a', '#7f9fe0', '#39405e', 0.8, '#a9c0ff', 0.85, MOON, '#4a5674', 1], KEYS = [
++    [h(0), ...NIGHT], [h(4, 15), ...NIGHT], [h(5), '#4c5f8c', '#93a6d8', '#5a5566', 0.9, '#a9c0ff', 0, MOON, '#7d86a2', 0.9], [h(5, 1), '#4c5f8c', '#93a6d8', '#5a5566', 0.9, '#ff9d6b', 0, EAST, '#7d86a2', 0.9],
++    [h(6, 15), '#e9b9a0', '#d9cfe6', '#8f7f72', 1.2, '#ffb37a', 1.5, EAST, '#e6cfc8', 0.35], [h(7, 30), '#c3dcd6', '#e6ebf4', '#a0967a', 1.45, '#ffdcae', 2.0, [-0.05, 0.75, 0.5], '#f6eeea', 0],
++    [h(9, 30), '#a9d8d6', '#e9f0fb', '#a39c74', 1.6, '#fff1da', 2.25, SUN, '#ffffff', 0], [h(15, 30), '#a9d8d6', '#e9f0fb', '#a39c74', 1.6, '#fff1da', 2.25, SUN, '#ffffff', 0],
++    [h(17, 15), '#d9d2b4', '#ecdfd6', '#a48d6c', 1.42, '#ffd092', 2.15, [-0.78, 0.55, 0.42], '#fbeedd', 0.1], [h(18, 30), '#eda878', '#e0bfcc', '#94756c', 1.18, '#ff9a55', 1.75, WEST, '#f0c4a8', 0.6],
++    [h(19, 30), '#8a7298', '#a9a0cf', '#665c70', 0.98, '#ff7f50', 0, WEST, '#9a8ba6', 0.95], [h(19, 31), '#8a7298', '#a9a0cf', '#665c70', 0.98, '#a9c0ff', 0, MOON, '#9a8ba6', 0.95], [h(20, 45), ...NIGHT], [h(24), ...NIGHT],
++  ].map(([at, sky, above, below, fill, sun, power, dir, smoke, lamp]) => { const len = Math.hypot(...dir), size = Math.hypot(...SUN); return { at, sky: new T.Color(sky), above: new T.Color(above), below: new T.Color(below), fill, sun: new T.Color(sun), power, dir: dir === SUN ? new T.Vector3(...SUN) : new T.Vector3(...dir).multiplyScalar(size / len), smoke: new T.Color(smoke), lamp }; });
++  const SIZE = Math.hypot(...SUN), mix = (a, b, k) => a + (b - a) * k;
++
++  function create({ gfx, world, effects }) {
++    const { scene, sky, sun } = gfx, dir = new T.Vector3(), smoke = new T.Color(); let lamp = -1;
++    // A few real lights sit in the lanterns. They are always present, dark by day, so nothing recompiles at dusk.
++    const lights = world.lamps.map(p => { const l = new T.PointLight('#ffb765', 0, 6.5, 1.5); l.position.set(p.x, p.y, p.z); scene.add(l); return l; });
++    function quality() { const n = Village.Graphics.PRESETS[gfx.settings.active].lamps; lights.forEach((l, i) => { l.visible = i < n; }); } gfx.onChange(quality); quality();
++    function update(minute) {
++      let i = 1; while (KEYS[i].at < minute && i < KEYS.length - 1) i++; const a = KEYS[i - 1], b = KEYS[i], u = Math.max(0, Math.min(1, (minute - a.at) / (b.at - a.at))), k = u * u * (3 - 2 * u);
++      scene.background.lerpColors(a.sky, b.sky, k); scene.fog.color.copy(scene.background); sky.color.lerpColors(a.above, b.above, k); sky.groundColor.lerpColors(a.below, b.below, k); sky.intensity = mix(a.fill, b.fill, k);
++      sun.color.lerpColors(a.sun, b.sun, k); sun.intensity = mix(a.power, b.power, k); dir.lerpVectors(a.dir, b.dir, k); if (!a.dir.equals(b.dir)) dir.setLength(SIZE); gfx.setSun(dir);
++      lamp = mix(a.lamp, b.lamp, k); Village.Geo.night.value = lamp; Village.Geo.mats.glow.color.setScalar(1.45 + lamp * 1.1); for (const l of lights) l.intensity = 9 * lamp; effects.setLight(smoke.lerpColors(a.smoke, b.smoke, k), lamp);
++    }
++    return { update, lights, get lamp() { return lamp; } };
++  }
++  return { create };
++})();
+diff --git a/medieval-village/src/effects.js b/medieval-village/src/effects.js
+index 54aa1fa..285fdb3 100644
+--- a/medieval-village/src/effects.js
++++ b/medieval-village/src/effects.js
+@@ -37,7 +37,7 @@ Village.Effects = (() => {
+     const jet = new T.LatheGeometry([[0.012, 0.56], [0.05, 0.5], [0.075, 0.4], [0.055, 0.2], [0.06, 0]].map(p => new T.Vector2(...p)), 12), jf = []; for (let i = 0; i < jet.attributes.position.count; i++) jf.push(1 - jet.attributes.position.getY(i) / 0.56, 0, 4, 0); jet.setAttribute('flow', new T.Float32BufferAttribute(jf, 4)); const col = new T.Mesh(jet, falls.material); col.position.y = f.jet; col.renderOrder = 3; g.add(col);
+     const N = 150, drops = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: '#d5f4ff', emissive: '#4c93b4', emissiveIntensity: 0.5 }), N), o = new T.Object3D(); drops.frustumCulled = false; g.add(drops);
+     const seeds = Array.from({ length: N }, (_, i) => ({ a: G.range(0, 6.28), r: G.range(0.3, 1), t: G.rand(), k: i % 3, j: i })); let shown = N;
+-    return { group: g, limit(n) { shown = drops.count = Math.round(N * n); }, update(t) { col.scale.set(1 + Math.sin(t * 9) * 0.08, 1 + Math.sin(t * 5.3) * 0.07, 1 + Math.cos(t * 8) * 0.08); for (let i = 0; i < shown; i++) { const s = seeds[i]; if (s.k < 2) { const u = (t * 1.35 + s.t) % 1, r = 0.05 + u * s.r * 0.42; o.position.set(Math.cos(s.a) * r, f.jet + 0.3 + s.r * 0.35 * Math.sin(Math.min(1, u * 2.2) * 1.57) - u * u * 0.95, Math.sin(s.a) * r); o.scale.setScalar(0.021 * (1 - u * 0.4)); } else { // splashes where the falls land
++    return { group: g, drops, limit(n) { shown = drops.count = Math.round(N * n); }, update(t) { col.scale.set(1 + Math.sin(t * 9) * 0.08, 1 + Math.sin(t * 5.3) * 0.07, 1 + Math.cos(t * 8) * 0.08); for (let i = 0; i < shown; i++) { const s = seeds[i]; if (s.k < 2) { const u = (t * 1.35 + s.t) % 1, r = 0.05 + u * s.r * 0.42; o.position.set(Math.cos(s.a) * r, f.jet + 0.3 + s.r * 0.35 * Math.sin(Math.min(1, u * 2.2) * 1.57) - u * u * 0.95, Math.sin(s.a) * r); o.scale.setScalar(0.021 * (1 - u * 0.4)); } else { // splashes where the falls land
+       const q = f.falls[s.j % 2], a = ((s.j >> 1) % q.n + 0.5) / q.n * 6.28318 + (s.r - 0.65) * 0.25, u = (t * 1.9 + s.t) % 1; o.position.set(Math.cos(a) * (q.to[0] + (s.r - 0.6) * u * 0.5), q.to[1] + Math.sin(u * 3.14) * 0.13 * s.r, Math.sin(a) * (q.to[0] + (s.r - 0.6) * u * 0.5)); o.scale.setScalar(0.024 * (1 - u * 0.5)); } o.updateMatrix(); drops.setMatrixAt(i, o.matrix); } drops.instanceMatrix.needsUpdate = true; } };
+   }
+ 
+@@ -45,8 +45,8 @@ Village.Effects = (() => {
+   function puffs(max) {
+     const g = new T.BufferGeometry(), at = new Float32Array(max * 3), look = new Float32Array(max * 4), size = new Float32Array(max), view = { value: 1 }; g.setAttribute('position', new T.BufferAttribute(at, 3)); g.setAttribute('look', new T.BufferAttribute(look, 4)); g.setAttribute('size', new T.BufferAttribute(size, 1));
+     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uView: view }, vertexShader: 'attribute vec4 look; attribute float size; uniform float uView; varying vec4 vLook; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); vLook = look; gl_Position = projectionMatrix * p; gl_PointSize = size * uView * projectionMatrix[1][1] / -p.z; }', fragmentShader: 'varying vec4 vLook; void main(){ vec2 p = gl_PointCoord * 2. - 1.; float r = dot(p, p); if (r > 1.) discard; float lit = .92 + .1 * -p.y - .06 * p.x; gl_FragColor = vec4(vLook.rgb * lit, vLook.a * pow(1. - r, 1.4)); }' });
+-    const mesh = new T.Points(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; let n = 0; const c = new T.Color(), shades = {};
+-    return { mesh, view, clear() { n = 0; }, put(x, y, z, s, hex, a, boost = 1) { if (n >= max) return; const k = shades[hex] || (shades[hex] = new T.Color(hex)); at.set([x, y, z], n * 3); look.set([k.r * boost, k.g * boost, k.b * boost, a], n * 4); size[n++] = s; }, done() { g.setDrawRange(0, n); for (const k in g.attributes) g.attributes[k].needsUpdate = true; } };
++    const mesh = new T.Points(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; let n = 0; const shades = {};
++    return { mesh, view, clear() { n = 0; }, put(x, y, z, s, hex, a, boost = 1) { if (n >= max) return; const k = hex.isColor ? hex : shades[hex] || (shades[hex] = new T.Color(hex)); at.set([x, y, z], n * 3); look.set([k.r * boost, k.g * boost, k.b * boost, a], n * 4); size[n++] = s; }, done() { g.setDrawRange(0, n); for (const k in g.attributes) g.attributes[k].needsUpdate = true; } };
+   }
+ 
+   function build(world) {
+@@ -54,14 +54,16 @@ Village.Effects = (() => {
+     // Forge: flames are nested teardrops that stretch and lean; one warm light flickers with them.
+     const f = world.fire, flame = new T.LatheGeometry([[0.001, 0], [0.09, 0.03], [0.115, 0.1], [0.075, 0.22], [0.025, 0.33], [0.001, 0.4]].map(p => new T.Vector2(...p)), 10), hues = ['#ff5a12', '#ff9a1f', '#ffd84f'], fires = hues.map((c, i) => { const m = new T.InstancedMesh(flame, new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar([1.5, 1.9, 2.2][i]) }), 5); m.frustumCulled = false; group.add(m); return m; }), light = new T.PointLight('#ff8a35', 9, 6.5, 1.6), o = new T.Object3D(), side = [Math.cos(f.ry), -Math.sin(f.ry)], front = [Math.sin(f.ry), Math.cos(f.ry)]; light.position.set(f.x + front[0] * 0.55, f.y + 0.45, f.z + front[1] * 0.55); group.add(light);
+     const coal = new T.Mesh(new T.SphereGeometry(1, 12, 6), new T.MeshBasicMaterial({ color: new T.Color('#ff4a10').multiplyScalar(1.4) })); coal.scale.set(0.3, 0.05, 0.2); coal.position.set(f.x, f.y + 0.02, f.z); coal.rotation.y = f.ry; group.add(coal);
+-    const hens = world.hens.map((h, i) => ({ ...h, turn: h.body.rotation.y, x: h.body.position.x, z: h.body.position.z, phase: i * 2.3 })); let amount = 1, spin = 0;
++    const hens = world.hens.map((h, i) => ({ ...h, turn: h.body.rotation.y, x: h.body.position.x, z: h.body.position.z, phase: i * 2.3 })); let amount = 1, spin = 0; const SMOKE = new T.Color('#f4f6f8'), smoke = SMOKE.clone();
+     return {
+       group,
+       // Fewer particles on lower settings; view is the drawing height in pixels.
+       setQuality(share, viewHeight) { amount = share; puff.view.value = viewHeight; fount.limit(share); },
++      // Smoke and water drops shine by themselves, so they are told how dark it is.
++      setLight(tint, dark) { smoke.copy(SMOKE).multiply(tint); fount.drops.material.emissiveIntensity = 0.5 * (1 - dark * 0.75); },
+       update(t, dt) {
+         time.value = t; fount.update(t); spin += dt * (0.42 + 0.1 * Math.sin(t * 0.3)); world.blades.rotation.z = -spin; puff.clear();
+-        const n = Math.round(20 * amount); world.smoke.forEach((s, k) => { for (let i = 0; i < n; i++) { const u = (t * 0.115 + i / n + k * 0.37) % 1, id = Math.floor(t * 0.115 + i / n + k * 0.37) * 7 + i, w = Math.sin(id * 12.9) * 0.5, y = u * 2.3; puff.put(s.x + (Math.sin(u * 7 - t * 0.7 + k) * 0.3 * Math.min(1, u * 2) + u * 0.4 + w * 0.22 * u) * s.size, s.y + y * s.size, s.z + w * u * 0.35, (0.26 + u * 0.55) * s.size, '#f4f6f8', Math.min(1, u * 9) * (1 - u) ** 1.6 * 0.4); } });
++        const n = Math.round(20 * amount); world.smoke.forEach((s, k) => { for (let i = 0; i < n; i++) { const u = (t * 0.115 + i / n + k * 0.37) % 1, id = Math.floor(t * 0.115 + i / n + k * 0.37) * 7 + i, w = Math.sin(id * 12.9) * 0.5, y = u * 2.3; puff.put(s.x + (Math.sin(u * 7 - t * 0.7 + k) * 0.3 * Math.min(1, u * 2) + u * 0.4 + w * 0.22 * u) * s.size, s.y + y * s.size, s.z + w * u * 0.35, (0.26 + u * 0.55) * s.size, smoke, Math.min(1, u * 9) * (1 - u) ** 1.6 * 0.4); } });
+         fires.forEach((m, k) => { for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.105, q = 1 - Math.abs(i - 2) * 0.2, w = Math.sin(t * (7 + i) + i * 2.1 + k) * 0.5 + Math.sin(t * 13 + i * 5 + k * 2) * 0.5, z = k * 0.035 + (i % 2) * 0.05; o.position.set(f.x + side[0] * x + front[0] * z, f.y + 0.02, f.z + side[1] * x + front[1] * z); const s = (1 - k * 0.24) * q; o.scale.set(s * 1.05, s * (1.05 + w * 0.22), s); o.rotation.set(0, f.ry, w * 0.14); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.instanceMatrix.needsUpdate = true; }); light.intensity = 9 + Math.sin(t * 11) * 1.1 + Math.sin(t * 17.3) * 0.9;
+         for (let i = 0; i < 12 * amount; i++) { const u = (t * 0.55 + i * 0.381) % 1, a = i * 2.4; puff.put(f.x + front[0] * (0.1 + u * 0.4) + Math.cos(a) * 0.16 * u + side[0] * Math.sin(t * 2 + a) * 0.13, f.y + 0.15 + u * 0.85, f.z + front[1] * (0.1 + u * 0.4) + side[1] * Math.sin(t * 2 + a) * 0.13, 0.05 * (1 - u * 0.5), '#ffb347', 1 - u, 2); } puff.done();
+         for (const h of hens) { const c = (t * 0.32 + h.phase) % 3, peck = c < 1.1 ? Math.max(0, Math.sin(c / 1.1 * Math.PI * 6)) : 0; h.head.rotation.x = peck * 1.25; h.head.position.y = 0.27 - peck * 0.09; h.head.rotation.y = c > 1.4 ? Math.sin(t * 1.7 + h.phase) * 0.5 : 0; const a = h.turn + Math.sin(t * 0.21 + h.phase) * 1.1; h.body.rotation.y = a; h.body.rotation.x = peck * 0.12; }
+diff --git a/medieval-village/src/geometry.js b/medieval-village/src/geometry.js
+index 189757c..9826d1d 100644
+--- a/medieval-village/src/geometry.js
++++ b/medieval-village/src/geometry.js
+@@ -14,6 +14,7 @@ Village.Geo = (() => {
+   const range = (a, b) => a + rand() * (b - a), pick = a => a[rand() * a.length | 0];
+ 
+   // Colours registered here are drawn with grain: [strength, streaks per unit].
++  // Strength -1 marks window glass, which lights up at night.
+   const grain = {};
+   const wood = (hex, strength = 0.2, streaks = 9) => { grain[hex] = [strength, streaks]; return hex; };
+ 
+@@ -111,7 +112,7 @@ Village.Geo = (() => {
+         const j = flip ? i - i % 3 + (3 - i % 3) % 3 : i;
+         if (k) { const r = p.round; n.fromBufferAttribute(N, j); v.set(k[j * 3] * (size[0] / 2 - r) + n.x * r, k[j * 3 + 1] * (size[1] / 2 - r) + n.y * r, k[j * 3 + 2] * (size[2] / 2 - r) + n.z * r); }
+         else { v.fromBufferAttribute(a, j); if (size) v.set(v.x * size[0], v.y * size[1], v.z * size[2]); }
+-        if (gw) { const l = [v.x * sc[0], v.y * sc[1], v.z * sc[2]]; gr[q] = l[s1] * gw[1] + id * 3.7; gr[q + 1] = l[s2] * gw[1] + id; gr[q + 2] = l[long] * 1.1 + id * 1.3; gr[q + 3] = gw[0]; }
++        if (gw && gw[0] < 0) { gr[q] = h - Math.floor(h); gr[q + 3] = -1; } else if (gw) { const l = [v.x * sc[0], v.y * sc[1], v.z * sc[2]]; gr[q] = l[s1] * gw[1] + id * 3.7; gr[q + 1] = l[s2] * gw[1] + id; gr[q + 2] = l[long] * 1.1 + id * 1.3; gr[q + 3] = gw[0]; }
+         v.applyMatrix4(p.m).toArray(pos, o);
+         const f = ground === null ? tone : tone * (0.76 + 0.24 * Math.min(1, Math.max(0, v.y - ground) / 1.1)); col[o] = c.r * f; col[o + 1] = c.g * f; col[o + 2] = c.b * f;
+         if (!flat) n.fromBufferAttribute(N, j).applyMatrix3(nm).normalize().toArray(nor, o);
+@@ -140,15 +141,20 @@ Village.Geo = (() => {
+   const NOISE = `float hash3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+     float noise3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+       return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
+-  const clock = { value: 0 }, wind = { value: 1 }, mats = {};
++  const clock = { value: 0 }, wind = { value: 1 }, night = { value: 0 }, mats = {};
+   // Painted look: soft blotches everywhere, plus streaks on wood and straw.
+   mats.solid = new T.MeshLambertMaterial({ vertexColors: true });
+   mats.solid.onBeforeCompile = s => {
++    s.uniforms.uNight = night;
+     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 grain; varying vec4 vGrain; varying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = grain; vAt = position;');
+-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vGrain; varying vec3 vAt;\n' + NOISE).replace('#include <color_fragment>', `#include <color_fragment>
++    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; varying vec4 vGrain; varying vec3 vAt;\n' + NOISE).replace('#include <color_fragment>', `#include <color_fragment>
+       float tone = 1. + (noise3(vAt * 2.6) - .5) * .13;
+       if (vGrain.w > 0.) { float g = noise3(vGrain.xyz); tone += (g - .55) * vGrain.w * 1.6 - smoothstep(.62, .8, noise3(vGrain.xyz * vec3(1.9, 1.9, 1.3) + 9.)) * vGrain.w; }
+-      diffuseColor.rgb = clamp(diffuseColor.rgb * clamp(tone, .3, 1.7), 0., 1.5); // slivers can overshoot under anti-aliasing`);
++      // Each window comes on at its own moment, and a few stay dark.
++      if (vGrain.w < -.5) totalEmissiveRadiance += vec3(1.5, .82, .3) * (.7 + vGrain.x * .5) * smoothstep(vGrain.x * .5, vGrain.x * .5 + .25, uNight) * step(.1, vGrain.x);
++      diffuseColor.rgb = clamp(diffuseColor.rgb * clamp(tone, .3, 1.7), 0., 1.5); // slivers can overshoot under anti-aliasing`)
++      // Metal right beside a lantern's flame would otherwise be lit without limit.
++      .replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(10.));\n#include <opaque_fragment>');
+   };
+   // Leaves and grass: lit from both sides the same way, and moved by the wind.
+   mats.foliage = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+@@ -166,5 +172,5 @@ Village.Geo = (() => {
+   };
+   mats.glow = new T.MeshBasicMaterial({ vertexColors: true, fog: false });
+ 
+-  return { part, place, box, beam, cyl, ball, lump, turned, sweep, plate, poly, arch, archRing, ringPlate, bow, merge, model, tiered, solid, instanced, setTier, wood, mats, clock, wind, NOISE, rand, range, pick, reseed, vec, get tier() { return tier; } };
++  return { part, place, box, beam, cyl, ball, lump, turned, sweep, plate, poly, arch, archRing, ringPlate, bow, merge, model, tiered, solid, instanced, setTier, wood, mats, clock, wind, night, NOISE, rand, range, pick, reseed, vec, get tier() { return tier; } };
+ })();
+diff --git a/medieval-village/src/graphics.js b/medieval-village/src/graphics.js
+index 90545c3..7d0e623 100644
+--- a/medieval-village/src/graphics.js
++++ b/medieval-village/src/graphics.js
+@@ -3,10 +3,10 @@
+ // the frame rate holds. The picture is then scaled up to the window.
+ Village.Graphics = (() => {
+   const PRESETS = {
+-    low: { height: 540, shadow: 1024, tier: 0, ground: 1024, plants: 0.3, puffs: 0.4 },
+-    medium: { height: 900, shadow: 2048, tier: 1, ground: 2048, plants: 0.6, puffs: 0.7 },
+-    high: { height: 1440, shadow: 3072, tier: 2, ground: 4096, plants: 1, puffs: 1, post: true, ao: 10 },
+-    ultra: { height: 2160, shadow: 4096, tier: 3, ground: 4096, plants: 1, puffs: 1, post: true, ao: 20 },
++    low: { height: 540, shadow: 1024, tier: 0, ground: 1024, plants: 0.3, puffs: 0.4, lamps: 0 },
++    medium: { height: 900, shadow: 2048, tier: 1, ground: 2048, plants: 0.6, puffs: 0.7, lamps: 3 },
++    high: { height: 1440, shadow: 3072, tier: 2, ground: 4096, plants: 1, puffs: 1, lamps: 6, post: true, ao: 10 },
++    ultra: { height: 2160, shadow: 4096, tier: 3, ground: 4096, plants: 1, puffs: 1, lamps: 6, post: true, ao: 20 },
+   }, AUTO = [['high', 1440], ['medium', 900], ['medium', 720], ['low', 540]], KEY = 'medieval-village-gfx';
+ 
+   function create(canvas) {
+@@ -30,7 +30,7 @@ Village.Graphics = (() => {
+     function render() { renderer.info.reset(); post.render(); }
+     // Counts frames; in Auto, three slow seconds in a row drop one step.
+     function tick(dt) { frames++; since += dt; if (since < 1) return; fps = frames / since; frames = since = 0; if (set.preset !== 'auto' || fps >= 55) slow = 0; else if (++slow >= 3 && step < AUTO.length - 1) { step++; slow = 0; apply(); } }
+-    addEventListener('resize', apply); return { renderer, scene, camera, sun, sky, post, apply, choose, shadowArea, render, tick, attach(w, e) { world = w; effects = e; apply(); }, onChange: f => listeners.push(f), get settings() { return { ...set, active: now()[0], height: post.height }; }, get fps() { return fps; } };
++    addEventListener('resize', apply); return { renderer, scene, camera, sun, sky, post, apply, choose, shadowArea, render, tick, setSun: v => SUN.copy(v), attach(w, e) { world = w; effects = e; apply(); }, onChange: f => listeners.push(f), get settings() { return { ...set, active: now()[0], height: post.height }; }, get fps() { return fps; } };
+   }
+   return { create, PRESETS };
+ })();
+diff --git a/medieval-village/src/input.js b/medieval-village/src/input.js
+index 177fa2e..ed2b5a3 100644
+--- a/medieval-village/src/input.js
++++ b/medieval-village/src/input.js
+@@ -4,7 +4,7 @@ Village.Input = (() => {
+   const keys = new Set(), presses = new Set(), drag = { x: 0, y: 0, panX: 0, panY: 0, zoom: 0 }, touches = new Map(); let pad = null, held = [], gap = 0;
+   const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+   function attach(canvas) {
+-    addEventListener('keydown', e => { if (e.target.matches && e.target.matches('input')) return; if (e.ctrlKey || e.metaKey || e.altKey) return; if (MOVE[e.code]) e.preventDefault(); if (!e.repeat) presses.add(e.code); keys.add(e.code); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); touches.clear(); });
++    addEventListener('keydown', e => { if (e.target.matches && e.target.matches('input, select, textarea')) return; if (e.ctrlKey || e.metaKey || e.altKey) return; if (MOVE[e.code]) e.preventDefault(); if (!e.repeat) presses.add(e.code); keys.add(e.code); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); touches.clear(); });
+     canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); touches.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button }); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });
+     canvas.addEventListener('pointermove', e => { const p = touches.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; if (touches.size === 2) { const o = [...touches.values()].find(q => q !== p), a = Math.hypot(p.x - o.x, p.y - o.y), b = Math.hypot(e.clientX - o.x, e.clientY - o.y); drag.zoom += (a - b) * 0.006; drag.panX += dx / 2; drag.panY += dy / 2; } else if (p.button === 2 || p.button === 1 || e.shiftKey) { drag.panX += dx; drag.panY += dy; } else { drag.x += dx; drag.y += dy; } p.x = e.clientX; p.y = e.clientY; });
+     for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => touches.delete(e.pointerId)); canvas.addEventListener('wheel', e => { e.preventDefault(); drag.zoom += Math.max(-1, Math.min(1, e.deltaY / 100)) * 0.12; }, { passive: false });
+@@ -16,7 +16,7 @@ Village.Input = (() => {
+     pad = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(p => p && p.connected && p.mapping === 'standard') || null; let lookX = 0, lookY = 0, zoom = 0; const down = pad ? pad.buttons.map(b => b.pressed) : [], hit = i => !!down[i] && !held[i], pads = {};
+     if (pad) { const ax = pad.axes; const mx = soft(ax[0]) + (down[15] ? 1 : 0) - (down[14] ? 1 : 0), my = -soft(ax[1]) + (down[12] ? 1 : 0) - (down[13] ? 1 : 0); if (mx || my) { x = Math.max(-1, Math.min(1, mx)); y = Math.max(-1, Math.min(1, my)); } lookX = soft(ax[2]); lookY = soft(ax[3]); zoom = (pad.buttons[6] ? pad.buttons[6].value : 0) - (pad.buttons[7] ? pad.buttons[7].value : 0); Object.assign(pads, { mode: hit(3), reset: hit(11), settings: hit(9), wave: hit(2) }); } held = down;
+     const p = new Set(presses), d = { ...drag }; presses.clear(); drag.x = drag.y = drag.panX = drag.panY = drag.zoom = 0; const ZOOM = (keys.has('Minus') || keys.has('KeyE') ? 1 : 0) - (keys.has('Equal') || keys.has('KeyQ') ? 1 : 0);
+-    return { x, y, drag: d, lookX, lookY, zoom: zoom + ZOOM, run: keys.has('ShiftLeft') || keys.has('ShiftRight') || !!down[0], pad: !!pad, pressed: { mode: p.has('KeyV') || p.has('Tab') || pads.mode, reset: p.has('KeyR') || pads.reset, settings: p.has('Escape') || pads.settings, wave: p.has('KeyF') || pads.wave, labels: p.has('KeyL') } };
++    return { x, y, drag: d, lookX, lookY, zoom: zoom + ZOOM, run: keys.has('ShiftLeft') || keys.has('ShiftRight') || !!down[0], pad: !!pad, pressed: { mode: p.has('KeyV') || p.has('Tab') || pads.mode, reset: p.has('KeyR') || pads.reset, settings: p.has('Escape') || pads.settings, wave: p.has('KeyF') || pads.wave, labels: p.has('KeyL'), sim: p.has('KeyI'), pause: p.has('KeyP') } };
+   }
+   return { attach, read };
+ })();
+diff --git a/medieval-village/src/inspector.js b/medieval-village/src/inspector.js
+new file mode 100644
+index 0000000..0f074fd
+--- /dev/null
++++ b/medieval-village/src/inspector.js
+@@ -0,0 +1,33 @@
++// The Simulation panel. Reads copies from the simulation and NPC state a few
++// times a second, and changes things only through simulation operations.
++Village.Inspector = (() => {
++  const $ = s => document.querySelector(s), two = n => String(n).padStart(2, '0');
++  function create({ sim, store, agents, locations }) {
++    const panel = $('#sim'), RES = sim.resources(), nameOf = id => (sim.villager(id) || locations.get(id) || { name: id }).name; let since = 0;
++    const options = (el, list) => el.replaceChildren(...list.map(([value, text]) => new Option(text, value))), people = sim.ids().map(id => [id, `${nameOf(id)}, ${sim.villager(id).occupation}`]), places = sim.places().map(id => [id, nameOf(id)]);
++    options($('#who'), people); options($('#place'), places); options($('#devFrom'), [...places, ...people]); options($('#devTo'), [...people, ...places]); options($('#devWhat'), [...Object.entries(RES), ['currency', 'Coins']]);
++    $('#speeds').replaceChildren(...sim.speeds().map(s => { const b = document.createElement('button'); b.dataset.speed = s; b.textContent = s + '×'; b.onclick = () => { sim.configure({ speed: s }); draw(); b.blur(); }; return b; }));
++
++    // What someone is physically doing, in words, from NPC state.
++    const CLIPS = { hammer: 'Hammering', carry: 'Carrying bread', sell: 'Selling', pour: 'Watering crops', guard: 'Standing guard', wave: 'Waving', strum: 'Playing the lute', offer: 'Holding out a sack' };
++    function doing(id) { const n = agents.snapshot(id), a = n.job && n.job.action; if (n.animation.base === 'walk') return !a ? 'Walking' : a.type === 'work' ? 'Walking back to their place' : a.location ? 'Walking to ' + nameOf(a.location) : 'Walking'; return CLIPS[n.animation.action] || (a && a.type === 'wait' ? 'Waiting' : 'Standing'); }
++    const stock = (el, inv) => { const rows = Object.entries(inv); el.replaceChildren(...(rows.length ? rows : [[null, '']]).map(([r, n]) => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = r ? RES[r] : 'Nothing'; b.textContent = n; li.append(a, b); return li; })); };
++    const set = (sel, text) => { const el = $(sel); if (el.textContent !== text) el.textContent = text; };
++    function draw() {
++      const t = sim.time(), v = sim.villager($('#who').value), s = store.status(), sum = sim.totals(); set('#clock', `Day ${t.day}, ${two(t.hour)}:${two(t.minute)}`); set('#phase', t.paused ? `${t.phase}, paused` : t.phase); set('#pause', t.paused ? 'Resume' : 'Pause'); $('#pause').setAttribute('aria-pressed', t.paused); document.querySelectorAll('[data-speed]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.speed === t.speed));
++      set('#saved', s.message + (s.at && ['saved', 'loaded'].includes(s.state) ? ', ' + new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '')); $('#saved').dataset.state = s.state;
++      set('#vJob', v.occupation); set('#vHome', v.homeLocationId ? nameOf(v.homeLocationId) : 'None'); set('#vWork', v.workplaceLocationId ? nameOf(v.workplaceLocationId) : 'None'); set('#vDoing', doing(v.id)); set('#vCoins', String(v.currency)); stock($('#vStock'), v.inventory);
++      for (const k in v.needs) { set(`#n-${k} b`, v.needs[k].toFixed(1)); $(`#n-${k} i`).style.width = v.needs[k] + '%'; } stock($('#pStock'), sim.inventory($('#place').value)); stock($('#tStock'), sum.resources); set('#tCoins', String(sum.currency));
++    }
++    // Developer tools: the same operations a later system would use.
++    const WHY = { unknown_owner: 'That owner cannot hold this', unknown_resource: 'Unknown resource', bad_quantity: 'Enter a whole number above 0', bad_value: 'Enter a number from 0 to 100', not_enough: 'Not enough to do that', same_owner: 'Choose two different owners', too_many: 'That is more than one owner can hold', unknown_need: 'Unknown need' };
++    const tell = (r, done) => { set('#devSays', r.ok ? done : `Refused: ${WHY[r.reason] || r.reason}`); $('#devSays').dataset.ok = r.ok; draw(); }, number = sel => $(sel).value.trim() === '' ? NaN : Number($(sel).value);
++    const act = kind => { const from = $('#devFrom').value, to = $('#devTo').value, what = $('#devWhat').value, n = number('#devCount'), item = `${n} ${what === 'currency' ? 'coins' : RES[what].toLowerCase()}`; if (kind === 'move') return tell(what === 'currency' ? sim.transferCurrency(from, to, n) : sim.transferResource(from, to, what, n), `Moved ${item} from ${nameOf(from)} to ${nameOf(to)}`); tell(kind === 'add' ? sim.addResource(to, what, n) : sim.removeResource(from, what, n), kind === 'add' ? `Created ${item} for ${nameOf(to)}` : `Removed ${item} from ${nameOf(from)}`); };
++    $('#devMove').onclick = () => act('move'); $('#devAdd').onclick = () => act('add'); $('#devRemove').onclick = () => act('remove'); $('#devNeedSet').onclick = () => { const id = $('#who').value, need = $('#devNeed').value, n = number('#devLevel'); tell(sim.setNeed(id, need, n), `Set ${nameOf(id)}'s ${need} to ${n}`); };
++
++    const asking = on => { $('#resetAsk').hidden = !on; $('#simReset').hidden = on; }, toggle = (on = panel.hidden) => { panel.hidden = !on; $('#simOpen').setAttribute('aria-expanded', on); asking(false); if (on) draw(); return on; }, pause = () => { sim.configure({ paused: !sim.time().paused }); draw(); };
++    $('#pause').onclick = e => { pause(); e.currentTarget.blur(); }; $('#simSave').onclick = () => { store.save(true); draw(); }; $('#simReset').onclick = () => { asking(true); $('#resetNo').focus(); }; $('#resetNo').onclick = () => { asking(false); $('#simReset').focus(); }; $('#resetYes').onclick = () => { sim.reset(); store.save(true); asking(false); draw(); }; $('#simClose').onclick = () => { toggle(false); $('#simOpen').focus(); }; $('#who').onchange = $('#place').onchange = draw;
++    return { toggle, pause, draw, get open() { return !panel.hidden; }, tick(dt) { since += dt; if (since < 0.25 || panel.hidden) return; since = 0; draw(); } };
++  }
++  return { create };
++})();
+diff --git a/medieval-village/src/main.js b/medieval-village/src/main.js
+index 99e38b8..c42baea 100644
+--- a/medieval-village/src/main.js
++++ b/medieval-village/src/main.js
+@@ -1,35 +1,43 @@
+ // Starts everything and runs the frame loop: input, NPC state, effects, camera,
+-// drawing. Also drives the small on-screen panel.
++// drawing. Also drives the small on-screen panel. The simulation runs on real
++// time beside the picture, so pausing it never stops the camera or the visitor.
+ (() => {
+-  const V = Village, $ = s => document.querySelector(s), gfx = V.Graphics.create($('#view')), { scene, camera } = gfx; let world, effects, cam, player, time = 0, last = null, labels = [], showLabels = false;
+-  V.Geo.mats.glow.color.setScalar(1.45);
+-  function start() {
+-    V.Geo.setTier(V.Graphics.PRESETS[gfx.settings.active].tier, scene); world = V.World.build(); scene.add(world.group); effects = V.Effects.build(world); scene.add(effects.group); V.Villagers.build(scene, world); player = V.Player.create(scene); cam = V.Camera.create(camera); V.Input.attach($('#view')); gfx.attach(world, effects);
+-    makeLabels(); wire(); setMode('overview'); advance(0); document.body.classList.add('ready'); requestAnimationFrame(frame);
+-    V.app = { gfx, scene, camera, world, effects, player, cam, advance, setMode, draw: gfx.render, setLabels, get time() { return time; }, set paused(v) { paused = v; last = null; } };
++  const V = Village, $ = s => document.querySelector(s), gfx = V.Graphics.create($('#view')), { scene, camera } = gfx; let world, effects, cam, player, time = 0, last = null, labels = [], showLabels = false, sim, store, inspector, daylight;
++    function start() {
++    V.Geo.setTier(V.Graphics.PRESETS[gfx.settings.active].tier, scene); world = V.World.build(); scene.add(world.group); effects = V.Effects.build(world); scene.add(effects.group);
++    sim = V.Simulation.create({ config: V.SimConfig, people: V.People, placeType: id => { const l = V.Locations.get(id); return l ? l.type : null; } }); store = V.SaveStore.create({ sim, storage: () => localStorage }); store.load(); V.Agents.useWorkplaces(id => sim.villager(id).workplaceLocationId);
++    V.Villagers.build(scene, world); player = V.Player.create(scene); cam = V.Camera.create(camera); V.Input.attach($('#view')); gfx.attach(world, effects); daylight = V.Daylight.create({ gfx, world, effects }); inspector = V.Inspector.create({ sim, store, agents: V.Agents, locations: V.Locations });
++    makeLabels(); wire(); setMode('overview'); addEventListener('pagehide', () => store.save()); document.addEventListener('visibilitychange', () => { if (document.hidden) store.save(); });
++    advance(0); document.body.classList.add('ready'); requestAnimationFrame(frame);
++    V.app = { sim, store, inspector, daylight, tickWorld, gfx, scene, camera, world, effects, player, cam, advance, setMode, draw: gfx.render, setLabels, get time() { return time; }, set paused(v) { paused = v; last = null; } };
+   }
+   let paused = false; const NOTHING = { x: 0, y: 0, drag: { x: 0, y: 0, panX: 0, panY: 0, zoom: 0 }, lookX: 0, lookY: 0, zoom: 0, run: false, pressed: {} };
+   // One step of the world. Tests call this directly with their own input.
+   function advance(dt, i = NOTHING) {
+     time += dt; const exploring = cam.mode === 'explore', people = []; for (const n of V.Agents.read()) people.push({ x: n.position.x, z: n.position.z, r: 0.2 });
+-    if (exploring) player.update(i.x, i.y, cam.yaw, i.run, dt, people); V.Agents.update(dt, exploring ? [player.position] : []); if (V.Demo.update()) showDemo(); effects.update(time, dt); V.Villagers.draw(time, dt); player.draw(time, dt);
++    if (exploring) player.update(i.x, i.y, cam.yaw, i.run, dt, people); V.Agents.update(dt, exploring ? [player.position] : []); if (V.Demo.update()) showDemo(); daylight.update(sim.time().minuteOfDay); effects.update(time, dt); V.Villagers.draw(time, dt); player.draw(time, dt);
+     if (cam.update(i, dt, player)) gfx.post.lens(); if (exploring) gfx.shadowArea(player.position.x, player.position.z, 17); else { const v = cam.view, half = Math.max(11, Math.min(27, v.dist * 0.93)); gfx.shadowArea(v.x, v.z - (half > 20 ? 2.5 : 0), half); } if (showLabels) placeLabels();
+   }
++  // Real time, not the clamped picture step, so a slow picture does not slow the world.
++  // A gap over a second (a hidden tab, a sleeping computer) counts as one second.
++  function tickWorld(real) { const s = Math.min(1, real); sim.advance(s); store.tick(s); inspector.tick(s); }
+   function frame(now) {
+     requestAnimationFrame(frame); if (paused) return; const real = last === null ? 0 : Math.max(0, (now - last) / 1000), dt = Math.min(0.05, real); last = now; const i = V.Input.read();
+     if (i.pressed.mode) setMode(cam.mode === 'overview' ? 'explore' : 'overview'); if (i.pressed.reset) cam.reset(player); if (i.pressed.settings) toggleSettings(); if (i.pressed.labels) setLabels(!showLabels); if (i.pressed.wave && cam.mode === 'explore') player.wave();
+-    advance(dt, i); gfx.render(); gfx.tick(real); showStats();
++    if (i.pressed.sim) toggleSim(); if (i.pressed.pause) inspector.pause(); tickWorld(real); advance(dt, i); gfx.render(); gfx.tick(real); showStats();
+   }
+ 
+   // ---------- panel ----------
+   const HELP = { overview: 'Drag to orbit, right-drag or WASD to pan, scroll to zoom', explore: 'WASD or arrows to walk, Shift to run, drag to look, F to wave' };
+   function setMode(m) { cam.setMode(m, player); player.show(m === 'explore'); document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); $('#help').textContent = HELP[m]; }
+-  function toggleSettings() { const p = $('#settings'); p.hidden = !p.hidden; $('#gear').setAttribute('aria-expanded', !p.hidden); }
++  // Both panels use the right-hand side, so opening one closes the other.
++  function toggleSim() { if (inspector.toggle() && !$('#settings').hidden) toggleSettings(); }
++  function toggleSettings() { const p = $('#settings'); if (p.hidden && inspector.open) inspector.toggle(false); p.hidden = !p.hidden; $('#gear').setAttribute('aria-expanded', !p.hidden); }
+   function showDemo() { $('#demo').textContent = V.Demo.running ? 'Stop scripted walk' : 'Scripted walk'; $('#demo').setAttribute('aria-pressed', V.Demo.running); }
+   function showGfx() { const s = gfx.settings; document.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === s.preset)); $('[data-g=auto]').textContent = s.preset === 'auto' ? `Auto (${s.active})` : 'Auto'; $('#scale').value = s.scale; $('#scaleText').textContent = s.scale + '%'; }
+   let shown = 0; function showStats() { if (time - shown < 0.5 || $('#settings').hidden) return; shown = time; const r = gfx.renderer.info.render; $('#stats').textContent = `${Math.round(gfx.fps)} fps, ${gfx.settings.height}p, ${r.calls} draw calls, ${(r.triangles / 1e6).toFixed(2)}M triangles`; }
+   function wire() {
+-    const click = (el, f) => { el.onclick = () => { f(); el.blur(); }; }; document.querySelectorAll('[data-mode]').forEach(b => click(b, () => setMode(b.dataset.mode))); click($('#reset'), () => cam.reset(player)); click($('#gear'), toggleSettings); click($('#labels'), () => setLabels(!showLabels)); click($('#demo'), () => { V.Demo.running ? V.Demo.stop() : V.Demo.start(); showDemo(); });
++    const click = (el, f) => { el.onclick = () => { f(); el.blur(); }; }; document.querySelectorAll('[data-mode]').forEach(b => click(b, () => setMode(b.dataset.mode))); click($('#reset'), () => cam.reset(player)); click($('#gear'), toggleSettings); click($('#simOpen'), toggleSim); click($('#labels'), () => setLabels(!showLabels)); click($('#demo'), () => { V.Demo.running ? V.Demo.stop() : V.Demo.start(); showDemo(); });
+     document.querySelectorAll('[data-g]').forEach(b => click(b, () => gfx.choose(b.dataset.g))); $('#scale').oninput = e => gfx.choose(gfx.settings.preset, +e.target.value); gfx.onChange(showGfx); showGfx();
+   }
+   // Name tags read from the same data an agent would see.
+diff --git a/medieval-village/src/npc.js b/medieval-village/src/npc.js
+index 3706c33..3c28200 100644
+--- a/medieval-village/src/npc.js
++++ b/medieval-village/src/npc.js
+@@ -6,7 +6,7 @@
+ //   Village.Agents.request('npc.baker', { type: 'move_to', location: 'loc.fountain' })
+ //   Village.Agents.snapshot('npc.baker')
+ Village.Agents = (() => {
+-  const npcs = new Map(), jobs = new Map(), listeners = new Set(), SPEED = 1.5; let nextJob = 1, clock = 0;
++  const npcs = new Map(), jobs = new Map(), listeners = new Set(), SPEED = 1.5; let nextJob = 1, clock = 0, workplaceOf = () => null;
+   const TYPES = {
+     move_to: { needs: 'location (a location id) or position ({ x, z })', check(a) { if (a.location !== undefined) return Village.Locations.get(a.location) ? null : 'unknown_location'; return a.position && Number.isFinite(a.position.x) && Number.isFinite(a.position.z) ? null : 'bad_position'; } },
+     face: { needs: 'facing (radians), or toward (an NPC or location id)', check: a => Number.isFinite(a.facing) || where(a.toward) ? null : 'bad_target' },
+@@ -15,9 +15,9 @@ Village.Agents = (() => {
+     work: { needs: 'nothing: go to the workplace and do the usual job', check: () => null },
+   };
+   const where = id => { const n = npcs.get(id), l = Village.Locations.get(id); return n ? n.position : l ? l.position : null; };
+-  function create({ id, name, occupation, x, z, facing = 0, workplace = null, action = null }) {
+-    if (npcs.has(id)) throw Error('NPC already exists: ' + id); if (workplace && !Village.Locations.get(workplace)) throw Error('Unknown workplace: ' + workplace);
+-    const n = { id, name, occupation, workplace, position: { x, y: Village.Nav.height(x, z), z }, facing, animation: { base: 'idle', action }, speed: 0, home: { x, z, facing, action }, queue: [], job: null }; npcs.set(id, n); return n;
++  function create({ id, name, occupation, x, z, facing = 0, action = null }) {
++    if (npcs.has(id)) throw Error('NPC already exists: ' + id);
++    const n = { id, name, occupation, position: { x, y: Village.Nav.height(x, z), z }, facing, animation: { base: 'idle', action }, speed: 0, home: { x, z, facing, action }, queue: [], job: null }; npcs.set(id, n); return n;
+   }
+   const emit = (type, j) => { for (const f of listeners) f({ type, job: view(j), time: clock }); };
+   const view = j => j && { id: j.id, npc: j.npc, action: { ...j.action }, status: j.status, reason: j.reason || null };
+@@ -62,6 +62,8 @@ Village.Agents = (() => {
+   function update(dt, extra = []) { clock += dt; const all = [...npcs.values()], blockers = [...all.map(n => n.position), ...extra]; for (const n of all) { step(n, dt, blockers); n.position.y = Village.Nav.height(n.position.x, n.position.z); } }
+ 
+   // Copies only, so callers cannot change the simulation by accident.
+-  const snapshot = id => { const n = npcs.get(id); return n ? { id: n.id, name: n.name, occupation: n.occupation, workplace: n.workplace, position: { ...n.position }, facing: n.facing, animation: { ...n.animation }, job: view(n.job), queued: n.queue.length } : null; };
+-  return { create, request, cancel, update, snapshot, list: () => [...npcs.keys()].map(snapshot), job: id => view(jobs.get(id)) || null, onEvent(f) { listeners.add(f); return () => listeners.delete(f); }, actions: () => Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v.needs])), read: () => npcs.values() };
++  const snapshot = id => { const n = npcs.get(id); return n ? { id: n.id, name: n.name, occupation: n.occupation, workplace: workplaceOf(n.id), position: { ...n.position }, facing: n.facing, animation: { ...n.animation }, job: view(n.job), queued: n.queue.length } : null; };
++  // Workplaces belong to the simulation; it supplies this lookup so there is only one copy.
++  const useWorkplaces = f => { workplaceOf = f; };
++  return { create, useWorkplaces, request, cancel, update, snapshot, list: () => [...npcs.keys()].map(snapshot), job: id => view(jobs.get(id)) || null, onEvent(f) { listeners.add(f); return () => listeners.delete(f); }, actions: () => Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v.needs])), read: () => npcs.values() };
+ })();
+diff --git a/medieval-village/src/people.js b/medieval-village/src/people.js
+new file mode 100644
+index 0000000..abf1e4b
+--- /dev/null
++++ b/medieval-village/src/people.js
+@@ -0,0 +1,19 @@
++// The twelve villagers as plain data: who they are, where they live and work,
++// where they stand, and how they look. Every other file reads this one roster.
++Village.People = (() => {
++  const deg = Math.PI / 180, PEOPLE = [
++    { id: 'npc.blacksmith', name: 'Bram', occupation: 'blacksmith', home: 'loc.residence.blue', workplace: 'loc.forge', x: -8.35, z: -1.62, facing: 20 * deg, action: 'hammer', look: { skin: '#eab288', brow: '#4a2a1a', mood: 'stern', hair: ['under', '#5a3018'], beard: '#5a3018', hat: 'bandana', wear: 'apron', shirt: '#d9c6a4', apron: '#94602f', sleeves: 'rolled', trousers: '#57422f', gloves: '#8a5a34', right: 'hammer', size: 1.06 } },
++    { id: 'npc.baker', name: 'Pip', occupation: 'baker', home: 'loc.residence.red', workplace: 'loc.bakery', x: -2.85, z: -3.75, facing: 30 * deg, action: 'carry', look: { hair: ['under', '#6d4022'], hat: 'toque', wear: 'apron', shirt: '#fbf8f0', apron: '#ffffff', trousers: '#7a6a55', right: 'tray' } },
++    { id: 'npc.merchant', name: 'Tomas', occupation: 'merchant', home: 'loc.residence.green', workplace: 'loc.market_stall', local: ['stall', -0.2, 0.36], facing: -60 * deg, action: 'sell', look: { skin: '#efb88f', mood: 'laugh', hair: ['under', '#7b6a5c'], hat: 'cap', wear: 'apron', shirt: '#e9dcc2', apron: '#8a5c3a', sleeves: 'rolled', size: 1.04 } },
++    { id: 'npc.farmer', name: 'Wren', occupation: 'farmer', home: 'loc.residence.green', workplace: 'loc.farm', x: 10.05, z: -4.2, facing: -90 * deg, action: 'pour', look: { hair: ['under', '#8a5429'], hat: 'straw', wear: 'overalls', shirt: '#cf4a38', overalls: '#3f6ca8', trousers: '#3f6ca8', left: 'can' } },
++    { id: 'npc.guard', name: 'Alder', occupation: 'guard', home: 'loc.residence.blue', workplace: 'loc.plaza', x: 4.45, z: -2.3, facing: -20 * deg, action: 'guard', look: { hair: ['none'], brow: '#6d4428', hat: 'helmet', wear: 'armour', gloves: '#8f99a5', left: 'spear', size: 1.08 } },
++    { id: 'npc.innkeeper', name: 'Marta', occupation: 'innkeeper', home: 'loc.tavern', workplace: 'loc.tavern', x: 2.35, z: -6.05, facing: 35 * deg, action: 'wave', look: { skin: '#f0bb92', age: true, brow: '#7b6654', hair: ['short', '#a08f80'], wear: 'apron', shirt: '#efe4cc', apron: '#6f4c36', trousers: '#5d4b3b', sleeves: 'rolled', size: 1.04 } },
++    { id: 'npc.bard', name: 'Finch', occupation: 'bard', home: 'loc.tavern', x: 3.55, z: -5.65, facing: -5 * deg, action: 'strum', look: { hair: ['under', '#5a3420'], hat: 'feathered', wear: 'vest', shirt: '#2f8f8a', vest: '#5b3f7c', trousers: '#4a3a5c', boots: '#7a4a2a', right: 'lute' } },
++    { id: 'npc.customer', name: 'Rowan', occupation: 'villager', home: 'loc.residence.rose', local: ['stall', -0.75, 1.85], facing: 128 * deg, action: 'offer', look: { hair: ['bowl', '#4e2c1c'], wear: 'tunic', shirt: '#46709f', belt: '#8a5a34', trousers: '#6b5a48', right: 'sack' } },
++    { id: 'npc.angler', name: 'Jory', occupation: 'villager', home: 'loc.residence.red', bridge: [0.4, -0.8], facing: 5 * deg, action: null, look: { hair: ['bowl', '#6b3d22'], wear: 'vest', shirt: '#a3a35c', vest: '#7a5c38', trousers: '#6d5236', left: 'basket', right: 'rod', size: 0.92 } },
++    { id: 'npc.child', name: 'Tib', occupation: 'villager', home: 'loc.residence.red', bridge: [-0.35, 0.75], facing: 40 * deg, action: null, look: { hair: ['bowl', '#7a4526'], wear: 'tunic', shirt: '#5c8478', trousers: '#8b6f4f', size: 0.92 } },
++    { id: 'npc.neighbour_1', name: 'Emery', occupation: 'villager', home: 'loc.residence.rose', x: 5.75, z: 5.45, facing: 8 * deg, action: null, look: { hair: ['bowl', '#5a3420'], wear: 'tunic', shirt: '#6f8f4a', trousers: '#6b5138' } },
++    { id: 'npc.neighbour_2', name: 'Linnet', occupation: 'villager', home: 'loc.residence.rose', x: 6.95, z: 5.35, facing: -8 * deg, action: null, look: { hair: ['long', '#e0ac52'], brow: '#b07c34', wear: 'dress', shirt: '#f4ead6', vest: '#9c4a48', apron: '#fbf5e8', trousers: '#e9dcc8' } },
++  ];
++  return PEOPLE;
++})();
+diff --git a/medieval-village/src/props.js b/medieval-village/src/props.js
+index 626a560..86c6fbf 100644
+--- a/medieval-village/src/props.js
++++ b/medieval-village/src/props.js
+@@ -5,7 +5,7 @@ Village.Colors = (() => {
+   return {
+     beam: w('#8a5a33', 0.22, 8), beamDark: w('#6f4527', 0.22, 8), plank: w('#b07a45', 0.24, 9), plankLight: w('#c8935a', 0.24, 9), plankDark: w('#94602f', 0.24, 9), door: w('#8d5a30', 0.26, 10),
+     barrel: w('#a56f3f', 0.26, 9), iron: '#4b5058', ironLight: '#8d96a0', steel: '#b9cbd8', stone: ['#9a9ba0', '#8b8d94', '#a8a7a6', '#7f828b', '#b0aca4'], cobble: ['#aba49a', '#b9b0a2', '#9b979a', '#c4b7a2', '#a3a1a5', '#b5a392'],
+-    plaster: '#f0e4c8', plasterWarm: '#eec978', mortar: '#8d857a', glass: '#35424f', glassLight: '#5b7285', straw: w('#cf9c45', 0.32, 16), strawLight: w('#dcae58', 0.32, 16), soil: '#7a5030', soilDark: '#65401f',
++    plaster: '#f0e4c8', plasterWarm: '#eec978', mortar: '#8d857a', glass: w('#35424f', -1), glassLight: w('#5b7285', -1), straw: w('#cf9c45', 0.32, 16), strawLight: w('#dcae58', 0.32, 16), soil: '#7a5030', soilDark: '#65401f',
+     leaf: '#5fae35', leafDark: '#3f8a2c', bread: '#d98f3f', breadDark: '#b96f28', flour: '#f7f2e6', sack: '#d9bd8b', rope: '#c9a468', lamp: '#ffe08a', petals: ['#f58fb8', '#ffffff', '#ffd84a', '#f26d7f'],
+   };
+ })();
+diff --git a/medieval-village/src/save.js b/medieval-village/src/save.js
+new file mode 100644
+index 0000000..67330b0
+--- /dev/null
++++ b/medieval-village/src/save.js
+@@ -0,0 +1,35 @@
++// Keeps the simulation in the browser's local storage. Three entries: the
++// current save, the previous good save, and a copy of any save that was refused.
++// Nothing is loaded without full validation, and nothing refused is thrown away.
++Village.SaveStore = (() => {
++  const KEY = 'medieval-village-sim', BACKUP = KEY + '-backup', REFUSED = KEY + '-refused', FORMAT = 'medieval-village-simulation', EVERY = 15;
++  // storage: a function returning a Storage object; it may throw when storage is blocked.
++  function create({ sim, storage, now = () => new Date().toISOString() }) {
++    let last = null, good = null, hold = false, since = 0, status = { state: 'new', message: 'Not saved yet', at: null };
++    const say = (state, message, at = status.at) => { status = { state, message, at }; return state === 'saved' || state === 'loaded'; };
++    const read = k => storage().getItem(k), write = (k, v) => { const s = storage(); s.setItem(k, v); if (s.getItem(k) !== v) throw Error('write not kept'); };
++    function take(raw) {
++      let d; try { d = JSON.parse(raw); } catch { return { reason: 'it is damaged' }; } if (!d || typeof d !== 'object' || d.format !== FORMAT) return { reason: 'it is not a village save' };
++      if (d.schema !== sim.schema) return { reason: `it uses save version ${String(d.schema).slice(0, 12)}, and this village reads version ${sim.schema}` }; const r = sim.importState(d.state); return r.ok ? { at: typeof d.savedAt === 'string' ? d.savedAt : null } : { reason: `it failed a check (${r.reason})` };
++    }
++    // Call once at the start. Falls back to the previous save, then to the defaults.
++    function load() {
++      let raw, older; try { raw = read(KEY); older = read(BACKUP); } catch { hold = true; say('unavailable', 'This browser is not allowing saves'); return 'defaults'; }
++      if (raw === null && older === null) { say('new', 'Not saved yet'); return 'defaults'; } last = raw;
++      const main = raw === null ? { reason: 'it is missing' } : take(raw); if (!main.reason) { good = raw; say('loaded', 'Save loaded', main.at); return 'save'; }
++      // Keep the refused text. If that is impossible, stop autosaving so it cannot be overwritten.
++      if (raw !== null) try { write(REFUSED, raw); } catch { hold = true; } const spare = older === null ? { reason: 'none' } : take(older), kept = raw === null ? '' : hold ? ' It is still in place, and autosave is off.' : ' A copy was kept.';
++      if (!spare.reason) { good = older; say('recovered', `The last save was not used: ${main.reason}. The one before it was loaded.${kept}`, spare.at); return 'backup'; } say('recovered', `The save was not used: ${main.reason}. The village started afresh.${kept}`, null); return 'defaults';
++    }
++    // manual: asked for by a person, which also overrides a hold or another tab.
++    function save(manual = false) {
++      since = 0; if (hold && !manual) return false; try {
++        const found = read(KEY); if (!manual && found !== null && found !== last) return say('conflict', 'Another tab saved this village. Autosave is off here; Save now to keep this one instead');
++        const at = now(), raw = JSON.stringify({ format: FORMAT, schema: sim.schema, savedAt: at, state: sim.exportState() }); if (good !== null) try { write(BACKUP, good); } catch { /* the main save matters more */ } write(KEY, raw); last = good = raw; hold = false; return say('saved', 'Saved', at);
++      } catch { return say('failed', 'Could not save. This browser may be blocking storage or be out of space'); }
++    }
++    function tick(seconds) { since += seconds; if (since >= EVERY) save(); }
++    return { load, save, tick, status: () => ({ ...status }), KEY, BACKUP, REFUSED, EVERY };
++  }
++  return { create };
++})();
+diff --git a/medieval-village/src/sim-config.js b/medieval-village/src/sim-config.js
+new file mode 100644
+index 0000000..4ea8015
+--- /dev/null
++++ b/medieval-village/src/sim-config.js
+@@ -0,0 +1,42 @@
++// Starting values and rates for the world simulation. Plain data only: change
++// numbers here, then press Reset simulation in the Simulation panel.
++Village.SimConfig = {
++  clock: {
++    ticksPerMinute: 10,        // fixed steps in one simulated minute
++    realMinutesPerDay: 24,     // provisional: one day per 24 real minutes at 1x
++    startDay: 1, startMinute: 10 * 60,
++    speeds: [1, 2, 5, 10],
++    phases: [['Night', 0], ['Dawn', 5 * 60], ['Morning', 7.5 * 60], ['Midday', 11 * 60], ['Evening', 16 * 60], ['Night', 20 * 60]], // name, first minute
++  },
++  // Points per simulated hour, on a scale of 0 to 100. Hunger rises; the others fall.
++  needRates: { hunger: 4, energy: -4, social: -3 },
++  resources: {
++    'resource.wheat': 'Wheat', 'resource.flour': 'Flour', 'resource.bread': 'Bread', 'resource.vegetables': 'Vegetables', 'resource.wood': 'Wood',
++    'resource.iron_ore': 'Iron ore', 'resource.iron': 'Iron', 'resource.tools': 'Tools', 'resource.water': 'Water',
++  },
++  homeTypes: ['residence', 'tavern'], // kinds of place someone can live in
++  villagers: {
++    'npc.blacksmith': { needs: { hunger: 15, energy: 90, social: 70 }, currency: 30, inventory: { 'resource.tools': 1 } },
++    'npc.baker': { needs: { hunger: 5, energy: 85, social: 85 }, currency: 20, inventory: { 'resource.bread': 2 } },
++    'npc.merchant': { needs: { hunger: 20, energy: 95, social: 95 }, currency: 60, inventory: {} },
++    'npc.farmer': { needs: { hunger: 25, energy: 80, social: 60 }, currency: 18, inventory: { 'resource.water': 2, 'resource.vegetables': 1 } },
++    'npc.guard': { needs: { hunger: 10, energy: 75, social: 65 }, currency: 25, inventory: {} },
++    'npc.innkeeper': { needs: { hunger: 8, energy: 88, social: 98 }, currency: 45, inventory: {} },
++    'npc.bard': { needs: { hunger: 30, energy: 92, social: 100 }, currency: 8, inventory: {} },
++    'npc.customer': { needs: { hunger: 35, energy: 90, social: 80 }, currency: 22, inventory: {} },
++    'npc.angler': { needs: { hunger: 18, energy: 97, social: 75 }, currency: 3, inventory: {} },
++    'npc.child': { needs: { hunger: 12, energy: 100, social: 90 }, currency: 1, inventory: {} },
++    'npc.neighbour_1': { needs: { hunger: 14, energy: 91, social: 88 }, currency: 15, inventory: { 'resource.wood': 2 } },
++    'npc.neighbour_2': { needs: { hunger: 11, energy: 93, social: 92 }, currency: 17, inventory: { 'resource.bread': 1 } },
++  },
++  // Places that can own resources. Only villagers hold money.
++  locations: {
++    'loc.bakery': { 'resource.flour': 20, 'resource.bread': 12 },
++    'loc.forge': { 'resource.wood': 10, 'resource.iron_ore': 15, 'resource.iron': 8, 'resource.tools': 4 },
++    'loc.tavern': { 'resource.bread': 6, 'resource.vegetables': 8, 'resource.water': 10 },
++    'loc.market_stall': { 'resource.bread': 4, 'resource.vegetables': 20 },
++    'loc.farm': { 'resource.wheat': 40, 'resource.vegetables': 30 },
++    'loc.mill': { 'resource.wheat': 10, 'resource.flour': 15 },
++    'loc.fountain': { 'resource.water': 200 },
++  },
++};
+diff --git a/medieval-village/src/simulation.js b/medieval-village/src/simulation.js
+new file mode 100644
+index 0000000..4eec486
+--- /dev/null
++++ b/medieval-village/src/simulation.js
+@@ -0,0 +1,72 @@
++// The authority on world time, needs, inventories and money. Knows nothing of
++// THREE, the page or storage. State is private: read it through copies, change
++// it through the operations below. Every operation returns { ok: true } or
++// { ok: false, reason } and changes nothing when it fails.
++//
++// Where villagers stand and what they are doing belongs to Village.Agents.
++Village.Simulation = (() => {
++  const SCHEMA = 1, MAX = 1e9, DAY = 1440, NEEDS = ['hunger', 'energy', 'social'];
++  const has = Object.hasOwn, plain = o => o !== null && typeof o === 'object' && !Array.isArray(o), copy = o => JSON.parse(JSON.stringify(o)), fail = reason => ({ ok: false, reason }), OK = Object.freeze({ ok: true });
++  const sameKeys = (o, keys) => plain(o) && Object.keys(o).length === keys.length && keys.every(k => has(o, k)), clamp = v => v < 0 ? 0 : v > 100 ? 100 : v;
++
++  // people: the roster (id, name, occupation, home, workplace).
++  // placeType(id): the kind of a location, or null if there is no such place.
++  function create({ config, people, placeType }) {
++    const C = copy(config), IDS = people.map(p => p.id), WHO = new Map(people.map(p => [p.id, { name: p.name, occupation: p.occupation }])), PLACES = Object.keys(C.locations), RES = Object.keys(C.resources), PER_DAY = DAY * C.clock.ticksPerMinute;
++    { const c = C.clock, whole = (n, a, b) => Number.isInteger(n) && n >= a && n <= b; if (!whole(c.startDay, 1, 1e6) || !whole(c.startMinute, 0, DAY - 1) || !whole(c.ticksPerMinute, 1, 1000) || !Array.isArray(c.speeds) || !c.speeds.length || !c.speeds.every(v => Number.isFinite(v) && v > 0)) throw Error('Bad simulation settings: clock'); }
++    let state, rest = 0; // rest: the part of a step not yet reached
++
++    // ---------- validation, shared by the defaults and by saved data ----------
++    const goodCount = n => Number.isSafeInteger(n) && n > 0 && n <= MAX, goodMoney = n => Number.isSafeInteger(n) && n >= 0 && n <= MAX, goodStock = s => plain(s) && Object.entries(s).every(([k, n]) => has(C.resources, k) && goodCount(n));
++    const goodRates = r => sameKeys(r, NEEDS) && NEEDS.every(k => Number.isFinite(r[k]) && Math.abs(r[k]) <= 1000) && r.hunger >= 0 && r.energy <= 0 && r.social <= 0, goodDay = n => Number.isFinite(n) && n >= 1 && n <= 1440;
++    const goodHome = id => id === null || C.homeTypes.includes(placeType(id)), goodWork = id => id === null || placeType(id) !== null;
++    function problem(s) {
++      if (!sameKeys(s, ['clock', 'settings', 'villagers', 'locations'])) return 'bad_shape'; if (!sameKeys(s.clock, ['tick']) || !Number.isSafeInteger(s.clock.tick) || s.clock.tick < 0 || s.clock.tick > 1e12) return 'bad_clock';
++      const t = s.settings; if (!sameKeys(t, ['speed', 'paused', 'realMinutesPerDay', 'needRates']) || !C.clock.speeds.includes(t.speed) || typeof t.paused !== 'boolean' || !goodDay(t.realMinutesPerDay) || !goodRates(t.needRates)) return 'bad_settings';
++      if (!sameKeys(s.villagers, IDS)) return 'bad_villagers'; if (!sameKeys(s.locations, PLACES)) return 'bad_locations';
++      for (const id of IDS) { const v = s.villagers[id]; if (!sameKeys(v, ['needs', 'inventory', 'currency', 'homeLocationId', 'workplaceLocationId'])) return 'bad_villager:' + id; if (!sameKeys(v.needs, NEEDS) || !NEEDS.every(k => Number.isFinite(v.needs[k]) && v.needs[k] >= 0 && v.needs[k] <= 100)) return 'bad_needs:' + id; if (!goodStock(v.inventory)) return 'bad_inventory:' + id; if (!goodMoney(v.currency)) return 'bad_currency:' + id; if (!goodHome(v.homeLocationId)) return 'bad_home:' + id; if (!goodWork(v.workplaceLocationId)) return 'bad_workplace:' + id; }
++      for (const id of PLACES) if (!sameKeys(s.locations[id], ['inventory']) || !goodStock(s.locations[id].inventory)) return 'bad_inventory:' + id; return null;
++    }
++    // A fresh copy with keys always in the same order, so equal states give equal text.
++    const tidy = s => ({ clock: { tick: s.clock.tick }, settings: { speed: s.settings.speed, paused: s.settings.paused, realMinutesPerDay: s.settings.realMinutesPerDay, needRates: pick(s.settings.needRates, NEEDS) }, villagers: Object.fromEntries(IDS.map(id => { const v = s.villagers[id]; return [id, { needs: pick(v.needs, NEEDS), inventory: pick(v.inventory, RES), currency: v.currency, homeLocationId: v.homeLocationId, workplaceLocationId: v.workplaceLocationId }]; })), locations: Object.fromEntries(PLACES.map(id => [id, { inventory: pick(s.locations[id].inventory, RES) }])) });
++    const pick = (o, keys) => Object.fromEntries(keys.filter(k => has(o, k)).map(k => [k, o[k]]));
++    function defaults() {
++      const c = C.clock, villagers = {}; for (const p of people) { const v = C.villagers[p.id]; if (!v) throw Error('No starting values for ' + p.id); villagers[p.id] = { ...v, homeLocationId: p.home || null, workplaceLocationId: p.workplace || null }; }
++      const s = { clock: { tick: Math.round(((c.startDay - 1) * DAY + c.startMinute) * c.ticksPerMinute) }, settings: { speed: 1, paused: false, realMinutesPerDay: c.realMinutesPerDay, needRates: C.needRates }, villagers, locations: Object.fromEntries(PLACES.map(id => [id, { inventory: C.locations[id] }])) }, bad = problem(s) || PLACES.find(id => placeType(id) === null); if (bad) throw Error('Bad simulation settings: ' + bad); return copy(tidy(s));
++    }
++
++    // ---------- time ----------
++    function tick() { state.clock.tick++; const r = state.settings.needRates, k = 1 / (60 * C.clock.ticksPerMinute); for (const id of IDS) { const n = state.villagers[id].needs; n.hunger = clamp(n.hunger + r.hunger * k); n.energy = clamp(n.energy + r.energy * k); n.social = clamp(n.social + r.social * k); } }
++    // Run whole steps. Does nothing while paused. Returns the number run.
++    function step(n = 1) { if (state.settings.paused || !Number.isSafeInteger(n) || n < 0) return 0; for (let i = 0; i < n; i++) tick(); return n; }
++    // Move on by real seconds, at the current speed. The tiny allowance keeps rounding from losing a step.
++    function advance(seconds) { if (state.settings.paused || !Number.isFinite(seconds) || seconds <= 0) return 0; rest += seconds * state.settings.speed * PER_DAY / (state.settings.realMinutesPerDay * 60); const n = Math.floor(rest + 1e-6); rest -= n; return step(n); }
++    function time() { const t = state.clock.tick % PER_DAY, m = t / C.clock.ticksPerMinute, whole = Math.floor(m); let phase = ''; for (const [name, from] of C.clock.phases) if (m >= from) phase = name; return { tick: state.clock.tick, day: Math.floor(state.clock.tick / PER_DAY) + 1, hour: Math.floor(whole / 60), minute: whole % 60, minuteOfDay: m, phase, speed: state.settings.speed, paused: state.settings.paused }; }
++    // Change any of speed, paused, realMinutesPerDay and needRates together.
++    function configure(change) { if (!plain(change) || !Object.keys(change).every(k => has(state.settings, k))) return fail('unknown_setting'); const next = { ...state, settings: { ...state.settings, ...copy(change) } }, bad = problem(next); if (bad) return fail(bad); state.settings = next.settings; return OK; }
++
++    // ---------- resources and money ----------
++    const stockOf = id => typeof id !== 'string' ? null : has(state.villagers, id) ? state.villagers[id].inventory : has(state.locations, id) ? state.locations[id].inventory : null, known = r => typeof r === 'string' && has(C.resources, r), held = (s, r) => s[r] || 0, put = (s, r, n) => { if (n) s[r] = n; else delete s[r]; };
++    const check = (owners, r, n) => owners.some(o => !stockOf(o)) ? 'unknown_owner' : !known(r) ? 'unknown_resource' : !goodCount(n) ? 'bad_quantity' : null;
++    function addResource(owner, r, n) { const bad = check([owner], r, n); if (bad) return fail(bad); const s = stockOf(owner), sum = held(s, r) + n; if (sum > MAX) return fail('too_many'); put(s, r, sum); return OK; }
++    function removeResource(owner, r, n) { const bad = check([owner], r, n); if (bad) return fail(bad); const s = stockOf(owner); if (held(s, r) < n) return fail('not_enough'); put(s, r, held(s, r) - n); return OK; }
++    function transferResource(from, to, r, n) { const bad = check([from, to], r, n); if (bad) return fail(bad); if (from === to) return fail('same_owner'); const a = stockOf(from), b = stockOf(to); if (held(a, r) < n) return fail('not_enough'); if (held(b, r) + n > MAX) return fail('too_many'); put(a, r, held(a, r) - n); put(b, r, held(b, r) + n); return OK; }
++    const purse = id => typeof id === 'string' && has(state.villagers, id) ? state.villagers[id] : null;
++    function transferCurrency(from, to, n) { const a = purse(from), b = purse(to); if (!a || !b) return fail('unknown_owner'); if (!goodCount(n)) return fail('bad_quantity'); if (a === b) return fail('same_owner'); if (a.currency < n) return fail('not_enough'); if (b.currency + n > MAX) return fail('too_many'); a.currency -= n; b.currency += n; return OK; }
++    function setNeed(id, need, value) { const v = purse(id); if (!v) return fail('unknown_owner'); if (!NEEDS.includes(need)) return fail('unknown_need'); if (!Number.isFinite(value) || value < 0 || value > 100) return fail('bad_value'); v.needs[need] = value; return OK; }
++
++    // ---------- reading: copies only ----------
++    const villager = id => purse(id) ? { id, ...WHO.get(id), ...copy(state.villagers[id]) } : null, inventory = id => stockOf(id) ? { ...stockOf(id) } : null, currency = id => purse(id) ? purse(id).currency : null;
++    function totals() { const resources = Object.fromEntries(RES.map(r => [r, 0])); let money = 0; for (const o of [...IDS, ...PLACES]) for (const [r, n] of Object.entries(stockOf(o))) resources[r] += n; for (const id of IDS) money += state.villagers[id].currency; return { resources, currency: money }; }
++    const snapshot = () => ({ time: time(), settings: copy(state.settings), villagers: IDS.map(villager), locations: PLACES.map(id => ({ id, inventory: inventory(id) })), totals: totals() });
++
++    // ---------- whole state ----------
++    const exportState = () => tidy(state);
++    // Takes over saved state only if every part of it is valid.
++    function importState(s) { let bad; try { bad = problem(s); } catch { bad = 'bad_shape'; } if (bad) return fail(bad); state = copy(tidy(s)); rest = 0; return OK; }
++    function reset() { state = defaults(); rest = 0; return OK; }
++    reset();
++    return { schema: SCHEMA, step, advance, time, configure, addResource, removeResource, transferResource, transferCurrency, setNeed, villager, inventory, currency, totals, snapshot, exportState, importState, reset, ids: () => [...IDS], places: () => [...PLACES], resources: () => ({ ...C.resources }), speeds: () => [...C.clock.speeds] };
++  }
++  return { create, SCHEMA };
++})();
+diff --git a/medieval-village/src/village.js b/medieval-village/src/village.js
+index 8ec9578..724565f 100644
+--- a/medieval-village/src/village.js
++++ b/medieval-village/src/village.js
+@@ -7,10 +7,10 @@ Village.World = (() => {
+   const local = (o, x, z) => { const s = o.s || 1; return [o.x + (x * Math.cos(o.ry) + z * Math.sin(o.ry)) * s, o.z + (z * Math.cos(o.ry) - x * Math.sin(o.ry)) * s]; };
+ 
+   function build() {
+-    const group = new THREE.Group(), out = { group, smoke: [], hens: [], plants: [], local }, ground = Ter.build(); out.ground = ground; group.add(ground.mesh); G.reseed(5);
++    const group = new THREE.Group(), out = { group, smoke: [], lamps: [], hens: [], plants: [], local }, ground = Ter.build(); out.ground = ground; group.add(ground.mesh); G.reseed(5);
+     // Far things use one detail tier less than near ones.
+     const mesh = (parts, { far = false, base = null, jitter } = {}) => { const m = G.solid(G.tiered(t => G.merge(parts, far ? Math.max(0, t - 1) : t, { ground: base, jitter }))); group.add(m); return m; };
+-    const glow = parts => { if (parts.length) { const m = G.solid(G.model(parts), G.mats.glow, false); m.receiveShadow = false; group.add(m); } };
++    const glow = parts => { if (parts.length) { for (const p of parts) { const e = p.m.elements; out.lamps.push({ x: e[12], y: e[13], z: e[14] }); } const m = G.solid(G.model(parts), G.mats.glow, false); m.receiveShadow = false; group.add(m); } };
+     const props = [], prop = (parts, x, z, turn = 0, s = 1) => props.push(...place(parts, { x, y: Ter.height(x, z), z, ry: turn * deg, s }));
+ 
+     // Put up a building. boxes: solid areas in its own space as [x, z, width, depth, height].
+diff --git a/medieval-village/src/villagers.js b/medieval-village/src/villagers.js
+index ce7827b..2d1c3ac 100644
+--- a/medieval-village/src/villagers.js
++++ b/medieval-village/src/villagers.js
+@@ -1,20 +1,7 @@
+-// Who lives here: looks and starting state for each villager, and the view that
+-// draws them. The view only reads NPC state; it never decides anything.
++// Draws the villagers listed in people.js. The view only reads NPC state; it
++// never decides anything.
+ Village.Villagers = (() => {
+-  const deg = Math.PI / 180, PEOPLE = [
+-    { id: 'npc.blacksmith', name: 'Bram', occupation: 'blacksmith', workplace: 'loc.forge', x: -8.35, z: -1.62, facing: 20 * deg, action: 'hammer', look: { skin: '#eab288', brow: '#4a2a1a', mood: 'stern', hair: ['under', '#5a3018'], beard: '#5a3018', hat: 'bandana', wear: 'apron', shirt: '#d9c6a4', apron: '#94602f', sleeves: 'rolled', trousers: '#57422f', gloves: '#8a5a34', right: 'hammer', size: 1.06 } },
+-    { id: 'npc.baker', name: 'Pip', occupation: 'baker', workplace: 'loc.bakery', x: -2.85, z: -3.75, facing: 30 * deg, action: 'carry', look: { hair: ['under', '#6d4022'], hat: 'toque', wear: 'apron', shirt: '#fbf8f0', apron: '#ffffff', trousers: '#7a6a55', right: 'tray' } },
+-    { id: 'npc.merchant', name: 'Tomas', occupation: 'merchant', workplace: 'loc.market_stall', local: ['stall', -0.2, 0.36], facing: -60 * deg, action: 'sell', look: { skin: '#efb88f', mood: 'laugh', hair: ['under', '#7b6a5c'], hat: 'cap', wear: 'apron', shirt: '#e9dcc2', apron: '#8a5c3a', sleeves: 'rolled', size: 1.04 } },
+-    { id: 'npc.farmer', name: 'Wren', occupation: 'farmer', workplace: 'loc.farm', x: 10.05, z: -4.2, facing: -90 * deg, action: 'pour', look: { hair: ['under', '#8a5429'], hat: 'straw', wear: 'overalls', shirt: '#cf4a38', overalls: '#3f6ca8', trousers: '#3f6ca8', left: 'can' } },
+-    { id: 'npc.guard', name: 'Alder', occupation: 'guard', workplace: 'loc.plaza', x: 4.45, z: -2.3, facing: -20 * deg, action: 'guard', look: { hair: ['none'], brow: '#6d4428', hat: 'helmet', wear: 'armour', gloves: '#8f99a5', left: 'spear', size: 1.08 } },
+-    { id: 'npc.innkeeper', name: 'Marta', occupation: 'innkeeper', workplace: 'loc.tavern', x: 2.35, z: -6.05, facing: 35 * deg, action: 'wave', look: { skin: '#f0bb92', age: true, brow: '#7b6654', hair: ['short', '#a08f80'], wear: 'apron', shirt: '#efe4cc', apron: '#6f4c36', trousers: '#5d4b3b', sleeves: 'rolled', size: 1.04 } },
+-    { id: 'npc.bard', name: 'Finch', occupation: 'bard', x: 3.55, z: -5.65, facing: -5 * deg, action: 'strum', look: { hair: ['under', '#5a3420'], hat: 'feathered', wear: 'vest', shirt: '#2f8f8a', vest: '#5b3f7c', trousers: '#4a3a5c', boots: '#7a4a2a', right: 'lute' } },
+-    { id: 'npc.customer', name: 'Rowan', occupation: 'villager', local: ['stall', -0.75, 1.85], facing: 128 * deg, action: 'offer', look: { hair: ['bowl', '#4e2c1c'], wear: 'tunic', shirt: '#46709f', belt: '#8a5a34', trousers: '#6b5a48', right: 'sack' } },
+-    { id: 'npc.angler', name: 'Jory', occupation: 'villager', bridge: [0.4, -0.8], facing: 5 * deg, action: null, look: { hair: ['bowl', '#6b3d22'], wear: 'vest', shirt: '#a3a35c', vest: '#7a5c38', trousers: '#6d5236', left: 'basket', right: 'rod', size: 0.92 } },
+-    { id: 'npc.child', name: 'Tib', occupation: 'villager', bridge: [-0.35, 0.75], facing: 40 * deg, action: null, look: { hair: ['bowl', '#7a4526'], wear: 'tunic', shirt: '#5c8478', trousers: '#8b6f4f', size: 0.92 } },
+-    { id: 'npc.neighbour_1', name: 'Emery', occupation: 'villager', x: 5.75, z: 5.45, facing: 8 * deg, action: null, look: { hair: ['bowl', '#5a3420'], wear: 'tunic', shirt: '#6f8f4a', trousers: '#6b5138' } },
+-    { id: 'npc.neighbour_2', name: 'Linnet', occupation: 'villager', x: 6.95, z: 5.35, facing: -8 * deg, action: null, look: { hair: ['long', '#e0ac52'], brow: '#b07c34', wear: 'dress', shirt: '#f4ead6', vest: '#9c4a48', apron: '#fbf5e8', trousers: '#e9dcc8' } },
+-  ];
++  const PEOPLE = Village.People;
+   const rigs = new Map();
+   function build(scene, world) {
+     for (const p of PEOPLE) { let { x, z } = p; if (p.local) [x, z] = world.local(world.places[p.local[0]], p.local[1], p.local[2]); if (p.bridge) [x, z] = world.local(world.places.bridge, ...p.bridge); Village.Agents.create({ ...p, x, z }); Village.Geo.reseed(p.id.length * 31 + p.name.length); const rig = Village.Character.create(p.look); rigs.set(p.id, rig); scene.add(rig.root); }
+diff --git a/medieval-village/tools/browser.mjs b/medieval-village/tools/browser.mjs
+index c4cef0c..f968817 100644
+--- a/medieval-village/tools/browser.mjs
++++ b/medieval-village/tools/browser.mjs
+@@ -9,19 +9,23 @@ const CHROME = process.env.CHROME || { win32: 'C:/Program Files/Google/Chrome/Ap
+ export const PAGE = pathToFileURL(resolve(import.meta.dirname, '../index.html')).href;
+ const sleep = ms => new Promise(r => setTimeout(r, ms));
+ 
+-export async function open({ url = PAGE, width = 1400, height = 788, flags = [] } = {}) {
+-  const profile = mkdtempSync(join(tmpdir(), 'village-')), chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--no-first-run', '--hide-scrollbars', `--window-size=${width},${height}`, `--user-data-dir=${profile}`, ...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
++export async function open({ url = PAGE, width = 1400, height = 788, flags = [], profile = null, still = false } = {}) {
++  profile = profile || mkdtempSync(join(tmpdir(), 'village-')); const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--no-first-run', '--hide-scrollbars', `--window-size=${width},${height}`, `--user-data-dir=${profile}`, ...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+   const port = await new Promise((ok, no) => { let s = ''; chrome.stderr.on('data', d => { s += d; const m = s.match(/ws:\/\/127\.0\.0\.1:(\d+)/); if (m) ok(m[1]); }); chrome.on('error', no); setTimeout(() => no(Error('Chrome did not start')), 20000); });
+   let tab; while (!(tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'))) await sleep(100);
+   const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; }); let id = 0; const waiting = new Map(), errors = [], warnings = [], requests = [];
+-  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { waiting.get(m.id)(m); waiting.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) { const text = m.params.args.map(a => a.value || a.description).join(' '); (m.params.type === 'error' ? errors : warnings).push(text); } else if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url); };
++  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { waiting.get(m.id)?.(m); waiting.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) { const text = m.params.args.map(a => a.value || a.description).join(' '); (m.params.type === 'error' ? errors : warnings).push(text); } else if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url); };
+   const send = async (method, params = {}) => { const m = await new Promise(r => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })); }); if (m.error) throw Error(method + ': ' + m.error.message); return m.result; };
+   const run = async code => { const r = await send('Runtime.evaluate', { expression: `(async () => { ${code} })()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
+   for (const d of ['Runtime', 'Page', 'Network']) await send(d + '.enable'); await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+-  await send('Page.navigate', { url }); for (let i = 0; i < 300 && !errors.length; i++) { if (await run('return typeof Village !== "undefined" && !!Village.app').catch(() => false)) break; await sleep(100); }
++  // still: hold the page's own frames from the start, so only the test moves time.
++  if (still) await send('Page.addScriptToEvaluateOnNewDocument', { source: 'const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => typeof Village !== "undefined" && Village.app ? 0 : raf(t => { if (typeof Village === "undefined" || !Village.app) f(t); });' });
++  // Wait for the village to be ready, after opening or reloading.
++  const settle = async () => { for (let i = 0; i < 300 && !errors.length; i++) { if (await run('return typeof Village !== "undefined" && !!Village.app').catch(() => false)) break; await sleep(100); } }; await send('Page.navigate', { url }); await settle();
+   return {
+-    send, run, errors, warnings, requests, sleep,
++    send, run, settle, errors, warnings, requests, sleep,
+     async shot(quality) { const r = await send('Page.captureScreenshot', quality ? { format: 'jpeg', quality } : { format: 'png' }); return Buffer.from(r.data, 'base64'); },
+-    async close() { ws.close(); const gone = new Promise(r => chrome.on('exit', r)); chrome.kill(); await Promise.race([gone, sleep(4000)]); await sleep(300); try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* Chrome may hold it a little longer */ } },
++    // gently: let Chrome shut down by itself, as a person would. keep: leave the profile for next time.
++    async close({ gently = false, keep = false } = {}) { const gone = new Promise(r => chrome.on('exit', r)); if (gently) { ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' })); await Promise.race([gone, sleep(8000)]); } ws.close(); chrome.kill(); await Promise.race([gone, sleep(4000)]); await sleep(300); if (keep) return; try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* Chrome may hold it a little longer */ } },
+   };
+ }
+diff --git a/medieval-village/tools/simulation-checks.mjs b/medieval-village/tools/simulation-checks.mjs
+new file mode 100644
+index 0000000..04afcfe
+--- /dev/null
++++ b/medieval-village/tools/simulation-checks.mjs
+@@ -0,0 +1,135 @@
++// Checks for the world simulation, used by verify.mjs. The first group loads
++// only the simulation files, with no THREE, page or storage, so a pass also
++// proves the simulation stands alone. The second group uses a real browser.
++import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
++import { execFileSync } from 'node:child_process';
++import { createHash } from 'node:crypto';
++import { createContext, runInContext } from 'node:vm';
++import { tmpdir } from 'node:os';
++import { join, resolve } from 'node:path';
++import { pathToFileURL } from 'node:url';
++
++const ROOT = resolve(import.meta.dirname, '..'), REPO = resolve(ROOT, '..'), CORE = ['people', 'sim-config', 'simulation', 'save'], read = f => readFileSync(join(ROOT, 'src', f + '.js'), 'utf8');
++export const BASELINE = '3b5d9c47e18c0f3566969e3b3191912fc037b7e5';
++const PLACES = { 'loc.plaza': 'plaza', 'loc.fountain': 'fountain', 'loc.bakery': 'bakery', 'loc.forge': 'forge', 'loc.tavern': 'tavern', 'loc.market_stall': 'market_stall', 'loc.farm': 'farm', 'loc.mill': 'mill', 'loc.residence.blue': 'residence', 'loc.residence.red': 'residence', 'loc.residence.rose': 'residence', 'loc.residence.green': 'residence', 'loc.bridge': 'bridge' };
++function core() { const ctx = createContext({}); runInContext('var Village = {};', ctx); for (const f of CORE) runInContext(read(f), ctx); return ctx.Village; }
++const V = core(), make = change => { const config = JSON.parse(JSON.stringify(V.SimConfig)); if (change) change(config); return V.Simulation.create({ config, people: V.People, placeType: id => PLACES[id] || null }); };
++const text = s => JSON.stringify(s.exportState()), hash = s => createHash('sha256').update(typeof s === 'string' ? s : text(s)).digest('hex').slice(0, 16), random = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
++const DAY = 14400, refused = (f, reason) => { const r = f(); return r.ok === false && r.reason === reason; };
++function store() { const m = new Map(); return { m, getItem: k => m.has(k) ? m.get(k) : null, setItem(k, v) { if (this.full) throw Error('quota'); if (!this.drop) m.set(k, String(v)); } }; }
++const saver = (sim, s) => V.SaveStore.create({ sim, storage: typeof s === 'function' ? s : () => s, now: () => '2026-01-01T00:00:00.000Z' });
++
++// A busy but repeatable month: every hour, some transfers, creations, removals and need changes.
++function month(seed, days = 30, each) {
++  const s = make(), R = random(seed), ids = s.ids(), owners = [...ids, ...s.places()], res = Object.keys(s.resources()), any = a => a[R() * a.length | 0], made = Object.fromEntries(res.map(r => [r, 0])), start = s.totals(), marks = []; let ok = 0, no = 0;
++  for (let h = 1; h <= days * 24; h++) { s.step(DAY / 24); for (let i = 0; i < 6; i++) { const r = any(res), n = 1 + (R() * 12 | 0), k = R(), o = k < 0.6 ? s.transferResource(any(owners), any(owners), r, n) : k < 0.8 ? s.transferCurrency(any(ids), any(ids), n) : k < 0.88 ? (x => (x.ok && (made[r] += n), x))(s.addResource(any(owners), r, n)) : k < 0.96 ? (x => (x.ok && (made[r] -= n), x))(s.removeResource(any(owners), r, n)) : s.setNeed(any(ids), any(['hunger', 'energy', 'social']), R() * 100); o.ok ? ok++ : no++; } if (each) each(s, made, start, h); if (h % 240 === 0 || h === 24) marks.push({ day: h / 24, state: hash(s) }); } return { s, marks, ok, no };
++}
++
++export const CORE_PARTS = {
++  async authority(ok) {
++    ok('the simulation loads and runs with no THREE, page or storage', make().step(10) === 10); const words = /\b(THREE|document|window|localStorage|navigator|requestAnimationFrame|performance|Date|Math\.random)\b/, bad = ['people', 'sim-config', 'simulation'].filter(f => words.test(read(f).replace(/\/\/.*$/gm, ''))); ok('its source never mentions them, nor the wall clock or random numbers', !bad.length, bad.join());
++    const net = readdirSync(join(ROOT, 'src')).filter(f => /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b|https?:|\bimport\s*\(/i.test(readFileSync(join(ROOT, 'src', f), 'utf8'))); ok('no file in src can reach a network or an AI service', !net.length, net.join());
++    const dup = ['npc', 'villagers', 'inspector', 'daylight', 'main'].filter(f => /(needs|inventory|currency)\s*(\[[^\]]+\]|\.\w+)?\s*(=[^=>]|\+=|-=)/.test(read(f))); ok('no other file writes needs, inventories or money', !dup.length, dup.join());
++  },
++  async clock(ok) {
++    const s = make(), at = () => { const t = s.time(); return `${t.day} ${t.hour}:${t.minute} ${t.phase}`; }; ok('starts on day 1 at 10:00', at() === '1 10:0 Morning', at()); s.step(9); const early = at(); s.step(1); ok('minute rolls over after ten steps', early === '1 10:0 Morning' && at() === '1 10:1 Morning'); s.step(590); ok('hour rolls over', at() === '1 11:0 Midday', at()); s.step(DAY - 11 * 600 - 1); const last = at(); s.step(1); ok('day rolls over at midnight', last === '1 23:59 Night' && at() === '2 0:0 Night', `${last}, then ${at()}`);
++    const seen = []; for (let i = 0; i < 1440; i++) { const p = s.time().phase; if (seen[seen.length - 1] !== p) seen.push(p); s.step(10); } ok('a day passes through every phase', seen.join() === 'Night,Dawn,Morning,Midday,Evening,Night', seen.join(', '));
++    const o = make(c => { c.clock.startDay = 3; c.clock.startMinute = 6 * 60 + 30; }).time(); ok('the starting time can be set', o.day === 3 && o.hour === 6 && o.minute === 30); const d = make(); d.advance(24 * 60); ok('one day takes 24 real minutes at 1x', d.time().tick === make().time().tick + DAY); const q = make(); q.configure({ realMinutesPerDay: 12 }); q.advance(12 * 60); ok('the length of a day can be changed', q.time().tick === d.time().tick); let refusedStart = false; try { make(c => { c.clock.startMinute = NaN; }); } catch { refusedStart = true; } ok('a bad starting time is refused', refusedStart);
++  },
++  async speeds(ok) {
++    const from = make().time().tick; for (const v of [1, 2, 5, 10]) { const s = make(); const set = s.configure({ speed: v }); for (let i = 0; i < 3600; i++) s.advance(1 / 60); ok(`${v}x runs ${v * 60} simulated minutes in one real minute`, set.ok && s.time().tick - from === v * 600, `${s.time().tick - from} steps`); }
++    const s = make(); ok('unsupported speeds are refused', [0, 3, -1, NaN, Infinity, '2', null].every(v => refused(() => s.configure({ speed: v }), 'bad_settings')) && s.time().speed === 1);
++    s.step(5); s.configure({ paused: true }); const before = text(s); for (let i = 0; i < 600; i++) s.advance(1 / 60); const stepped = s.step(100); ok('nothing progresses while paused', text(s) === before && stepped === 0); s.configure({ paused: false }); s.advance(1); ok('resuming carries on without catching up', s.time().tick === JSON.parse(before).clock.tick + 10); ok('odd elapsed times are ignored', [NaN, -1, Infinity, '1', undefined].every(v => s.advance(v) === 0));
++  },
++  async determinism(ok, report) {
++    const run = frames => { const s = make(); let t = 0; for (const [until, speed] of [[120, 1], [200, 10], [260, 5], [300, 2]]) { s.configure({ speed }); while (t < until - 1e-9) { const d = Math.min(frames(), until - t); s.advance(d); t += d; } } return hash(s); }, R = random(9), rates = { '30 per second': () => 1 / 30, '60 per second': () => 1 / 60, '144 per second': () => 1 / 144, 'uneven, 4 to 200 per second': () => 0.005 + R() * 0.245, 'one frame a second': () => 1 }, got = Object.entries(rates).map(([k, f]) => [k, run(f)]); ok('the same five minutes at five frame rates give the same state', new Set(got.map(g => g[1])).size === 1, got[0][1]); report.frameRates = Object.fromEntries(got);
++    const a = month(77), b = month(77), c = month(78); ok('replaying the same 30 days gives the same state at every checkpoint', JSON.stringify(a.marks) === JSON.stringify(b.marks), a.marks.map(m => `day ${m.day} ${m.state}`).join(', ')); ok('a different sequence gives a different state', hash(a.s) !== hash(c.s)); report.replay = { seed: 77, first: a.marks, second: b.marks };
++    const x = month(5, 3).s, y = make(); y.importState(JSON.parse(text(x))); x.step(5000); y.step(5000); ok('a restored state carries on exactly like the original', text(x) === text(y));
++  },
++  async needs(ok) {
++    const s = make(), first = Object.fromEntries(s.ids().map(id => [id, s.villager(id).needs])); s.step(600); const near = (a, b) => Math.abs(a - b) < 1e-6; ok('in one hour hunger rises 4, energy falls 4 and social falls 3', s.ids().every(id => { const n = s.villager(id).needs, f = first[id]; return near(n.hunger - f.hunger, 4) && near(f.energy - n.energy, 4) && near(f.social - n.social, 3); })); s.step(DAY * 3); ok('needs stop at 0 and 100', s.ids().every(id => { const n = s.villager(id).needs; return n.hunger === 100 && n.energy === 0 && n.social === 0; }));
++    const t = make(), others = () => JSON.stringify(t.ids().filter(i => i !== 'npc.baker').map(t.villager)), o = others(); t.setNeed('npc.baker', 'hunger', 77); ok('changing one villager leaves the other eleven alone', t.villager('npc.baker').needs.hunger === 77 && others() === o); ok('bad need changes are refused', refused(() => t.setNeed('npc.baker', 'hunger', 101), 'bad_value') && refused(() => t.setNeed('npc.baker', 'hunger', NaN), 'bad_value') && refused(() => t.setNeed('npc.baker', 'thirst', 5), 'unknown_need') && refused(() => t.setNeed('nobody', 'hunger', 5), 'unknown_owner'));
++    const r = make(); r.configure({ needRates: { hunger: 10, energy: 0, social: -1 } }); const h = r.villager('npc.bard').needs; r.step(600); const n = r.villager('npc.bard').needs; ok('rates can be changed', near(n.hunger - h.hunger, 10) && n.energy === h.energy && near(h.social - n.social, 1)); ok('rates in the wrong direction are refused', refused(() => r.configure({ needRates: { hunger: -1, energy: -4, social: -3 } }), 'bad_settings'));
++    const v = s.snapshot().villagers; ok('twelve villagers, each with an id, name, occupation, home and workplace reference', v.length === 12 && new Set(v.map(x => x.id)).size === 12 && v.every(x => x.name && x.occupation && ['residence', 'tavern'].includes(PLACES[x.homeLocationId]) && (x.workplaceLocationId === null || PLACES[x.workplaceLocationId]))); let bad = 0; for (const p of [{ home: 'loc.moon' }, { home: 'loc.bridge' }, { workplace: 'loc.moon' }]) try { V.Simulation.create({ config: V.SimConfig, people: V.People.map((q, i) => i ? q : { ...q, ...p }), placeType: id => PLACES[id] || null }); } catch { bad++; } ok('a home or workplace that does not exist, or is no home, is refused', bad === 3);
++  },
++  async resources(ok) {
++    const s = make(), before = text(s), odd = [0, -1, 1.5, NaN, Infinity, '3', null, undefined, {}, 2 ** 53, 1e10], strange = ['resource.gold', '__proto__', 'constructor', 'toString', '', null, undefined, 5, {}], nobody = ['npc.nobody', '__proto__', 'constructor', 'loc.bridge', '', null, undefined, 7, {}]; ok('all nine resources are registered', Object.values(s.resources()).join() === 'Wheat,Flour,Bread,Vegetables,Wood,Iron ore,Iron,Tools,Water');
++    ok('unknown resources are refused everywhere', strange.every(r => [() => s.addResource('loc.farm', r, 1), () => s.removeResource('loc.farm', r, 1), () => s.transferResource('loc.farm', 'npc.baker', r, 1)].every(f => refused(f, 'unknown_resource')))); ok('malformed quantities are refused everywhere', odd.every(n => [() => s.addResource('loc.farm', 'resource.wheat', n), () => s.removeResource('loc.farm', 'resource.wheat', n), () => s.transferResource('loc.farm', 'npc.baker', 'resource.wheat', n), () => s.transferCurrency('npc.baker', 'npc.guard', n)].every(f => refused(f, 'bad_quantity')))); ok('invalid owners are refused everywhere', nobody.every(o => [() => s.addResource(o, 'resource.wheat', 1), () => s.removeResource(o, 'resource.wheat', 1), () => s.transferResource(o, 'npc.baker', 'resource.wheat', 1), () => s.transferResource('loc.farm', o, 'resource.wheat', 1), () => s.transferCurrency(o, 'npc.baker', 1), () => s.transferCurrency('npc.baker', o, 1)].every(f => refused(f, 'unknown_owner'))));
++    ok('taking more than there is, is refused', refused(() => s.removeResource('loc.farm', 'resource.wheat', 41), 'not_enough') && refused(() => s.transferResource('loc.farm', 'npc.baker', 'resource.wheat', 41), 'not_enough') && refused(() => s.transferResource('loc.farm', 'npc.baker', 'resource.tools', 1), 'not_enough')); ok('none of those refusals changed anything', text(s) === before);
++    const sum = JSON.stringify(s.totals()); s.transferResource('loc.farm', 'npc.baker', 'resource.wheat', 40); ok('a transfer moves the goods and conserves the total', JSON.stringify(s.totals()) === sum && s.inventory('npc.baker')['resource.wheat'] === 40 && !('resource.wheat' in s.inventory('loc.farm'))); s.transferResource('npc.baker', 'loc.farm', 'resource.wheat', 40); ok('moving it back restores the exact state', text(s) === before);
++    const c = s.currency('npc.baker'), g = s.currency('npc.guard'); s.transferCurrency('npc.baker', 'npc.guard', c); ok('coins move and are conserved', s.currency('npc.baker') === 0 && s.currency('npc.guard') === c + g && s.totals().currency === JSON.parse(sum).currency); const t = text(s); ok('insufficient funds and paying yourself are refused, changing nothing', refused(() => s.transferCurrency('npc.baker', 'npc.guard', 1), 'not_enough') && refused(() => s.transferCurrency('npc.guard', 'npc.guard', 1), 'same_owner') && refused(() => s.transferResource('loc.farm', 'loc.farm', 'resource.wheat', 1), 'same_owner') && text(s) === t);
++    const m = make(); m.addResource('loc.mill', 'resource.wood', 1e9); m.addResource('loc.forge', 'resource.wood', 5); const full = text(m); ok('a transfer that would overflow the receiver leaves both sides unchanged', refused(() => m.transferResource('loc.forge', 'loc.mill', 'resource.wood', 1), 'too_many') && text(m) === full);
++  },
++  async snapshots(ok) {
++    const s = make(), before = text(s), ruin = o => { if (o && typeof o === 'object') for (const k of Object.keys(o)) { ruin(o[k]); try { o[k] = typeof o[k] === 'number' ? -999 : null; } catch { /* frozen is fine too */ } } }; for (const f of [() => s.snapshot(), () => s.time(), () => s.villager('npc.baker'), () => s.inventory('loc.farm'), () => s.totals(), () => s.exportState(), () => s.resources(), () => s.ids(), () => s.places(), () => s.speeds()]) ruin(f()); ok('spoiling everything the simulation hands out changes nothing inside', text(s) === before && s.ids().length === 12 && s.speeds()[0] === 1);
++    const given = s.exportState(); s.importState(given); given.villagers['npc.baker'].currency = 5e5; const rates = { hunger: 1, energy: -1, social: -1 }; s.configure({ needRates: rates }); rates.hunger = 900; ok('data handed in is copied too', s.currency('npc.baker') === 20 && s.snapshot().settings.needRates.hunger === 1); const c = JSON.parse(JSON.stringify(V.SimConfig)), z = V.Simulation.create({ config: c, people: V.People, placeType: id => PLACES[id] || null }); c.villagers['npc.baker'].currency = 1; z.reset(); ok('changing the settings object later does not change a running simulation', z.currency('npc.baker') === 20);
++  },
++  async saving(ok) {
++    const box = store(), a = month(3, 2).s, A = saver(a, box); a.configure({ speed: 5, paused: true }); A.load(); ok('a save loads back exactly', A.save(true) && (() => { const b = make(), B = saver(b, box); return B.load() === 'save' && text(b) === text(a); })()); a.setNeed('npc.guard', 'energy', 1 / 3); A.save(true); { const b = make(); saver(b, box).load(); ok('awkward fractions survive', b.villager('npc.guard').needs.energy === 1 / 3 && text(b) === text(a)); }
++    const good = box.m.get(A.KEY), older = box.m.get(A.BACKUP), edit = f => { const d = JSON.parse(good); f(d.state, d); return JSON.stringify(d); }, bad = { 'cut short': good.slice(0, 900), empty: '', 'not JSON': '{{{', 'null': 'null', 'an array': '[]', 'another program’s data': '{"a":1}', 'a newer version': edit((s, d) => { d.schema = 2; }), 'no version': edit((s, d) => { delete d.schema; }), 'negative stock': edit(s => { s.locations['loc.farm'].inventory['resource.wheat'] = -1; }), 'part of a loaf': edit(s => { s.locations['loc.bakery'].inventory['resource.bread'] = 1.5; }), 'unknown resource': edit(s => { s.villagers['npc.baker'].inventory['resource.gold'] = 1; }), 'missing villager': edit(s => { delete s.villagers['npc.bard']; }), 'extra villager': edit(s => { s.villagers['npc.zed'] = s.villagers['npc.bard']; }), 'hunger 101': edit(s => { s.villagers['npc.bard'].needs.hunger = 101; }), 'hunger missing': edit(s => { s.villagers['npc.bard'].needs.hunger = null; }), 'negative coins': edit(s => { s.villagers['npc.bard'].currency = -1; }), 'text for coins': edit(s => { s.villagers['npc.bard'].currency = '5'; }), 'broken clock': edit(s => { s.clock.tick = -4; }), 'fractional clock': edit(s => { s.clock.tick = 1.5; }), 'speed 7': edit(s => { s.settings.speed = 7; }), 'home on the moon': edit(s => { s.villagers['npc.bard'].homeLocationId = 'loc.moon'; }), 'a prototype trick': good.replace('"locations":{', '"locations":{"__proto__":{"inventory":{}},') };
++    const fell = Object.entries(bad).filter(([, raw]) => { box.m.set(A.KEY, raw); box.m.set(A.BACKUP, older); const b = make(), B = saver(b, box), how = B.load(), want = JSON.stringify(JSON.parse(older).state); return !(how === 'backup' && text(b) === want && box.m.get(A.REFUSED) === raw && box.m.get(A.KEY) === raw && B.status().state === 'recovered'); }).map(e => e[0]); ok(`${Object.keys(bad).length} kinds of damaged or incompatible save fall back to the previous save, and are kept`, !fell.length, fell.join(', '));
++    const live = make(); live.step(50); const was = text(live), leaked = Object.values(bad).filter(raw => { let d; try { d = JSON.parse(raw); } catch { return false; } return d && d.state && d.schema === 1 && (live.importState(d.state).ok || text(live) !== was); }).length; ok('refused data never alters the running state', leaked === 0 && text(live) === was);
++    { const b2 = store(); b2.m.set(A.KEY, 'rubbish'); const b = make(), B = saver(b, b2); ok('with no previous save, a damaged one gives the defaults and a clear message', B.load() === 'defaults' && text(b) === text(make()) && /damaged/.test(B.status().message)); B.save(); ok('the next autosave does not store the damaged text as the previous good save', b2.m.get(A.BACKUP) === undefined && b2.m.get(A.REFUSED) === 'rubbish' && B.status().state === 'saved'); }
++    { const b3 = store(); b3.m.set(A.KEY, 'rubbish'); b3.full = true; const B = saver(make(), b3); B.load(); b3.full = false; for (let i = 0; i < 40; i++) B.tick(1); ok('if a damaged save cannot be copied, autosave leaves it alone until someone presses Save', b3.m.get(A.KEY) === 'rubbish' && B.save(true) && b3.m.get(A.KEY) !== 'rubbish'); }
++    { const blocked = saver(make(), () => { throw Error('SecurityError'); }); ok('blocked storage is reported and harmless', blocked.load() === 'defaults' && blocked.status().state === 'unavailable' && blocked.save(true) === false && blocked.status().state === 'failed'); const f = store(), s = make(), F = saver(s, f); F.load(); F.save(); const kept = f.m.get(A.KEY); f.full = true; s.step(9); ok('a full disk keeps the earlier save', F.save() === false && f.m.get(A.KEY) === kept && F.status().state === 'failed'); f.full = false; f.drop = true; ok('a browser that quietly drops writes is noticed', F.save() === false && F.status().state === 'failed'); }
++    { const t = store(), x = make(), X = saver(x, t), y = make(), Y = saver(y, t); X.load(); Y.load(); X.save(); x.step(10); X.save(); y.step(99); const xs = t.m.get(A.KEY); ok('a second tab does not overwrite the first on its own', Y.save() === false && t.m.get(A.KEY) === xs && Y.status().state === 'conflict' && Y.save(true)); } { const t = store(), X = saver(make(), t); X.load(); for (let i = 0; i < 14; i++) X.tick(1); const early = t.m.size; X.tick(1); ok('autosave runs every 15 seconds', early === 0 && t.m.has(A.KEY)); }
++    const r = month(8, 2).s; r.configure({ speed: 10 }); r.reset(); ok('reset gives exactly the starting state', text(r) === text(make()), hash(r));
++  },
++  async month(ok, report) {
++    let bad = '', checks = 0; const probe = make(), { s, ok: done, no } = month(2026, 30, (s, made, start, h) => { if (bad) return; checks++; const n = s.snapshot(), t = n.time, r = probe.importState(s.exportState()); if (!r.ok) bad = r.reason; for (const v of n.villagers) for (const x of Object.values(v.needs)) if (!(x >= 0 && x <= 100)) bad = 'need out of range'; for (const [k, x] of Object.entries(n.totals.resources)) if (x !== start.resources[k] + made[k]) bad = 'lost or gained ' + k; if (n.totals.currency !== start.currency) bad = 'coins changed'; const m = 600 + h * 60; if (t.day !== 1 + Math.floor(m / 1440) || t.hour !== Math.floor(m / 60) % 24 || t.minute !== 0) bad = 'clock wrong'; if (bad) bad += ' in hour ' + h; }); ok('30 simulated days with no invalid need, quantity, balance or clock', !bad && s.time().day === 31, bad || `${checks} checks, ${done} operations done, ${no} refused; ends day ${s.time().day}, ${s.time().hour}:00`);
++    const q = make(); q.step(DAY); let t = performance.now(); q.step(DAY * 30); const run = performance.now() - t, perStep = run / (DAY * 30) * 1000; t = performance.now(); for (let i = 0; i < 2000; i++) q.snapshot(); const snap = (performance.now() - t) / 2000; t = performance.now(); for (let i = 0; i < 2000; i++) JSON.stringify(q.exportState()); const save = (performance.now() - t) / 2000; report.overhead = { thirtyDaysMs: +run.toFixed(1), microsecondsPerStep: +perStep.toFixed(3), msPerFrameAt10xAnd60fps: +(perStep * 100 / 60 / 1000).toFixed(5), snapshotMs: +snap.toFixed(4), exportMs: +save.toFixed(4), saveBytes: text(q).length };
++    ok('the simulation costs under 0.05 ms per frame at 10x', report.overhead.msPerFrameAt10xAnd60fps < 0.05, `${perStep.toFixed(2)} microseconds per step; 30 days in ${run.toFixed(0)} ms; a full snapshot ${snap.toFixed(3)} ms`);
++  },
++};
++
++// The accepted VIL-0 version, unpacked from git into a temporary folder.
++export function baseline() { const dir = mkdtempSync(join(tmpdir(), 'village-base-')); execFileSync('git', ['-C', REPO, 'archive', '--format=tar', '-o', join(dir, 'b.tar'), BASELINE, 'medieval-village']); execFileSync('tar', ['-xf', 'b.tar'], { cwd: dir }); return { url: pathToFileURL(join(dir, 'medieval-village/index.html')).href, remove: () => rmSync(dir, { recursive: true, force: true }) }; }
++
++export const browserParts = ({ open, ready, HELP }) => {
++  const MORE = `${HELP} const S = A.sim, $ = q => document.querySelector(q), text = () => JSON.stringify(S.exportState()), wait = ms => new Promise(r => setTimeout(r, ms)), clock = m => { const s = S.exportState(); s.clock.tick = Math.round(m * 10); return S.importState(s); };`;
++  return {
++    async protected(ok) { const git = (...a) => execFileSync('git', ['-C', REPO, ...a], { encoding: 'utf8' }); ok('Gem Rumble is identical to the baseline commit', git('diff', '--name-only', BASELINE, '--', 'gem-rumble') === '' && git('ls-files', '--others', '--', 'gem-rumble') === ''); ok('so are the reference picture and the VIL-0 pictures and patches', git('diff', '--name-only', '--diff-filter=a', BASELINE, '--', 'reference', 'review/VIL-0-implementation.patch', 'review/VIL-0-visual-evidence.patch', 'medieval-village/docs/evidence') === ''); },
++    async daytime(ok, report) {
++      // Since VIL-0, three small patches on the fountain rims are shaded slightly differently in
++      // the first seconds, then settle, with a rare odd frame after that. So this warms up
++      // first, and each picture is the most typical of seven.
++      const base = baseline(), shot = async url => { const b = await ready({ url, still: true }, 'high'); try { return await b.run(`${HELP} const wait = ms => new Promise(r => setTimeout(r, ms)), gl = A.gfx.renderer.getContext(), out = [], frame = () => { A.draw(); const p = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4); gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, p); return p; }, grab = async () => { const f = []; for (let i = 0; i < 7; i++) { f.push(frame()); await wait(40); } const far = f.map(() => 0); for (let i = 0; i < 7; i++) for (let j = 0; j < i; j++) { let d = 0; for (let k = 0; k < f[i].length; k++) d += Math.abs(f[i][k] - f[j][k]); far[i] += d; far[j] += d; } const p = f[far.indexOf(Math.min(...far))]; const h = new Uint8Array(await crypto.subtle.digest('SHA-256', p)); let s = ''; for (let i = 0; i < p.length; i += 4) s += String.fromCharCode((p[i] + p[i + 1] + p[i + 2]) / 3 | 0); out.push([[...h].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16), s]); };
++          const same = [], unlike = s => { const o = out[0][1]; let n = 0, most = 0; for (let k = 0; k < s.length; k++) { const d = Math.abs(s.charCodeAt(k) - o.charCodeAt(k)); if (d) n++; most = Math.max(most, d); } return [n, most]; }; const began = A.time; for (let i = 0; i < 20; i++) A.advance(0.05); for (let i = 0; i < 150; i++) { A.draw(); await wait(16); } await grab(); for (const m of [570, 720, 930]) if (A.sim) { const s = A.sim.exportState(); s.clock.tick = m * 10; A.sim.importState(s); A.advance(0); await grab(); same.push([m, ...unlike(out.pop()[1])]); } A.setMode('explore'); A.player.put(2.5, 2.8, Math.PI); A.cam.reset(A.player); for (let i = 0; i < 30; i++) A.advance(0.05); await grab(); A.setMode('overview'); A.cam.place({ x: -7.5, y: 0.9, z: -1.5, yaw: 0.35, pitch: 0.3, dist: 9 }); A.advance(0.05); await grab(); return { out, same, began };`); } finally { await b.close(); } };
++      try { const [a, b] = await Promise.all([shot(base.url), shot()]), diff = a.out.map((o, i) => { let n = 0, most = 0; for (let k = 0; k < o[1].length; k++) { const d = Math.abs(o[1].charCodeAt(k) - b.out[i][1].charCodeAt(k)); if (d) n++; most = Math.max(most, d); } return { view: ['overview', 'explore', 'forge'][i], sameBytes: o[0] === b.out[i][0], pixelsChanged: n, largestStep: most }; }); report.daytime = diff; ok('both versions are pictured at the same moment', a.began === b.began, `${a.began} s and ${b.began} s`); ok('daytime pictures match VIL-0 in three views', diff.every(d => d.sameBytes || (d.pixelsChanged < 1103200 * 0.0005 && d.largestStep <= 8)), diff.map(d => `${d.view}: ${d.sameBytes ? 'every pixel identical' : `${d.pixelsChanged} pixels differ, by up to ${d.largestStep} of 255`}`).join('; ')); ok('and stay the same from 9:30 to 15:30', b.same.every(x => x[1] <= 40 && x[2] <= 1), b.same.map(x => `${x[0] / 60 | 0}:${String(x[0] % 60).padStart(2, '0')} ${x[1]} pixels differ`).join(', ') + '; repeated frames of one moment differ by a few pixels too'); } finally { base.remove(); }
++    },
++    async daylight(ok) {
++      const b = await ready({}, 'high'); try { const r = await b.run(`${MORE} const list = () => { const o = []; A.scene.traverse(x => { if (x.geometry) o.push(x.geometry.uuid + (x.material && x.material.uuid)); }); return o.join(); }, info = A.gfx.renderer.info; A.advance(0); A.draw(); const ids = list(), mem = JSON.stringify(info.memory), progs = info.programs.length, R = A.gfx.renderer, set = R.setRenderTarget.bind(R); let main; R.setRenderTarget = (t, ...a) => { if (t && t.samples) main = t; set(t, ...a); }; A.draw(); const px = new Uint16Array(main.width * main.height * 4);
++          let jump = 0, at = 0, prev, bad = 0; const look = () => { const g = A.gfx, c = g.scene.background; return [c.r, c.g, c.b, g.sky.color.r * g.sky.intensity, g.sky.color.b * g.sky.intensity, g.sun.color.r * g.sun.intensity, g.sun.color.b * g.sun.intensity, A.daylight.lamp]; }; for (let m = 0; m <= 1440; m += 1) { clock(m === 1440 ? 1440 : m); A.daylight.update(m); const l = look(); if (prev) l.forEach((v, i) => { const d = Math.abs(v - prev[i]); if (d > jump) { jump = d; at = m; } }); prev = l; if (m % 8 === 0) { A.advance(0.05); A.draw(); R.readRenderTargetPixels(main, 0, 0, main.width, main.height, px); for (let k = 0; k < px.length; k++) if (k % 4 !== 3 && ((px[k] > 0xa000) || (px[k] < 0x8000 && px[k] > 0x5000))) bad++; if (m % 80 === 0) await wait(0); } }
++          const state = {}; for (const [n, m] of [['dawn', 375], ['day', 720], ['evening', 1110], ['night', 1320]]) { clock(m); A.advance(0); A.draw(); state[n] = { light: A.gfx.sky.intensity + A.gfx.sun.intensity, lamp: A.daylight.lamp, on: A.daylight.lights.filter(l => l.visible && l.intensity > 1).length, phase: S.time().phase }; }
++          // Brightness of one window, against the wall beside it, by day and night.
++          const glass = m => { clock(m); A.cam.place({ x: 1.15, y: 1.2, z: -8, yaw: 0.54, pitch: 0.1, dist: 7 }); A.advance(0); A.draw(); const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, p = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, p); let n = 0; for (let i = 0; i < p.length; i += 4) if (p[i] > 225 && p[i + 1] > 150 && p[i + 2] < 190) n++; return n; }; const lit = [glass(720), glass(1320)]; return { same: ids === list(), mem: mem === JSON.stringify(info.memory), progs: progs === info.programs.length, jump, at, bad, state, lit };`);
++        ok('a full day rebuilds no geometry, material, texture or shader', r.same && r.mem && r.progs); ok('light changes smoothly, minute by minute', r.jump < 0.06, `largest step ${r.jump.toFixed(3)} at minute ${r.at}`); ok('night is darker than evening, which is darker than day', r.state.night.light < r.state.evening.light && r.state.evening.light < r.state.day.light, Object.entries(r.state).map(([k, v]) => `${k} ${v.light.toFixed(2)}`).join(', ')); ok('lanterns light the ground at night and not by day', r.state.night.on === 6 && r.state.day.on === 0 && r.state.day.lamp === 0); ok('windows glow at night', r.lit[1] > r.lit[0] + 3000, `${r.lit[0]} warm bright pixels by day, ${r.lit[1]} at night`); ok('no impossible colours at any hour', r.bad === 0, `${r.bad}`); ok('no errors', !b.errors.length, b.errors[0]);
++      } finally { await b.close(); }
++    },
++    async persistence(ok, report) {
++      const profile = mkdtempSync(join(tmpdir(), 'village-save-')); let b = await open({ profile }); try {
++        const saved = await b.run(`${MORE} S.configure({ speed: 10 }); await wait(1200); S.transferResource('loc.farm', 'npc.baker', 'resource.wheat', 7); S.transferCurrency('npc.merchant', 'npc.bard', 11); S.setNeed('npc.guard', 'social', 1 / 3); S.configure({ paused: true, speed: 5 }); $('#simOpen').click(); $('#simSave').click(); return { text: text(), says: $('#saved').textContent };`); const load = async () => { await b.send('Page.reload'); await b.sleep(500); await b.settle(); return b.run(`${MORE} return { text: text(), says: A.store.status() }`); };
++        const again = await load(); ok('reloading the page restores the exact state', again.text === saved.text && again.says.state === 'loaded', hash(again.text)); await b.close({ gently: true, keep: true }); b = await open({ profile }); const back = await b.run(`${MORE} return { text: text(), says: A.store.status() }`); ok('closing Chrome and starting it again restores the exact state', back.text === saved.text && back.says.state === 'loaded', hash(back.text)); report.persistence = { saved: hash(saved.text), afterReload: hash(again.text), afterRestart: hash(back.text) };
++        await b.run(`${MORE} S.addResource('loc.mill', 'resource.wood', 3); A.store.save(true); localStorage.setItem(A.store.KEY, localStorage.getItem(A.store.KEY).slice(0, 700)); return 0`); const cut = await load(), keptCut = await b.run(`return localStorage.getItem(Village.app.store.REFUSED).length`); ok('a damaged save falls back to the one before it after a real reload', cut.says.state === 'recovered' && cut.text === saved.text && keptCut === 700, cut.says.message);
++        await b.run(`${MORE} A.store.save(true); const d = JSON.parse(localStorage.getItem(A.store.KEY)); d.schema = 9; localStorage.setItem(A.store.KEY, JSON.stringify(d)); localStorage.removeItem(A.store.BACKUP); return 0`); const newer = await load(), fresh = await b.run(`${MORE} const now = text(); S.configure({ paused: true }); S.reset(); S.configure({ paused: true }); const d = JSON.parse(localStorage.getItem(A.store.REFUSED)); return { schema: d.schema, coins: S.currency('npc.bard') }`); ok('a save from a newer version is not loaded, and is kept', newer.says.state === 'recovered' && /version 9/.test(newer.says.message) && fresh.schema === 9 && fresh.coins === 8, newer.says.message);
++        await b.run(`${MORE} S.reset(); S.configure({ speed: 10 }); await wait(600); return 0`); const auto = await load(), t = JSON.parse(auto.text).clock.tick; ok('leaving the page saves without being asked', auto.says.state === 'loaded' && t > 6003, `${t - 6000} steps kept`); ok('no errors', !b.errors.length, b.errors[0]);
++      } finally { await b.close(); rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); }
++    },
++    async pausing(ok) {
++      const b = await ready(); try {
++        const key = (type, code) => b.send('Input.dispatchKeyEvent', { type, code, key: code, windowsVirtualKeyCode: 0 }), mouse = (type, x, y) => b.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 }); await b.run(`${MORE} A.paused = false; await wait(200); S.configure({ paused: true }); window.was = text(); window.yaw = A.camera.position.x; return 0`); await mouse('mousePressed', 600, 300); await mouse('mouseMoved', 750, 320); await mouse('mouseReleased', 750, 320); await b.sleep(600); const orbit = await b.run(`return Math.abs(Village.app.camera.position.x - window.yaw)`); await b.run(`Village.app.setMode('explore'); Village.app.player.put(3.4, 0.6, Math.PI); return 0`); await b.sleep(1000); const z = await b.run('return Village.app.player.position.z'); await key('keyDown', 'KeyW'); await b.sleep(500); await key('keyUp', 'KeyW'); const r = await b.run(`${MORE} $('#simOpen').click(); const shown = !$('#sim').hidden && $('#phase').textContent; const n = Agents.snapshot('npc.baker').position; $('#demo').click(); await wait(900); const m = Agents.snapshot('npc.baker').position; return { still: text() === window.was, z: A.player.position.z, shown, npc: Math.hypot(m.x - n.x, m.z - n.z) }`);
++        ok('while paused, no simulation state changes', r.still); ok('while paused, the camera orbits', orbit > 2, `${orbit.toFixed(1)} m`); ok('while paused, the visitor can walk', z - r.z > 0.4, `${(z - r.z).toFixed(2)} m`); ok('while paused, the panel works', /paused/.test(r.shown), r.shown); ok('while paused, the scripted walk still works', r.npc > 0.3, `${r.npc.toFixed(2)} m`);
++        const live = await b.run(`${MORE} S.configure({ paused: false, speed: 10 }); const rate = async slow => { let on = true, n = 0; const f = () => { if (!on) return; n++; const t = performance.now(); while (performance.now() - t < slow); requestAnimationFrame(f); }; f(); await wait(300); const t0 = performance.now(), a = S.time().tick, n0 = n; await wait(3000); const s = (performance.now() - t0) / 1000, out = [(S.time().tick - a) / s, (n - n0) / s]; on = false; return out; }; const fast = await rate(0), slow = await rate(110); return { fast, slow };`); ok('in the live page, time runs at the same rate at low and high frame rates', Math.abs(live.fast[0] - 100) < 6 && Math.abs(live.slow[0] - 100) < 8 && live.slow[1] < 12, `${live.fast[0].toFixed(1)} steps a second at ${live.fast[1].toFixed(0)} fps, ${live.slow[0].toFixed(1)} at ${live.slow[1].toFixed(0)} fps; 100 expected`);
++      } finally { await b.close(); }
++    },
++    async inspector(ok) {
++      const b = await ready(); try {
++        const key = (type, code, text) => b.send('Input.dispatchKeyEvent', { type, code, key: text || code, text: type === 'keyDown' ? text : undefined, windowsVirtualKeyCode: 0 }); const r = await b.run(`${MORE} const closed = $('#sim').hidden; $('#gear').click(); $('#simOpen').click(); const alone = $('#settings').hidden && !$('#sim').hidden; S.configure({ paused: true }); S.step(0); const seen = [], wrong = []; for (const id of S.ids()) { $('#who').value = id; $('#who').dispatchEvent(new Event('change')); const v = S.villager(id), q = k => $('#n-' + k + ' b').textContent; seen.push([q('hunger'), q('energy'), q('social'), $('#vCoins').textContent].join()); if (q('hunger') !== v.needs.hunger.toFixed(1) || q('energy') !== v.needs.energy.toFixed(1) || q('social') !== v.needs.social.toFixed(1) || $('#vCoins').textContent !== String(v.currency) || $('#vJob').textContent !== v.occupation || $('#vHome').textContent !== Locations.get(v.homeLocationId).name || $('#vWork').textContent !== (v.workplaceLocationId ? Locations.get(v.workplaceLocationId).name : 'None') || !$('#vDoing').textContent || $('#vStock').children.length !== Math.max(1, Object.keys(v.inventory).length)) wrong.push(id); }
++          const speeds = [...document.querySelectorAll('[data-speed]')].map(e => { e.click(); return S.time().speed; }); $('#pause').click(); const going = !S.time().paused; $('#pause').click(); const set = (q, v) => { $(q).value = v; }; set('#devFrom', 'loc.farm'); set('#devTo', 'npc.baker'); set('#devWhat', 'resource.wheat'); set('#devCount', '4'); $('#devMove').click(); const moved = [S.inventory('npc.baker')['resource.wheat'], S.inventory('loc.farm')['resource.wheat'], $('#devSays').textContent]; const before = text(); set('#devCount', '999'); $('#devMove').click(); const says = [$('#devSays').textContent]; set('#devCount', '-2'); $('#devMove').click(); says.push($('#devSays').textContent); set('#devCount', ''); $('#devMove').click(); says.push($('#devSays').textContent); const held = text() === before;
++          set('#devWhat', 'currency'); set('#devFrom', 'npc.merchant'); set('#devTo', 'npc.child'); set('#devCount', '10'); $('#devMove').click(); const coins = [S.currency('npc.merchant'), S.currency('npc.child')]; set('#who', 'npc.guard'); set('#devNeed', 'energy'); set('#devLevel', '12'); $('#devNeedSet').click(); const need = S.villager('npc.guard').needs.energy; $('#simReset').click(); const asks = !$('#resetAsk').hidden, untouched = S.currency('npc.child') === 11; $('#resetNo').click(); const cancelled = S.currency('npc.child') === 11 && $('#resetAsk').hidden; $('#simReset').click(); $('#resetYes').click(); const fresh = V.Simulation.create({ config: V.SimConfig, people: V.People, placeType: id => (Locations.get(id) || {}).type || null }), reset = text() === JSON.stringify(fresh.exportState()); return { closed, alone, distinct: new Set(seen).size, wrong, speeds, going, moved, says, held, coins, need, asks, untouched, cancelled, reset, warn: $('#dev summary').textContent, work: Agents.list().every(n => n.workplace === S.villager(n.id).workplaceLocationId), places: S.places().every(id => Locations.get(id)) };`);
++        ok('the panel starts closed, and opening it closes Settings', r.closed && r.alone); ok('all twelve villagers show their own record', !r.wrong.length && r.distinct === 12, r.wrong.join() || `${r.distinct} different records`); ok('speed and pause buttons work', r.speeds.join() === '1,2,5,10' && r.going); ok('developer transfers work and are marked as testing only', r.moved[0] === 4 && r.moved[1] === 36 && r.coins.join() === '50,11' && r.need === 12 && /testing only/.test(r.warn), r.moved[2]); ok('bad developer requests explain themselves and change nothing', r.held && r.says.every(s => s.startsWith('Refused: ')), r.says.join('; ')); ok('reset asks first, can be cancelled, and gives the exact defaults', r.asks && r.untouched && r.cancelled && r.reset); ok('NPC state takes workplaces from the simulation, and every stock location exists', r.work && r.places);
++        await b.run(`${MORE} $('#dev').open = true; $('#devCount').focus(); A.paused = false; window.x0 = [A.cam.view.x, A.cam.view.z]; return 0`); await key('keyDown', 'KeyW', 'w'); await key('keyDown', 'KeyP', 'p'); await b.sleep(300); await key('keyUp', 'KeyW'); await key('keyUp', 'KeyP'); const typed = await b.run(`const v = Village.app.cam.view; return v.x === window.x0[0] && v.z === window.x0[1] && !Village.app.sim.time().paused`); ok('typing in the panel does not move the camera or pause', typed); ok('no errors', !b.errors.length, b.errors[0]);
++      } finally { await b.close(); }
++    },
++  };
++};
+diff --git a/medieval-village/tools/verify.mjs b/medieval-village/tools/verify.mjs
+index 5a08a83..239f9fe 100644
+--- a/medieval-village/tools/verify.mjs
++++ b/medieval-village/tools/verify.mjs
+@@ -1,14 +1,18 @@
+ // Checks the village in a real browser and measures its speed.
+ //   node tools/verify.mjs             run every check, then the speed test
+ //   node tools/verify.mjs player npc  run only these parts
+-//   node tools/verify.mjs evidence    retake the pictures in docs/evidence
++//   node tools/verify.mjs evidence    retake the VIL-0 pictures in docs/evidence
++//   node tools/verify.mjs evidence1   retake the VIL-1 pictures in docs/evidence/vil-1
++//   node tools/verify.mjs compare     speed of the accepted VIL-0 version against this one
++//   add --json <file> to save the results
+ // Parts use separate browsers, a few at a time. Speed runs alone, so nothing else skews it.
+ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+ import { resolve, join } from 'node:path';
+ import { createContext, runInContext } from 'node:vm';
+-import { open } from './browser.mjs';
++import { open, PAGE } from './browser.mjs';
++import { CORE_PARTS, browserParts, baseline, BASELINE } from './simulation-checks.mjs';
+ 
+-const ROOT = resolve(import.meta.dirname, '..'), results = [];
++const ROOT = resolve(import.meta.dirname, '..'), results = [], report = {};
+ const ready = async (o, preset = 'low') => { const b = await open(o); if (b.errors.length) throw Error(b.errors[0]); await b.run(`Village.app.paused = true; localStorage.clear(); Village.app.gfx.choose('${preset}');`); return b; };
+ // Helpers available inside the page.
+ const HELP = `const V = Village, A = V.app, { Nav, Agents, Locations } = V, NONE = { x: 0, y: 0, drag: { x: 0, y: 0, panX: 0, panY: 0, zoom: 0 }, lookX: 0, lookY: 0, zoom: 0, run: false, pressed: {} };
+@@ -110,11 +114,13 @@ const PARTS = {
+   },
+ };
+ 
++Object.assign(PARTS, CORE_PARTS, browserParts({ open, ready, HELP }));
++
+ // Frame cost with the GPU forced to finish each frame, so it can't hide behind vsync.
+-async function speed() {
+-  const b = await ready({ width: 1920, height: 1080 }), rows = []; try {
+-    const gpu = await b.run(`const g = Village.app.gfx.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)`); for (const preset of ['low', 'medium', 'high', 'ultra']) for (const mode of ['overview', 'explore']) rows.push({ preset, mode, ...await b.run(`${HELP} const G = A.gfx, gl = G.renderer.getContext(), one = new Uint8Array(4), ms = []; G.choose('${preset}', 100); A.setMode('${mode}'); A.player.put(2.5, 2.8, Math.PI); A.cam.reset(A.player); for (let i = 0; i < 170; i++) { const t = performance.now(); A.advance(1 / 60); A.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); if (i >= 50) ms.push(performance.now() - t); if (i % 30 === 0) await new Promise(r => setTimeout(r)); } ms.sort((a, c) => a - c); const r = G.renderer.info.render; return { height: G.settings.height, median: +ms[60].toFixed(2), p95: +ms[114].toFixed(2), calls: r.calls, triangles: r.triangles };`) });
+-    const live = await b.run(`const A = Village.app; A.gfx.choose('high', 100); A.setMode('overview'); A.paused = false; let n = 0, t0; await new Promise(done => { const f = t => { if (t0 === undefined) t0 = t; if (t - t0 > 4000) return done(); n++; requestAnimationFrame(f); }; setTimeout(() => requestAnimationFrame(f), 500); }); return +(n / 4).toFixed(1);`);
++async function speed({ url = PAGE, minute = null, quiet = false } = {}) {
++  const b = await ready({ url, width: 1920, height: 1080 }), rows = []; try {
++    const gpu = await b.run(`const g = Village.app.gfx.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)`); for (const preset of ['low', 'medium', 'high', 'ultra']) for (const mode of ['overview', 'explore']) rows.push({ preset, mode, ...await b.run(`${HELP} const G = A.gfx, gl = G.renderer.getContext(), one = new Uint8Array(4), ms = []; G.choose('${preset}', 100); A.setMode('${mode}'); A.player.put(2.5, 2.8, Math.PI); A.cam.reset(A.player); if (${minute} !== null) { const s = A.sim.exportState(); s.clock.tick = ${minute} * 10; A.sim.importState(s); } for (let i = 0; i < 170; i++) { const t = performance.now(); if (A.tickWorld) A.tickWorld(1 / 60); A.advance(1 / 60); A.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); if (i >= 50) ms.push(performance.now() - t); if (i % 30 === 0) await new Promise(r => setTimeout(r)); } ms.sort((a, c) => a - c); const r = G.renderer.info.render; return { height: G.settings.height, median: +ms[60].toFixed(2), p95: +ms[114].toFixed(2), calls: r.calls, triangles: r.triangles };`) });
++    if (quiet) return { gpu, rows }; const live = await b.run(`const A = Village.app; A.gfx.choose('high', 100); A.setMode('overview'); A.paused = false; let n = 0, t0; await new Promise(done => { const f = t => { if (t0 === undefined) t0 = t; if (t - t0 > 4000) return done(); n++; requestAnimationFrame(f); }; setTimeout(() => requestAnimationFrame(f), 500); }); return +(n / 4).toFixed(1);`);
+     console.log(`\nSpeed at 1920 x 1080 on ${gpu}`); for (const r of rows) console.log(`  ${r.preset.padEnd(7)} ${r.mode.padEnd(9)} ${String(r.height).padStart(4)}p  median ${r.median} ms  95th ${r.p95} ms  ${r.calls} calls  ${(r.triangles / 1e6).toFixed(2)}M triangles`); console.log(`  live frame rate at High, overview: ${live} per second (limited by the browser's refresh rate)`); return { gpu, rows, live };
+   } finally { await b.close(); }
+ }
+@@ -129,7 +135,19 @@ async function evidence() {
+   const dir = join(ROOT, 'docs/evidence'); mkdirSync(dir, { recursive: true }); const names = Object.keys(SHOTS), take = async list => { const b = await ready({ width: 1600, height: 900 }, 'ultra'); try { await b.run('document.querySelector(".bar").style.display = "none"'); for (const n of list) { await b.run(`${HELP} A.setMode('overview'); A.cam.reset(A.player); ${SHOTS[n]}; for (let i = 0; i < 40; i++) A.advance(0.05); A.draw(); await new Promise(r => requestAnimationFrame(() => { A.draw(); setTimeout(r, 150); }));`); writeFileSync(join(dir, n + '.jpg'), await b.shot(90)); console.log('saved docs/evidence/' + n + '.jpg'); } } finally { await b.close(); } }; await Promise.all([take(names.slice(0, 4)), take(names.slice(4))]);
+ }
+ 
+-const asked = process.argv.slice(2), all = Object.keys(PARTS), unknown = asked.filter(a => !all.includes(a) && !['speed', 'evidence'].includes(a)); if (unknown.length) { console.error(`Unknown part: ${unknown.join(', ')}. Choose from: ${[...all, 'speed', 'evidence'].join(', ')}`); process.exit(2); }
+-const todo = asked.length ? all.filter(p => asked.includes(p)) : [...all]; const lanes = Array.from({ length: 4 }, async () => { for (let p; (p = todo.shift());) { const mine = [], began = Date.now(); try { await PARTS[p]((name, pass, note = '') => mine.push({ part: p, name, pass: !!pass, note })); } catch (e) { mine.push({ part: p, name: 'ran to the end', pass: false, note: e.message.slice(0, 400) }); } results.push(...mine); console.log(`\n${p} (${((Date.now() - began) / 1000).toFixed(1)} s)\n` + mine.map(r => `  ${r.pass ? 'pass' : 'FAIL'}  ${r.name}${r.note ? `  (${r.note})` : ''}`).join('\n')); } }); await Promise.all(lanes);
+-if (!asked.length || asked.includes('speed')) await speed(); if (asked.includes('evidence')) await evidence();
+-const failed = results.filter(r => !r.pass).length; if (results.length) console.log(`\n${results.length - failed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);
++// Pictures for VIL-1: light through the day, and the Simulation panel.
++async function evidence1() {
++  const dir = join(ROOT, 'docs/evidence/vil-1'), clock = m => `const s = A.sim.exportState(); s.clock.tick = ${m} * 10; A.sim.importState(s);`, views = { '1-day-12h': clock(720), '2-sunset-18h30': clock(1110), '3-night-22h': clock(1320), '4-dawn-6h15': clock(375), '5-night-exploration': `${clock(1320)} A.setMode('explore'); A.player.put(2.9, -4.6, 2.75); A.cam.reset(A.player);` }, panels = { '6-inspector-villager': `${clock(735)} document.querySelector('#simOpen').click();`, '7-inspector-developer-tools': `${clock(1125)} document.querySelector('#simOpen').click(); const q = s => document.querySelector(s); q('#dev').open = true; q('#devFrom').value = 'loc.farm'; q('#devTo').value = 'npc.baker'; q('#devCount').value = 5; q('#who').value = 'npc.baker'; q('#devMove').click(); q('#sim').scrollTop = 9999;` }; mkdirSync(dir, { recursive: true });
++  const take = async (list, bar) => { for (const [n, code] of Object.entries(list)) { const b = await ready({ width: 1600, height: 900 }, 'ultra'); try { await b.sleep(700); await b.run(`${HELP} document.querySelector('.bar').style.display = '${bar}'; A.sim.configure({ paused: true }); ${code} for (let i = 0; i < 40; i++) A.advance(0.05); A.draw(); await new Promise(r => requestAnimationFrame(() => { A.draw(); setTimeout(r, 200); }));`); writeFileSync(join(dir, n + '.jpg'), await b.shot(90)); console.log('saved docs/evidence/vil-1/' + n + '.jpg'); } finally { await b.close(); } } }; await Promise.all([take(views, 'none'), take(panels, '')]);
++}
++
++// Old and new in turn, twice, keeping the better median of each, so a passing hiccup does not decide it.
++async function compare() {
++  const base = baseline(), best = {}; let gpu; try { for (let round = 0; round < 2; round++) for (const [name, o] of [['VIL-0', { url: base.url }], ['VIL-1 day', {}], ['VIL-1 night', { minute: 1320 }]]) { const r = await speed({ ...o, quiet: true }); gpu = r.gpu; for (const x of r.rows) { const k = `${x.preset} ${x.mode}`, c = (best[k] = best[k] || {}); if (!c[name] || x.median < c[name].median) c[name] = x; } } } finally { base.remove(); }
++  console.log(`\nMedian frame time at 1920 x 1080 on ${gpu}`); for (const [k, c] of Object.entries(best)) console.log(`  ${k.padEnd(17)} ` + Object.entries(c).map(([n, x]) => `${n} ${x.median} ms (95th ${x.p95})`).join('   ')); return { gpu, baseline: BASELINE, best };
++}
++
++const argv = process.argv.slice(2), at = argv.indexOf('--json'), jsonFile = at < 0 ? null : argv.splice(at, 2)[1], asked = argv, all = Object.keys(PARTS), unknown = asked.filter(a => !all.includes(a) && !['speed', 'evidence', 'evidence1', 'compare'].includes(a)); if (unknown.length) { console.error(`Unknown part: ${unknown.join(', ')}. Choose from: ${[...all, 'speed', 'compare', 'evidence', 'evidence1'].join(', ')}`); process.exit(2); }
++const todo = asked.length ? all.filter(p => asked.includes(p)) : [...all]; const lanes = Array.from({ length: 4 }, async () => { for (let p; (p = todo.shift());) { const mine = [], began = Date.now(); try { await PARTS[p]((name, pass, note = '') => mine.push({ part: p, name, pass: !!pass, note }), report); } catch (e) { mine.push({ part: p, name: 'ran to the end', pass: false, note: e.message.slice(0, 400) }); } results.push(...mine); console.log(`\n${p} (${((Date.now() - began) / 1000).toFixed(1)} s)\n` + mine.map(r => `  ${r.pass ? 'pass' : 'FAIL'}  ${r.name}${r.note ? `  (${r.note})` : ''}`).join('\n')); } }); await Promise.all(lanes);
++if (!asked.length || asked.includes('speed')) report.speed = await speed(); if (asked.includes('compare')) report.compare = await compare(); if (asked.includes('evidence')) await evidence(); if (asked.includes('evidence1')) await evidence1();
++const failed = results.filter(r => !r.pass).length; if (results.length) console.log(`\n${results.length - failed} passed, ${failed} failed`); if (jsonFile) writeFileSync(jsonFile, JSON.stringify({ baseline: BASELINE, passed: results.length - failed, failed, checks: results, ...report }, null, 2) + '\n'); process.exit(failed ? 1 : 0);
+diff --git a/review/VIL-1/REVIEW.md b/review/VIL-1/REVIEW.md
+new file mode 100644
+index 0000000..e76884c
+--- /dev/null
++++ b/review/VIL-1/REVIEW.md
+@@ -0,0 +1,118 @@
++# VIL-1 review: world simulation
++
++Baseline `3b5d9c4`. Nothing is committed or pushed. VIL-2 has not been started.
++
++**Result:** 141 of 141 checks pass, twice in a row on the final code. The 46 VIL-0 checks are among them. Gem Rumble is byte-identical and its own suite passes. No critical regression is known.
++
++## Owner acceptance: 0 of 12
++
++Open `medieval-village/index.html` by double-clicking it, with no network if you like.
++
++- [ ] 1. It starts offline.
++- [ ] 2. Press **Simulation** (or I). The panel opens.
++- [ ] 3. Choose several villagers. Each has their own needs, coins and belongings.
++- [ ] 4. Try 1×, 2×, 5× and 10×. The clock changes pace.
++- [ ] 5. Press **Pause** (or P). The clock and needs stop.
++- [ ] 6. While paused, orbit the view, then press **Explore** and walk around.
++- [ ] 7. Resume at 10× and watch a whole day. It takes 2 minutes 24 seconds.
++- [ ] 8. Under **Developer tools**, move 5 wheat from the farm to Pip. Both stocks change and the village total does not.
++- [ ] 9. Press **Save now**, then reload the page. Your changes are still there.
++- [ ] 10. Press **Reset simulation** and confirm. It returns to Day 1, 10:00, at 1×, with the wheat back at the farm.
++- [ ] 11. Press **Scripted walk**. The villagers walk as before.
++- [ ] 12. Open `gem-rumble/index.html`. It plays as before.
++
++## What was built
++
++- **Simulation**: a clock, needs, nine resources, inventories and coins, independent of graphics and the page.
++- **Saving**: automatic and manual, with a backup copy and recovery from damaged saves.
++- **Day and night**: sky, sun, moon, lit windows and lanterns.
++- **Simulation panel**: time controls, villagers, stock, and developer tools marked as testing only.
++
++[Architecture](../../medieval-village/docs/ARCHITECTURE.md) describes the design and the operations future AI would use.
++
++## Evidence
++
++| Requirement | Result |
++|---|---|
++| Deterministic replay | The same 30 days, run twice, give the same state on days 1, 10, 20 and 30 |
++| Frame-rate independence | Five frame rates, from one frame a second to 144, give the same state. In the live page, time ran at the same pace at about 60 and 9 frames per second |
++| Long run | 30 days checked every simulated hour, with 2,322 operations: no invalid need, quantity, balance or clock |
++| Transfers | Refused requests change nothing; totals are conserved |
++| Saving | The exact state returned after a page reload, and after closing and restarting Chrome |
++| Damaged saves | 22 kinds of damaged or incompatible save were refused, the backup loaded, and the bad text kept |
++| Storage problems | Blocked, full and silently failing storage, and a second open tab, are all reported without losing the earlier save |
++| Daytime look | Three views match VIL-0. At most one pixel differs, by 1 level in 255 |
++| Day and night | A full day rebuilds no model, material, texture or shader |
++| Offline | All 30 requests are local files |
++
++Pictures, taken at Ultra:
++
++- [Day](../../medieval-village/docs/evidence/vil-1/1-day-12h.jpg), [sunset](../../medieval-village/docs/evidence/vil-1/2-sunset-18h30.jpg), [night](../../medieval-village/docs/evidence/vil-1/3-night-22h.jpg) and [dawn](../../medieval-village/docs/evidence/vil-1/4-dawn-6h15.jpg)
++- [Walking at night](../../medieval-village/docs/evidence/vil-1/5-night-exploration.jpg)
++- [Villager panel](../../medieval-village/docs/evidence/vil-1/6-inspector-villager.jpg) and [developer tools](../../medieval-village/docs/evidence/vil-1/7-inspector-developer-tools.jpg)
++
++## Speed
++
++Median time to draw one frame at 1920 × 1080 on an RTX 4070 Super. Each is the better of two rounds.
++
++| | VIL-0 | VIL-1, day | VIL-1, night |
++|---|---|---|---|
++| Low, overview | 2.7 ms | 2.7 ms | 2.6 ms |
++| Low, explore | 2.2 ms | 2.5 ms | 2.6 ms |
++| Medium, overview | 2.6 ms | 3 ms | 3.4 ms |
++| Medium, explore | 2.8 ms | 2.7 ms | 2.9 ms |
++| High, overview | 3.1 ms | 3.1 ms | 3.1 ms |
++| High, explore | 3 ms | 3 ms | 3.1 ms |
++| Ultra, overview | 3.7 ms | 3.6 ms | 3.8 ms |
++| Ultra, explore | 3.8 ms | 3.7 ms | 3.7 ms |
++
++Most differences are within 0.4 ms. Medium overview at night shows 0.8 ms more here, but an earlier round showed none, so it is probably noise.
++
++The simulation itself takes about 0.2 microseconds per step. At 10× that is under 0.001 ms per frame. Thirty simulated days run in about 0.1 seconds.
++
++## Decisions to confirm
++
++1. **Pause and speed affect the clock and needs only.** Villagers move in real time, so Scripted walk works while paused.
++2. **Positions are not saved.** After a reload, everyone is back at their usual spot.
++3. **Hidden time does not count.** The world does not advance while the tab is hidden or the computer sleeps.
++4. **Homes are my choice**, since VIL-0 had none: Bram and the guard in the blue cottage, the innkeeper and bard at the tavern, the others spread over the remaining cottages. They are in `people.js`.
++5. **Starting goods, coins and rates are provisional.** They are in `sim-config.js`.
++6. **Only villagers hold coins.** Places hold goods.
++
++## Problems found
++
++**Already in VIL-0, not changed**
++
++- Three small patches on the fountain's stone rims, about 1,080 pixels in all, are shaded slightly differently in the first seconds. An odd frame can show it later, in about 2 of 100. The untouched VIL-0 build does the same. The cause is not confirmed.
++- Gem Rumble's "hit once per car" check sometimes fails, though it passed this time. It failed in 2 of 4 earlier reruns. The check appears to miscount; the game code is unchanged.
++
++**Found and fixed during VIL-1**
++
++- An invalid starting time in the settings was silently accepted.
++- Metal beside a lantern was lit far too brightly in a few pixels.
++- Smoke colour lagged one frame behind the light.
++- The daytime comparison itself was unreliable: it compared slightly different moments when the computer was busy. Both versions now start from the same instant.
++
++## Limits
++
++- Tested only in headless Chrome on Windows, with one fast graphics card.
++- The save belongs to one browser on one computer. Clearing site data deletes it.
++- Up to 15 seconds can be lost if the browser crashes.
++- On Low, lanterns glow but do not light their surroundings. Medium lights three of the six.
++- On small windows the panel covers about half the picture.
++
++## Files here
++
++| File | Contents |
++|---|---|
++| `VIL-1-review.patch` | Code, documents and this review |
++| `VIL-1-visuals.patch` | The seven pictures |
++| `verification.json` | Every check, replay fingerprints, saving and speed results |
++| `protected-assets.json` | Fingerprints of the files that had to stay the same |
++
++Run the checks again with Node 22 or later and Chrome:
++
++```
++node medieval-village/tools/verify.mjs            # everything, about 70 seconds
++node medieval-village/tools/verify.mjs compare    # speed against VIL-0
++```
+diff --git a/review/VIL-1/protected-assets.json b/review/VIL-1/protected-assets.json
+new file mode 100644
+index 0000000..7df400e
+--- /dev/null
++++ b/review/VIL-1/protected-assets.json
+@@ -0,0 +1,120 @@
++{
++  "baseline": "3b5d9c47e18c0f3566969e3b3191912fc037b7e5",
++  "allUnchanged": true,
++  "files": [
++    {
++      "path": "gem-rumble/art.js",
++      "sha256Before": "89e8a95a6da45d914d5ba8b7345439ca2bd2f4193fc24a2bcd8f8dedf2d629c5",
++      "sha256After": "89e8a95a6da45d914d5ba8b7345439ca2bd2f4193fc24a2bcd8f8dedf2d629c5",
++      "unchanged": true
++    },
++    {
++      "path": "gem-rumble/audio.js",
++      "sha256Before": "7b359f2fa13010e2fb3e5aeec275356dc08d707de7a6af9d2776de61441b266c",
++      "sha256After": "7b359f2fa13010e2fb3e5aeec275356dc08d707de7a6af9d2776de61441b266c",
++      "unchanged": true
++    },
++    {
++      "path": "gem-rumble/city.js",
++      "sha256Before": "7262f1f2ef17b380f3f70ce7cccb3c6b3a03324a55b75c23da3b85d6b3b8ce59",
++      "sha256After": "7262f1f2ef17b380f3f70ce7cccb3c6b3a03324a55b75c23da3b85d6b3b8ce59",
++      "unchanged": true
++    },
++    {
++      "path": "gem-rumble/game.js",
++      "sha256Before": "56d59ffb5782bd2f1227479db6a6985988a32a3c4fcc57a3a9a6fffc485705aa",
++      "sha256After": "56d59ffb5782bd2f1227479db6a6985988a32a3c4fcc57a3a9a6fffc485705aa",
++      "unchanged": true
++    },
++    {
++      "path": "gem-rumble/index.html",
++      "sha256Before": "e53dc7222b37b9429b97ce7ef65a4152db5a20f92c3dbe6b23868c32e418afe7",
++      "sha256After": "e53dc7222b37b9429b97ce7ef65a4152db5a20f92c3dbe6b23868c32e418afe7",
++      "unchanged": true
++    },
++    {
++      "path": "gem-rumble/post.js",
++      "sha256Before": "21519973fc1a040ad0954201bffe7c12c55025498fc113df7a1a0814f4885bdb",
++      "sha256After": "21519973fc1a040ad0954201bffe7c12c55025498fc113df7a1a0814f4885bdb",
++      "unchanged": true
++    },
++    {
++      "path": "gem-rumble/traffic.js",
++      "sha256Before": "9936f62afad96f4991b84ef300c664ca6787aeede41c35e607fc7fe13732a055",
++      "sha256After": "9936f62afad96f4991b84ef300c664ca6787aeede41c35e607fc7fe13732a055",
++      "unchanged": true
++    },
++    {
++      "path": "gem-rumble/lib/three.min.js",
++      "sha256Before": "13767d37502d7b7b72296eac9bc699d083743de85b7ba17557f6842fe789b857",
++      "sha256After": "13767d37502d7b7b72296eac9bc699d083743de85b7ba17557f6842fe789b857",
++      "unchanged": true
++    },
++    {
++      "path": "reference/chibi midevil village.webp",
++      "sha256Before": "0460057e8da0dacaaf757b144a8f5a1d9f1735ba0caa240efc515f2f7c71e02d",
++      "sha256After": "0460057e8da0dacaaf757b144a8f5a1d9f1735ba0caa240efc515f2f7c71e02d",
++      "unchanged": true
++    },
++    {
++      "path": "medieval-village/docs/evidence/1-overview-reference.jpg",
++      "sha256Before": "d4a60643e0d8f99063abe055902e8443609f89e6d4ba5fc4e89a6b3970d0dd5b",
++      "sha256After": "d4a60643e0d8f99063abe055902e8443609f89e6d4ba5fc4e89a6b3970d0dd5b",
++      "unchanged": true
++    },
++    {
++      "path": "medieval-village/docs/evidence/2-alternate-angle.jpg",
++      "sha256Before": "11a486c679aa24cc100eeecf12466eec47307f6c5f7099d9ed080c4eeed02d80",
++      "sha256After": "11a486c679aa24cc100eeecf12466eec47307f6c5f7099d9ed080c4eeed02d80",
++      "unchanged": true
++    },
++    {
++      "path": "medieval-village/docs/evidence/3-ground-exploration.jpg",
++      "sha256Before": "49d2d38700d9fecfb537461129cadeb5095452a4a96cb8e1da28d29ac31c5339",
++      "sha256After": "49d2d38700d9fecfb537461129cadeb5095452a4a96cb8e1da28d29ac31c5339",
++      "unchanged": true
++    },
++    {
++      "path": "medieval-village/docs/evidence/4-character-close-up.jpg",
++      "sha256Before": "3d5238ad8a16259ff288282469f3e414f1b082003fb66f0a4c2287b1785144b6",
++      "sha256After": "3d5238ad8a16259ff288282469f3e414f1b082003fb66f0a4c2287b1785144b6",
++      "unchanged": true
++    },
++    {
++      "path": "medieval-village/docs/evidence/5-blacksmith-and-bakery.jpg",
++      "sha256Before": "bc1bb994db0c6ca716b3b215fe49bc562bf2720b5be72827fc01c462846a8a8a",
++      "sha256After": "bc1bb994db0c6ca716b3b215fe49bc562bf2720b5be72827fc01c462846a8a8a",
++      "unchanged": true
++    },
++    {
++      "path": "medieval-village/docs/evidence/6-farm-and-windmill.jpg",
++      "sha256Before": "06197860c5a86d0550e1cdfedf696b00b23cb667147ae2edcced39112aee1e5b",
++      "sha256After": "06197860c5a86d0550e1cdfedf696b00b23cb667147ae2edcced39112aee1e5b",
++      "unchanged": true
++    },
++    {
++      "path": "medieval-village/docs/evidence/7-stream-and-bridge.jpg",
++      "sha256Before": "edf55d98f00530270e4070fbba10e606d23ebc1f5ea8d6d432c018712518db6a",
++      "sha256After": "edf55d98f00530270e4070fbba10e606d23ebc1f5ea8d6d432c018712518db6a",
++      "unchanged": true
++    },
++    {
++      "path": "medieval-village/docs/evidence/8-six-occupations.jpg",
++      "sha256Before": "1fae447d0491c580bd4634826d02037f30e237fb3418efe86def80449a955313",
++      "sha256After": "1fae447d0491c580bd4634826d02037f30e237fb3418efe86def80449a955313",
++      "unchanged": true
++    },
++    {
++      "path": "review/VIL-0-implementation.patch",
++      "sha256Before": "73d9b9fe5fb71294291821668c78bb8117ed99f64a546740be8043d832ec354a",
++      "sha256After": "73d9b9fe5fb71294291821668c78bb8117ed99f64a546740be8043d832ec354a",
++      "unchanged": true
++    },
++    {
++      "path": "review/VIL-0-visual-evidence.patch",
++      "sha256Before": "ca36548fc474330b40da6569ed423136cf22ea5d161fe3aae9a6b2824c97642e",
++      "sha256After": "ca36548fc474330b40da6569ed423136cf22ea5d161fe3aae9a6b2824c97642e",
++      "unchanged": true
++    }
++  ]
++}
+diff --git a/review/VIL-1/verification.json b/review/VIL-1/verification.json
+new file mode 100644
+index 0000000..84dec8d
+--- /dev/null
++++ b/review/VIL-1/verification.json
+@@ -0,0 +1,1260 @@
++{
++  "task": "VIL-1",
++  "baseline": "3b5d9c47e18c0f3566969e3b3191912fc037b7e5",
++  "passed": 141,
++  "failed": 0,
++  "checks": [
++    {
++      "part": "composition",
++      "name": "default camera is the solved reference camera",
++      "pass": true,
++      "note": "0.00, 13.64, 20.95, 30.00"
++    },
++    {
++      "part": "composition",
++      "name": "18 landmarks and villagers sit within 75 px of the reference (frame 1400 px wide)",
++      "pass": true,
++      "note": "mean 21 px; furthest: farmer 48, bridge middle 43, market stall counter 43, merchant 35"
++    },
++    {
++      "part": "start",
++      "name": "starts with no errors",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "start",
++      "name": "loads only local files",
++      "pass": true,
++      "note": "30 requests, all local"
++    },
++    {
++      "part": "start",
++      "name": "ships no image or model files",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "start",
++      "name": "scene is geometry, with no picture used as scenery",
++      "pass": true,
++      "note": "205 meshes, 1.93M triangles"
++    },
++    {
++      "part": "routes",
++      "name": "every location has an id, type, coordinates, interaction spot and access point",
++      "pass": true,
++      "note": "13 locations"
++    },
++    {
++      "part": "routes",
++      "name": "all the required kinds of place exist",
++      "pass": true,
++      "note": "plaza, fountain, bakery, forge, tavern, market_stall, farm, mill, residence, bridge"
++    },
++    {
++      "part": "routes",
++      "name": "there is a clear route between every pair of locations",
++      "pass": true,
++      "note": "156 routes"
++    },
++    {
++      "part": "routes",
++      "name": "routes end at the access point",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "routes",
++      "name": "every villager can be reached",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "routes",
++      "name": "the route across the stream uses the bridge",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "characters",
++      "name": "all six occupations exist, made by the one generator with the same joints",
++      "pass": true,
++      "note": "10 joints each"
++    },
++    {
++      "part": "characters",
++      "name": "each occupation looks different",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "characters",
++      "name": "idle moves the head and body gently",
++      "pass": true,
++      "note": "{\"head\":0.805,\"armL\":0.042,\"armR\":0.042,\"legL\":0,\"legR\":0,\"knee\":0,\"elbow\":0.209,\"breath\":0.012}"
++    },
++    {
++      "part": "characters",
++      "name": "walking swings arms, legs, knees",
++      "pass": true,
++      "note": "{\"head\":0.108,\"armL\":1.076,\"armR\":1.076,\"legL\":1.345,\"legR\":1.345,\"knee\":0.765,\"elbow\":0.363,\"breath\":0.022}"
++    },
++    {
++      "part": "characters",
++      "name": "new animations and held items can be added from outside",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "follow",
++      "name": "follow camera stays out of walls and ground",
++      "pass": true,
++      "note": "0 of 442 frames blocked"
++    },
++    {
++      "part": "player",
++      "name": "WASD and arrow keys walk the right way",
++      "pass": true,
++      "note": "KeyW 1.69 m, KeyS 0.95 m, ArrowLeft 0.58 m, ArrowRight 0.97 m"
++    },
++    {
++      "part": "player",
++      "name": "Xbox controller layout walks, looks and switches camera (simulated controller)",
++      "pass": true,
++      "note": "walked 0.92 m, turned 0.78 rad"
++    },
++    {
++      "part": "player",
++      "name": "random running never ends up inside a solid or in the stream",
++      "pass": true,
++      "note": "9600 steps over 774 square metres"
++    },
++    {
++      "part": "player",
++      "name": "running at every obstacle never gets through",
++      "pass": true,
++      "note": "923 approaches"
++    },
++    {
++      "part": "player",
++      "name": "the bridge can be crossed both ways, over its arch",
++      "pass": true,
++      "note": "top 0.73 m"
++    },
++    {
++      "part": "player",
++      "name": "bridge rails keep the player on",
++      "pass": true,
++      "note": "0.72, 0.72"
++    },
++    {
++      "part": "player",
++      "name": "the player cannot walk through people",
++      "pass": true,
++      "note": "0.46 m apart"
++    },
++    {
++      "part": "player",
++      "name": "no errors while playing",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "cameras",
++      "name": "drag orbits",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "cameras",
++      "name": "right-drag pans",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "cameras",
++      "name": "wheel zooms",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "cameras",
++      "name": "reset returns to the reference view",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "npc",
++      "name": "the action interface runs without the scene, renderer or browser",
++      "pass": true,
++      "note": "started, done"
++    },
++    {
++      "part": "npc",
++      "name": "every villager has an id, name, occupation, position, facing and animation state",
++      "pass": true,
++      "note": "12 villagers; snapshots are copies"
++    },
++    {
++      "part": "npc",
++      "name": "bad requests are refused with a reason",
++      "pass": true,
++      "note": "unknown_npc, unknown_action, unknown_location, bad_position, unknown_animation, bad_target, unknown_action"
++    },
++    {
++      "part": "npc",
++      "name": "a villager can walk to every location on request",
++      "pass": true,
++      "note": "13 trips, longest 23.9 s"
++    },
++    {
++      "part": "npc",
++      "name": "walking shows the walk animation, and a new request cancels the old one",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "npc",
++      "name": "the scripted walk finishes and everyone returns",
++      "pass": true,
++      "note": "46 s of village time"
++    },
++    {
++      "part": "authority",
++      "name": "the simulation loads and runs with no THREE, page or storage",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "authority",
++      "name": "its source never mentions them, nor the wall clock or random numbers",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "authority",
++      "name": "no file in src can reach a network or an AI service",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "authority",
++      "name": "no other file writes needs, inventories or money",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "clock",
++      "name": "starts on day 1 at 10:00",
++      "pass": true,
++      "note": "1 10:0 Morning"
++    },
++    {
++      "part": "clock",
++      "name": "minute rolls over after ten steps",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "clock",
++      "name": "hour rolls over",
++      "pass": true,
++      "note": "1 11:0 Midday"
++    },
++    {
++      "part": "clock",
++      "name": "day rolls over at midnight",
++      "pass": true,
++      "note": "1 23:59 Night, then 2 0:0 Night"
++    },
++    {
++      "part": "clock",
++      "name": "a day passes through every phase",
++      "pass": true,
++      "note": "Night, Dawn, Morning, Midday, Evening, Night"
++    },
++    {
++      "part": "clock",
++      "name": "the starting time can be set",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "clock",
++      "name": "one day takes 24 real minutes at 1x",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "clock",
++      "name": "the length of a day can be changed",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "clock",
++      "name": "a bad starting time is refused",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "speeds",
++      "name": "1x runs 60 simulated minutes in one real minute",
++      "pass": true,
++      "note": "600 steps"
++    },
++    {
++      "part": "speeds",
++      "name": "2x runs 120 simulated minutes in one real minute",
++      "pass": true,
++      "note": "1200 steps"
++    },
++    {
++      "part": "speeds",
++      "name": "5x runs 300 simulated minutes in one real minute",
++      "pass": true,
++      "note": "3000 steps"
++    },
++    {
++      "part": "speeds",
++      "name": "10x runs 600 simulated minutes in one real minute",
++      "pass": true,
++      "note": "6000 steps"
++    },
++    {
++      "part": "speeds",
++      "name": "unsupported speeds are refused",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "speeds",
++      "name": "nothing progresses while paused",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "speeds",
++      "name": "resuming carries on without catching up",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "speeds",
++      "name": "odd elapsed times are ignored",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "determinism",
++      "name": "the same five minutes at five frame rates give the same state",
++      "pass": true,
++      "note": "050303e100041a97"
++    },
++    {
++      "part": "determinism",
++      "name": "replaying the same 30 days gives the same state at every checkpoint",
++      "pass": true,
++      "note": "day 1 911108af348751a0, day 10 ce989a8cf1352ed5, day 20 b663d22aa2e6296e, day 30 11696d5a7838ee50"
++    },
++    {
++      "part": "determinism",
++      "name": "a different sequence gives a different state",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "determinism",
++      "name": "a restored state carries on exactly like the original",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "needs",
++      "name": "in one hour hunger rises 4, energy falls 4 and social falls 3",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "needs",
++      "name": "needs stop at 0 and 100",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "needs",
++      "name": "changing one villager leaves the other eleven alone",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "needs",
++      "name": "bad need changes are refused",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "needs",
++      "name": "rates can be changed",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "needs",
++      "name": "rates in the wrong direction are refused",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "needs",
++      "name": "twelve villagers, each with an id, name, occupation, home and workplace reference",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "needs",
++      "name": "a home or workplace that does not exist, or is no home, is refused",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "all nine resources are registered",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "unknown resources are refused everywhere",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "malformed quantities are refused everywhere",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "invalid owners are refused everywhere",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "taking more than there is, is refused",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "none of those refusals changed anything",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "a transfer moves the goods and conserves the total",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "moving it back restores the exact state",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "coins move and are conserved",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "insufficient funds and paying yourself are refused, changing nothing",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "resources",
++      "name": "a transfer that would overflow the receiver leaves both sides unchanged",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "snapshots",
++      "name": "spoiling everything the simulation hands out changes nothing inside",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "snapshots",
++      "name": "data handed in is copied too",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "snapshots",
++      "name": "changing the settings object later does not change a running simulation",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "a save loads back exactly",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "awkward fractions survive",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "22 kinds of damaged or incompatible save fall back to the previous save, and are kept",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "refused data never alters the running state",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "with no previous save, a damaged one gives the defaults and a clear message",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "the next autosave does not store the damaged text as the previous good save",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "if a damaged save cannot be copied, autosave leaves it alone until someone presses Save",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "blocked storage is reported and harmless",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "a full disk keeps the earlier save",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "a browser that quietly drops writes is noticed",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "a second tab does not overwrite the first on its own",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "autosave runs every 15 seconds",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "saving",
++      "name": "reset gives exactly the starting state",
++      "pass": true,
++      "note": "f1a76276687af2f3"
++    },
++    {
++      "part": "month",
++      "name": "30 simulated days with no invalid need, quantity, balance or clock",
++      "pass": true,
++      "note": "720 checks, 2322 operations done, 1998 refused; ends day 31, 10:00"
++    },
++    {
++      "part": "month",
++      "name": "the simulation costs under 0.05 ms per frame at 10x",
++      "pass": true,
++      "note": "0.19 microseconds per step; 30 days in 83 ms; a full snapshot 0.057 ms"
++    },
++    {
++      "part": "protected",
++      "name": "Gem Rumble is identical to the baseline commit",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "protected",
++      "name": "so are the reference picture and the VIL-0 pictures and patches",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "effects",
++      "name": "smoke, fountain, forge, windmill, hens and wind all move",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "effects",
++      "name": "effects do not touch the villagers",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "effects",
++      "name": "the stream, fountain, forge and leaves visibly change on screen",
++      "pass": true,
++      "note": "stream 10.5%, tree 9.7%, fountain 6.4%, forge 21.1%"
++    },
++    {
++      "part": "effects",
++      "name": "no errors",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "glitches",
++      "name": "no negative, huge or undefined colours in 300 frames",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "graphics",
++      "name": "each preset changes shadows and model detail",
++      "pass": true,
++      "note": "low: 1024 shadow, 0.84M triangles, 370 calls; medium: 2048 shadow, 1.97M triangles, 370 calls; high: 3072 shadow, 3.39M triangles, 379 calls; ultra: 4096 shadow, 5.55M triangles, 379 calls"
++    },
++    {
++      "part": "graphics",
++      "name": "the resolution slider scales the picture",
++      "pass": true,
++      "note": "394p to 1576p"
++    },
++    {
++      "part": "graphics",
++      "name": "settings are remembered",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "graphics",
++      "name": "Auto steps down when frames are slow",
++      "pass": true,
++      "note": "high to medium to low"
++    },
++    {
++      "part": "graphics",
++      "name": "no errors in any preset",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "daylight",
++      "name": "a full day rebuilds no geometry, material, texture or shader",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "daylight",
++      "name": "light changes smoothly, minute by minute",
++      "pass": true,
++      "note": "largest step 0.044 at minute 1141"
++    },
++    {
++      "part": "daylight",
++      "name": "night is darker than evening, which is darker than day",
++      "pass": true,
++      "note": "dawn 2.70, day 3.85, evening 2.93, night 1.65"
++    },
++    {
++      "part": "daylight",
++      "name": "lanterns light the ground at night and not by day",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "daylight",
++      "name": "windows glow at night",
++      "pass": true,
++      "note": "3575 warm bright pixels by day, 10501 at night"
++    },
++    {
++      "part": "daylight",
++      "name": "no impossible colours at any hour",
++      "pass": true,
++      "note": "0"
++    },
++    {
++      "part": "daylight",
++      "name": "no errors",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "daytime",
++      "name": "both versions are pictured at the same moment",
++      "pass": true,
++      "note": "0 s and 0 s"
++    },
++    {
++      "part": "daytime",
++      "name": "daytime pictures match VIL-0 in three views",
++      "pass": true,
++      "note": "overview: 1 pixels differ, by up to 1 of 255; explore: every pixel identical; forge: 1 pixels differ, by up to 1 of 255"
++    },
++    {
++      "part": "daytime",
++      "name": "and stay the same from 9:30 to 15:30",
++      "pass": true,
++      "note": "9:30 0 pixels differ, 12:00 0 pixels differ, 15:30 0 pixels differ; repeated frames of one moment differ by a few pixels too"
++    },
++    {
++      "part": "inspector",
++      "name": "the panel starts closed, and opening it closes Settings",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "inspector",
++      "name": "all twelve villagers show their own record",
++      "pass": true,
++      "note": "12 different records"
++    },
++    {
++      "part": "inspector",
++      "name": "speed and pause buttons work",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "inspector",
++      "name": "developer transfers work and are marked as testing only",
++      "pass": true,
++      "note": "Moved 4 wheat from Farm to Pip"
++    },
++    {
++      "part": "inspector",
++      "name": "bad developer requests explain themselves and change nothing",
++      "pass": true,
++      "note": "Refused: Not enough to do that; Refused: Enter a whole number above 0; Refused: Enter a whole number above 0"
++    },
++    {
++      "part": "inspector",
++      "name": "reset asks first, can be cancelled, and gives the exact defaults",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "inspector",
++      "name": "NPC state takes workplaces from the simulation, and every stock location exists",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "inspector",
++      "name": "typing in the panel does not move the camera or pause",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "inspector",
++      "name": "no errors",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "pausing",
++      "name": "while paused, no simulation state changes",
++      "pass": true,
++      "note": ""
++    },
++    {
++      "part": "pausing",
++      "name": "while paused, the camera orbits",
++      "pass": true,
++      "note": "16.7 m"
++    },
++    {
++      "part": "pausing",
++      "name": "while paused, the visitor can walk",
++      "pass": true,
++      "note": "1.15 m"
++    },
++    {
++      "part": "pausing",
++      "name": "while paused, the panel works",
++      "pass": true,
++      "note": "Morning, paused"
++    },
++    {
++      "part": "pausing",
++      "name": "while paused, the scripted walk still works",
++      "pass": true,
++      "note": "1.35 m"
++    },
++    {
++      "part": "pausing",
++      "name": "in the live page, time runs at the same rate at low and high frame rates",
++      "pass": true,
++      "note": "100.0 steps a second at 60 fps, 100.0 at 9 fps; 100 expected"
++    },
++    {
++      "part": "persistence",
++      "name": "reloading the page restores the exact state",
++      "pass": true,
++      "note": "880f8c12ea5f7c05"
++    },
++    {
++      "part": "persistence",
++      "name": "closing Chrome and starting it again restores the exact state",
++      "pass": true,
++      "note": "880f8c12ea5f7c05"
++    },
++    {
++      "part": "persistence",
++      "name": "a damaged save falls back to the one before it after a real reload",
++      "pass": true,
++      "note": "The last save was not used: it is damaged. The one before it was loaded. A copy was kept."
++    },
++    {
++      "part": "persistence",
++      "name": "a save from a newer version is not loaded, and is kept",
++      "pass": true,
++      "note": "The save was not used: it uses save version 9, and this village reads version 1. The village started afresh. A copy was kept."
++    },
++    {
++      "part": "persistence",
++      "name": "leaving the page saves without being asked",
++      "pass": true,
++      "note": "137 steps kept"
++    },
++    {
++      "part": "persistence",
++      "name": "no errors",
++      "pass": true,
++      "note": ""
++    }
++  ],
++  "frameRates": {
++    "30 per second": "050303e100041a97",
++    "60 per second": "050303e100041a97",
++    "144 per second": "050303e100041a97",
++    "uneven, 4 to 200 per second": "050303e100041a97",
++    "one frame a second": "050303e100041a97"
++  },
++  "replay": {
++    "seed": 77,
++    "first": [
++      {
++        "day": 1,
++        "state": "911108af348751a0"
++      },
++      {
++        "day": 10,
++        "state": "ce989a8cf1352ed5"
++      },
++      {
++        "day": 20,
++        "state": "b663d22aa2e6296e"
++      },
++      {
++        "day": 30,
++        "state": "11696d5a7838ee50"
++      }
++    ],
++    "second": [
++      {
++        "day": 1,
++        "state": "911108af348751a0"
++      },
++      {
++        "day": 10,
++        "state": "ce989a8cf1352ed5"
++      },
++      {
++        "day": 20,
++        "state": "b663d22aa2e6296e"
++      },
++      {
++        "day": 30,
++        "state": "11696d5a7838ee50"
++      }
++    ]
++  },
++  "overhead": {
++    "thirtyDaysMs": 82.8,
++    "microsecondsPerStep": 0.192,
++    "msPerFrameAt10xAnd60fps": 0.00032,
++    "snapshotMs": 0.0566,
++    "exportMs": 0.0524,
++    "saveBytes": 2708
++  },
++  "daytime": [
++    {
++      "view": "overview",
++      "sameBytes": false,
++      "pixelsChanged": 1,
++      "largestStep": 1
++    },
++    {
++      "view": "explore",
++      "sameBytes": true,
++      "pixelsChanged": 0,
++      "largestStep": 0
++    },
++    {
++      "view": "forge",
++      "sameBytes": false,
++      "pixelsChanged": 1,
++      "largestStep": 1
++    }
++  ],
++  "persistence": {
++    "saved": "880f8c12ea5f7c05",
++    "afterReload": "880f8c12ea5f7c05",
++    "afterRestart": "880f8c12ea5f7c05"
++  },
++  "speed": {
++    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
++    "rows": [
++      {
++        "preset": "low",
++        "mode": "overview",
++        "height": 540,
++        "median": 8.2,
++        "p95": 10.8,
++        "calls": 370,
++        "triangles": 835945
++      },
++      {
++        "preset": "low",
++        "mode": "explore",
++        "height": 540,
++        "median": 7.6,
++        "p95": 9.2,
++        "calls": 332,
++        "triangles": 778339
++      },
++      {
++        "preset": "medium",
++        "mode": "overview",
++        "height": 900,
++        "median": 3.7,
++        "p95": 4.9,
++        "calls": 370,
++        "triangles": 1965904
++      },
++      {
++        "preset": "medium",
++        "mode": "explore",
++        "height": 900,
++        "median": 3.7,
++        "p95": 4.7,
++        "calls": 332,
++        "triangles": 1886552
++      },
++      {
++        "preset": "high",
++        "mode": "overview",
++        "height": 1080,
++        "median": 6.1,
++        "p95": 7.3,
++        "calls": 379,
++        "triangles": 3388636
++      },
++      {
++        "preset": "high",
++        "mode": "explore",
++        "height": 1080,
++        "median": 5.9,
++        "p95": 7.2,
++        "calls": 341,
++        "triangles": 3170810
++      },
++      {
++        "preset": "ultra",
++        "mode": "overview",
++        "height": 1080,
++        "median": 7.2,
++        "p95": 8.5,
++        "calls": 379,
++        "triangles": 5553376
++      },
++      {
++        "preset": "ultra",
++        "mode": "explore",
++        "height": 1080,
++        "median": 6.4,
++        "p95": 7.4,
++        "calls": 341,
++        "triangles": 5267848
++      }
++    ],
++    "live": 60
++  },
++  "earlierRun": {
++    "passed": 141,
++    "failed": 0
++  },
++  "comparison": {
++    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
++    "baseline": "3b5d9c47e18c0f3566969e3b3191912fc037b7e5",
++    "best": {
++      "low overview": {
++        "VIL-0": {
++          "preset": "low",
++          "mode": "overview",
++          "height": 540,
++          "median": 2.7,
++          "p95": 3.4,
++          "calls": 370,
++          "triangles": 835945
++        },
++        "VIL-1 day": {
++          "preset": "low",
++          "mode": "overview",
++          "height": 540,
++          "median": 2.7,
++          "p95": 3.2,
++          "calls": 370,
++          "triangles": 835945
++        },
++        "VIL-1 night": {
++          "preset": "low",
++          "mode": "overview",
++          "height": 540,
++          "median": 2.6,
++          "p95": 3.4,
++          "calls": 370,
++          "triangles": 835945
++        }
++      },
++      "low explore": {
++        "VIL-0": {
++          "preset": "low",
++          "mode": "explore",
++          "height": 540,
++          "median": 2.2,
++          "p95": 2.6,
++          "calls": 332,
++          "triangles": 778339
++        },
++        "VIL-1 day": {
++          "preset": "low",
++          "mode": "explore",
++          "height": 540,
++          "median": 2.5,
++          "p95": 2.8,
++          "calls": 332,
++          "triangles": 778339
++        },
++        "VIL-1 night": {
++          "preset": "low",
++          "mode": "explore",
++          "height": 540,
++          "median": 2.6,
++          "p95": 3,
++          "calls": 330,
++          "triangles": 754255
++        }
++      },
++      "medium overview": {
++        "VIL-0": {
++          "preset": "medium",
++          "mode": "overview",
++          "height": 900,
++          "median": 2.6,
++          "p95": 3,
++          "calls": 370,
++          "triangles": 1965904
++        },
++        "VIL-1 day": {
++          "preset": "medium",
++          "mode": "overview",
++          "height": 900,
++          "median": 3,
++          "p95": 3.8,
++          "calls": 370,
++          "triangles": 1965904
++        },
++        "VIL-1 night": {
++          "preset": "medium",
++          "mode": "overview",
++          "height": 900,
++          "median": 3.4,
++          "p95": 4.6,
++          "calls": 370,
++          "triangles": 1965904
++        }
++      },
++      "medium explore": {
++        "VIL-0": {
++          "preset": "medium",
++          "mode": "explore",
++          "height": 900,
++          "median": 2.8,
++          "p95": 4,
++          "calls": 332,
++          "triangles": 1886552
++        },
++        "VIL-1 day": {
++          "preset": "medium",
++          "mode": "explore",
++          "height": 900,
++          "median": 2.7,
++          "p95": 3,
++          "calls": 332,
++          "triangles": 1886552
++        },
++        "VIL-1 night": {
++          "preset": "medium",
++          "mode": "explore",
++          "height": 900,
++          "median": 2.9,
++          "p95": 3.9,
++          "calls": 330,
++          "triangles": 1862468
++        }
++      },
++      "high overview": {
++        "VIL-0": {
++          "preset": "high",
++          "mode": "overview",
++          "height": 1080,
++          "median": 3.1,
++          "p95": 4.5,
++          "calls": 379,
++          "triangles": 3388636
++        },
++        "VIL-1 day": {
++          "preset": "high",
++          "mode": "overview",
++          "height": 1080,
++          "median": 3.1,
++          "p95": 4.1,
++          "calls": 379,
++          "triangles": 3388636
++        },
++        "VIL-1 night": {
++          "preset": "high",
++          "mode": "overview",
++          "height": 1080,
++          "median": 3.1,
++          "p95": 3.7,
++          "calls": 379,
++          "triangles": 3388636
++        }
++      },
++      "high explore": {
++        "VIL-0": {
++          "preset": "high",
++          "mode": "explore",
++          "height": 1080,
++          "median": 3,
++          "p95": 3.3,
++          "calls": 341,
++          "triangles": 3170810
++        },
++        "VIL-1 day": {
++          "preset": "high",
++          "mode": "explore",
++          "height": 1080,
++          "median": 3,
++          "p95": 3.5,
++          "calls": 341,
++          "triangles": 3170810
++        },
++        "VIL-1 night": {
++          "preset": "high",
++          "mode": "explore",
++          "height": 1080,
++          "median": 3.1,
++          "p95": 3.5,
++          "calls": 339,
++          "triangles": 3063742
++        }
++      },
++      "ultra overview": {
++        "VIL-0": {
++          "preset": "ultra",
++          "mode": "overview",
++          "height": 1080,
++          "median": 3.7,
++          "p95": 4.3,
++          "calls": 379,
++          "triangles": 5553376
++        },
++        "VIL-1 day": {
++          "preset": "ultra",
++          "mode": "overview",
++          "height": 1080,
++          "median": 3.6,
++          "p95": 3.9,
++          "calls": 379,
++          "triangles": 5553376
++        },
++        "VIL-1 night": {
++          "preset": "ultra",
++          "mode": "overview",
++          "height": 1080,
++          "median": 3.8,
++          "p95": 4.2,
++          "calls": 379,
++          "triangles": 5553376
++        }
++      },
++      "ultra explore": {
++        "VIL-0": {
++          "preset": "ultra",
++          "mode": "explore",
++          "height": 1080,
++          "median": 3.8,
++          "p95": 4.3,
++          "calls": 341,
++          "triangles": 5267848
++        },
++        "VIL-1 day": {
++          "preset": "ultra",
++          "mode": "explore",
++          "height": 1080,
++          "median": 3.7,
++          "p95": 4,
++          "calls": 341,
++          "triangles": 5267848
++        },
++        "VIL-1 night": {
++          "preset": "ultra",
++          "mode": "explore",
++          "height": 1080,
++          "median": 3.7,
++          "p95": 4,
++          "calls": 339,
++          "triangles": 5138524
++        }
++      }
++    }
++  },
++  "gemRumble": {
++    "suiteFailures": 0,
++    "note": "All parts passed. \"hit once per car\" is a known intermittent check; it failed in 2 of 4 reruns during VIL-0."
++  },
++  "preflight": {
++    "vil0Suite": "46 passed, 0 failed on the baseline before any change"
++  }
++}

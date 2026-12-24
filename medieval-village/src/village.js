@@ -7,10 +7,10 @@ Village.World = (() => {
   const local = (o, x, z) => { const s = o.s || 1; return [o.x + (x * Math.cos(o.ry) + z * Math.sin(o.ry)) * s, o.z + (z * Math.cos(o.ry) - x * Math.sin(o.ry)) * s]; };
 
   function build() {
-    const group = new THREE.Group(), out = { group, smoke: [], hens: [], plants: [], local }, ground = Ter.build(); out.ground = ground; group.add(ground.mesh); G.reseed(5);
+    const group = new THREE.Group(), out = { group, smoke: [], lamps: [], hens: [], plants: [], local }, ground = Ter.build(); out.ground = ground; group.add(ground.mesh); G.reseed(5);
     // Far things use one detail tier less than near ones.
     const mesh = (parts, { far = false, base = null, jitter } = {}) => { const m = G.solid(G.tiered(t => G.merge(parts, far ? Math.max(0, t - 1) : t, { ground: base, jitter }))); group.add(m); return m; };
-    const glow = parts => { if (parts.length) { const m = G.solid(G.model(parts), G.mats.glow, false); m.receiveShadow = false; group.add(m); } };
+    const glow = parts => { if (parts.length) { for (const p of parts) { const e = p.m.elements; out.lamps.push({ x: e[12], y: e[13], z: e[14] }); } const m = G.solid(G.model(parts), G.mats.glow, false); m.receiveShadow = false; group.add(m); } };
     const props = [], prop = (parts, x, z, turn = 0, s = 1) => props.push(...place(parts, { x, y: Ter.height(x, z), z, ry: turn * deg, s }));
 
     // Put up a building. boxes: solid areas in its own space as [x, z, width, depth, height].
