@@ -7,6 +7,7 @@ A test repo for trying out different kinds of games as small, playable demos. Ea
 | Game | Type | Status |
 |---|---|---|
 | [Gem Rumble](gem-rumble/) | 3D arena brawler | Playable demo |
+| [Medieval Village](medieval-village/) | 3D village to explore | Foundation demo |
 
 More games will be added over time.
 
@@ -66,6 +67,34 @@ The Resolution slider scales the picture from 50% to 200% of the setting. Lower 
 | `post.js` | Upscaling, plus screen effects for the High and Ultra graphics settings |
 | `audio.js` | Music and sound effects, generated in code |
 | `lib/three.min.js` | [Three.js](https://threejs.org/) r160, MIT licence |
+
+## Medieval Village
+
+![A chibi medieval village with a fountain, bakery, forge, tavern, market stall, windmill and stone bridge](medieval-village/docs/evidence/1-overview-reference.jpg)
+
+A small village to look around, built entirely in code. View it from above or walk through it. Twelve villagers stand at their places, the forge burns, the stream flows and the windmill turns.
+
+This is a foundation for later work. The villagers have no AI yet: they idle, or follow a fixed route when you press **Scripted walk**.
+
+### Play
+
+Open `medieval-village/index.html` in a desktop browser. There is nothing to install or build, and it works offline. It has been tested in Chrome on Windows.
+
+| Action | Mouse and keys | Xbox controller |
+|---|---|---|
+| Switch between Overview and Explore | V or Tab | Y |
+| Overview: orbit / pan / zoom | Drag / right-drag or WASD / scroll | Right stick / left stick / triggers |
+| Explore: walk / run / look | WASD or arrow keys / Shift / drag | Left stick / A / right stick |
+| Explore: wave | F | X |
+| Reset the view | R | Press the right stick |
+| Labels for people and places | L | |
+| Settings | Esc | Menu button |
+
+Settings has the same Auto, Low, Medium, High and Ultra choices as Gem Rumble, a resolution slider, and the current frame rate.
+
+### Code
+
+The code is in `medieval-village/src/`. [Architecture](medieval-village/docs/ARCHITECTURE.md) explains how it fits together and how to control villagers from code. The [verification report](medieval-village/docs/VERIFICATION.md) lists what was tested, the measured speed and the known limits.
 
 ## Adding a game
 

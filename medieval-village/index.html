@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medieval Village</title>
+<style>
+  :root { --ink: #3b2a1c; --paper: #fbf3df; --line: #d9c39a; --accent: #a8481f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #a9d8d6; font: 15px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #view:active { cursor: grabbing; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; background: #a9d8d6; transition: opacity .5s; }
+  .ready #loading { opacity: 0; pointer-events: none; }
+  .bar { position: fixed; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: calc(100% - 32px); }
+  .group { display: flex; border-radius: 9px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+  button { font: inherit; color: var(--ink); background: var(--paper); border: 0; padding: 8px 13px; min-height: 38px; cursor: pointer; }
+  .bar > button { border: 1px solid var(--line); border-radius: 9px; }
+  button:hover { background: #f3e4c1; }
+  button[aria-pressed=true] { background: var(--accent); color: #fff; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #1f6f8b; outline-offset: -3px; }
+  #help { background: rgba(251, 243, 223, .88); border-radius: 9px; padding: 8px 12px; }
+  #settings { position: fixed; right: 16px; bottom: 16px; width: 376px; max-width: calc(100% - 32px); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  #settings[hidden], #tags[hidden] { display: none; }
+  #settings h2 { font-size: 17px; margin: 0 0 10px; }
+  #settings .group { flex-wrap: wrap; margin-bottom: 12px; }
+  #settings .group button { flex: 1 0 auto; padding: 8px 10px; }
+  #settings label { display: flex; justify-content: space-between; }
+  #scale { width: 100%; accent-color: var(--accent); }
+  #stats { margin: 8px 0 0; font-size: 13px; min-height: 18px; font-variant-numeric: tabular-nums; }
+  #tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .tag { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 7px; font-size: 13px; white-space: nowrap; background: var(--paper); }
+  .tag.place { background: var(--ink); color: var(--paper); font-weight: 600; }
+  @media (max-width: 760px) { #help { display: none; } #settings { bottom: 116px; } }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of the village"></canvas>
+<div id="tags" hidden></div>
+<div class="bar">
+  <div class="group"><button data-mode="overview">Overview</button><button data-mode="explore">Explore</button></div>
+  <button id="reset">Reset view</button>
+  <button id="demo" aria-pressed="false" title="Villagers follow a fixed list of places, then return to work">Scripted walk</button>
+  <button id="labels" aria-pressed="false">Labels</button>
+  <button id="gear" aria-expanded="false" aria-controls="settings">Settings</button>
+  <span id="help"></span>
+</div>
+<section id="settings" hidden aria-label="Graphics settings">
+  <h2>Graphics</h2>
+  <div class="group"><button data-g="auto">Auto</button><button data-g="low">Low</button><button data-g="medium">Medium</button><button data-g="high">High</button><button data-g="ultra">Ultra</button></div>
+  <label for="scale">Resolution <span id="scaleText">100%</span></label>
+  <input id="scale" type="range" min="50" max="200" step="25" value="100">
+  <p id="stats"></p>
+</section>
+<div id="loading">Building the village…</div>
+<script src="lib/three.min.js"></script>
+<script src="src/geometry.js"></script>
+<script src="src/props.js"></script>
+<script src="src/architecture.js"></script>
+<script src="src/buildings.js"></script>
+<script src="src/nature.js"></script>
+<script src="src/layout.js"></script>
+<script src="src/terrain.js"></script>
+<script src="src/navigation.js"></script>
+<script src="src/locations.js"></script>
+<script src="src/character.js"></script>
+<script src="src/animation.js"></script>
+<script src="src/npc.js"></script>
+<script src="src/village.js"></script>
+<script src="src/villagers.js"></script>
+<script src="src/effects.js"></script>
+<script src="src/post.js"></script>
+<script src="src/graphics.js"></script>
+<script src="src/input.js"></script>
+<script src="src/camera.js"></script>
+<script src="src/player.js"></script>
+<script src="src/demo.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
