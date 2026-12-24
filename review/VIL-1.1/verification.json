@@ -1,0 +1,1893 @@
+{
+  "task": "VIL-1.1",
+  "baseline": "f92e6cb3f729009f3c105983f5e4bef2391781e2",
+  "passed": 214,
+  "failed": 0,
+  "checks": [
+    {
+      "part": "start",
+      "name": "starts with no errors",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "start",
+      "name": "loads only local files",
+      "pass": true,
+      "note": "31 requests, all local"
+    },
+    {
+      "part": "start",
+      "name": "ships no image or model files",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "start",
+      "name": "scene is geometry, with no picture used as scenery",
+      "pass": true,
+      "note": "205 meshes, 1.93M triangles"
+    },
+    {
+      "part": "composition",
+      "name": "default camera is the solved reference camera",
+      "pass": true,
+      "note": "0.00, 13.64, 20.95, 30.00"
+    },
+    {
+      "part": "composition",
+      "name": "18 landmarks and villagers sit within 75 px of the reference (frame 1400 px wide)",
+      "pass": true,
+      "note": "mean 21 px; furthest: farmer 48, bridge middle 43, market stall counter 43, merchant 35"
+    },
+    {
+      "part": "routes",
+      "name": "every location has an id, type, coordinates, interaction spot and access point",
+      "pass": true,
+      "note": "13 locations"
+    },
+    {
+      "part": "routes",
+      "name": "all the required kinds of place exist",
+      "pass": true,
+      "note": "plaza, fountain, bakery, forge, tavern, market_stall, farm, mill, residence, bridge"
+    },
+    {
+      "part": "routes",
+      "name": "there is a clear route between every pair of locations",
+      "pass": true,
+      "note": "156 routes"
+    },
+    {
+      "part": "routes",
+      "name": "routes end at the access point",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "routes",
+      "name": "every villager can be reached",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "routes",
+      "name": "the route across the stream uses the bridge",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "follow",
+      "name": "follow camera stays out of walls and ground",
+      "pass": true,
+      "note": "0 of 442 frames blocked"
+    },
+    {
+      "part": "characters",
+      "name": "all six occupations exist, made by the one generator with the same joints",
+      "pass": true,
+      "note": "10 joints each"
+    },
+    {
+      "part": "characters",
+      "name": "each occupation looks different",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "characters",
+      "name": "idle moves the head and body gently",
+      "pass": true,
+      "note": "{\"head\":0.805,\"armL\":0.042,\"armR\":0.042,\"legL\":0,\"legR\":0,\"knee\":0,\"elbow\":0.209,\"breath\":0.012}"
+    },
+    {
+      "part": "characters",
+      "name": "walking swings arms, legs, knees",
+      "pass": true,
+      "note": "{\"head\":0.108,\"armL\":1.076,\"armR\":1.076,\"legL\":1.345,\"legR\":1.345,\"knee\":0.765,\"elbow\":0.363,\"breath\":0.022}"
+    },
+    {
+      "part": "characters",
+      "name": "new animations and held items can be added from outside",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "player",
+      "name": "WASD and arrow keys walk the right way",
+      "pass": true,
+      "note": "KeyW 0.96 m, KeyS 0.91 m, ArrowLeft 0.58 m, ArrowRight 0.90 m"
+    },
+    {
+      "part": "player",
+      "name": "Xbox controller layout walks, looks and switches camera (simulated controller)",
+      "pass": true,
+      "note": "walked 0.96 m, turned 0.78 rad"
+    },
+    {
+      "part": "player",
+      "name": "random running never ends up inside a solid or in the stream",
+      "pass": true,
+      "note": "9600 steps over 774 square metres"
+    },
+    {
+      "part": "player",
+      "name": "running at every obstacle never gets through",
+      "pass": true,
+      "note": "923 approaches"
+    },
+    {
+      "part": "player",
+      "name": "the bridge can be crossed both ways, over its arch",
+      "pass": true,
+      "note": "top 0.73 m"
+    },
+    {
+      "part": "player",
+      "name": "bridge rails keep the player on",
+      "pass": true,
+      "note": "0.72, 0.72"
+    },
+    {
+      "part": "player",
+      "name": "the player cannot walk through people",
+      "pass": true,
+      "note": "0.46 m apart"
+    },
+    {
+      "part": "player",
+      "name": "no errors while playing",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "cameras",
+      "name": "drag orbits",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "cameras",
+      "name": "right-drag pans",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "cameras",
+      "name": "wheel zooms",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "cameras",
+      "name": "reset returns to the reference view",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "effects",
+      "name": "smoke, fountain, forge, windmill, hens and wind all move",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "effects",
+      "name": "effects do not touch the villagers",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "effects",
+      "name": "the stream, fountain, forge and leaves visibly change on screen",
+      "pass": true,
+      "note": "stream 10.5%, tree 9.7%, fountain 6.4%, forge 21.1%"
+    },
+    {
+      "part": "effects",
+      "name": "no errors",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "authority",
+      "name": "the simulation loads and runs with no THREE, page or storage",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "authority",
+      "name": "its source never mentions them, nor the wall clock or random numbers",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "authority",
+      "name": "no file in src can reach a network or an AI service",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "authority",
+      "name": "no other file writes needs, inventories or money",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "clock",
+      "name": "starts on day 1 at 10:00",
+      "pass": true,
+      "note": "1 10:0 Morning"
+    },
+    {
+      "part": "clock",
+      "name": "minute rolls over after ten steps",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "clock",
+      "name": "hour rolls over",
+      "pass": true,
+      "note": "1 11:0 Midday"
+    },
+    {
+      "part": "clock",
+      "name": "day rolls over at midnight",
+      "pass": true,
+      "note": "1 23:59 Night, then 2 0:0 Night"
+    },
+    {
+      "part": "clock",
+      "name": "a day passes through every phase",
+      "pass": true,
+      "note": "Night, Dawn, Morning, Midday, Evening, Night"
+    },
+    {
+      "part": "clock",
+      "name": "the starting time can be set",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "clock",
+      "name": "one day takes 24 real minutes at 1x",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "clock",
+      "name": "the length of a day can be changed",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "clock",
+      "name": "a bad starting time is refused",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "speeds",
+      "name": "1x runs 60 simulated minutes in one real minute",
+      "pass": true,
+      "note": "600 steps"
+    },
+    {
+      "part": "speeds",
+      "name": "2x runs 120 simulated minutes in one real minute",
+      "pass": true,
+      "note": "1200 steps"
+    },
+    {
+      "part": "speeds",
+      "name": "5x runs 300 simulated minutes in one real minute",
+      "pass": true,
+      "note": "3000 steps"
+    },
+    {
+      "part": "speeds",
+      "name": "10x runs 600 simulated minutes in one real minute",
+      "pass": true,
+      "note": "6000 steps"
+    },
+    {
+      "part": "speeds",
+      "name": "unsupported speeds are refused",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "speeds",
+      "name": "nothing progresses while paused",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "speeds",
+      "name": "resuming carries on without catching up",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "speeds",
+      "name": "odd elapsed times are ignored",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "determinism",
+      "name": "the same five minutes at five frame rates give the same state",
+      "pass": true,
+      "note": "f4b75057caf030e9"
+    },
+    {
+      "part": "determinism",
+      "name": "replaying the same 30 days gives the same state at every checkpoint",
+      "pass": true,
+      "note": "day 1 0156eff8f8893904, day 10 54e381fe05693881, day 20 355493d63c4f9c60, day 30 97f5cfea9a547776"
+    },
+    {
+      "part": "determinism",
+      "name": "a different sequence gives a different state",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "determinism",
+      "name": "a restored state carries on exactly like the original",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "needs",
+      "name": "in one hour hunger rises 4, energy falls 4 and social falls 3",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "needs",
+      "name": "needs stop at 0 and 100",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "needs",
+      "name": "changing one villager leaves the other eleven alone",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "needs",
+      "name": "bad need changes are refused",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "needs",
+      "name": "rates can be changed",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "needs",
+      "name": "rates in the wrong direction are refused",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "needs",
+      "name": "twelve villagers, each with an id, name, occupation, home and workplace reference",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "needs",
+      "name": "a home or workplace that does not exist, or is no home, is refused",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "all nine resources are registered",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "unknown resources are refused everywhere",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "malformed quantities are refused everywhere",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "invalid owners are refused everywhere",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "taking more than there is, is refused",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "none of those refusals changed anything",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "a transfer moves the goods and conserves the total",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "moving it back restores the exact state",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "coins move and are conserved",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "insufficient funds and paying yourself are refused, changing nothing",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "resources",
+      "name": "a transfer that would overflow the receiver leaves both sides unchanged",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "snapshots",
+      "name": "spoiling everything the simulation hands out changes nothing inside",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "snapshots",
+      "name": "data handed in is copied too",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "snapshots",
+      "name": "changing the settings object later does not change a running simulation",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "a save loads back exactly",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "awkward fractions survive",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "31 kinds of damaged or incompatible save fall back to the previous save, and are kept",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "refused data never alters the running state",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "with no previous save, a damaged one gives the defaults and a clear message",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "the next autosave does not store the damaged text as the previous good save",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "if a damaged save cannot be copied, autosave leaves it alone until someone presses Save",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "blocked storage is reported and harmless",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "a full disk keeps the earlier save",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "a browser that quietly drops writes is noticed",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "a second tab does not overwrite the first on its own",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "autosave runs every 15 seconds",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "saving",
+      "name": "reset gives exactly the starting state",
+      "pass": true,
+      "note": "d01e93ef2b5f04a7"
+    },
+    {
+      "part": "month",
+      "name": "30 simulated days with no invalid need, quantity, balance or clock",
+      "pass": true,
+      "note": "720 checks, 2322 operations done, 1998 refused; ends day 31, 10:00"
+    },
+    {
+      "part": "month",
+      "name": "the simulation costs under 0.05 ms per frame at 10x",
+      "pass": true,
+      "note": "0.12 microseconds per step; 30 days in 50 ms; a full snapshot 0.031 ms"
+    },
+    {
+      "part": "protected",
+      "name": "Gem Rumble is identical to the baseline commit",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "protected",
+      "name": "so are the reference picture and the VIL-0 pictures and patches",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "npc",
+      "name": "the action interface runs without the scene, renderer or browser",
+      "pass": true,
+      "note": "started, done"
+    },
+    {
+      "part": "npc",
+      "name": "every villager has an id, name, occupation, position, facing and animation state",
+      "pass": true,
+      "note": "12 villagers; snapshots are copies"
+    },
+    {
+      "part": "npc",
+      "name": "bad requests are refused with a reason",
+      "pass": true,
+      "note": "unknown_npc, unknown_action, unknown_location, bad_position, unknown_animation, bad_target, unknown_action"
+    },
+    {
+      "part": "npc",
+      "name": "a villager can walk to every location on request",
+      "pass": true,
+      "note": "13 trips, longest 23.9 s"
+    },
+    {
+      "part": "npc",
+      "name": "walking shows the walk animation, and a new request cancels the old one",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "npc",
+      "name": "the scripted walk finishes and everyone returns",
+      "pass": true,
+      "note": "46 s of village time"
+    },
+    {
+      "part": "glitches",
+      "name": "no negative, huge or undefined colours in 300 frames",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "daylight",
+      "name": "a full day rebuilds no geometry, material, texture or shader",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "daylight",
+      "name": "light changes smoothly, minute by minute",
+      "pass": true,
+      "note": "largest step 0.044 at minute 1141"
+    },
+    {
+      "part": "daylight",
+      "name": "night is darker than evening, which is darker than day",
+      "pass": true,
+      "note": "dawn 2.70, day 3.85, evening 2.93, night 1.65"
+    },
+    {
+      "part": "daylight",
+      "name": "lanterns light the ground at night and not by day",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "daylight",
+      "name": "windows glow at night",
+      "pass": true,
+      "note": "3551 warm bright pixels by day, 10494 at night"
+    },
+    {
+      "part": "daylight",
+      "name": "no impossible colours at any hour",
+      "pass": true,
+      "note": "0"
+    },
+    {
+      "part": "daylight",
+      "name": "no errors",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "graphics",
+      "name": "each preset changes shadows and model detail",
+      "pass": true,
+      "note": "low: 1024 shadow, 0.84M triangles, 370 calls; medium: 2048 shadow, 1.97M triangles, 370 calls; high: 3072 shadow, 3.39M triangles, 379 calls; ultra: 4096 shadow, 5.55M triangles, 379 calls"
+    },
+    {
+      "part": "graphics",
+      "name": "the resolution slider scales the picture",
+      "pass": true,
+      "note": "394p to 1576p"
+    },
+    {
+      "part": "graphics",
+      "name": "settings are remembered",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "graphics",
+      "name": "Auto steps down when frames are slow",
+      "pass": true,
+      "note": "high to medium to low"
+    },
+    {
+      "part": "graphics",
+      "name": "no errors in any preset",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "daytime",
+      "name": "both versions are pictured at the same moment",
+      "pass": true,
+      "note": "0 s and 0 s"
+    },
+    {
+      "part": "daytime",
+      "name": "daytime pictures match VIL-0 in three views",
+      "pass": true,
+      "note": "overview: every pixel identical; explore: every pixel identical; forge: 1 pixels differ, by up to 1 of 255"
+    },
+    {
+      "part": "daytime",
+      "name": "and stay the same from 9:30 to 15:30",
+      "pass": true,
+      "note": "9:30 0 pixels differ, 12:00 0 pixels differ, 15:30 0 pixels differ; repeated frames of one moment differ by a few pixels too"
+    },
+    {
+      "part": "inspector",
+      "name": "the panel starts closed, and opening it closes Settings",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "inspector",
+      "name": "all twelve villagers show their own record",
+      "pass": true,
+      "note": "12 different records"
+    },
+    {
+      "part": "inspector",
+      "name": "speed and pause buttons work",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "inspector",
+      "name": "developer transfers work and are marked as testing only",
+      "pass": true,
+      "note": "Moved 4 wheat from Farm to Pip"
+    },
+    {
+      "part": "inspector",
+      "name": "bad developer requests explain themselves and change nothing",
+      "pass": true,
+      "note": "Refused: Not enough to do that; Refused: Enter a whole number above 0; Refused: Enter a whole number above 0"
+    },
+    {
+      "part": "inspector",
+      "name": "reset asks first, can be cancelled, and gives the exact defaults",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "inspector",
+      "name": "NPC state takes workplaces from the simulation, and every stock location exists",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "inspector",
+      "name": "typing in the panel does not move the camera or pause",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "inspector",
+      "name": "no errors",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "pausing",
+      "name": "while paused, no simulation state changes",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "pausing",
+      "name": "while paused, the camera orbits",
+      "pass": true,
+      "note": "16.7 m"
+    },
+    {
+      "part": "pausing",
+      "name": "while paused, the visitor can walk",
+      "pass": true,
+      "note": "1.15 m"
+    },
+    {
+      "part": "pausing",
+      "name": "while paused, the panel works",
+      "pass": true,
+      "note": "Morning, paused"
+    },
+    {
+      "part": "pausing",
+      "name": "while paused, a scripted walk can be asked for but nobody moves",
+      "pass": true,
+      "note": "0.00 m"
+    },
+    {
+      "part": "pausing",
+      "name": "in the live page, time runs at the same rate at low and high frame rates",
+      "pass": true,
+      "note": "99.9 steps a second at 60 fps, 99.6 at 9 fps; 100 expected"
+    },
+    {
+      "part": "persistence",
+      "name": "reloading the page restores the exact state",
+      "pass": true,
+      "note": "307a87c9102f499b"
+    },
+    {
+      "part": "persistence",
+      "name": "closing Chrome and starting it again restores the exact state",
+      "pass": true,
+      "note": "307a87c9102f499b"
+    },
+    {
+      "part": "persistence",
+      "name": "a damaged save falls back to the one before it after a real reload",
+      "pass": true,
+      "note": "The last save was not used: it is damaged. The one before it was loaded. A copy was kept."
+    },
+    {
+      "part": "persistence",
+      "name": "a save from a newer version is not loaded, and is kept",
+      "pass": true,
+      "note": "The save was not used: it uses save version 9, and this village reads version 2. The village started afresh. A copy was kept."
+    },
+    {
+      "part": "persistence",
+      "name": "leaving the page saves without being asked",
+      "pass": true,
+      "note": "130 steps kept"
+    },
+    {
+      "part": "persistence",
+      "name": "no errors",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "f2_workplace",
+      "name": "after Pip is reassigned to the forge, work takes him there",
+      "pass": true,
+      "note": "0.8 m from the forge's working spots"
+    },
+    {
+      "part": "f2_workplace",
+      "name": "and he still does his own job there",
+      "pass": true,
+      "note": "carry"
+    },
+    {
+      "part": "f2_workplace",
+      "name": "someone with no workplace is told so",
+      "pass": true,
+      "note": "rejected, no_workplace"
+    },
+    {
+      "part": "f2_workplace",
+      "name": "the same after saving and reloading",
+      "pass": true,
+      "note": "0.8 m"
+    },
+    {
+      "part": "f4_fraction",
+      "name": "saving and restoring 50 times between steps changes nothing",
+      "pass": true,
+      "note": "18 steps without saving, 18 with"
+    },
+    {
+      "part": "f4_fraction",
+      "name": "a save halfway through a step continues to the same next step",
+      "pass": true,
+      "note": "6001 and 6001"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "only the scheduler moves villagers, and only it feeds in real time",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_scheduler",
+      "name": "villagers have no clock or timer of their own",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_scheduler",
+      "name": "two minutes of any frame pattern end in exactly the same state",
+      "pass": true,
+      "note": "5600 steps, 9b0425ea143af319"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "one frame never runs more than its limit, and the rest stays owed",
+      "pass": true,
+      "note": "200 run, 1800 still owed"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "later frames pay it all back, once",
+      "pass": true,
+      "note": "9 more frames"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "when steps are costly, a normal frame stops after 4 ms",
+      "pass": true,
+      "note": "at most 4 ms"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "and even after a long freeze, after 12 ms",
+      "pass": true,
+      "note": "12 ms"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "a hidden tab counts up to the moment it was hidden, then nothing",
+      "pass": true,
+      "note": "24 steps"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "an hour-long gap is treated as sleep: skipped and counted, not replayed",
+      "pass": true,
+      "note": "3600 s skipped"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "a freeze just before Pause is kept, waits while paused, and is paid once",
+      "pass": true,
+      "note": "300 owed"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "time before a speed change is charged at the old speed",
+      "pass": true,
+      "note": "120 steps"
+    },
+    {
+      "part": "t_scheduler",
+      "name": "a clock that jumps back owes nothing",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_scheduler",
+      "name": "every step is the same size and in order",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_scheduler",
+      "name": "a follower can pause mid-run but cannot start steps inside a step",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_scheduler",
+      "name": "invalid workplaces are refused and change nothing",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_scheduler",
+      "name": "valid ones, or none, are accepted",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_saving",
+      "name": "57 saves and restores at part-steps give the same state and the same steps on the way",
+      "pass": true,
+      "note": "57 of the saves were between steps; 502813eb2b4380ce"
+    },
+    {
+      "part": "t_saving",
+      "name": "steps still owed are saved and restored exactly, and loading twice does not double them",
+      "pass": true,
+      "note": "244 steps and 337680000 units"
+    },
+    {
+      "part": "t_saving",
+      "name": "nothing about the browser’s clock is saved",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_saving",
+      "name": "changing the length of a day keeps the same part of a step",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_saving",
+      "name": "a real VIL-1 save is upgraded, with every value kept",
+      "pass": true,
+      "note": "Save loaded and updated from version 1"
+    },
+    {
+      "part": "t_saving",
+      "name": "it is saved as version 2, and the VIL-1 save stays as the backup",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_saving",
+      "name": "if the new save is damaged, the VIL-1 backup is upgraded and used",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_saving",
+      "name": "damaged VIL-1 saves are still refused and kept",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_villagers",
+      "name": "the same minute of village life is identical at all four speeds and seven frame patterns",
+      "pass": true,
+      "note": "c49f17654a517847, 13 actions done"
+    },
+    {
+      "part": "t_villagers",
+      "name": "nobody is ever inside a solid or in the water, at any speed",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_villagers",
+      "name": "nobody moves further in one step than walking allows",
+      "pass": true,
+      "note": "at most 0.15 m"
+    },
+    {
+      "part": "t_villagers",
+      "name": "pausing every 0.7 seconds changes nothing that happens",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_villagers",
+      "name": "requests made while paused wait, then run",
+      "pass": true,
+      "note": "queued, queued, 0; then done, done, 4"
+    },
+    {
+      "part": "t_villagers",
+      "name": "one very long step is cut into short ones",
+      "pass": true,
+      "note": "11.2 m walked"
+    },
+    {
+      "part": "t_villagers",
+      "name": "no errors",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "f3_stall",
+      "name": "1x: a page that freezes for 3 seconds loses no simulated time",
+      "pass": true,
+      "note": "47 steps, 47 expected"
+    },
+    {
+      "part": "f3_stall",
+      "name": "10x: a page that freezes for 3 seconds loses no simulated time",
+      "pass": true,
+      "note": "472 steps, 472 expected"
+    },
+    {
+      "part": "f1_pause",
+      "name": "1x: a villager paused halfway stays exactly where they are",
+      "pass": true,
+      "note": "moved 0.00 m; walk running, next action queued"
+    },
+    {
+      "part": "f1_pause",
+      "name": "1x: they carry on from there, with each event once and in order",
+      "pass": true,
+      "note": "started move_to, done move_to, started wait, done wait; no jump"
+    },
+    {
+      "part": "f1_pause",
+      "name": "2x: a villager paused halfway stays exactly where they are",
+      "pass": true,
+      "note": "moved 0.00 m; walk running, next action queued"
+    },
+    {
+      "part": "f1_pause",
+      "name": "2x: they carry on from there, with each event once and in order",
+      "pass": true,
+      "note": "started move_to, done move_to, started wait, done wait; no jump"
+    },
+    {
+      "part": "f1_pause",
+      "name": "5x: a villager paused halfway stays exactly where they are",
+      "pass": true,
+      "note": "moved 0.00 m; walk running, next action queued"
+    },
+    {
+      "part": "f1_pause",
+      "name": "5x: they carry on from there, with each event once and in order",
+      "pass": true,
+      "note": "started move_to, done move_to, started wait, done wait; no jump"
+    },
+    {
+      "part": "f1_pause",
+      "name": "10x: a villager paused halfway stays exactly where they are",
+      "pass": true,
+      "note": "moved 0.00 m; walk running, next action queued"
+    },
+    {
+      "part": "f1_pause",
+      "name": "10x: they carry on from there, with each event once and in order",
+      "pass": true,
+      "note": "started move_to, done move_to, started wait, done wait; no jump"
+    },
+    {
+      "part": "f1_speed",
+      "name": "a walk takes the same simulated time at every speed",
+      "pass": true,
+      "note": "1x 63 steps, 2x 63 steps, 5x 63 steps, 10x 63 steps"
+    },
+    {
+      "part": "f1_speed",
+      "name": "so does a timed action",
+      "pass": true,
+      "note": "1x 40 steps, 2x 40 steps, 5x 40 steps, 10x 40 steps"
+    },
+    {
+      "part": "t_workplaces",
+      "name": "six workers sent to all 13 places arrive, and do their usual job there",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_workplaces",
+      "name": "reassigned on the way: they turn towards the new place, as one action",
+      "pass": true,
+      "note": "started,replanned,done, 0.75 m away"
+    },
+    {
+      "part": "t_workplaces",
+      "name": "losing the workplace on the way: they stop, and the action fails with a reason",
+      "pass": true,
+      "note": "failed, no_workplace, idle, true, rejected, no_workplace, started,failed"
+    },
+    {
+      "part": "t_workplaces",
+      "name": "waiting work uses the newest workplace",
+      "pass": true,
+      "note": "0 m away"
+    },
+    {
+      "part": "t_workplaces",
+      "name": "reset and restore also redirect work, even mid-walk",
+      "pass": true,
+      "note": "0.01 and 0.76 m away"
+    },
+    {
+      "part": "t_workplaces",
+      "name": "three people sharing a workplace stand apart",
+      "pass": true,
+      "note": "0.69, 0.69, 0.72 m"
+    },
+    {
+      "part": "t_workplaces",
+      "name": "starting place, workplace and position are separate, and copies",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_workplaces",
+      "name": "no errors",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_stress",
+      "name": "1200 mixed operations give the same world twice, in separate browsers",
+      "pass": true,
+      "note": "seed 20261224, simulation d341bd8df778b1f6, whole world f2efa3772b40213e, 4654 steps"
+    },
+    {
+      "part": "t_stress",
+      "name": "the same without the save and restore cycles, so saving is invisible",
+      "pass": true,
+      "note": "56 cycles"
+    },
+    {
+      "part": "t_stress",
+      "name": "state stays valid and goods and coins are conserved after every operation",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_stress",
+      "name": "every action ends exactly once, in order",
+      "pass": true,
+      "note": "297 actions"
+    },
+    {
+      "part": "t_stress",
+      "name": "nobody ends up inside a solid or in the water",
+      "pass": true,
+      "note": "0"
+    },
+    {
+      "part": "t_stress",
+      "name": "no time was skipped",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "part": "t_pictures",
+      "name": "day, sunset, night and dawn look the same as in VIL-1",
+      "pass": true,
+      "note": "day: 0 pixels differ; sunset: 0 pixels differ; night: 0 pixels differ; dawn: 0 pixels differ"
+    },
+    {
+      "part": "t_cost",
+      "name": "all twelve walking at 10x costs under 4 ms a frame on average",
+      "pass": true,
+      "note": "1x 0.32 (longest 7.6) ms, 2x 0.544 (longest 10.2) ms, 5x 0.882 (longest 19.3) ms, 10x 1.4 (longest 33.2) ms, idle10x 0.1459 ms, scheduler10x 0.00042 ms"
+    },
+    {
+      "part": "t_live",
+      "name": "in a real hidden tab, time and villagers stop",
+      "pass": true,
+      "note": "step 6039 then 6039"
+    },
+    {
+      "part": "t_live",
+      "name": "coming back carries on with no jump",
+      "pass": true,
+      "note": "105 steps in the first moments (116 owed from before), then 148 in a second"
+    },
+    {
+      "part": "t_live",
+      "name": "hiding the tab saved the exact moment",
+      "pass": true,
+      "note": "{\"tick\":6039,\"progress\":370080000,\"debt\":116}"
+    },
+    {
+      "part": "t_live",
+      "name": "after a real 4 second freeze at 10x the page keeps drawing while it catches up",
+      "pass": true,
+      "note": "383 steps owed, repaid in 1.0 s over 59 frames; longest frame 25 ms"
+    },
+    {
+      "part": "t_live",
+      "name": "no frame spent much over its limit",
+      "pass": true,
+      "note": "most steps in a frame 19, slowest 12.7 ms"
+    },
+    {
+      "part": "t_live",
+      "name": "walking is drawn smoothly between steps",
+      "pass": true,
+      "note": "60 of 60 frames moved, at most 0.026 m"
+    },
+    {
+      "part": "t_live",
+      "name": "paused villagers are drawn perfectly still, then move on without a jump",
+      "pass": true,
+      "note": "0.034 m in the first frames"
+    },
+    {
+      "part": "t_live",
+      "name": "no errors",
+      "pass": true,
+      "note": ""
+    }
+  ],
+  "frameRates": {
+    "30 per second": "f4b75057caf030e9",
+    "60 per second": "f4b75057caf030e9",
+    "144 per second": "f4b75057caf030e9",
+    "uneven, 4 to 200 per second": "f4b75057caf030e9",
+    "one frame a second": "f4b75057caf030e9"
+  },
+  "replay": {
+    "seed": 77,
+    "first": [
+      {
+        "day": 1,
+        "state": "0156eff8f8893904"
+      },
+      {
+        "day": 10,
+        "state": "54e381fe05693881"
+      },
+      {
+        "day": 20,
+        "state": "355493d63c4f9c60"
+      },
+      {
+        "day": 30,
+        "state": "97f5cfea9a547776"
+      }
+    ],
+    "second": [
+      {
+        "day": 1,
+        "state": "0156eff8f8893904"
+      },
+      {
+        "day": 10,
+        "state": "54e381fe05693881"
+      },
+      {
+        "day": 20,
+        "state": "355493d63c4f9c60"
+      },
+      {
+        "day": 30,
+        "state": "97f5cfea9a547776"
+      }
+    ]
+  },
+  "overhead": {
+    "thirtyDaysMs": 50,
+    "microsecondsPerStep": 0.116,
+    "msPerFrameAt10xAnd60fps": 0.00019,
+    "snapshotMs": 0.0309,
+    "exportMs": 0.031,
+    "saveBytes": 2730
+  },
+  "daytime": [
+    {
+      "view": "overview",
+      "sameBytes": true,
+      "pixelsChanged": 0,
+      "largestStep": 0
+    },
+    {
+      "view": "explore",
+      "sameBytes": true,
+      "pixelsChanged": 0,
+      "largestStep": 0
+    },
+    {
+      "view": "forge",
+      "sameBytes": false,
+      "pixelsChanged": 1,
+      "largestStep": 1
+    }
+  ],
+  "persistence": {
+    "saved": "307a87c9102f499b",
+    "afterReload": "307a87c9102f499b",
+    "afterRestart": "307a87c9102f499b"
+  },
+  "schedules": {
+    "steady 60 a second": {
+      "state": "9b0425ea143af319",
+      "steps": 5600,
+      "busiest": 2
+    },
+    "steady 30 a second": {
+      "state": "9b0425ea143af319",
+      "steps": 5600,
+      "busiest": 4
+    },
+    "uneven, 4 to 200 a second": {
+      "state": "9b0425ea143af319",
+      "steps": 5600,
+      "busiest": 25
+    },
+    "freezes of 2 to 9 seconds": {
+      "state": "9b0425ea143af319",
+      "steps": 5600,
+      "busiest": 200
+    },
+    "one freeze of 25 seconds": {
+      "state": "9b0425ea143af319",
+      "steps": 5600,
+      "busiest": 200
+    }
+  },
+  "roundTrip": {
+    "withoutSaving": "502813eb2b4380ce",
+    "withSaving": "502813eb2b4380ce",
+    "savesBetweenSteps": 57
+  },
+  "migration": {
+    "from": 1,
+    "to": 2,
+    "clockBefore": {
+      "tick": 44988
+    },
+    "clockAfter": {
+      "tick": 44988,
+      "progress": 0,
+      "debt": 0
+    },
+    "restUnchanged": true
+  },
+  "villagerSchedules": {
+    "1x smooth": {
+      "steps": 600,
+      "state": "c49f17654a517847",
+      "solid": 0,
+      "far": 0.15,
+      "done": 13
+    },
+    "2x smooth": {
+      "steps": 600,
+      "state": "c49f17654a517847",
+      "solid": 0,
+      "far": 0.15,
+      "done": 13
+    },
+    "5x smooth": {
+      "steps": 600,
+      "state": "c49f17654a517847",
+      "solid": 0,
+      "far": 0.15,
+      "done": 13
+    },
+    "10x smooth": {
+      "steps": 600,
+      "state": "c49f17654a517847",
+      "solid": 0,
+      "far": 0.15,
+      "done": 13
+    },
+    "10x at 8 a second": {
+      "steps": 600,
+      "state": "c49f17654a517847",
+      "solid": 0,
+      "far": 0.15,
+      "done": 13
+    },
+    "5x uneven": {
+      "steps": 600,
+      "state": "c49f17654a517847",
+      "solid": 0,
+      "far": 0.15,
+      "done": 13
+    },
+    "10x with freezes": {
+      "steps": 600,
+      "state": "c49f17654a517847",
+      "solid": 0,
+      "far": 0.15,
+      "done": 13
+    }
+  },
+  "stress": {
+    "seed": 20261224,
+    "operations": 1200,
+    "kinds": {
+      "walk": 130,
+      "pause": 66,
+      "frames": 341,
+      "save and restore": 56,
+      "goods": 86,
+      "play": 53,
+      "resume": 104,
+      "work": 93,
+      "cancel": 22,
+      "workplace": 38,
+      "wait": 35,
+      "coins": 63,
+      "speed": 67,
+      "freeze": 21,
+      "hidden": 25
+    },
+    "steps": 4654,
+    "jobs": 297,
+    "simulationHash": "d341bd8df778b1f6",
+    "worldHash": "f2efa3772b40213e",
+    "secondRun": "f2efa3772b40213e",
+    "withoutSaving": "f2efa3772b40213e"
+  },
+  "villagerCost": {
+    "1x": {
+      "stepsPerFrame": 0.17,
+      "meanMs": 0.32,
+      "p95Ms": 1.9,
+      "maxMs": 7.6
+    },
+    "2x": {
+      "stepsPerFrame": 0.33,
+      "meanMs": 0.544,
+      "p95Ms": 1.8,
+      "maxMs": 10.2
+    },
+    "5x": {
+      "stepsPerFrame": 0.83,
+      "meanMs": 0.882,
+      "p95Ms": 1.4,
+      "maxMs": 19.3
+    },
+    "10x": {
+      "stepsPerFrame": 1.67,
+      "meanMs": 1.4,
+      "p95Ms": 2.2,
+      "maxMs": 33.2
+    },
+    "idle10x": 0.1459,
+    "scheduler10x": 0.00042
+  },
+  "pictures": [
+    {
+      "view": "day",
+      "pixelsChanged": 0,
+      "largestStep": 0
+    },
+    {
+      "view": "sunset",
+      "pixelsChanged": 0,
+      "largestStep": 0
+    },
+    {
+      "view": "night",
+      "pixelsChanged": 0,
+      "largestStep": 0
+    },
+    {
+      "view": "dawn",
+      "pixelsChanged": 0,
+      "largestStep": 0
+    }
+  ],
+  "freeze": {
+    "recover": 956.2999999523163,
+    "frames": 59,
+    "worst": 24.59999990463257,
+    "most": 383,
+    "busiest": 19,
+    "slowest": 12.699999928474426,
+    "gaps": 0,
+    "skipped": 0,
+    "away": false
+  },
+  "speed": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "rows": [
+      {
+        "preset": "low",
+        "mode": "overview",
+        "height": 540,
+        "median": 5.2,
+        "p95": 7.5,
+        "calls": 370,
+        "triangles": 835945
+      },
+      {
+        "preset": "low",
+        "mode": "explore",
+        "height": 540,
+        "median": 2.1,
+        "p95": 2.4,
+        "calls": 332,
+        "triangles": 778339
+      },
+      {
+        "preset": "medium",
+        "mode": "overview",
+        "height": 900,
+        "median": 2.8,
+        "p95": 3.2,
+        "calls": 370,
+        "triangles": 1965904
+      },
+      {
+        "preset": "medium",
+        "mode": "explore",
+        "height": 900,
+        "median": 2.5,
+        "p95": 2.8,
+        "calls": 332,
+        "triangles": 1886552
+      },
+      {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.2,
+        "p95": 3.6,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.2,
+        "p95": 3.9,
+        "calls": 341,
+        "triangles": 3170810
+      },
+      {
+        "preset": "ultra",
+        "mode": "overview",
+        "height": 1080,
+        "median": 4,
+        "p95": 4.5,
+        "calls": 379,
+        "triangles": 5553376
+      },
+      {
+        "preset": "ultra",
+        "mode": "explore",
+        "height": 1080,
+        "median": 4,
+        "p95": 5.7,
+        "calls": 341,
+        "triangles": 5267848
+      }
+    ],
+    "live": 60
+  },
+  "vil0Baseline": "3b5d9c47e18c0f3566969e3b3191912fc037b7e5",
+  "firstRun": {
+    "passed": 214,
+    "failed": 0,
+    "stress": {
+      "seed": 20261224,
+      "operations": 1200,
+      "kinds": {
+        "walk": 130,
+        "pause": 66,
+        "frames": 341,
+        "save and restore": 56,
+        "goods": 86,
+        "play": 53,
+        "resume": 104,
+        "work": 93,
+        "cancel": 22,
+        "workplace": 38,
+        "wait": 35,
+        "coins": 63,
+        "speed": 67,
+        "freeze": 21,
+        "hidden": 25
+      },
+      "steps": 4654,
+      "jobs": 297,
+      "simulationHash": "d341bd8df778b1f6",
+      "worldHash": "f2efa3772b40213e",
+      "secondRun": "f2efa3772b40213e",
+      "withoutSaving": "f2efa3772b40213e"
+    }
+  },
+  "preflight": {
+    "passed": 141,
+    "failed": 0
+  },
+  "comparison": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "baseline": "f92e6cb3f729009f3c105983f5e4bef2391781e2",
+    "best": {
+      "low overview": {
+        "VIL-1": {
+          "preset": "low",
+          "mode": "overview",
+          "height": 540,
+          "median": 4.6,
+          "p95": 5.9,
+          "calls": 370,
+          "triangles": 835945
+        },
+        "now": {
+          "preset": "low",
+          "mode": "overview",
+          "height": 540,
+          "median": 2.6,
+          "p95": 2.9,
+          "calls": 370,
+          "triangles": 835945
+        }
+      },
+      "low explore": {
+        "VIL-1": {
+          "preset": "low",
+          "mode": "explore",
+          "height": 540,
+          "median": 2,
+          "p95": 5.1,
+          "calls": 332,
+          "triangles": 778339
+        },
+        "now": {
+          "preset": "low",
+          "mode": "explore",
+          "height": 540,
+          "median": 2.5,
+          "p95": 3.3,
+          "calls": 332,
+          "triangles": 778339
+        }
+      },
+      "medium overview": {
+        "VIL-1": {
+          "preset": "medium",
+          "mode": "overview",
+          "height": 900,
+          "median": 2.5,
+          "p95": 3.2,
+          "calls": 370,
+          "triangles": 1965904
+        },
+        "now": {
+          "preset": "medium",
+          "mode": "overview",
+          "height": 900,
+          "median": 3.6,
+          "p95": 4.8,
+          "calls": 370,
+          "triangles": 1965904
+        }
+      },
+      "medium explore": {
+        "VIL-1": {
+          "preset": "medium",
+          "mode": "explore",
+          "height": 900,
+          "median": 2.5,
+          "p95": 3.7,
+          "calls": 332,
+          "triangles": 1886552
+        },
+        "now": {
+          "preset": "medium",
+          "mode": "explore",
+          "height": 900,
+          "median": 2.9,
+          "p95": 3.6,
+          "calls": 332,
+          "triangles": 1886552
+        }
+      },
+      "high overview": {
+        "VIL-1": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 3.3,
+          "p95": 4.1,
+          "calls": 379,
+          "triangles": 3388636
+        },
+        "now": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 3.1,
+          "p95": 4,
+          "calls": 379,
+          "triangles": 3388636
+        },
+        "VIL-1 walking": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 4.5,
+          "p95": 5.3,
+          "calls": 379,
+          "triangles": 3388636
+        },
+        "now walking": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 4.1,
+          "p95": 5.4,
+          "calls": 379,
+          "triangles": 3388636
+        },
+        "now walking 10x": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 5.2,
+          "p95": 6.1,
+          "calls": 379,
+          "triangles": 3388636
+        }
+      },
+      "high explore": {
+        "VIL-1": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.2,
+          "p95": 3.6,
+          "calls": 341,
+          "triangles": 3170810
+        },
+        "now": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.2,
+          "p95": 3.6,
+          "calls": 341,
+          "triangles": 3170810
+        },
+        "VIL-1 walking": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.6,
+          "p95": 4.3,
+          "calls": 382,
+          "triangles": 3256988
+        },
+        "now walking": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.4,
+          "p95": 4.4,
+          "calls": 382,
+          "triangles": 3256988
+        },
+        "now walking 10x": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 4.1,
+          "p95": 5.5,
+          "calls": 353,
+          "triangles": 3206970
+        }
+      },
+      "ultra overview": {
+        "VIL-1": {
+          "preset": "ultra",
+          "mode": "overview",
+          "height": 1080,
+          "median": 4.1,
+          "p95": 5,
+          "calls": 379,
+          "triangles": 5553376
+        },
+        "now": {
+          "preset": "ultra",
+          "mode": "overview",
+          "height": 1080,
+          "median": 3.7,
+          "p95": 4.2,
+          "calls": 379,
+          "triangles": 5553376
+        }
+      },
+      "ultra explore": {
+        "VIL-1": {
+          "preset": "ultra",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.9,
+          "p95": 4.4,
+          "calls": 341,
+          "triangles": 5267848
+        },
+        "now": {
+          "preset": "ultra",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.8,
+          "p95": 4.1,
+          "calls": 341,
+          "triangles": 5267848
+        }
+      }
+    }
+  },
+  "gemRumble": {
+    "suiteFailures": 0,
+    "knownIntermittent": "hit once per car"
+  }
+}

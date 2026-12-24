@@ -1,6 +1,6 @@
 # Medieval Village: verification report
 
-This page covers the original village (VIL-0). The world simulation added in VIL-1 has its own [review report](../../review/VIL-1/REVIEW.md).
+This page covers the original village (VIL-0). The world simulation added in VIL-1 has its own [review report](../../review/VIL-1/REVIEW.md), and so does the timing work in [VIL-1.1](../../review/VIL-1.1/REVIEW.md).
 
 Checked on 24 December 2026 in headless Chrome on Windows 11, with an NVIDIA RTX 4070 Super.
 

@@ -1,0 +1,192 @@
+{
+  "baseline": "f92e6cb3f729009f3c105983f5e4bef2391781e2",
+  "allUnchanged": true,
+  "files": [
+    {
+      "path": "gem-rumble/art.js",
+      "sha256Before": "89e8a95a6da45d914d5ba8b7345439ca2bd2f4193fc24a2bcd8f8dedf2d629c5",
+      "sha256After": "89e8a95a6da45d914d5ba8b7345439ca2bd2f4193fc24a2bcd8f8dedf2d629c5",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/audio.js",
+      "sha256Before": "7b359f2fa13010e2fb3e5aeec275356dc08d707de7a6af9d2776de61441b266c",
+      "sha256After": "7b359f2fa13010e2fb3e5aeec275356dc08d707de7a6af9d2776de61441b266c",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/city.js",
+      "sha256Before": "7262f1f2ef17b380f3f70ce7cccb3c6b3a03324a55b75c23da3b85d6b3b8ce59",
+      "sha256After": "7262f1f2ef17b380f3f70ce7cccb3c6b3a03324a55b75c23da3b85d6b3b8ce59",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/game.js",
+      "sha256Before": "56d59ffb5782bd2f1227479db6a6985988a32a3c4fcc57a3a9a6fffc485705aa",
+      "sha256After": "56d59ffb5782bd2f1227479db6a6985988a32a3c4fcc57a3a9a6fffc485705aa",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/index.html",
+      "sha256Before": "e53dc7222b37b9429b97ce7ef65a4152db5a20f92c3dbe6b23868c32e418afe7",
+      "sha256After": "e53dc7222b37b9429b97ce7ef65a4152db5a20f92c3dbe6b23868c32e418afe7",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/post.js",
+      "sha256Before": "21519973fc1a040ad0954201bffe7c12c55025498fc113df7a1a0814f4885bdb",
+      "sha256After": "21519973fc1a040ad0954201bffe7c12c55025498fc113df7a1a0814f4885bdb",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/traffic.js",
+      "sha256Before": "9936f62afad96f4991b84ef300c664ca6787aeede41c35e607fc7fe13732a055",
+      "sha256After": "9936f62afad96f4991b84ef300c664ca6787aeede41c35e607fc7fe13732a055",
+      "unchanged": true
+    },
+    {
+      "path": "gem-rumble/lib/three.min.js",
+      "sha256Before": "13767d37502d7b7b72296eac9bc699d083743de85b7ba17557f6842fe789b857",
+      "sha256After": "13767d37502d7b7b72296eac9bc699d083743de85b7ba17557f6842fe789b857",
+      "unchanged": true
+    },
+    {
+      "path": "reference/chibi midevil village.webp",
+      "sha256Before": "0460057e8da0dacaaf757b144a8f5a1d9f1735ba0caa240efc515f2f7c71e02d",
+      "sha256After": "0460057e8da0dacaaf757b144a8f5a1d9f1735ba0caa240efc515f2f7c71e02d",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/1-overview-reference.jpg",
+      "sha256Before": "d4a60643e0d8f99063abe055902e8443609f89e6d4ba5fc4e89a6b3970d0dd5b",
+      "sha256After": "d4a60643e0d8f99063abe055902e8443609f89e6d4ba5fc4e89a6b3970d0dd5b",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/2-alternate-angle.jpg",
+      "sha256Before": "11a486c679aa24cc100eeecf12466eec47307f6c5f7099d9ed080c4eeed02d80",
+      "sha256After": "11a486c679aa24cc100eeecf12466eec47307f6c5f7099d9ed080c4eeed02d80",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/3-ground-exploration.jpg",
+      "sha256Before": "49d2d38700d9fecfb537461129cadeb5095452a4a96cb8e1da28d29ac31c5339",
+      "sha256After": "49d2d38700d9fecfb537461129cadeb5095452a4a96cb8e1da28d29ac31c5339",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/4-character-close-up.jpg",
+      "sha256Before": "3d5238ad8a16259ff288282469f3e414f1b082003fb66f0a4c2287b1785144b6",
+      "sha256After": "3d5238ad8a16259ff288282469f3e414f1b082003fb66f0a4c2287b1785144b6",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/5-blacksmith-and-bakery.jpg",
+      "sha256Before": "bc1bb994db0c6ca716b3b215fe49bc562bf2720b5be72827fc01c462846a8a8a",
+      "sha256After": "bc1bb994db0c6ca716b3b215fe49bc562bf2720b5be72827fc01c462846a8a8a",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/6-farm-and-windmill.jpg",
+      "sha256Before": "06197860c5a86d0550e1cdfedf696b00b23cb667147ae2edcced39112aee1e5b",
+      "sha256After": "06197860c5a86d0550e1cdfedf696b00b23cb667147ae2edcced39112aee1e5b",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/7-stream-and-bridge.jpg",
+      "sha256Before": "edf55d98f00530270e4070fbba10e606d23ebc1f5ea8d6d432c018712518db6a",
+      "sha256After": "edf55d98f00530270e4070fbba10e606d23ebc1f5ea8d6d432c018712518db6a",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/8-six-occupations.jpg",
+      "sha256Before": "1fae447d0491c580bd4634826d02037f30e237fb3418efe86def80449a955313",
+      "sha256After": "1fae447d0491c580bd4634826d02037f30e237fb3418efe86def80449a955313",
+      "unchanged": true
+    },
+    {
+      "path": "review/VIL-0-implementation.patch",
+      "sha256Before": "73d9b9fe5fb71294291821668c78bb8117ed99f64a546740be8043d832ec354a",
+      "sha256After": "73d9b9fe5fb71294291821668c78bb8117ed99f64a546740be8043d832ec354a",
+      "unchanged": true
+    },
+    {
+      "path": "review/VIL-0-visual-evidence.patch",
+      "sha256Before": "ca36548fc474330b40da6569ed423136cf22ea5d161fe3aae9a6b2824c97642e",
+      "sha256After": "ca36548fc474330b40da6569ed423136cf22ea5d161fe3aae9a6b2824c97642e",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/vil-1/1-day-12h.jpg",
+      "sha256Before": "d4a60643e0d8f99063abe055902e8443609f89e6d4ba5fc4e89a6b3970d0dd5b",
+      "sha256After": "d4a60643e0d8f99063abe055902e8443609f89e6d4ba5fc4e89a6b3970d0dd5b",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/vil-1/2-sunset-18h30.jpg",
+      "sha256Before": "1526ef7c8eba4d5d8ac6b5b32c75c56051bfd2c1a50c5f0b007d86c406c0e70a",
+      "sha256After": "1526ef7c8eba4d5d8ac6b5b32c75c56051bfd2c1a50c5f0b007d86c406c0e70a",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/vil-1/3-night-22h.jpg",
+      "sha256Before": "475e4ddf5ac2512b907786bb19eaf26ad61782dafd0d357dde2226716c927389",
+      "sha256After": "475e4ddf5ac2512b907786bb19eaf26ad61782dafd0d357dde2226716c927389",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/vil-1/4-dawn-6h15.jpg",
+      "sha256Before": "da1c98dfd5d41fcc49b488b8c92392973f3a28bcda069cf06f1567a65aac04fd",
+      "sha256After": "da1c98dfd5d41fcc49b488b8c92392973f3a28bcda069cf06f1567a65aac04fd",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/vil-1/5-night-exploration.jpg",
+      "sha256Before": "6a62d4a5ef88456ef019df7d926c1daa11abf8977c8417b55b6ce73ee31bb71e",
+      "sha256After": "6a62d4a5ef88456ef019df7d926c1daa11abf8977c8417b55b6ce73ee31bb71e",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/vil-1/6-inspector-villager.jpg",
+      "sha256Before": "44b4b1158488f4127e37fd969720767444c104ba7d4e3bff39045fae86a7fe07",
+      "sha256After": "44b4b1158488f4127e37fd969720767444c104ba7d4e3bff39045fae86a7fe07",
+      "unchanged": true
+    },
+    {
+      "path": "medieval-village/docs/evidence/vil-1/7-inspector-developer-tools.jpg",
+      "sha256Before": "657f1ef30466a851f543848beba06ca4e8c2e650da7ca86de9ec5987139ef07a",
+      "sha256After": "657f1ef30466a851f543848beba06ca4e8c2e650da7ca86de9ec5987139ef07a",
+      "unchanged": true
+    },
+    {
+      "path": "review/VIL-1/protected-assets.json",
+      "sha256Before": "34e5cf6d941e9db57fba9a1d58126be947eb5ee6fdfaa6405100c2ec84af73c4",
+      "sha256After": "34e5cf6d941e9db57fba9a1d58126be947eb5ee6fdfaa6405100c2ec84af73c4",
+      "unchanged": true
+    },
+    {
+      "path": "review/VIL-1/REVIEW.md",
+      "sha256Before": "70766769bb7cd8e771dbd01cd25f5724f8ed06fd2f0fb1fee1a230469b0eeead",
+      "sha256After": "70766769bb7cd8e771dbd01cd25f5724f8ed06fd2f0fb1fee1a230469b0eeead",
+      "unchanged": true
+    },
+    {
+      "path": "review/VIL-1/verification.json",
+      "sha256Before": "41765df2b4bf09e520e06690a21a8b6fd1f10e233f70fd3f9eff48438fe1bf19",
+      "sha256After": "41765df2b4bf09e520e06690a21a8b6fd1f10e233f70fd3f9eff48438fe1bf19",
+      "unchanged": true
+    },
+    {
+      "path": "review/VIL-1/VIL-1-review.patch",
+      "sha256Before": "8b7e0749727c1224c3812b8002f33ebd437fe797bf6fa44420d32f23b877ca35",
+      "sha256After": "8b7e0749727c1224c3812b8002f33ebd437fe797bf6fa44420d32f23b877ca35",
+      "unchanged": true
+    },
+    {
+      "path": "review/VIL-1/VIL-1-visuals.patch",
+      "sha256Before": "92f2b8a767ab5f988770404ac7c36f8f7f87c7082abb87ef043808a7f91c3473",
+      "sha256After": "92f2b8a767ab5f988770404ac7c36f8f7f87c7082abb87ef043808a7f91c3473",
+      "unchanged": true
+    }
+  ]
+}

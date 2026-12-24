@@ -1,0 +1,232 @@
+{
+  "note": "The same checks, run against VIL-1 and against VIL-1.1.",
+  "vil1": {
+    "commit": "f92e6cb3f729009f3c105983f5e4bef2391781e2",
+    "passed": 2,
+    "failed": 16,
+    "checks": [
+      {
+        "part": "f2_workplace",
+        "name": "after Pip is reassigned to the forge, work takes him there",
+        "pass": false,
+        "note": "5.6 m from the forge's working spots"
+      },
+      {
+        "part": "f2_workplace",
+        "name": "and he still does his own job there",
+        "pass": true,
+        "note": "carry"
+      },
+      {
+        "part": "f2_workplace",
+        "name": "someone with no workplace is told so",
+        "pass": false,
+        "note": "queued, null"
+      },
+      {
+        "part": "f2_workplace",
+        "name": "the same after saving and reloading",
+        "pass": false,
+        "note": "5.6 m"
+      },
+      {
+        "part": "f4_fraction",
+        "name": "saving and restoring 50 times between steps changes nothing",
+        "pass": false,
+        "note": "18 steps without saving, 0 with"
+      },
+      {
+        "part": "f4_fraction",
+        "name": "a save halfway through a step continues to the same next step",
+        "pass": false,
+        "note": "6001 and 6000"
+      },
+      {
+        "part": "f3_stall",
+        "name": "1x: a page that freezes for 3 seconds loses no simulated time",
+        "pass": false,
+        "note": "27 steps, 47 expected"
+      },
+      {
+        "part": "f3_stall",
+        "name": "10x: a page that freezes for 3 seconds loses no simulated time",
+        "pass": false,
+        "note": "274 steps, 472 expected"
+      },
+      {
+        "part": "f1_speed",
+        "name": "a walk takes the same simulated time at every speed",
+        "pass": false,
+        "note": "1x 61 steps, 2x 123 steps, 5x 307 steps, 10x 614 steps"
+      },
+      {
+        "part": "f1_speed",
+        "name": "so does a timed action",
+        "pass": false,
+        "note": "1x 40 steps, 2x 79 steps, 5x 199 steps, 10x 398 steps"
+      },
+      {
+        "part": "f1_pause",
+        "name": "1x: a villager paused halfway stays exactly where they are",
+        "pass": false,
+        "note": "moved 1.78 m; walk running, next action queued"
+      },
+      {
+        "part": "f1_pause",
+        "name": "1x: they carry on from there, with each event once and in order",
+        "pass": false,
+        "note": "started move_to, done move_to, started wait, done wait; moved 0.03 m more than its steps allow"
+      },
+      {
+        "part": "f1_pause",
+        "name": "2x: a villager paused halfway stays exactly where they are",
+        "pass": false,
+        "note": "moved 1.80 m; walk running, next action queued"
+      },
+      {
+        "part": "f1_pause",
+        "name": "2x: they carry on from there, with each event once and in order",
+        "pass": false,
+        "note": "started move_to, done move_to, started wait, done wait; moved 0.03 m more than its steps allow"
+      },
+      {
+        "part": "f1_pause",
+        "name": "5x: a villager paused halfway stays exactly where they are",
+        "pass": false,
+        "note": "moved 1.78 m; walk running, next action queued"
+      },
+      {
+        "part": "f1_pause",
+        "name": "5x: they carry on from there, with each event once and in order",
+        "pass": false,
+        "note": "started move_to, done move_to, started wait, done wait; moved 0.03 m more than its steps allow"
+      },
+      {
+        "part": "f1_pause",
+        "name": "10x: a villager paused halfway stays exactly where they are",
+        "pass": false,
+        "note": "moved 1.78 m; walk running, next action queued"
+      },
+      {
+        "part": "f1_pause",
+        "name": "10x: they carry on from there, with each event once and in order",
+        "pass": true,
+        "note": "started move_to, done move_to, started wait, done wait; no jump"
+      }
+    ]
+  },
+  "vil11": {
+    "passed": 18,
+    "failed": 0,
+    "checks": [
+      {
+        "part": "f2_workplace",
+        "name": "after Pip is reassigned to the forge, work takes him there",
+        "pass": true,
+        "note": "0.8 m from the forge's working spots"
+      },
+      {
+        "part": "f2_workplace",
+        "name": "and he still does his own job there",
+        "pass": true,
+        "note": "carry"
+      },
+      {
+        "part": "f2_workplace",
+        "name": "someone with no workplace is told so",
+        "pass": true,
+        "note": "rejected, no_workplace"
+      },
+      {
+        "part": "f2_workplace",
+        "name": "the same after saving and reloading",
+        "pass": true,
+        "note": "0.8 m"
+      },
+      {
+        "part": "f4_fraction",
+        "name": "saving and restoring 50 times between steps changes nothing",
+        "pass": true,
+        "note": "18 steps without saving, 18 with"
+      },
+      {
+        "part": "f4_fraction",
+        "name": "a save halfway through a step continues to the same next step",
+        "pass": true,
+        "note": "6001 and 6001"
+      },
+      {
+        "part": "f3_stall",
+        "name": "1x: a page that freezes for 3 seconds loses no simulated time",
+        "pass": true,
+        "note": "47 steps, 47 expected"
+      },
+      {
+        "part": "f3_stall",
+        "name": "10x: a page that freezes for 3 seconds loses no simulated time",
+        "pass": true,
+        "note": "472 steps, 472 expected"
+      },
+      {
+        "part": "f1_pause",
+        "name": "1x: a villager paused halfway stays exactly where they are",
+        "pass": true,
+        "note": "moved 0.00 m; walk running, next action queued"
+      },
+      {
+        "part": "f1_pause",
+        "name": "1x: they carry on from there, with each event once and in order",
+        "pass": true,
+        "note": "started move_to, done move_to, started wait, done wait; no jump"
+      },
+      {
+        "part": "f1_pause",
+        "name": "2x: a villager paused halfway stays exactly where they are",
+        "pass": true,
+        "note": "moved 0.00 m; walk running, next action queued"
+      },
+      {
+        "part": "f1_pause",
+        "name": "2x: they carry on from there, with each event once and in order",
+        "pass": true,
+        "note": "started move_to, done move_to, started wait, done wait; no jump"
+      },
+      {
+        "part": "f1_pause",
+        "name": "5x: a villager paused halfway stays exactly where they are",
+        "pass": true,
+        "note": "moved 0.00 m; walk running, next action queued"
+      },
+      {
+        "part": "f1_pause",
+        "name": "5x: they carry on from there, with each event once and in order",
+        "pass": true,
+        "note": "started move_to, done move_to, started wait, done wait; no jump"
+      },
+      {
+        "part": "f1_pause",
+        "name": "10x: a villager paused halfway stays exactly where they are",
+        "pass": true,
+        "note": "moved 0.00 m; walk running, next action queued"
+      },
+      {
+        "part": "f1_pause",
+        "name": "10x: they carry on from there, with each event once and in order",
+        "pass": true,
+        "note": "started move_to, done move_to, started wait, done wait; no jump"
+      },
+      {
+        "part": "f1_speed",
+        "name": "a walk takes the same simulated time at every speed",
+        "pass": true,
+        "note": "1x 63 steps, 2x 63 steps, 5x 63 steps, 10x 63 steps"
+      },
+      {
+        "part": "f1_speed",
+        "name": "so does a timed action",
+        "pass": true,
+        "note": "1x 40 steps, 2x 40 steps, 5x 40 steps, 10x 40 steps"
+      }
+    ]
+  }
+}

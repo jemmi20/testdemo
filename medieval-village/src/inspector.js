@@ -2,7 +2,7 @@
 // times a second, and changes things only through simulation operations.
 Village.Inspector = (() => {
   const $ = s => document.querySelector(s), two = n => String(n).padStart(2, '0');
-  function create({ sim, store, agents, locations }) {
+  function create({ sim, store, agents, locations, scheduler }) {
     const panel = $('#sim'), RES = sim.resources(), nameOf = id => (sim.villager(id) || locations.get(id) || { name: id }).name; let since = 0;
     const options = (el, list) => el.replaceChildren(...list.map(([value, text]) => new Option(text, value))), people = sim.ids().map(id => [id, `${nameOf(id)}, ${sim.villager(id).occupation}`]), places = sim.places().map(id => [id, nameOf(id)]);
     options($('#who'), people); options($('#place'), places); options($('#devFrom'), [...places, ...people]); options($('#devTo'), [...people, ...places]); options($('#devWhat'), [...Object.entries(RES), ['currency', 'Coins']]);
@@ -10,7 +10,7 @@ Village.Inspector = (() => {
 
     // What someone is physically doing, in words, from NPC state.
     const CLIPS = { hammer: 'Hammering', carry: 'Carrying bread', sell: 'Selling', pour: 'Watering crops', guard: 'Standing guard', wave: 'Waving', strum: 'Playing the lute', offer: 'Holding out a sack' };
-    function doing(id) { const n = agents.snapshot(id), a = n.job && n.job.action; if (n.animation.base === 'walk') return !a ? 'Walking' : a.type === 'work' ? 'Walking back to their place' : a.location ? 'Walking to ' + nameOf(a.location) : 'Walking'; return CLIPS[n.animation.action] || (a && a.type === 'wait' ? 'Waiting' : 'Standing'); }
+    function doing(id) { const n = agents.snapshot(id), a = n.job && n.job.action; if (n.animation.base === 'walk') return !a ? 'Walking' : a.type === 'work' ? 'Walking to work' : a.location ? 'Walking to ' + nameOf(a.location) : 'Walking'; return CLIPS[n.animation.action] || (a && a.type === 'wait' ? 'Waiting' : 'Standing'); }
     const stock = (el, inv) => { const rows = Object.entries(inv); el.replaceChildren(...(rows.length ? rows : [[null, '']]).map(([r, n]) => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = r ? RES[r] : 'Nothing'; b.textContent = n; li.append(a, b); return li; })); };
     const set = (sel, text) => { const el = $(sel); if (el.textContent !== text) el.textContent = text; };
     function draw() {
@@ -26,7 +26,7 @@ Village.Inspector = (() => {
     $('#devMove').onclick = () => act('move'); $('#devAdd').onclick = () => act('add'); $('#devRemove').onclick = () => act('remove'); $('#devNeedSet').onclick = () => { const id = $('#who').value, need = $('#devNeed').value, n = number('#devLevel'); tell(sim.setNeed(id, need, n), `Set ${nameOf(id)}'s ${need} to ${n}`); };
 
     const asking = on => { $('#resetAsk').hidden = !on; $('#simReset').hidden = on; }, toggle = (on = panel.hidden) => { panel.hidden = !on; $('#simOpen').setAttribute('aria-expanded', on); asking(false); if (on) draw(); return on; }, pause = () => { sim.configure({ paused: !sim.time().paused }); draw(); };
-    $('#pause').onclick = e => { pause(); e.currentTarget.blur(); }; $('#simSave').onclick = () => { store.save(true); draw(); }; $('#simReset').onclick = () => { asking(true); $('#resetNo').focus(); }; $('#resetNo').onclick = () => { asking(false); $('#simReset').focus(); }; $('#resetYes').onclick = () => { sim.reset(); store.save(true); asking(false); draw(); }; $('#simClose').onclick = () => { toggle(false); $('#simOpen').focus(); }; $('#who').onchange = $('#place').onchange = draw;
+    $('#pause').onclick = e => { pause(); e.currentTarget.blur(); }; $('#simSave').onclick = () => { scheduler.sync(); store.save(true); draw(); }; $('#simReset').onclick = () => { asking(true); $('#resetNo').focus(); }; $('#resetNo').onclick = () => { asking(false); $('#simReset').focus(); }; $('#resetYes').onclick = () => { sim.reset(); store.save(true); asking(false); draw(); }; $('#simClose').onclick = () => { toggle(false); $('#simOpen').focus(); }; $('#who').onchange = $('#place').onchange = draw;
     return { toggle, pause, draw, get open() { return !panel.hidden; }, tick(dt) { since += dt; if (since < 0.25 || panel.hidden) return; since = 0; draw(); } };
   }
   return { create };
