@@ -10,6 +10,6 @@ Village.Locations = (() => {
     const point = ([x, z]) => Object.freeze({ x: +x.toFixed(3), y: +Village.Nav.height(x, z).toFixed(3), z: +z.toFixed(3) }); const l = Object.freeze({ id, type, name, position: point(at), interaction: Object.freeze({ ...point(anchor), facing: +facing.toFixed(4) }), access: point(access), work: work && Object.freeze({ ...point(work.at), facing: +work.facing.toFixed(4) }) }); all.set(id, l); return l;
   }
   // A station is a working place inside a location (see sim-config.js). Its anchor is where to stand. Who is using it is the simulation's business.
-  function station(id) { const s = typeof id === 'string' && Object.hasOwn(Village.SimConfig.stations, id) ? Village.SimConfig.stations[id] : null, l = s && all.get(s.location); return l ? { id, name: s.name, location: l.id, anchor: l.work || l.interaction } : null; }
+  function station(id) { const s = typeof id === 'string' && Object.hasOwn(Village.SimConfig.stations, id) ? Village.SimConfig.stations[id] : null, l = s && all.get(s.location); return l ? { id, name: s.name, location: l.id, anchor: s.stand !== 'interaction' && l.work || l.interaction, type: s.type, actions: [...(s.actions || [])], capacity: s.capacity } : null; }
   return { register, station, stations: () => Object.keys(Village.SimConfig.stations).map(station).filter(Boolean), get: id => all.get(id) || null, list: type => [...all.values()].filter(l => !type || l.type === type), TYPES };
 })();

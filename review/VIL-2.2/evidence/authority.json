@@ -1,0 +1,267 @@
+{
+  "forged": {
+    "claims": {
+      "harvest wheat": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "harvest vegetables": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "mill wheat": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "bake bread": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "smelt iron": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "craft tools": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "collect water": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "eat bread": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "eat vegetables": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "eat at the tavern": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "drink": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "rest": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "take goods": [
+        30,
+        30,
+        true,
+        true
+      ],
+      "leave goods": [
+        30,
+        30,
+        true,
+        true
+      ]
+    },
+    "saves": {
+      "harvest wheat": [],
+      "harvest vegetables": [],
+      "mill wheat": [],
+      "bake bread": [],
+      "smelt iron": [],
+      "craft tools": [],
+      "collect water": [],
+      "eat bread": [],
+      "eat vegetables": [],
+      "eat at the tavern": [],
+      "drink": [],
+      "rest": [],
+      "take goods": [],
+      "leave goods": []
+    },
+    "direct": [
+      "wrong_occupation",
+      "wrong_station",
+      "unknown_recipe",
+      "not_food",
+      "no_storage",
+      "bad_quantity"
+    ]
+  },
+  "goods": {
+    "walk": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "early": [],
+    "alone": [
+      true,
+      "not_finished"
+    ],
+    "kept": [
+      "reserved",
+      2,
+      "reserved",
+      "[]",
+      0
+    ],
+    "round": [
+      true,
+      true
+    ],
+    "full": [
+      "too_many",
+      2
+    ],
+    "lack": [
+      "not_enough",
+      2
+    ]
+  },
+  "sources": {
+    "empty": [
+      2,
+      "completed",
+      2,
+      "failed",
+      2,
+      "failed",
+      43
+    ],
+    "grow": [
+      0,
+      1,
+      1,
+      2,
+      29,
+      30,
+      30
+    ],
+    "full": 0,
+    "paused": [
+      0,
+      0.625,
+      1
+    ],
+    "speeds": [
+      "10,true,true",
+      "10,true,true",
+      "10,true,true",
+      "10,true,true"
+    ],
+    "last": [
+      "running",
+      "failed",
+      "reserved",
+      1,
+      4,
+      3
+    ],
+    "freed": 0,
+    "after": [
+      "done",
+      1
+    ],
+    "both": [
+      24,
+      46
+    ],
+    "cancel": [
+      3,
+      0,
+      true,
+      40
+    ],
+    "closed": "unknown_owner,unknown_owner,unknown_owner,unknown_owner",
+    "clean": true,
+    "copy": true,
+    "saved": [
+      true,
+      1,
+      377,
+      2
+    ],
+    "bad": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "over": "over_reserved"
+  },
+  "needs": {
+    "bounds": [
+      0,
+      0,
+      100
+    ],
+    "broken": [
+      true,
+      true,
+      true
+    ],
+    "cuts": [
+      true,
+      true,
+      true
+    ],
+    "pause": [
+      true,
+      50,
+      60
+    ],
+    "where": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "rise": 5,
+    "most": 100,
+    "rates": [
+      4,
+      "bad_settings",
+      "bad_settings"
+    ]
+  }
+}

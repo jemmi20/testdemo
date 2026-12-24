@@ -6,11 +6,13 @@ Village.SaveStore = (() => {
   const KEY = 'medieval-village-sim', BACKUP = KEY + '-backup', REFUSED = KEY + '-refused', FORMAT = 'medieval-village-simulation', EVERY = 15;
   // Older save versions, each turned into the next (or the version it names) as { state, runtime }, or into { reason }. This is the only
   // way villagers can be missing from a save. The result is then checked in full, like any other save.
+  // 5 added thirst and what the land gives. Both begin at their starting values; everything else is kept.
+  const grow = (s, sim) => { const now = sim.starting(); if (Object.hasOwn(s, 'sources') || Object.hasOwn(s.settings.needRates, 'thirst') || Object.values(s.villagers).some(v => Object.hasOwn(v.needs, 'thirst'))) return null; return { ...s, settings: { ...s.settings, needRates: { ...s.settings.needRates, thirst: now.settings.needRates.thirst } }, villagers: Object.fromEntries(Object.entries(s.villagers).map(([id, v]) => [id, { ...v, needs: { ...v.needs, thirst: now.villagers[id] ? now.villagers[id].needs.thirst : 0 } }])), sources: now.sources }; };
   const UPGRADE = {
     // 1 kept whole steps only. The part of a step it lost is unknown, so the clock starts exactly on its step.
     1: ({ state }) => { const c = state && state.clock; return c && Object.keys(c).join() === 'tick' ? { state: { ...state, clock: { tick: c.tick, progress: 0, debt: 0 } } } : { reason: 'bad_shape' }; },
-    // 2 did not save villagers. They start from their usual places, as they did then. That part is made in today's form, so no later step applies.
-    2: ({ state }, { sim, agents }) => ({ state, runtime: agents ? agents.startingRuntime() : null, version: sim.schema }),
+    // 2 did not save villagers. They start from their usual places, as they did then. That part is made in the form 4 has.
+    2: ({ state }, { agents }) => ({ state, runtime: agents ? agents.startingRuntime() : null, version: 4 }),
     // 3 did not save what each action under way was authorized to do. Its definition says so, and the check
     // afterwards refuses it unless what the action had reserved is exactly what that definition asks for.
     3({ state, runtime }, { sim, agents }) {
@@ -18,6 +20,7 @@ Village.SaveStore = (() => {
       try { for (const [id, v] of Object.entries(runtime.villagers)) if (v.current) { const is = sim.actions.authorize(id, v.current.action); if (!is.ok) return { reason: 'unknown_authorization', villagersOnly: true }; authorizations.push({ action: v.current.id, ...is.permit }); } } catch { return { reason: 'bad_villagers_shape', villagersOnly: true }; }
       const number = a => +String(a.action).slice(4); return { state, runtime: { ...runtime, authorizations: authorizations.sort((a, b) => number(a) - number(b)) } };
     },
+    4: ({ state, runtime }, { sim }) => { let s = null; try { s = grow(state, sim); } catch { /* not the shape 4 has */ } return s ? { state: s, runtime } : { reason: 'bad_shape' }; },
   }, FIRST_WITH_VILLAGERS = 3;
   // Everything that decides what happens next, as plain data.
   const capture = ({ sim, agents = null }) => ({ state: sim.exportState(), runtime: agents ? agents.exportRuntime() : null });
@@ -36,8 +39,8 @@ Village.SaveStore = (() => {
     // startOver: keep only the simulation's state and send villagers to their starting places, for when their part is damaged.
     function take(raw, startOver = false) {
       let d; try { d = JSON.parse(raw); } catch { return { reason: 'it is damaged' }; } if (!d || typeof d !== 'object' || d.format !== FORMAT) return { reason: 'it is not a village save' }; const failed = r => ({ reason: `it failed a check (${r.reason})`, villagersOnly: !!r.villagersOnly });
-      let version = d.schema, data = { state: d.state, runtime: d.runtime }; while (version !== sim.schema && Object.hasOwn(UPGRADE, version) && typeof version === 'number' && !(startOver && version >= FIRST_WITH_VILLAGERS)) { data = UPGRADE[version](data, { sim, agents }); if (data.reason) return failed(data); version = data.version || version + 1; }
-      if (version !== sim.schema && !(startOver && Object.hasOwn(UPGRADE, version))) return { reason: `it uses save version ${String(d.schema).slice(0, 12)}, and this village reads version ${sim.schema}` }; if (startOver) data = { state: data.state, runtime: agents.startingRuntime(firstUnused(raw, d)) };
+      let version = d.schema, data = { state: d.state, runtime: d.runtime }; while (version !== sim.schema && Object.hasOwn(UPGRADE, version) && typeof version === 'number') { if (startOver && version === FIRST_WITH_VILLAGERS) { version++; continue; } data = UPGRADE[version](data, { sim, agents }); if (data.reason) return failed(data); version = data.version || version + 1; }
+      if (version !== sim.schema) return { reason: `it uses save version ${String(d.schema).slice(0, 12)}, and this village reads version ${sim.schema}` }; if (startOver) data = { state: data.state, runtime: agents.startingRuntime(firstUnused(raw, d)) };
       const r = restore({ sim, agents }, data); return r.ok ? { from: d.schema, at: typeof d.savedAt === 'string' ? d.savedAt : null } : failed(r);
     }
     // Above every action number found anywhere in a damaged save, so none is used twice.

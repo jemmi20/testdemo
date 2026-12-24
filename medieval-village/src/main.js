@@ -3,17 +3,17 @@
 // simulation and its villagers move. The camera, the visitor and the scenery run on
 // real time, so pausing the simulation never stops them.
 (() => {
-  const V = Village, $ = s => document.querySelector(s), gfx = V.Graphics.create($('#view')), { scene, camera } = gfx; let world, effects, cam, player, time = 0, last = null, labels = [], showLabels = false, sim, store, inspector, daylight, scheduler;
+  const V = Village, $ = s => document.querySelector(s), gfx = V.Graphics.create($('#view')), { scene, camera } = gfx; let world, effects, cam, player, time = 0, last = null, labels = [], showLabels = false, sim, store, inspector, daylight, scheduler, chain;
     function start() {
     V.Geo.setTier(V.Graphics.PRESETS[gfx.settings.active].tier, scene); world = V.World.build(); scene.add(world.group); effects = V.Effects.build(world); scene.add(effects.group);
     sim = V.Simulation.create({ config: V.SimConfig, people: V.People, placeType: id => { const l = V.Locations.get(id); return l ? l.type : null; } }); V.Villagers.build(scene, world); player = V.Player.create(scene); scheduler = V.Scheduler.create({ sim, agents: V.Agents, others: () => cam.mode === 'explore' ? [player.position] : [] });
     // Loading comes after the villagers exist, because a save also puts them back where they were.
-    store = V.SaveStore.create({ sim, agents: V.Agents, storage: () => localStorage }); store.load(); cam = V.Camera.create(camera); V.Input.attach($('#view')); gfx.attach(world, effects); daylight = V.Daylight.create({ gfx, world, effects }); inspector = V.Inspector.create({ sim, store, agents: V.Agents, locations: V.Locations, scheduler });
+    store = V.SaveStore.create({ sim, agents: V.Agents, storage: () => localStorage }); store.load(); cam = V.Camera.create(camera); V.Input.attach($('#view')); gfx.attach(world, effects); daylight = V.Daylight.create({ gfx, world, effects }); chain = V.ProductionChain.create({ sim }); inspector = V.Inspector.create({ sim, store, agents: V.Agents, locations: V.Locations, scheduler, chain });
     makeLabels(); wire(); setMode('overview');
     // Hidden, frozen or closing: settle what is owed, stop owing, save. Coming back starts counting afresh.
     const leave = () => { scheduler.suspend(); store.save(); }, back = () => { if (!document.hidden && !paused) { last = null; scheduler.resume(); } }; addEventListener('pagehide', leave); addEventListener('pageshow', back); for (const [name, f] of [['visibilitychange', () => document.hidden ? leave() : back()], ['freeze', leave], ['resume', back]]) document.addEventListener(name, f); if (document.hidden) scheduler.suspend();
     advance(0); document.body.classList.add('ready'); requestAnimationFrame(frame);
-    V.app = { sim, store, scheduler, inspector, daylight, tickWorld, gfx, scene, camera, world, effects, player, cam, advance, setMode, draw: gfx.render, setLabels, get time() { return time; }, set paused(v) { paused = v; last = null; scheduler.rebase(); if (v) scheduler.suspend(); else scheduler.resume(); } };
+    V.app = { sim, store, chain, scheduler, inspector, daylight, tickWorld, gfx, scene, camera, world, effects, player, cam, advance, setMode, draw: gfx.render, setLabels, get time() { return time; }, set paused(v) { paused = v; last = null; scheduler.rebase(); if (v) scheduler.suspend(); else scheduler.resume(); } };
   }
   let paused = false; const NOTHING = { x: 0, y: 0, drag: { x: 0, y: 0, panX: 0, panY: 0, zoom: 0 }, lookX: 0, lookY: 0, zoom: 0, run: false, pressed: {} };
   // One picture's worth of the visitor, camera and scenery. Villagers are only drawn here; the scheduler moves them.
@@ -38,10 +38,11 @@
   function toggleSim() { if (inspector.toggle() && !$('#settings').hidden) toggleSettings(); }
   function toggleSettings() { const p = $('#settings'); if (p.hidden && inspector.open) inspector.toggle(false); p.hidden = !p.hidden; $('#gear').setAttribute('aria-expanded', !p.hidden); }
   function showDemo() { $('#demo').textContent = V.Demo.running ? 'Stop scripted walk' : 'Scripted walk'; $('#demo').setAttribute('aria-pressed', V.Demo.running); }
+  function showChain() { $('#chain').textContent = chain.running ? 'Stop production test' : 'Production chain test'; $('#chain').setAttribute('aria-pressed', chain.running); }
   function showGfx() { const s = gfx.settings; document.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === s.preset)); $('[data-g=auto]').textContent = s.preset === 'auto' ? `Auto (${s.active})` : 'Auto'; $('#scale').value = s.scale; $('#scaleText').textContent = s.scale + '%'; }
   let shown = 0; function showStats() { if (time - shown < 0.5 || $('#settings').hidden) return; shown = time; const r = gfx.renderer.info.render; $('#stats').textContent = `${Math.round(gfx.fps)} fps, ${gfx.settings.height}p, ${r.calls} draw calls, ${(r.triangles / 1e6).toFixed(2)}M triangles`; }
   function wire() {
-    const click = (el, f) => { el.onclick = () => { f(); el.blur(); }; }; document.querySelectorAll('[data-mode]').forEach(b => click(b, () => setMode(b.dataset.mode))); click($('#reset'), () => cam.reset(player)); click($('#gear'), toggleSettings); click($('#simOpen'), toggleSim); click($('#labels'), () => setLabels(!showLabels)); click($('#demo'), () => { V.Demo.running ? V.Demo.stop() : V.Demo.start(); showDemo(); });
+    const click = (el, f) => { el.onclick = () => { f(); el.blur(); }; }; document.querySelectorAll('[data-mode]').forEach(b => click(b, () => setMode(b.dataset.mode))); click($('#reset'), () => cam.reset(player)); click($('#gear'), toggleSettings); click($('#simOpen'), toggleSim); click($('#labels'), () => setLabels(!showLabels)); click($('#chain'), () => { if (chain.running) return chain.stop(); chain.start(); if (!inspector.open) toggleSim(); inspector.show('#cSays'); }); chain.onChange(showChain); showChain(); click($('#demo'), () => { if (chain.running) chain.stop(); V.Demo.running ? V.Demo.stop() : V.Demo.start(); showDemo(); });
     document.querySelectorAll('[data-g]').forEach(b => click(b, () => gfx.choose(b.dataset.g))); $('#scale').oninput = e => gfx.choose(gfx.settings.preset, +e.target.value); gfx.onChange(showGfx); showGfx();
   }
   // Name tags read from the same data an agent would see.

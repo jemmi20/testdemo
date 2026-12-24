@@ -1,0 +1,317 @@
+{
+  "mixedOperations": {
+    "seed": 20270110,
+    "operations": 3200,
+    "count": {
+      "drink": 91,
+      "smelt": 113,
+      "cancel all": 104,
+      "speed": 133,
+      "rebuild": 134,
+      "bake": 157,
+      "frames": 576,
+      "workplace": 73,
+      "harvest": 210,
+      "pause": 67,
+      "haul flour": 115,
+      "mill": 161,
+      "resume": 215,
+      "water": 131,
+      "cancel one": 82,
+      "leave": 132,
+      "take": 99,
+      "eat": 113,
+      "transfer": 78,
+      "haul wheat": 87,
+      "haul water": 115,
+      "craft": 84,
+      "freeze": 68,
+      "rest": 62
+    },
+    "bad": [],
+    "done": {
+      "withdraw": 37,
+      "drink": 22,
+      "harvest_vegetables": 16,
+      "collect_water": 65,
+      "deposit": 97,
+      "smelt_iron": 5,
+      "harvest_wheat": 12,
+      "rest": 25,
+      "eat bread": 6,
+      "mill_wheat": 13,
+      "eat vegetables": 11,
+      "craft_tools": 4,
+      "bake_bread": 8
+    },
+    "reasons": {
+      "not_enough": 324,
+      "station_busy": 86,
+      "wrong_workplace": 9,
+      "reserved": 16
+    },
+    "land": [
+      {
+        "id": "source.farm.wheat",
+        "start": 18,
+        "progress": 12,
+        "capacity": 30,
+        "regrow": 400,
+        "grown": 37,
+        "taken": 36,
+        "most": 19,
+        "resource": "resource.wheat",
+        "end": 19
+      },
+      {
+        "id": "source.farm.vegetables",
+        "start": 12,
+        "progress": 412,
+        "capacity": 24,
+        "regrow": 600,
+        "grown": 24,
+        "taken": 32,
+        "most": 12,
+        "resource": "resource.vegetables",
+        "end": 4
+      },
+      {
+        "id": "source.fountain.water",
+        "start": 60,
+        "progress": 0,
+        "capacity": 60,
+        "regrow": 20,
+        "grown": 195,
+        "taken": 195,
+        "most": 60,
+        "resource": "resource.water",
+        "end": 60
+      }
+    ],
+    "resources": {
+      "wheat": {
+        "start": 50,
+        "madeLessUsed": 10,
+        "end": 60
+      },
+      "flour": {
+        "start": 35,
+        "madeLessUsed": 10,
+        "end": 45
+      },
+      "bread": {
+        "start": 25,
+        "madeLessUsed": 18,
+        "end": 43
+      },
+      "vegetables": {
+        "start": 59,
+        "madeLessUsed": 21,
+        "end": 80
+      },
+      "wood": {
+        "start": 12,
+        "madeLessUsed": -9,
+        "end": 3
+      },
+      "iron_ore": {
+        "start": 15,
+        "madeLessUsed": -10,
+        "end": 5
+      },
+      "iron": {
+        "start": 8,
+        "madeLessUsed": -3,
+        "end": 5
+      },
+      "tools": {
+        "start": 5,
+        "madeLessUsed": 4,
+        "end": 9
+      },
+      "water": {
+        "start": 212,
+        "madeLessUsed": 165,
+        "end": 377
+      }
+    },
+    "jobs": 1861,
+    "wrong": 0,
+    "left": 0,
+    "forged": [
+      39767,
+      39767
+    ],
+    "rebuilds": 134,
+    "steps": 14812,
+    "state": "83cddb9f8d9c3c66",
+    "events": "48c3df9afa1eda02",
+    "secondRun": {
+      "state": "83cddb9f8d9c3c66",
+      "events": "48c3df9afa1eda02"
+    },
+    "withoutRebuilding": {
+      "state": "83cddb9f8d9c3c66",
+      "events": "48c3df9afa1eda02"
+    }
+  },
+  "thirtyDays": {
+    "days": 30,
+    "bad": [],
+    "done": {
+      "harvest_wheat": 240,
+      "withdraw": 1199,
+      "harvest_vegetables": 240,
+      "deposit": 720,
+      "eat vegetables": 360,
+      "collect_water": 959,
+      "drink": 719,
+      "eat bread": 359,
+      "smelt_iron": 5,
+      "craft_tools": 5,
+      "mill_wheat": 239,
+      "bake_bread": 239,
+      "rest": 1066
+    },
+    "reasons": {
+      "not_enough": 470
+    },
+    "land": [
+      {
+        "id": "source.farm.wheat",
+        "start": 18,
+        "progress": 0,
+        "capacity": 30,
+        "regrow": 400,
+        "grown": 732,
+        "taken": 720,
+        "most": 30,
+        "resource": "resource.wheat",
+        "end": 30
+      },
+      {
+        "id": "source.farm.vegetables",
+        "start": 12,
+        "progress": 0,
+        "capacity": 24,
+        "regrow": 600,
+        "grown": 492,
+        "taken": 480,
+        "most": 24,
+        "resource": "resource.vegetables",
+        "end": 24
+      },
+      {
+        "id": "source.fountain.water",
+        "start": 60,
+        "progress": 0,
+        "capacity": 60,
+        "regrow": 20,
+        "grown": 2877,
+        "taken": 2877,
+        "most": 60,
+        "resource": "resource.water",
+        "end": 60
+      }
+    ],
+    "resources": {
+      "wheat": {
+        "start": 50,
+        "madeLessUsed": 242,
+        "end": 292
+      },
+      "flour": {
+        "start": 35,
+        "madeLessUsed": 0,
+        "end": 35
+      },
+      "bread": {
+        "start": 25,
+        "madeLessUsed": 358,
+        "end": 383
+      },
+      "vegetables": {
+        "start": 59,
+        "madeLessUsed": 120,
+        "end": 179
+      },
+      "wood": {
+        "start": 12,
+        "madeLessUsed": -10,
+        "end": 2
+      },
+      "iron_ore": {
+        "start": 15,
+        "madeLessUsed": -10,
+        "end": 5
+      },
+      "iron": {
+        "start": 8,
+        "madeLessUsed": -5,
+        "end": 3
+      },
+      "tools": {
+        "start": 5,
+        "madeLessUsed": 5,
+        "end": 10
+      },
+      "water": {
+        "start": 212,
+        "madeLessUsed": 1919,
+        "end": 2131
+      }
+    },
+    "jobs": 6832,
+    "bytes": [
+      15163,
+      14902,
+      14892,
+      14897,
+      14952,
+      14956,
+      14967,
+      14969,
+      14973,
+      14973,
+      14970,
+      14969,
+      14971,
+      14971,
+      14971,
+      14969,
+      14972,
+      14975,
+      14973,
+      14976,
+      14975,
+      14971,
+      14974,
+      14974,
+      14986,
+      14984,
+      14985,
+      14984,
+      14986,
+      14982
+    ],
+    "rebuilds": 0,
+    "steps": 432000,
+    "state": "62528224ba6310b5",
+    "events": "ac08de1f99f21270",
+    "rebuiltEveryDay": {
+      "state": "62528224ba6310b5",
+      "events": "ac08de1f99f21270",
+      "rebuilds": 30
+    }
+  },
+  "firstRunStates": {
+    "mixed": [
+      "83cddb9f8d9c3c66",
+      "48c3df9afa1eda02"
+    ],
+    "days": [
+      "62528224ba6310b5",
+      "ac08de1f99f21270"
+    ]
+  }
+}

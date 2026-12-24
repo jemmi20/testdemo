@@ -20,6 +20,11 @@
 //                quantity }, or (action) -> list. 'actor' means the villager doing it.
 //                These lists are the only goods an action may use or make
 //   changes      { need: amount } added to the villager's needs at the end
+//   fill         (action, world, actor): write out settings that were left out, so the stored action says everything
+//   valid        (action) -> what is wrong between its own settings, or null. Asked again when a save is loaded
+//   eligible     (action, { occupation, workplace }) -> a reason this villager may not do it, or null. Asked
+//                when requested, while it is under way, and again before its results are applied
+//   proof        its results are applied only once the villager is in place and the time is up
 //   seconds      how long it takes once in position, or (action) -> seconds
 //   interruptible  false: cannot be cancelled once it is under way
 //   gesture      (action, actor) -> an animation name. keep: leave it playing afterwards
@@ -30,8 +35,9 @@ Village.Actions = (() => {
   const KINDS = {
     place: (v, world) => typeof v === 'string' && !!world.location(v), station: (v, world) => typeof v === 'string' && !!world.station(v), target: (v, world) => typeof v === 'string' && !!world.spot(v),
     point: v => plain(v) && number(v.x) && number(v.z) && Math.abs(v.x) < 1e4 && Math.abs(v.z) < 1e4, angle: v => number(v) && Math.abs(v) < 1e4, seconds: v => number(v) && v > 0 && v <= LONGEST, clip: (v, world) => world.clips().includes(v),
+    recipe: (v, world) => typeof v === 'string' && !!world.recipe(v), resource: (v, world) => typeof v === 'string' && world.resource(v), count: v => Number.isSafeInteger(v) && v > 0 && v <= 1000, choice: (v, world, p) => p.of.includes(v),
   };
-  const FIELDS = ['needs', 'parameters', 'check', 'ready', 'target', 'follows', 'station', 'inputs', 'outputs', 'changes', 'seconds', 'interruptible', 'gesture', 'keep', 'testing'];
+  const FIELDS = ['needs', 'parameters', 'check', 'ready', 'target', 'follows', 'station', 'inputs', 'outputs', 'changes', 'seconds', 'interruptible', 'gesture', 'keep', 'testing', 'fill', 'valid', 'eligible', 'proof'];
   // Definitions keep their own frozen copy of every list, so changing the original afterwards changes nothing.
   const own = v => Array.isArray(v) ? Object.freeze(v.map(own)) : plain(v) ? Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, own(x)]))) : v;
   function define(type, def) {
@@ -43,7 +49,7 @@ Village.Actions = (() => {
   // Takes a request apart. Gives { action: a clean copy } or { reason }.
   function parse(raw, world) {
     const def = plain(raw) && typeof raw.type === 'string' ? all.get(raw.type) : null; if (!def) return { reason: 'unknown_action' }; const action = { type: raw.type };
-    for (const k of Object.keys(raw)) { const p = Object.hasOwn(def.parameters, k) ? def.parameters[k] : null, v = raw[k]; if (k === 'type' || v === undefined) continue; if (!p) return { reason: 'unknown_parameter' }; if (!KINDS[p.is](v, world)) return { reason: p.bad }; action[k] = p.is === 'point' ? { x: v.x, z: v.z } : v; }
+    for (const k of Object.keys(raw)) { const p = Object.hasOwn(def.parameters, k) ? def.parameters[k] : null, v = raw[k]; if (k === 'type' || v === undefined) continue; if (!p) return { reason: 'unknown_parameter' }; if (!KINDS[p.is](v, world, p)) return { reason: p.bad }; action[k] = p.is === 'point' ? { x: v.x, z: v.z } : v; }
     for (const [k, p] of Object.entries(def.parameters)) if (!p.optional && !Object.hasOwn(action, k)) return { reason: p.bad }; return { action };
   }
   const value = (v, ...given) => typeof v === 'function' ? v(...given) : v;

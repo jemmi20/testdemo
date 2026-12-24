@@ -1,0 +1,352 @@
+{
+  "note": "The same checks, run against the accepted VIL-2.1.1 and against this version.",
+  "vil211": {
+    "commit": "79b3574e862628072aa0cf3ee5c16f798d889454",
+    "passed": 1,
+    "failed": 15,
+    "checks": [
+      {
+        "part": "p_first",
+        "name": "harvest wheat: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "harvest vegetables: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "mill wheat: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "bake bread: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "smelt iron: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "craft tools: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "collect water: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "eat bread: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "eat vegetables: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "eat at the tavern: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "drink: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "rest: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "take goods: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "leave goods: a villager does it on request, and exactly the right goods change",
+        "pass": false,
+        "note": "unknown_action"
+      },
+      {
+        "part": "p_first",
+        "name": "villagers can be thirsty",
+        "pass": false,
+        "note": ""
+      },
+      {
+        "part": "p_first",
+        "name": "no errors",
+        "pass": true,
+        "note": ""
+      }
+    ],
+    "results": {
+      "harvest wheat": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "harvest vegetables": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "mill wheat": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "bake bread": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "smelt iron": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "craft tools": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "collect water": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "eat bread": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "eat vegetables": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "eat at the tavern": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "drink": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "rest": [
+        "rejected",
+        "unknown_action",
+        true
+      ],
+      "take goods": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "leave goods": [
+        "rejected",
+        "unknown_action",
+        false
+      ],
+      "thirst": false
+    }
+  },
+  "vil22": {
+    "checks": [
+      {
+        "part": "p_first",
+        "name": "harvest wheat: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "harvest vegetables: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "mill wheat: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "bake bread: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "smelt iron: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "craft tools: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "collect water: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "eat bread: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "eat vegetables: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "eat at the tavern: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "drink: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "rest: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "take goods: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "leave goods: a villager does it on request, and exactly the right goods change",
+        "pass": true,
+        "note": "done"
+      },
+      {
+        "part": "p_first",
+        "name": "villagers can be thirsty",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "part": "p_first",
+        "name": "no errors",
+        "pass": true,
+        "note": ""
+      }
+    ],
+    "results": {
+      "harvest wheat": [
+        "done",
+        null,
+        true
+      ],
+      "harvest vegetables": [
+        "done",
+        null,
+        true
+      ],
+      "mill wheat": [
+        "done",
+        null,
+        true
+      ],
+      "bake bread": [
+        "done",
+        null,
+        true
+      ],
+      "smelt iron": [
+        "done",
+        null,
+        true
+      ],
+      "craft tools": [
+        "done",
+        null,
+        true
+      ],
+      "collect water": [
+        "done",
+        null,
+        true
+      ],
+      "eat bread": [
+        "done",
+        null,
+        true
+      ],
+      "eat vegetables": [
+        "done",
+        null,
+        true
+      ],
+      "eat at the tavern": [
+        "done",
+        null,
+        true
+      ],
+      "drink": [
+        "done",
+        null,
+        true
+      ],
+      "rest": [
+        "done",
+        null,
+        true
+      ],
+      "take goods": [
+        "done",
+        null,
+        true
+      ],
+      "leave goods": [
+        "done",
+        null,
+        true
+      ],
+      "thirst": true
+    }
+  }
+}

@@ -40,12 +40,14 @@
   #sim select, #sim input { font: inherit; color: var(--ink); background: #fffaf0; border: 1px solid #b59a6a; border-radius: 7px; padding: 5px 7px; width: 100%; min-width: 0; }
   #sim dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 10px 0; } #sim dt { color: #6b533c; } #sim dd { margin: 0; text-align: right; } #sim dd::first-letter { text-transform: capitalize; }
   #sim ul { list-style: none; margin: 6px 0; padding: 0; } #sim li { display: flex; justify-content: space-between; } #sim b { font-variant-numeric: tabular-nums; font-weight: 600; }
-  .need { display: grid; grid-template-columns: 1fr auto; margin: 7px 0; } .need span { grid-column: 1 / 3; height: 8px; border-radius: 4px; background: #e6d4ae; overflow: hidden; } .need i { display: block; height: 100%; background: #4d7f43; } #n-hunger i { background: var(--accent); }
+  #cSays { margin: 8px 0; } #cSteps { margin: 6px 0; padding-left: 22px; font-size: 13px; } #cSteps li { display: list-item; } #cSteps [data-state=waiting] { color: #6b533c; } #cSteps [data-state=done] { color: #2f5f28; } #cSteps [data-state="under way"] { font-weight: 600; } #cSteps [data-state=failed], #cSteps [data-state=refused], #cSteps [data-state=cancelled], #cSteps [data-state=stopped], #cSteps [data-state="goods did not match"] { color: #8f2414; font-weight: 600; }
+  .need { display: grid; grid-template-columns: 1fr auto; margin: 7px 0; } .need span { grid-column: 1 / 3; height: 8px; border-radius: 4px; background: #e6d4ae; overflow: hidden; } .need i { display: block; height: 100%; background: #4d7f43; } #n-hunger i, #n-thirst i { background: var(--accent); }
   #saved { margin: 8px 0; font-size: 13px; } #saved[data-state=recovered], #saved[data-state=failed], #saved[data-state=conflict], #saved[data-state=unavailable] { color: #8f2414; font-weight: 600; }
   #dev { margin-top: 18px; border: 2px dashed #b59a6a; border-radius: 9px; padding: 10px; } #dev summary { cursor: pointer; font-weight: 600; } #dev label, .tools label { display: block; margin-top: 8px; font-size: 13px; } #dev .row, #sim .tools .row { margin-top: 8px; justify-content: flex-start; } #devSays, #aSays { min-height: 20px; margin: 8px 0 0; font-size: 13px; } #devSays[data-ok=false], #aSays[data-ok=false] { color: #8f2414; } #sim button:disabled { opacity: .5; cursor: default; }
   #tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
   .tag { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 7px; font-size: 13px; white-space: nowrap; background: var(--paper); }
   .tag.place { background: var(--ink); color: var(--paper); font-weight: 600; }
+  @media (max-width: 1260px) { #sim, #settings { bottom: 72px; } }
   @media (max-width: 760px) { #sim { bottom: 116px; } #help { display: none; } #settings { bottom: 116px; } }
 </style>
 </head>
@@ -63,6 +65,7 @@
   <select id="who" aria-label="Villager"></select>
   <dl><dt>Occupation</dt><dd id="vJob"></dd><dt>Home</dt><dd id="vHome"></dd><dt>Workplace</dt><dd id="vWork"></dd><dt>Doing</dt><dd id="vDoing"></dd><dt>Coins</dt><dd id="vCoins"></dd></dl>
   <div class="need" id="n-hunger">Hunger <b></b><span><i></i></span></div>
+  <div class="need" id="n-thirst">Thirst <b></b><span><i></i></span></div>
   <div class="need" id="n-energy">Energy <b></b><span><i></i></span></div>
   <div class="need" id="n-social">Social satisfaction <b></b><span><i></i></span></div>
   Carrying
@@ -76,13 +79,24 @@
   <ul id="aQueue"></ul>
   <div class="tools">
     <label>New action <select id="aType"></select></label>
+    <label>Recipe <select id="aRecipe"></select></label>
+    <label>Food <select id="aFood"></select></label>
+    <label>Take it from <select id="aFrom"><option value="carried">What they carry</option><option value="place">The storage there</option></select></label>
     <label>Place <select id="aPlace"></select></label>
+    <label>Goods <select id="aGoods"></select></label>
+    <label>Quantity <input id="aCount" type="number" min="1" step="1" value="1"></label>
     <label>Station <select id="aSeat"></select></label>
     <label>Seconds <input id="aSeconds" type="number" min="0.1" step="any" value="5"></label>
+    <dl id="plan"><dt>Workstation</dt><dd id="pSeat"></dd><dt>Using it now</dt><dd id="pUsers"></dd><dt>Uses</dt><dd id="pUses"></dd><dt>Available</dt><dd id="pHas"></dd><dt>Makes</dt><dd id="pMakes"></dd><dt>Effect</dt><dd id="pEffect"></dd><dt>Takes</dt><dd id="pTakes"></dd><dt>Right now</dt><dd id="pReady"></dd></dl>
     <div class="row"><button id="aNow">Do now</button><button id="aNext">Add to queue</button></div>
     <div class="row"><button id="aCancel">Cancel action</button><button id="aCancelAll">Cancel all</button></div>
     <p id="aSays" role="status"></p>
   </div>
+  <h3>Production chain test</h3>
+  <p id="cSays" role="status"></p>
+  <ol id="cSteps"></ol>
+  <h3>What the land gives</h3>
+  <ul id="sStock"></ul>
   <h3>Resources</h3>
   <select id="place" aria-label="Location"></select>
   <ul id="pStock"></ul>
@@ -95,7 +109,7 @@
     <label>Item <select id="devWhat"></select></label>
     <label>Quantity <input id="devCount" type="number" min="1" step="1" value="1"></label>
     <div class="row"><button id="devMove">Transfer</button><button id="devAdd">Create</button><button id="devRemove">Remove</button></div>
-    <label>Need of the villager chosen above <select id="devNeed"><option value="hunger">Hunger</option><option value="energy">Energy</option><option value="social">Social satisfaction</option></select></label>
+    <label>Need of the villager chosen above <select id="devNeed"><option value="hunger">Hunger</option><option value="energy">Energy</option><option value="social">Social satisfaction</option><option value="thirst">Thirst</option></select></label>
     <label>Level, 0 to 100 <input id="devLevel" type="number" min="0" max="100" value="50"></label>
     <div class="row"><button id="devNeedSet">Set need</button></div>
     <p id="devSays" role="status"></p>
@@ -105,6 +119,7 @@
   <div class="group"><button data-mode="overview">Overview</button><button data-mode="explore">Explore</button></div>
   <button id="reset">Reset view</button>
   <button id="demo" aria-pressed="false" title="Villagers follow a fixed list of places, then return to work">Scripted walk</button>
+  <button id="chain" aria-pressed="false" title="Wheat to flour to bread to a meal, one real action at a time">Production chain test</button>
   <button id="labels" aria-pressed="false">Labels</button>
   <button id="simOpen" aria-expanded="false" aria-controls="sim">Simulation</button>
   <button id="gear" aria-expanded="false" aria-controls="settings">Settings</button>
@@ -130,10 +145,12 @@
 <script src="src/locations.js"></script>
 <script src="src/character.js"></script>
 <script src="src/animation.js"></script>
-<script src="src/actions.js"></script>
-<script src="src/npc.js"></script>
 <script src="src/people.js"></script>
 <script src="src/sim-config.js"></script>
+<script src="src/actions.js"></script>
+<script src="src/recipes.js"></script>
+<script src="src/production.js"></script>
+<script src="src/npc.js"></script>
 <script src="src/simulation.js"></script>
 <script src="src/scheduler.js"></script>
 <script src="src/save.js"></script>
@@ -148,6 +165,7 @@
 <script src="src/camera.js"></script>
 <script src="src/player.js"></script>
 <script src="src/demo.js"></script>
+<script src="src/chain.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>

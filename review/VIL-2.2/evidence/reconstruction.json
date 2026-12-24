@@ -1,0 +1,157 @@
+{
+  "productionRebuild": {
+    "work": {
+      "harvest wheat": [
+        true,
+        true,
+        7.549999999999981
+      ],
+      "harvest vegetables": [
+        true,
+        true,
+        6.0499999999999865
+      ],
+      "mill wheat": [
+        true,
+        true,
+        10.000000000000007
+      ],
+      "bake bread": [
+        true,
+        true,
+        15.050000000000079
+      ],
+      "smelt iron": [
+        true,
+        true,
+        12.550000000000043
+      ],
+      "craft tools": [
+        true,
+        true,
+        15.050000000000079
+      ],
+      "collect water": [
+        true,
+        true,
+        4.049999999999994
+      ],
+      "eat bread": [
+        true,
+        true,
+        4.049999999999994
+      ],
+      "eat vegetables": [
+        true,
+        true,
+        4.099999999999993
+      ],
+      "eat at the tavern": [
+        true,
+        true,
+        4.049999999999994
+      ],
+      "drink": [
+        true,
+        true,
+        2.000000000000001
+      ],
+      "rest": [
+        true,
+        true,
+        10.050000000000008
+      ],
+      "take goods": [
+        true,
+        true,
+        1.0000000000000002
+      ],
+      "leave goods": [
+        true,
+        true,
+        1.0000000000000002
+      ]
+    },
+    "trail": {
+      "tried": 55,
+      "bad": [],
+      "edge": [
+        12,
+        15,
+        15
+      ],
+      "bread": 15,
+      "state": "1669469e8f971806"
+    },
+    "points": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "faults": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "paused": [
+      "wrong_workplace",
+      0,
+      12
+    ],
+    "old": {
+      "on the way": [
+        "save",
+        "Save loaded and updated from version 4",
+        true,
+        true,
+        true
+      ],
+      "under way": [
+        "save",
+        "Save loaded and updated from version 4",
+        true,
+        true,
+        true
+      ],
+      "results applied": [
+        "save",
+        "Save loaded and updated from version 4",
+        true,
+        true,
+        true
+      ]
+    },
+    "oldBad": [
+      "partlytrue",
+      "partlytrue",
+      "partlytrue",
+      "partlytrue"
+    ],
+    "oldWorse": [
+      "defaults",
+      "defaults",
+      "defaults"
+    ]
+  },
+  "bakingReload": {
+    "savedAt": 13.850000000000062,
+    "after": {
+      "same": true,
+      "last": "completed",
+      "bread": 15,
+      "flour": 18,
+      "water": 2
+    },
+    "afterAnother": {
+      "bread": 15,
+      "flour": 18,
+      "water": 2
+    }
+  }
+}

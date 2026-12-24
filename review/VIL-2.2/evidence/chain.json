@@ -1,0 +1,112 @@
+{
+  "whole": {
+    "said": "Finished: all 11 steps done, and every change of goods and needs matched",
+    "steps": [
+      {
+        "text": "Wren harvests 3 wheat into the farm store",
+        "state": "done",
+        "id": "job.1",
+        "hunger": null
+      },
+      {
+        "text": "Emery takes 2 wheat from the farm",
+        "state": "done",
+        "id": "job.2",
+        "hunger": null
+      },
+      {
+        "text": "Emery leaves it at the windmill",
+        "state": "done",
+        "id": "job.3",
+        "hunger": null
+      },
+      {
+        "text": "Wren mills 2 wheat into 2 flour",
+        "state": "done",
+        "id": "job.4",
+        "hunger": null
+      },
+      {
+        "text": "Emery takes 2 flour from the windmill",
+        "state": "done",
+        "id": "job.5",
+        "hunger": null
+      },
+      {
+        "text": "Emery leaves it at the bakery",
+        "state": "done",
+        "id": "job.6",
+        "hunger": null
+      },
+      {
+        "text": "Linnet collects 3 water at the fountain",
+        "state": "done",
+        "id": "job.7",
+        "hunger": null
+      },
+      {
+        "text": "Linnet leaves it at the bakery",
+        "state": "done",
+        "id": "job.8",
+        "hunger": null
+      },
+      {
+        "text": "Pip bakes 3 bread from 2 flour and 1 water",
+        "state": "done",
+        "id": "job.9",
+        "hunger": null
+      },
+      {
+        "text": "Rowan takes 1 bread from the bakery",
+        "state": "done",
+        "id": "job.10",
+        "hunger": null
+      },
+      {
+        "text": "Rowan eats it at home",
+        "state": "done",
+        "id": "job.11",
+        "hunger": [
+          46.040000000001726,
+          11.040000000001726
+        ]
+      }
+    ],
+    "change": {
+      "wheat": 1,
+      "bread": 2,
+      "water": 2
+    },
+    "ticks": 1656,
+    "before": 35,
+    "after": 11.040000000001726,
+    "errors": []
+  },
+  "tooLittleFlour": {
+    "said": "Stopped at step 9: failed, not_enough",
+    "states": [
+      "done",
+      "done",
+      "done",
+      "done",
+      "done",
+      "done",
+      "done",
+      "done",
+      "failed",
+      "waiting",
+      "waiting"
+    ],
+    "quiet": true,
+    "bread": 12,
+    "errors": []
+  },
+  "interrupted": {
+    "one": "Stopped at step 1: cancelled",
+    "two": "Finished: all 11 steps done, and every change of goods and needs matched",
+    "three": "Stopped at step 1: stopped",
+    "idle": true,
+    "claims": 0,
+    "errors": []
+  }
+}

@@ -10,9 +10,9 @@
 //   Village.Agents.request('npc.baker', { type: 'move_to', location: 'loc.fountain' })
 //   Village.Agents.snapshot('npc.baker')
 Village.Agents = (() => {
-  const npcs = new Map(), jobs = new Map(), listeners = new Set(), watchers = new Set(), SPEED = 1.5, SLICE = 0.05, ROOM = 0.62, LONGEST_QUEUE = 32, REMEMBERED = 200, Defs = Village.Actions; let clock = 0, stamp = null, workplaceOf = () => null;
+  const npcs = new Map(), jobs = new Map(), listeners = new Set(), watchers = new Set(), SPEED = 1.5, SLICE = 0.05, ROOM = 0.62, LONGEST_QUEUE = 32, REMEMBERED = 200, Defs = Village.Actions; let clock = 0, stamp = null, workplaceOf = () => null, homeOf = () => null;
   // Used until a simulation is attached: gives out numbers, but has no goods or stations to claim.
-  let books = (() => { let next = 1; const OK = { ok: true }; return { issue: () => 'job.' + next++, reserve: (id, actor, action) => { const t = Defs.terms(action, actor); return t.inputs.length || t.outputs.length || t.station ? { ok: false, reason: 'no_simulation' } : OK; }, commit: () => OK, close() {}, settled: () => false, authorized: () => ({ inputs: [], outputs: [], needs: {} }), claims: () => null }; })();
+  let books = (() => { let next = 1; const OK = { ok: true }; return { issue: () => 'job.' + next++, reserve: (id, actor, action) => { const t = Defs.terms(action, actor); return t.inputs.length || t.outputs.length || t.station ? { ok: false, reason: 'no_simulation' } : OK; }, commit: () => OK, close() {}, settled: () => false, authorized: () => ({ inputs: [], outputs: [], needs: {} }), claims: () => null, able: () => null, consider: () => ({ ok: false, reason: 'no_simulation' }) }; })();
 
   // The life of an action, and the only moves allowed between stages.
   //   requested   accepted, waiting its turn
@@ -29,7 +29,7 @@ Village.Agents = (() => {
 
   const where = id => { const n = npcs.get(id), l = Village.Locations.get(id); return n ? n.position : l ? l.position : null; };
   // What action definitions may look up.
-  const world = { location: id => id ? Village.Locations.get(id) : null, station: id => Village.Locations.station(id), spot: where, workplace: id => workplaceOf(id), clips: () => Village.Animation.list() };
+  const world = { location: id => id ? Village.Locations.get(id) : null, station: id => Village.Locations.station(id), spot: where, workplace: id => workplaceOf(id), clips: () => Village.Animation.list(), recipe: id => Village.Recipes.get(id), resource: id => Object.hasOwn(Village.SimConfig.resources, id), home: id => homeOf(id) };
   function create({ id, name, occupation, x, z, facing = 0, action = null }) {
     if (npcs.has(id)) throw Error('NPC already exists: ' + id);
     const n = { id, name, occupation, position: { x, y: Village.Nav.height(x, z), z }, facing, animation: { base: 'idle', action }, speed: 0, spawn: Object.freeze({ x, z, facing }), clip: action, queue: [], job: null, ticket: 0, last: null }; n.before = { ...n.position, facing }; npcs.set(id, n); return n;
@@ -37,15 +37,22 @@ Village.Agents = (() => {
   const emit = (type, j) => tell(listeners, { type, job: view(j), time: +(clock * SLICE).toFixed(2), step: stamp });
   const plainAction = a => a.position ? { ...a, position: { ...a.position } } : { ...a }, view = j => j && { id: j.id, npc: j.npc, action: plainAction(j.action), status: statusOf(j), reason: j.reason || null };
   // Everything there is to know about one action, as a copy.
-  const detail = j => { const c = books.claims(j.id); return { ...view(j), stage: j.stage, detail: j.detail ? JSON.parse(JSON.stringify(j.detail)) : null, seconds: j.time, of: Defs.seconds(j.action), destination: j.trip && j.trip.goal ? { ...j.trip.goal } : null, reserved: c ? c.goods : [], station: c ? c.station : null, result: j.result ? JSON.parse(JSON.stringify(j.result)) : null }; };
+  const detail = j => { const c = books.claims(j.id); return { ...view(j), stage: j.stage, detail: j.detail ? JSON.parse(JSON.stringify(j.detail)) : null, seconds: j.time, of: Defs.seconds(j.action), destination: j.trip && j.trip.goal ? { ...j.trip.goal } : null, reserved: c ? c.goods : [], station: c ? c.station : null, expects: expects(j), result: j.result ? JSON.parse(JSON.stringify(j.result)) : null }; };
+
+  const expects = j => { const p = books.authorized(j.id); return p ? { inputs: p.inputs, outputs: p.outputs, needs: p.needs } : null; };
+
+  // Takes a request apart, writes out what was left out, and checks it against this villager. Gives { action } or { action, reason }.
+  function understand(id, raw) { const p = npcs.has(id) ? Defs.parse(raw, world) : { reason: 'unknown_npc' }; if (p.reason) return p; const { action } = p, def = Defs.get(action.type); if (def.fill) def.fill(action, world, id); return { action, reason: (def.valid && def.valid(action)) || (def.check && def.check(action, world, id)) || books.able(id, action) || null }; }
+  // What would happen if this were asked now: what it uses and makes, where, how long, and why not. Changes nothing.
+  function preview(id, raw) { const u = understand(id, raw), a = u.action; if (!a) return { action: null, reason: u.reason, detail: null }; const c = u.reason ? u : books.consider(id, a), p = books.authorize ? books.authorize(id, a).permit : null; return { action: plainAction(a), reason: c.reason || null, detail: c.detail ? JSON.parse(JSON.stringify(c.detail)) : null, seconds: p ? Defs.seconds(a) : 0, ...(p ? JSON.parse(JSON.stringify({ inputs: p.inputs, outputs: p.outputs, needs: p.needs, station: p.station })) : {}) }; }
 
   // Ask an NPC to do something. Returns at once with a job; its status goes from queued to
   // running, then done, failed, or cancelled. { replace: true } drops earlier requests.
   // ticket: an optional number, higher each time for the same NPC. A repeated or older one is
   // refused, so a request that gets sent twice is only carried out once, even after a reload.
   function request(id, raw, { replace = true, ticket } = {}) {
-    const n = npcs.get(id), p = n ? Defs.parse(raw, world) : { reason: 'unknown_npc' }, late = ticket !== undefined && n && (!Number.isSafeInteger(ticket) || ticket < 1 ? 'bad_ticket' : ticket <= n.ticket ? 'duplicate_request' : null), def = p.action && Defs.get(p.action.type);
-    const reason = p.reason || late || (def.check && def.check(p.action, world, id)) || (!replace && n.queue.length >= LONGEST_QUEUE ? 'queue_full' : null), j = { id: books.issue(), npc: id, action: p.action || { ...raw }, stage: reason ? 'rejected' : 'requested', reason: reason || null, time: 0, trip: null }; if (reason) { books.close(j.id); return view(j); }
+    const n = npcs.get(id), p = understand(id, raw), late = ticket !== undefined && n && (!Number.isSafeInteger(ticket) || ticket < 1 ? 'bad_ticket' : ticket <= n.ticket ? 'duplicate_request' : null);
+    const reason = p.reason || late || (!replace && n.queue.length >= LONGEST_QUEUE ? 'queue_full' : null), j = { id: books.issue(), npc: id, action: p.action || { ...raw }, stage: reason ? 'rejected' : 'requested', reason: reason || null, time: 0, trip: null }; if (reason) { books.close(j.id); return view(j); }
     if (ticket !== undefined) n.ticket = ticket; if (replace) cancel(id); jobs.set(j.id, j); n.queue.push(j); if (jobs.size > REMEMBERED) for (const [k, v] of jobs) if (!['queued', 'running'].includes(statusOf(v))) { jobs.delete(k); break; } return view(j);
   }
   // Drop everything an NPC is doing and planning, or only the action with this id. An action that
@@ -88,8 +95,11 @@ Village.Agents = (() => {
     if (!r.ok) return finish(n, 'failed', r.reason, r.detail); j.result = { used: t.inputs, made: t.outputs, needs: t.needs }; finish(n, 'completed');
   }
 
+  // Is this action really done? In place, for the whole time, and only now being finished. Asked before real work counts.
+  function witness(id) { const j = jobs.get(id), n = j && npcs.get(j.npc); if (!n || n.job !== j || j.stage !== 'committing' || j.time < Defs.seconds(j.action)) return 'not_finished'; const p = j.trip && j.trip.path, e = p && p[p.length - 1]; return e && Math.hypot(n.position.x - e[0], n.position.z - e[1]) > 0.1 ? 'not_in_place' : null; }
+
   function step(n, dt, blockers) {
-    if (!n.job) { const j = n.queue.shift(); if (j) begin(n, j); if (!n.job) return; } const j = n.job; if (j.stage === 'committing') return settle(n); if (j.trip && Defs.get(j.action.type).follows && j.trip.place !== workplaceOf(n.id)) { replan(n); if (!n.job) return; } const w = j.trip;
+    if (!n.job) { const j = n.queue.shift(); if (j) begin(n, j); if (!n.job) return; } const j = n.job; if (j.stage === 'committing') return settle(n); if (j.trip && Defs.get(j.action.type).follows && j.trip.place !== workplaceOf(n.id)) { replan(n); if (!n.job) return; } const no = Defs.get(j.action.type).eligible && books.able(n.id, j.action); if (no) return finish(n, 'failed', no); const w = j.trip;
     if (w && w.path && w.at < w.path.length) {
       const p = n.position, [x, z] = w.path[w.at], dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz), last = w.at === w.path.length - 1; if (l < (last ? 0.05 : 0.16)) { w.at++; w.best = Infinity; if (w.at >= w.path.length) stop(n); return; }
       // No closer for a second: find a new route and squeeze past people for a moment. Give up after a few tries.
@@ -131,7 +141,7 @@ Village.Agents = (() => {
       if (!num(v.facing, 1e6) || typeof v.walking !== 'boolean' || (v.gesture !== null && !clips.includes(v.gesture)) || !whole(v.ticket)) return 'bad_villager_record:' + id; const l = v.last; if (l !== null && (!keys(l, ['id', 'type', 'stage', 'reason', 'step']) || !/^job\.\d+$/.test(l.id) || +l.id.slice(4) >= s.next || !Defs.get(l.type) || !['completed', 'failed', 'cancelled'].includes(l.stage) || (l.reason !== null && !/^[a-z_]{1,40}$/.test(l.reason)) || (l.step !== null && !whole(l.step)))) return 'bad_last_action:' + id;
       if (!Array.isArray(v.queue) || v.queue.length > LONGEST_QUEUE) return 'bad_queue:' + id;
       for (const a of [v.current, ...v.queue]) if (a) {
-        const now = a === v.current, bad = 'bad_action:' + id; if (!keys(a, ['id', 'action', 'stage', 'time', 'trip'])) return bad; const p = Defs.parse(a.action, asSaved), def = p.action && Defs.get(p.action.type); if (p.reason || JSON.stringify(p.action) !== JSON.stringify(a.action) || (def.check && !def.follows && def.check(p.action, asSaved, id))) return bad;
+        const now = a === v.current, bad = 'bad_action:' + id; if (!keys(a, ['id', 'action', 'stage', 'time', 'trip'])) return bad; const p = Defs.parse(a.action, asSaved), def = p.action && Defs.get(p.action.type); if (p.reason || JSON.stringify(p.action) !== JSON.stringify(a.action) || (def.valid && def.valid(p.action)) || (def.check && !def.follows && def.check(p.action, asSaved, id))) return bad;
         if (!now) { if (a.stage !== 'requested' || a.time !== 0 || a.trip !== null) return bad; continue; } const long = Defs.seconds(p.action), w = a.trip; if (!['navigating', 'executing', 'committing'].includes(a.stage) || !part(a.time, long + 1) || (a.stage === 'navigating' ? a.time !== 0 || !w : a.stage === 'executing' ? a.time >= long && long > 0 : a.time < long)) return 'bad_progress:' + id;
         const t = def.target ? def.target(p.action, def.follows && w ? { ...asSaved, workplace: () => w.place } : asSaved, id) : null; if (!w !== !t) return 'bad_destination:' + id;
         if (w) {
@@ -164,7 +174,7 @@ Village.Agents = (() => {
   // Workplaces belong to the simulation; it supplies this lookup so there is only one copy.
   const useWorkplaces = f => { workplaceOf = f; };
   // From now on this simulation keeps the numbers, claims and results. If its goods are replaced, actions that had claimed some fail.
-  function attach(sim) { books = sim.actions; books.onDrop(ids => { for (const n of npcs.values()) if (n.job && ids.includes(n.job.id)) finish(n, 'failed', 'goods_replaced'); }); }
+  function attach(sim) { books = sim.actions; homeOf = id => sim.villager(id).homeLocationId; books.witness(witness); books.onDrop(ids => { for (const n of npcs.values()) if (n.job && ids.includes(n.job.id)) finish(n, 'failed', 'goods_replaced'); }); }
   const listen = set => f => { set.add(f); return () => set.delete(f); };
-  return { create, useWorkplaces, attach, request, cancel, update, snapshot, inspect, list: () => [...npcs.keys()].map(snapshot), job: id => view(jobs.get(id)) || null, action: id => jobs.has(id) ? detail(jobs.get(id)) : null, onEvent: listen(listeners), onStage: listen(watchers), stages: () => JSON.parse(JSON.stringify(MOVES)), actions: () => Object.fromEntries(Defs.list().map(d => [d.type, d.needs])), read: () => npcs.values(), exportRuntime, startingRuntime, check, prepare, clear, reset };
+  return { create, useWorkplaces, attach, request, preview, cancel, update, snapshot, inspect, list: () => [...npcs.keys()].map(snapshot), job: id => view(jobs.get(id)) || null, action: id => jobs.has(id) ? detail(jobs.get(id)) : null, onEvent: listen(listeners), onStage: listen(watchers), stages: () => JSON.parse(JSON.stringify(MOVES)), actions: () => Object.fromEntries(Defs.list().map(d => [d.type, d.needs])), read: () => npcs.values(), exportRuntime, startingRuntime, check, prepare, clear, reset };
 })();

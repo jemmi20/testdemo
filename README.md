@@ -74,7 +74,10 @@ The Resolution slider scales the picture from 50% to 200% of the setting. Lower 
 
 A small village to look around, built entirely in code. View it from above or walk through it. Twelve villagers stand at their places, the forge burns, the stream flows and the windmill turns. Day turns to night, when windows and lanterns light up.
 
-This is a foundation for later work. Time passes, villagers get hungry and tired, and places hold goods, but nobody acts on it. The villagers have no AI yet: they idle, or follow a fixed route when you press **Scripted walk**.
+This is a foundation for later work. Time passes, villagers get hungry, thirsty and tired, and places hold goods. Villagers can harvest, mill, bake, smelt, craft, fetch water, eat, drink, rest and carry goods, but only when told to from the Simulation panel. They have no AI yet: left alone they idle.
+
+- **Scripted walk** sends them along a fixed route.
+- **Production chain test** turns wheat into flour, bread and a meal, one villager after another. It takes just under three minutes at 1×.
 
 ### Play
 

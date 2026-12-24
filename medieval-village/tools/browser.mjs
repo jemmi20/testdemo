@@ -22,8 +22,10 @@ export async function open({ url = PAGE, width = 1400, height = 788, flags = [],
   if (still) await send('Page.addScriptToEvaluateOnNewDocument', { source: 'const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => typeof Village !== "undefined" && Village.app ? 0 : raf(t => { if (typeof Village === "undefined" || !Village.app) f(t); });' });
   // Wait for the village to be ready, after opening or reloading.
   const settle = async () => { for (let i = 0; i < 300 && !errors.length; i++) { if (await run('return typeof Village !== "undefined" && !!Village.app').catch(() => false)) break; await sleep(100); } }; await send('Page.navigate', { url }); await settle();
+  // Reload, and wait until the old page has really gone: on a busy computer it can still answer for a while.
+  const reload = async () => { await run('window.leaving = true; return 0'); await send('Page.reload'); for (let i = 0; i < 600; i++) { await sleep(100); if (await run('return !window.leaving').catch(() => false)) { if (process.env.VILLAGE_RELOADS) console.log('old page answered for', (i + 1) * 100, 'ms'); return settle(); } } throw Error('the page did not reload'); };
   return {
-    send, run, settle, errors, warnings, requests, sleep,
+    send, run, settle, reload, errors, warnings, requests, sleep,
     async shot(quality) { const r = await send('Page.captureScreenshot', quality ? { format: 'jpeg', quality } : { format: 'png' }); return Buffer.from(r.data, 'base64'); },
     // gently: let Chrome shut down by itself, as a person would. keep: leave the profile for next time.
     async close({ gently = false, keep = false } = {}) { const gone = new Promise(r => chrome.on('exit', r)); if (gently) { ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' })); await Promise.race([gone, sleep(8000)]); } ws.close(); chrome.kill(); await Promise.race([gone, sleep(4000)]); await sleep(300); if (keep) return; try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* Chrome may hold it a little longer */ } },

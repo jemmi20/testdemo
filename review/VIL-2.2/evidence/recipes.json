@@ -1,0 +1,614 @@
+{
+  "recipes": [
+    {
+      "id": "recipe.harvest_wheat",
+      "action": "harvest",
+      "station": "crops",
+      "who": {
+        "occupations": [
+          "farmer"
+        ],
+        "workplaces": [
+          "loc.farm"
+        ]
+      },
+      "inputs": [
+        {
+          "resource": "resource.wheat",
+          "quantity": 3,
+          "from": "source.farm.wheat"
+        }
+      ],
+      "outputs": [
+        {
+          "resource": "resource.wheat",
+          "quantity": 3,
+          "to": "place"
+        }
+      ],
+      "seconds": 15,
+      "energy": 3,
+      "animation": "pour"
+    },
+    {
+      "id": "recipe.harvest_vegetables",
+      "action": "harvest",
+      "station": "crops",
+      "who": {
+        "occupations": [
+          "farmer"
+        ],
+        "workplaces": [
+          "loc.farm"
+        ]
+      },
+      "inputs": [
+        {
+          "resource": "resource.vegetables",
+          "quantity": 2,
+          "from": "source.farm.vegetables"
+        }
+      ],
+      "outputs": [
+        {
+          "resource": "resource.vegetables",
+          "quantity": 2,
+          "to": "place"
+        }
+      ],
+      "seconds": 12,
+      "energy": 2,
+      "animation": "pour"
+    },
+    {
+      "id": "recipe.mill_wheat",
+      "action": "mill",
+      "station": "millstone",
+      "who": {
+        "occupations": [
+          "farmer"
+        ],
+        "workplaces": [
+          "loc.farm",
+          "loc.mill"
+        ]
+      },
+      "inputs": [
+        {
+          "resource": "resource.wheat",
+          "quantity": 2,
+          "from": "place"
+        }
+      ],
+      "outputs": [
+        {
+          "resource": "resource.flour",
+          "quantity": 2,
+          "to": "place"
+        }
+      ],
+      "seconds": 20,
+      "energy": 3,
+      "animation": "offer"
+    },
+    {
+      "id": "recipe.bake_bread",
+      "action": "bake",
+      "station": "oven",
+      "who": {
+        "occupations": [
+          "baker"
+        ],
+        "workplaces": [
+          "loc.bakery"
+        ]
+      },
+      "inputs": [
+        {
+          "resource": "resource.flour",
+          "quantity": 2,
+          "from": "place"
+        },
+        {
+          "resource": "resource.water",
+          "quantity": 1,
+          "from": "place"
+        }
+      ],
+      "outputs": [
+        {
+          "resource": "resource.bread",
+          "quantity": 3,
+          "to": "place"
+        }
+      ],
+      "seconds": 30,
+      "energy": 4,
+      "animation": "carry"
+    },
+    {
+      "id": "recipe.smelt_iron",
+      "action": "smelt",
+      "station": "anvil",
+      "who": {
+        "occupations": [
+          "blacksmith"
+        ],
+        "workplaces": [
+          "loc.forge"
+        ]
+      },
+      "inputs": [
+        {
+          "resource": "resource.iron_ore",
+          "quantity": 2,
+          "from": "place"
+        },
+        {
+          "resource": "resource.wood",
+          "quantity": 1,
+          "from": "place"
+        }
+      ],
+      "outputs": [
+        {
+          "resource": "resource.iron",
+          "quantity": 1,
+          "to": "place"
+        }
+      ],
+      "seconds": 25,
+      "energy": 5,
+      "animation": "hammer"
+    },
+    {
+      "id": "recipe.craft_tools",
+      "action": "craft",
+      "station": "anvil",
+      "who": {
+        "occupations": [
+          "blacksmith"
+        ],
+        "workplaces": [
+          "loc.forge"
+        ]
+      },
+      "inputs": [
+        {
+          "resource": "resource.iron",
+          "quantity": 2,
+          "from": "place"
+        },
+        {
+          "resource": "resource.wood",
+          "quantity": 1,
+          "from": "place"
+        }
+      ],
+      "outputs": [
+        {
+          "resource": "resource.tools",
+          "quantity": 1,
+          "to": "place"
+        }
+      ],
+      "seconds": 30,
+      "energy": 5,
+      "animation": "hammer"
+    },
+    {
+      "id": "recipe.collect_water",
+      "action": "collect_water",
+      "station": "water",
+      "who": null,
+      "inputs": [
+        {
+          "resource": "resource.water",
+          "quantity": 3,
+          "from": "source.fountain.water"
+        }
+      ],
+      "outputs": [
+        {
+          "resource": "resource.water",
+          "quantity": 3,
+          "to": "actor"
+        }
+      ],
+      "seconds": 8,
+      "energy": 1,
+      "animation": "pour"
+    }
+  ],
+  "stations": [
+    {
+      "id": "station.bakery.oven",
+      "name": "Oven",
+      "location": "loc.bakery",
+      "anchor": {
+        "x": -2.85,
+        "y": 0,
+        "z": -3.75,
+        "facing": 0.5236
+      },
+      "type": "oven",
+      "actions": [
+        "bake"
+      ],
+      "capacity": 1
+    },
+    {
+      "id": "station.forge.anvil",
+      "name": "Anvil",
+      "location": "loc.forge",
+      "anchor": {
+        "x": -8.35,
+        "y": 0,
+        "z": -1.62,
+        "facing": 0.3491
+      },
+      "type": "anvil",
+      "actions": [
+        "smelt",
+        "craft"
+      ],
+      "capacity": 1
+    },
+    {
+      "id": "station.mill.millstone",
+      "name": "Millstone",
+      "location": "loc.mill",
+      "anchor": {
+        "x": 11.154,
+        "y": 0.72,
+        "z": -5.425,
+        "facing": 2.7576
+      },
+      "type": "millstone",
+      "actions": [
+        "mill"
+      ],
+      "capacity": 1
+    },
+    {
+      "id": "station.farm.crops",
+      "name": "Crop rows",
+      "location": "loc.farm",
+      "anchor": {
+        "x": 10.05,
+        "y": 0.72,
+        "z": -4.2,
+        "facing": -1.5708
+      },
+      "type": "crops",
+      "actions": [
+        "harvest"
+      ],
+      "capacity": 2
+    },
+    {
+      "id": "station.fountain.water",
+      "name": "Water collection",
+      "location": "loc.fountain",
+      "anchor": {
+        "x": -1.35,
+        "y": 0,
+        "z": 1.35,
+        "facing": 2.3562
+      },
+      "type": "water",
+      "actions": [
+        "collect_water"
+      ],
+      "capacity": 2
+    },
+    {
+      "id": "station.residence.blue.rest",
+      "name": "Resting place",
+      "location": "loc.residence.blue",
+      "anchor": {
+        "x": -12.351,
+        "y": 0,
+        "z": -15.235,
+        "facing": 3.8397
+      },
+      "type": "home",
+      "actions": [
+        "eat",
+        "drink",
+        "rest"
+      ],
+      "capacity": 2
+    },
+    {
+      "id": "station.residence.red.rest",
+      "name": "Resting place",
+      "location": "loc.residence.red",
+      "anchor": {
+        "x": -5.693,
+        "y": 0,
+        "z": -21.294,
+        "facing": 3.8746
+      },
+      "type": "home",
+      "actions": [
+        "eat",
+        "drink",
+        "rest"
+      ],
+      "capacity": 3
+    },
+    {
+      "id": "station.residence.rose.rest",
+      "name": "Resting place",
+      "location": "loc.residence.rose",
+      "anchor": {
+        "x": 6.993,
+        "y": 0,
+        "z": -21.394,
+        "facing": 2.4086
+      },
+      "type": "home",
+      "actions": [
+        "eat",
+        "drink",
+        "rest"
+      ],
+      "capacity": 3
+    },
+    {
+      "id": "station.residence.green.rest",
+      "name": "Resting place",
+      "location": "loc.residence.green",
+      "anchor": {
+        "x": 11.593,
+        "y": 0,
+        "z": -15.694,
+        "facing": 2.4086
+      },
+      "type": "home",
+      "actions": [
+        "eat",
+        "drink",
+        "rest"
+      ],
+      "capacity": 2
+    },
+    {
+      "id": "station.tavern.table",
+      "name": "Table",
+      "location": "loc.tavern",
+      "anchor": {
+        "x": 2.5,
+        "y": 0,
+        "z": -7.921,
+        "facing": 3.6826
+      },
+      "type": "table",
+      "actions": [
+        "eat",
+        "drink",
+        "rest"
+      ],
+      "capacity": 4
+    }
+  ],
+  "measured": {
+    "done": {
+      "harvest wheat": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"loc.farm wheat\",3],[\"source.farm.wheat wheat\",-3]]",
+        "early": true,
+        "needs": true,
+        "steps": 151,
+        "due": 150,
+        "near": true,
+        "claims": 0
+      },
+      "harvest vegetables": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"loc.farm vegetables\",2],[\"source.farm.vegetables vegetables\",-2]]",
+        "early": true,
+        "needs": true,
+        "steps": 121,
+        "due": 120,
+        "near": true,
+        "claims": 0
+      },
+      "mill wheat": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"loc.mill flour\",2],[\"loc.mill wheat\",-2]]",
+        "early": true,
+        "needs": true,
+        "steps": 200,
+        "due": 200,
+        "near": true,
+        "claims": 0
+      },
+      "bake bread": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"loc.bakery bread\",3],[\"loc.bakery flour\",-2],[\"loc.bakery water\",-1]]",
+        "early": true,
+        "needs": true,
+        "steps": 301,
+        "due": 300,
+        "near": true,
+        "claims": 0
+      },
+      "smelt iron": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"loc.forge iron\",1],[\"loc.forge iron_ore\",-2],[\"loc.forge wood\",-1]]",
+        "early": true,
+        "needs": true,
+        "steps": 251,
+        "due": 250,
+        "near": true,
+        "claims": 0
+      },
+      "craft tools": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"loc.forge iron\",-2],[\"loc.forge tools\",1],[\"loc.forge wood\",-1]]",
+        "early": true,
+        "needs": true,
+        "steps": 301,
+        "due": 300,
+        "near": true,
+        "claims": 0
+      },
+      "collect water": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"npc.guard water\",3],[\"source.fountain.water water\",-3]]",
+        "early": true,
+        "needs": true,
+        "steps": 81,
+        "due": 80,
+        "near": true,
+        "claims": 0
+      },
+      "eat bread": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"npc.baker bread\",-1]]",
+        "early": true,
+        "needs": true,
+        "steps": 81,
+        "due": 80,
+        "near": true,
+        "claims": 0
+      },
+      "eat vegetables": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"npc.farmer vegetables\",-1]]",
+        "early": true,
+        "needs": true,
+        "steps": 81,
+        "due": 80,
+        "near": true,
+        "claims": 0
+      },
+      "eat at the tavern": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"loc.tavern bread\",-1]]",
+        "early": true,
+        "needs": true,
+        "steps": 81,
+        "due": 80,
+        "near": true,
+        "claims": 0
+      },
+      "drink": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"npc.farmer water\",-1]]",
+        "early": true,
+        "needs": true,
+        "steps": 41,
+        "due": 40,
+        "near": true,
+        "claims": 0
+      },
+      "rest": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[]",
+        "early": true,
+        "needs": true,
+        "steps": 201,
+        "due": 200,
+        "near": true,
+        "claims": 0
+      },
+      "take goods": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"loc.farm wheat\",-4],[\"npc.guard wheat\",4]]",
+        "early": true,
+        "needs": true,
+        "steps": 20,
+        "due": 20,
+        "near": true,
+        "claims": 0
+      },
+      "leave goods": {
+        "ok": true,
+        "reason": null,
+        "exact": true,
+        "changes": "[[\"loc.forge wood\",2],[\"npc.neighbour_1 wood\",-2]]",
+        "early": true,
+        "needs": true,
+        "steps": 20,
+        "due": 20,
+        "near": true,
+        "claims": 0
+      }
+    },
+    "short": {
+      "harvest wheat, short of wheat": true,
+      "harvest vegetables, short of vegetables": true,
+      "mill wheat, short of wheat": true,
+      "bake bread, short of flour": true,
+      "bake bread, short of water": true,
+      "smelt iron, short of iron_ore": true,
+      "smelt iron, short of wood": true,
+      "craft tools, short of iron": true,
+      "craft tools, short of wood": true,
+      "collect water, short of water": true,
+      "eat bread, short of bread": true,
+      "eat vegetables, short of vegetables": true,
+      "eat at the tavern, short of bread": true,
+      "drink, short of water": true,
+      "take goods, short of wheat": true,
+      "leave goods, short of wood": true
+    },
+    "who": {
+      "the guard baking": "wrong_occupation",
+      "the baker milling": "wrong_occupation",
+      "the farmer smelting": "wrong_occupation",
+      "the baker crafting": "wrong_occupation",
+      "the smith harvesting": "wrong_occupation"
+    },
+    "whoClean": true,
+    "away": "wrong_workplace",
+    "back": "queued",
+    "miller": [
+      "queued",
+      "wrong_workplace"
+    ],
+    "anyone": true,
+    "wrong": [],
+    "moved": [
+      "3,wrong_workplace,[],0",
+      "3,wrong_workplace,[],0"
+    ],
+    "lastMoment": "wrong_workplace,[],0",
+    "bakers": [
+      "running null",
+      "failed reserved",
+      true
+    ],
+    "oven": "station_busy",
+    "cut": "blocked,[],0"
+  }
+}

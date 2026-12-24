@@ -15,7 +15,7 @@ Each file uses only the ones above it, apart from the exceptions noted.
 | Movement | `navigation.js` | Solid shapes, walkable grid, routes, collision |
 | Places | `locations.js` | Named locations for agents |
 | Characters | `character.js`, `animation.js` | One rig generator; animation clips |
-| Actions | `actions.js` | What each action needs, claims and changes |
+| Actions | `actions.js`, `recipes.js`, `production.js` | What each action needs, claims and changes; what is made from what; the real work of the village |
 | NPC state | `npc.js` | Villager data; carries out actions |
 | World simulation | `people.js`, `sim-config.js`, `simulation.js`, `scheduler.js`, `save.js` | The villager roster; starting values; time, needs, resources, money and claims; turning real time into steps; saving |
 | Composition | `village.js`, `villagers.js` | Builds the world; defines and draws the villagers |
@@ -23,7 +23,7 @@ Each file uses only the ones above it, apart from the exceptions noted.
 | Light | `daylight.js` | Turns simulated time into sky, sun, moon, windows and lanterns |
 | Inspection | `inspector.js` | The Simulation panel |
 | Rendering | `post.js`, `graphics.js` | Screen effects; presets, lights, resolution |
-| Control | `input.js`, `camera.js`, `player.js`, `demo.js`, `main.js` | Devices, cameras, the visitor, the scripted walk, the frame loop |
+| Control | `input.js`, `camera.js`, `player.js`, `demo.js`, `chain.js`, `main.js` | Devices, cameras, the visitor, the scripted walk, the production chain test, the frame loop |
 
 `npc.js` checks animation names against `animation.js`, which reads joint sizes from `character.js`. Neither gives it access to a rig or the scene.
 
@@ -68,9 +68,9 @@ Future AI -> checked operations -> simulation state -> daylight, panel, saving
 
 | Who owns it | What |
 |---|---|
-| `Simulation` | Clock, pause, speed, need rates, needs, inventories, coins, each villager's home and workplace. Also action numbers, what each action under way is authorized to do, reserved goods, who is using each station, and whether an action's results were applied |
+| `Simulation` | Clock, pause, speed, need rates, needs, inventories, crops and spring water, coins, each villager's home and workplace. Also action numbers, what each action under way is authorized to do, reserved goods, who is using each station, and whether an action's results were applied |
 | `Agents` | Where each villager stands, what they are doing, their action queue |
-| `Actions` | Definitions, which never change while running |
+| `Actions`, `Recipes` | Definitions, which never change while running |
 | `People` | Ids, names and occupations, which never change |
 
 `Agents` asks the simulation for workplaces instead of keeping a copy. It has no clock of its own: it moves only when the simulation takes a step.
@@ -91,6 +91,8 @@ sim.configure({ speed: 5, paused: false });
 Every reading is a copy, so changing it has no effect. Every operation checks everything first, and a refused one changes nothing. Quantities are whole numbers, and only villagers hold coins. Operations also work while time is paused.
 
 **Time.** The clock is one whole number that counts fixed steps: ten per simulated minute. The same start and the same operations at the same steps always give the same state. [Timing](#timing) explains how real time becomes steps.
+
+**Needs** are hunger, thirst, energy and social satisfaction, each 0 to 100. Hunger and thirst rise, and high is bad. The other two fall, and high is good. Nothing happens at the ends of the scale: there is no illness or starvation, and low energy does not stop work.
 
 **Starting values** are all in `sim-config.js`. Homes and workplaces are in `people.js`, and are checked against the location registry at start-up.
 
@@ -137,6 +139,27 @@ Villagers are drawn between their last two steps, using `time().between`. That i
 
 If 30 simulated days are ever owed at once, further time is refused and counted as skipped.
 
+### Making and using goods
+
+[RECIPES.md](RECIPES.md) lists every recipe, station and amount, and how to add one.
+
+```
+farm crops -> harvest -> farm store -> carried -> windmill store -> mill -> carried -+
+fountain   -> collect water ---------------------> carried --------------------------+-> bakery store -> bake -> bread -> eaten
+```
+
+- **Every change is an action's result**, applied by `sim.actions.commit` when the work is done. There is no second route and nothing refills by itself, so the chain stops when an ingredient runs out.
+- **Recipes are plain data** in `recipes.js`. `production.js` turns them into actions. The simulation works out inputs and outputs from the recipe when the action reserves them.
+- **Recipes use the storage of the place where the work is done.** Goods move between places only when a villager takes them (`withdraw`), walks, and leaves them (`deposit`). Collected water is carried by the person who collected it.
+
+**Sources.** Ripe wheat, ripe vegetables and spring water are sources: `sim.sources()` lists them with their place, stock, limit, amount reserved and progress to the next unit. One unit comes back every fixed number of steps, up to the limit, so growth stops while paused and is the same at every speed. Only an action can take from a source, and nothing can be put into one. Actions reserve from sources exactly as from a store, so two villagers can never harvest the same grain. Goods in a source are not in `sim.totals()` until collected. Wood and iron ore have no source: they are finite.
+
+**Who may do it.** A recipe names the occupations and workplaces it accepts, and both must match. This is checked when asked, again on every step, and a last time by the simulation as the results are applied. Otherwise the reason is `wrong_occupation` or `wrong_workplace`. Moving someone to another job stops recipe work they are no longer eligible for. Eating, drinking, resting, collecting water and moving goods are open to everyone.
+
+**Proof of work.** These actions also need a witness. When asked to apply results, the simulation asks `Village.Agents` whether that villager is in place and the time is up. If not, it refuses with `not_finished` or `not_in_place`. This closes the gap left in VIL-2.1.1 for all real work. The two test actions do not have it.
+
+**The production chain test** (`chain.js`) sends eleven ordinary requests, one after another. It compares every inventory and need just before and after each result with what the action reported, and stops at the first failure. It is a fixed script for development, not a decision-maker.
+
 ### Saving
 
 `Village.SaveStore` keeps three entries in the browser's local storage:
@@ -151,12 +174,12 @@ A save holds two parts, written together:
 
 | Part | Contents |
 |---|---|
-| `state` | Clock, settings, needs, goods, coins, homes and workplaces |
+| `state` | Clock, settings, needs, goods, sources with their part-grown progress, coins, homes and workplaces |
 | `runtime` | For each villager: position, facing, gesture, current action with its progress and route, queue, last result. Then reserved goods, station use, what each action under way is authorized to do, and the next action number |
 
 It saves every 15 seconds, when the page is hidden or closed, after a reset, and when you press **Save now**. Each write is read back to confirm it. A save loads only if every value in it is valid. Otherwise the village uses the backup, then the starting values, and says so in the panel. If the refused text cannot be copied, autosave stays off until you press **Save now**. If another tab has saved since, autosave stops instead of overwriting it.
 
-A restored village carries on exactly as if it had never stopped, down to the same part of the same step. Routes are saved whole, because a new route from the same spot can differ slightly. Heights are worked out again. Not saved: the half-drawn position between two steps, the camera and visitor, and whether the **Scripted walk** button was on. Its villagers still finish their walk.
+A restored village carries on exactly as if it had never stopped, down to the same part of the same step. Routes are saved whole, because a new route from the same spot can differ slightly. Heights are worked out again. Not saved: the half-drawn position between two steps, the camera and visitor, and whether the **Scripted walk** button was on. Its villagers still finish their walk. The production chain test is not saved either: the action under way finishes, and the next is not sent.
 
 Both parts must be there. A save without its villagers is refused; only the migrations below may supply them. Everything is checked and made ready before anything is replaced, so a refused save never touches the running village.
 
@@ -167,7 +190,8 @@ The two parts must also agree. Every action under way must have one authorizatio
 | 1 | VIL-1 | Starts exactly on its saved step, then as version 2 |
 | 2 | VIL-1.1 | Everything kept; villagers start from their usual places, as they did then |
 | 3 | VIL-2.1 | Continues exactly. Authorizations are rebuilt from the definitions, and only if what each action had reserved matches its definition exactly. Otherwise the villagers' part is refused |
-| 4 | VIL-2.1.1 | Continues exactly |
+| 4 | VIL-2.1.1 | Continues exactly. Thirst and the sources did not exist, so they get their starting values |
+| 5 | VIL-2.2 | Continues exactly |
 
 The original of an upgraded save becomes the backup at the next save. Older versions of the village cannot read newer saves.
 
@@ -201,10 +225,18 @@ Village.Agents.actions();                // every action and what it needs
 | `play` | `animation`, and optional `seconds` |
 | `wait` | `seconds` |
 | `work` | A workplace. Walks to its working spot and starts the usual animation |
+| `harvest` | `recipe` (`recipe.harvest_wheat` or `recipe.harvest_vegetables`) |
+| `mill`, `bake`, `smelt`, `craft`, `collect_water` | Nothing: each has one recipe |
+| `eat` | `food` (`resource.bread` or `resource.vegetables`). Optional `from`: `carried` (usual) or `place` |
+| `drink` | Nothing. Optional `from`, as above |
+| `rest` | Optional `seconds`, 30 if left out |
+| `deposit`, `withdraw` | `location` (one of the six with storage), `resource` and `quantity` |
 | `test_batch` | Optional `station`. Development only, see below |
 | `test_station` | `station` and `seconds`. Development only |
 
-A bad request returns `rejected` with a reason and changes nothing. A new request replaces the current one unless you pass `{ replace: false }`, which queues it, up to 32 for each villager. Requests made while paused wait for the next step.
+The recipe actions, `eat`, `drink` and `rest` also take an optional `station`; without one, the usual one is used, and eating, drinking and resting happen at home. What was left out is written into the action when it is accepted, so it cannot change later.
+
+`Village.Agents.preview(id, action)` says whether an action could start now and why not, without asking for it. A bad request returns `rejected` with a reason and changes nothing. A new request replaces the current one unless you pass `{ replace: false }`, which queues it, up to 32 for each villager. Requests made while paused wait for the next step.
 
 ### Life of an action
 
@@ -230,7 +262,7 @@ Any action can be cancelled before `committing`, unless its definition says it c
 
 Reserved goods stay in their owner's stock. Nothing else can take them: transfers, removals and other actions see only the rest, and are refused with `reserved`. `sim.reserved(owner)` lists them.
 
-A station is a working place inside a location, with a limit on how many can use it at once. All nine are listed in `sim-config.js`. They have no models of their own; people stand at the location's working spot. `sim.stations()` shows who is using each. The place is held from `reserved` until the end, including the walk.
+A station is a working place inside a location, with a limit on how many can use it at once. All ten are listed in `sim-config.js`, with their type, the actions they support and their limit. They have no models of their own; people stand at the location's working spot, or at its visitors' spot for the tavern table. `sim.stations()` shows who is using each. The place is held from `reserved` until the end, including the walk.
 
 **Nobody waits for a busy station or for goods.** The action fails at once with `station_busy`, `reserved` or `not_enough`, and says who has it or how much is free. When two villagers ask in the same step, the one earlier in `people.js` wins, so the result is always the same.
 
@@ -242,7 +274,7 @@ When goods and station are reserved, the simulation works out what the action ma
 
 `sim.actions.commit(id)` applies that record and nothing else. A caller may add what it believes it is finishing, such as `{ actor, outputs }`. One difference from the record and the call is refused with `not_authorized`, changing nothing.
 
-The simulation does not judge whether the villager has walked there and done the work. `Village.Agents` decides when to commit.
+For real work, the simulation also asks for [proof](#making-and-using-goods) that the villager is in place and has finished. The test actions have none: for them, `Village.Agents` alone decides when to commit.
 
 ### Applying results once
 
@@ -273,7 +305,9 @@ Village.Actions.define('sweep', {
 
 `actions.js` lists every field. The definition keeps its own frozen copy of the lists. An action can only use and make what its definition lists. Define it before the save is loaded, or a save that contains it is refused.
 
-`test_batch` and `test_station` exist to show all this working. The batch turns 2 wheat from the windmill and 1 water from the fountain into 1 wood, which is no real recipe. Production comes later.
+To make something new, add a recipe instead: see [RECIPES.md](RECIPES.md).
+
+`test_batch` and `test_station` exist to show all this working. The batch turns 2 wheat from the windmill and 1 water from the fountain into 1 wood, which is no real recipe.
 
 ### Work
 

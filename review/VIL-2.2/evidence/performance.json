@@ -1,0 +1,948 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frames": {
+    "low overview": {
+      "VIL-2.1.1": {
+        "preset": "low",
+        "mode": "overview",
+        "height": 540,
+        "median": 1.7,
+        "p95": 2,
+        "max": 2.5,
+        "calls": 370,
+        "triangles": 835945
+      },
+      "now": {
+        "preset": "low",
+        "mode": "overview",
+        "height": 540,
+        "median": 1.7,
+        "p95": 1.9,
+        "max": 2.6,
+        "calls": 370,
+        "triangles": 835945
+      }
+    },
+    "low explore": {
+      "VIL-2.1.1": {
+        "preset": "low",
+        "mode": "explore",
+        "height": 540,
+        "median": 1.8,
+        "p95": 2.1,
+        "max": 6.5,
+        "calls": 332,
+        "triangles": 778339
+      },
+      "now": {
+        "preset": "low",
+        "mode": "explore",
+        "height": 540,
+        "median": 1.8,
+        "p95": 2.1,
+        "max": 2.4,
+        "calls": 332,
+        "triangles": 778339
+      }
+    },
+    "medium overview": {
+      "VIL-2.1.1": {
+        "preset": "medium",
+        "mode": "overview",
+        "height": 900,
+        "median": 2.9,
+        "p95": 3.4,
+        "max": 4.2,
+        "calls": 370,
+        "triangles": 1965904
+      },
+      "now": {
+        "preset": "medium",
+        "mode": "overview",
+        "height": 900,
+        "median": 2.9,
+        "p95": 3.3,
+        "max": 3.9,
+        "calls": 370,
+        "triangles": 1965904
+      }
+    },
+    "medium explore": {
+      "VIL-2.1.1": {
+        "preset": "medium",
+        "mode": "explore",
+        "height": 900,
+        "median": 2.7,
+        "p95": 2.9,
+        "max": 3.2,
+        "calls": 332,
+        "triangles": 1886552
+      },
+      "now": {
+        "preset": "medium",
+        "mode": "explore",
+        "height": 900,
+        "median": 2.6,
+        "p95": 3,
+        "max": 3.7,
+        "calls": 332,
+        "triangles": 1886552
+      }
+    },
+    "high overview": {
+      "VIL-2.1.1": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3,
+        "p95": 3.3,
+        "max": 3.7,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "now": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 2.9,
+        "p95": 3.2,
+        "max": 3.5,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "VIL-2.1.1 walking": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3,
+        "p95": 3.8,
+        "max": 4.2,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "now walking": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.1,
+        "p95": 3.9,
+        "max": 4.2,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "VIL-2.1.1 walking 10x": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.9,
+        "p95": 4.8,
+        "max": 5.3,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "now walking 10x": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 4,
+        "p95": 4.7,
+        "max": 5.2,
+        "calls": 379,
+        "triangles": 3388636
+      }
+    },
+    "high explore": {
+      "VIL-2.1.1": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3,
+        "p95": 3.4,
+        "max": 3.7,
+        "calls": 341,
+        "triangles": 3170810
+      },
+      "now": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 2.9,
+        "p95": 3.3,
+        "max": 3.7,
+        "calls": 341,
+        "triangles": 3170810
+      },
+      "VIL-2.1.1 walking": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.1,
+        "p95": 3.8,
+        "max": 4.4,
+        "calls": 382,
+        "triangles": 3256988
+      },
+      "now walking": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.2,
+        "p95": 4,
+        "max": 4.4,
+        "calls": 382,
+        "triangles": 3256988
+      },
+      "VIL-2.1.1 walking 10x": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 4,
+        "p95": 4.8,
+        "max": 5.9,
+        "calls": 352,
+        "triangles": 3195674
+      },
+      "now walking 10x": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 4,
+        "p95": 4.7,
+        "max": 7.6,
+        "calls": 352,
+        "triangles": 3195674
+      }
+    },
+    "ultra overview": {
+      "VIL-2.1.1": {
+        "preset": "ultra",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.8,
+        "p95": 4.4,
+        "max": 4.7,
+        "calls": 379,
+        "triangles": 5553376
+      },
+      "now": {
+        "preset": "ultra",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.8,
+        "p95": 4.5,
+        "max": 4.7,
+        "calls": 379,
+        "triangles": 5553376
+      }
+    },
+    "ultra explore": {
+      "VIL-2.1.1": {
+        "preset": "ultra",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.7,
+        "p95": 4.1,
+        "max": 4.7,
+        "calls": 341,
+        "triangles": 5267848
+      },
+      "now": {
+        "preset": "ultra",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.8,
+        "p95": 4.2,
+        "max": 4.7,
+        "calls": 341,
+        "triangles": 5267848
+      }
+    }
+  },
+  "costs": {
+    "VIL-2.1.1": [
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 11.5,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 5.2,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.7,
+            "p99": 1,
+            "max": 4.9,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.3,
+            "p99": 1.8,
+            "max": 5.7,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 10368,
+        "saveMs": {
+          "median": 0.025,
+          "p95": 0.035,
+          "p99": 0.04,
+          "max": 0.04,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.4,
+          "p95": 0.52,
+          "p99": 0.64,
+          "max": 0.66,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 1,
+          "p95": 1.4,
+          "p99": 1.8,
+          "max": 1.8,
+          "samples": 150
+        },
+        "idleStepUs": {
+          "median": 63,
+          "p95": 66,
+          "p99": 68,
+          "max": 68,
+          "samples": 100
+        },
+        "wholeActionUs": {
+          "median": 2,
+          "p95": 2.5,
+          "p99": 4.5,
+          "max": 4.5,
+          "samples": 150
+        },
+        "reserveMeanUs": 1.467,
+        "commitMeanUs": 1.467
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 11.9,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 5.7,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.7,
+            "p99": 0.9,
+            "max": 4.8,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.7,
+            "max": 4.7,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 10368,
+        "saveMs": {
+          "median": 0.025,
+          "p95": 0.03,
+          "p99": 0.04,
+          "max": 0.04,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.4,
+          "p95": 0.5,
+          "p99": 0.62,
+          "max": 0.62,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 1,
+          "p95": 1.2,
+          "p99": 1.6,
+          "max": 2,
+          "samples": 150
+        },
+        "idleStepUs": {
+          "median": 64.5,
+          "p95": 67.5,
+          "p99": 71.5,
+          "max": 71.5,
+          "samples": 100
+        },
+        "wholeActionUs": {
+          "median": 2,
+          "p95": 3,
+          "p99": 5,
+          "max": 5.5,
+          "samples": 150
+        },
+        "reserveMeanUs": 1,
+        "commitMeanUs": 1.633
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 12.1,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 5.4,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.7,
+            "p99": 1.1,
+            "max": 5,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.7,
+            "max": 4.9,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 10368,
+        "saveMs": {
+          "median": 0.03,
+          "p95": 0.035,
+          "p99": 0.045,
+          "max": 0.045,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.4,
+          "p95": 0.52,
+          "p99": 0.68,
+          "max": 0.68,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 1,
+          "p95": 1.2,
+          "p99": 1.8,
+          "max": 2,
+          "samples": 150
+        },
+        "idleStepUs": {
+          "median": 65,
+          "p95": 70,
+          "p99": 90.5,
+          "max": 90.5,
+          "samples": 100
+        },
+        "wholeActionUs": {
+          "median": 2,
+          "p95": 2.5,
+          "p99": 4.5,
+          "max": 5,
+          "samples": 150
+        },
+        "reserveMeanUs": 1.367,
+        "commitMeanUs": 1.5
+      }
+    ],
+    "now": [
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 11.7,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 5.7,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.8,
+            "p99": 0.9,
+            "max": 5.1,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.7,
+            "max": 4.5,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 10864,
+        "saveMs": {
+          "median": 0.03,
+          "p95": 0.035,
+          "p99": 0.04,
+          "max": 0.04,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.4,
+          "p95": 0.5,
+          "p99": 0.6,
+          "max": 0.62,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 1,
+          "p95": 1.2,
+          "p99": 1.6,
+          "max": 2,
+          "samples": 150
+        },
+        "idleStepUs": {
+          "median": 64.5,
+          "p95": 68,
+          "p99": 69.5,
+          "max": 69.5,
+          "samples": 100
+        },
+        "wholeActionUs": {
+          "median": 2.5,
+          "p95": 3,
+          "p99": 5,
+          "max": 6,
+          "samples": 150
+        },
+        "reserveMeanUs": 1.633,
+        "commitMeanUs": 1.233
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.3,
+            "max": 14,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 5.3,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.7,
+            "p99": 0.9,
+            "max": 4.7,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.3,
+            "p99": 1.8,
+            "max": 5.3,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 10864,
+        "saveMs": {
+          "median": 0.03,
+          "p95": 0.04,
+          "p99": 0.05,
+          "max": 0.05,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.4,
+          "p95": 0.54,
+          "p99": 0.68,
+          "max": 0.76,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 1,
+          "p95": 1.4,
+          "p99": 1.8,
+          "max": 2,
+          "samples": 150
+        },
+        "idleStepUs": {
+          "median": 65,
+          "p95": 72,
+          "p99": 78.5,
+          "max": 78.5,
+          "samples": 100
+        },
+        "wholeActionUs": {
+          "median": 2.5,
+          "p95": 3,
+          "p99": 4.5,
+          "max": 5,
+          "samples": 150
+        },
+        "reserveMeanUs": 1.167,
+        "commitMeanUs": 1.767
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1.1,
+            "max": 13.7,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 6,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.7,
+            "p99": 0.9,
+            "max": 5,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.7,
+            "max": 4.9,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 10864,
+        "saveMs": {
+          "median": 0.03,
+          "p95": 0.04,
+          "p99": 0.05,
+          "max": 0.05,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.4,
+          "p95": 0.58,
+          "p99": 0.78,
+          "max": 0.8,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 1,
+          "p95": 1.2,
+          "p99": 2,
+          "max": 2.2,
+          "samples": 150
+        },
+        "idleStepUs": {
+          "median": 63.5,
+          "p95": 68,
+          "p99": 82,
+          "max": 82,
+          "samples": 100
+        },
+        "wholeActionUs": {
+          "median": 2.5,
+          "p95": 3,
+          "p99": 4.5,
+          "max": 5,
+          "samples": 150
+        },
+        "reserveMeanUs": 1.467,
+        "commitMeanUs": 1.5
+      }
+    ]
+  },
+  "production": [
+    {
+      "wholeActionUs": {
+        "harvest": {
+          "median": 4,
+          "p95": 5,
+          "max": 7,
+          "samples": 150
+        },
+        "mill": {
+          "median": 4,
+          "p95": 5,
+          "max": 7,
+          "samples": 150
+        },
+        "bake": {
+          "median": 4,
+          "p95": 6,
+          "max": 8,
+          "samples": 150
+        },
+        "smelt": {
+          "median": 4,
+          "p95": 5,
+          "max": 8,
+          "samples": 150
+        },
+        "withdraw": {
+          "median": 3,
+          "p95": 4,
+          "max": 16,
+          "samples": 150
+        },
+        "test_batch": {
+          "median": 4,
+          "p95": 5,
+          "max": 8,
+          "samples": 150
+        }
+      },
+      "recipeCheckUs": {
+        "median": 0.5,
+        "p95": 1,
+        "max": 1.5,
+        "samples": 150
+      },
+      "requestCheckUs": {
+        "median": 1.5,
+        "p95": 2,
+        "max": 3,
+        "samples": 150
+      },
+      "contentionUs": {
+        "0 others": {
+          "median": 2,
+          "p95": 3,
+          "max": 5,
+          "samples": 150
+        },
+        "11 others": {
+          "median": 2,
+          "p95": 3,
+          "max": 5,
+          "samples": 150
+        },
+        "100 others": {
+          "median": 5,
+          "p95": 6,
+          "max": 8,
+          "samples": 150
+        }
+      },
+      "stepUs": {
+        "sources full": {
+          "median": 67.2,
+          "p95": 69.8,
+          "max": 72.6,
+          "samples": 100
+        },
+        "sources growing": {
+          "median": 68,
+          "p95": 70.4,
+          "max": 74,
+          "samples": 100
+        }
+      }
+    },
+    {
+      "wholeActionUs": {
+        "harvest": {
+          "median": 4,
+          "p95": 5,
+          "max": 9,
+          "samples": 150
+        },
+        "mill": {
+          "median": 4,
+          "p95": 5,
+          "max": 8,
+          "samples": 150
+        },
+        "bake": {
+          "median": 4,
+          "p95": 5,
+          "max": 8,
+          "samples": 150
+        },
+        "smelt": {
+          "median": 4,
+          "p95": 5,
+          "max": 8,
+          "samples": 150
+        },
+        "withdraw": {
+          "median": 4,
+          "p95": 4,
+          "max": 15,
+          "samples": 150
+        },
+        "test_batch": {
+          "median": 4,
+          "p95": 5,
+          "max": 10,
+          "samples": 150
+        }
+      },
+      "recipeCheckUs": {
+        "median": 0.5,
+        "p95": 1,
+        "max": 2,
+        "samples": 150
+      },
+      "requestCheckUs": {
+        "median": 1.5,
+        "p95": 2.5,
+        "max": 3,
+        "samples": 150
+      },
+      "contentionUs": {
+        "0 others": {
+          "median": 2,
+          "p95": 3,
+          "max": 4,
+          "samples": 150
+        },
+        "11 others": {
+          "median": 2,
+          "p95": 3,
+          "max": 6,
+          "samples": 150
+        },
+        "100 others": {
+          "median": 5,
+          "p95": 7,
+          "max": 8,
+          "samples": 150
+        }
+      },
+      "stepUs": {
+        "sources full": {
+          "median": 64.6,
+          "p95": 66.6,
+          "max": 73,
+          "samples": 100
+        },
+        "sources growing": {
+          "median": 64.2,
+          "p95": 67.2,
+          "max": 77.8,
+          "samples": 100
+        }
+      }
+    },
+    {
+      "wholeActionUs": {
+        "harvest": {
+          "median": 4,
+          "p95": 6,
+          "max": 10,
+          "samples": 150
+        },
+        "mill": {
+          "median": 4,
+          "p95": 5,
+          "max": 8,
+          "samples": 150
+        },
+        "bake": {
+          "median": 4,
+          "p95": 5,
+          "max": 7,
+          "samples": 150
+        },
+        "smelt": {
+          "median": 4,
+          "p95": 7,
+          "max": 8,
+          "samples": 150
+        },
+        "withdraw": {
+          "median": 4,
+          "p95": 4,
+          "max": 18,
+          "samples": 150
+        },
+        "test_batch": {
+          "median": 4,
+          "p95": 6,
+          "max": 10,
+          "samples": 150
+        }
+      },
+      "recipeCheckUs": {
+        "median": 0.5,
+        "p95": 1,
+        "max": 2,
+        "samples": 150
+      },
+      "requestCheckUs": {
+        "median": 2,
+        "p95": 2.5,
+        "max": 3,
+        "samples": 150
+      },
+      "contentionUs": {
+        "0 others": {
+          "median": 2,
+          "p95": 3,
+          "max": 5,
+          "samples": 150
+        },
+        "11 others": {
+          "median": 2,
+          "p95": 3,
+          "max": 5,
+          "samples": 150
+        },
+        "100 others": {
+          "median": 5,
+          "p95": 6,
+          "max": 8,
+          "samples": 150
+        }
+      },
+      "stepUs": {
+        "sources full": {
+          "median": 66.8,
+          "p95": 68.6,
+          "max": 70.4,
+          "samples": 100
+        },
+        "sources growing": {
+          "median": 66.6,
+          "p95": 71.8,
+          "max": 80.4,
+          "samples": 100
+        }
+      }
+    }
+  ],
+  "note": "costs and production: three rounds each. Milliseconds unless the name ends in Us (microseconds)."
+}
