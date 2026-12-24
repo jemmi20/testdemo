@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gem Rumble</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#17324a;color:#fff;font-family:"Trebuchet MS","Segoe UI",sans-serif;user-select:none}
+canvas{position:fixed;inset:0;width:100%!important;height:100%!important;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.side{position:absolute;top:16px;width:min(38vw,480px)}
+#p0{left:24px;--f1:#c98a45;--f2:#6b3d1c;--bg:#4a2a16;--h1:#ffd261;--h2:#f28a1c;--ink:#5a3216;--txt:#fff0cd}
+#p1{right:24px;text-align:right;--f1:#4c93a0;--f2:#1d4553;--bg:#143440;--h1:#6ff0d2;--h2:#17a88f;--ink:#12404a;--txt:#8ff5df}
+.name,#banner,h1{paint-order:stroke;-webkit-text-stroke:7px var(--ink,#5a3216)}
+.name{font-size:28px;font-weight:700;line-height:1.1;color:var(--txt);letter-spacing:.5px}
+.frame{position:relative;height:32px;margin:2px 0 8px;padding:6px 14px;background:linear-gradient(var(--f1),var(--f2));clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+.bar{height:20px;background:var(--bg);position:relative;overflow:hidden;border-radius:3px;box-shadow:inset 0 3px 4px #0006}
+.bar i{position:absolute;top:0;bottom:0;width:100%}
+#p0 .bar i{left:0}#p1 .bar i{right:0}
+.bar .lag{background:#fff;transition:width .5s .25s}
+.bar .fill{background:linear-gradient(#fff6 0 28%,#fff0 28%),linear-gradient(var(--h1),var(--h2))}
+.badge{position:absolute;top:8px;left:50%;width:46px;height:46px;margin-left:-23px;z-index:1}
+.gems{display:flex;gap:9px;padding:0 6px}#p1 .gems{justify-content:flex-end}
+.gems b{width:26px;height:30px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:radial-gradient(var(--bg) 52%,var(--f1) 56%)}
+.gems b.on{clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%);background:conic-gradient(from 0deg at 50% 42%,#0000 0 25%,#0003 25% 50%,#0001 50% 75%,#fff7 75%),var(--c)}
+.pow{height:10px;border-radius:5px;background:linear-gradient(#fffbd0,#ffd23f);margin:8px 6px 0;width:0}
+#p1 .pow{margin-left:auto}
+#banner{position:absolute;top:17%;width:100%;text-align:center;font-size:clamp(36px,6vw,76px);font-weight:700;color:#fff0cd;opacity:0;transform:scale(.7);transition:.2s}
+#banner.on{opacity:1;transform:none}
+#fps{position:absolute;right:12px;bottom:8px;font-size:13px;display:none}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 7vw;background:linear-gradient(90deg,#102638ee 0,#102638b0 45%,#10263800 75%)}
+#menu[hidden]{display:none}
+h1{font-size:clamp(48px,8vw,104px);line-height:.95;margin:0 0 12px;color:#fff0cd}
+#menu p{margin:0 0 20px;font-size:18px;max-width:30em;line-height:1.45}
+.row{display:flex;gap:10px;margin-bottom:26px}
+button{font:700 18px "Trebuchet MS",sans-serif;padding:12px 24px;border:0;border-radius:8px;background:#fff;color:#14283a;cursor:pointer}
+button:hover{background:#ffe2a0}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.sel{background:#ffb52e}
+table{border-spacing:0 6px;font-size:16px}td{padding-right:22px}
+kbd{display:inline-block;min-width:26px;text-align:center;padding:2px 7px;border-radius:5px;background:#fff;color:#14283a;font:700 14px "Trebuchet MS",sans-serif}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="side" id="p0"><div class="name">Crumb</div><svg class="badge" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#6b3d1c" stroke="#c98a45" stroke-width="4"/><path fill="#fffaf0" d="M14 33V25a7 7 0 1 1 3-12 7 7 0 0 1 12 0 7 7 0 1 1 3 12v8z"/></svg><div class="frame"><div class="bar"><i class="lag"></i><i class="fill"></i></div></div><div class="gems"><b></b><b></b><b></b></div><div class="pow"></div></div>
+ <div class="side" id="p1"><div class="name">Morel</div><svg class="badge" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="#1d4553" stroke="#4c93a0" stroke-width="4"/><path fill="#fff0cd" d="M18 24h10l1 11H17z"/><path fill="#8b45c9" d="M9 26a14 14 0 0 1 28 0z"/><g fill="#fff"><circle cx="17" cy="21" r="2.3"/><circle cx="24" cy="17" r="2.6"/><circle cx="30" cy="22" r="2.2"/></g></svg><div class="frame"><div class="bar"><i class="lag"></i><i class="fill"></i></div></div><div class="gems"><b></b><b></b><b></b></div><div class="pow"></div></div>
+ <div id="banner"></div><div id="fps"></div>
+</div>
+<div id="menu">
+ <h1 id="title">Gem<br>Rumble</h1>
+ <p id="sub">Grab all three gems to power up. Hard hits knock gems loose, so steal them back.</p>
+ <div class="row" id="diff"><button data-d="0">Easy</button><button data-d="1" class="sel">Normal</button><button data-d="2">Hard</button></div>
+ <div class="row"><button id="go">Fight (Enter)</button></div>
+ <table>
+  <tr><td>Move</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>or arrow keys</td></tr>
+  <tr><td>Punch, x3 for a combo</td><td><kbd>J</kbd></td><td><kbd>Z</kbd></td></tr>
+  <tr><td>Jump</td><td><kbd>K</kbd> <kbd>Space</kbd></td><td><kbd>X</kbd></td></tr>
+  <tr><td>Pick up, throw</td><td><kbd>L</kbd></td><td><kbd>C</kbd></td></tr>
+  <tr><td>Special, when powered up</td><td><kbd>U</kbd></td><td><kbd>V</kbd></td></tr>
+  <tr><td>Pause, restart, mute, FPS</td><td><kbd>Esc</kbd> <kbd>R</kbd> <kbd>M</kbd> <kbd>F</kbd></td><td></td></tr>
+ </table>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
