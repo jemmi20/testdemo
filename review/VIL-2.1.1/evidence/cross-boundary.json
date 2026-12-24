@@ -1,0 +1,72 @@
+{
+  "finishing normally": {
+    "sameEnd": true,
+    "sameEvents": true,
+    "tried": 13,
+    "refused": 13,
+    "unchanged": true,
+    "last": "completed",
+    "reasons": "",
+    "done": 1,
+    "wood": 1,
+    "wheat": 8,
+    "claims": 0,
+    "state": "c2a24b63f54f61ac"
+  },
+  "cancelling": {
+    "sameEnd": true,
+    "sameEvents": true,
+    "tried": 13,
+    "refused": 13,
+    "unchanged": true,
+    "last": "cancelled",
+    "reasons": "",
+    "done": 0,
+    "wood": 0,
+    "wheat": 10,
+    "claims": 0,
+    "state": "47ad526ee5e88794"
+  },
+  "finding the way blocked": {
+    "sameEnd": true,
+    "sameEvents": true,
+    "tried": 14,
+    "refused": 14,
+    "unchanged": true,
+    "last": "failed",
+    "reasons": "blocked,blocked",
+    "done": 0,
+    "wood": 0,
+    "wheat": 10,
+    "claims": 0,
+    "state": "a359dd300fffda9c"
+  },
+  "two wanting one station": {
+    "sameEnd": true,
+    "sameEvents": true,
+    "tried": 13,
+    "refused": 13,
+    "unchanged": true,
+    "last": "completed",
+    "reasons": "station_busy",
+    "done": 1,
+    "wood": 1,
+    "wheat": 8,
+    "claims": 0,
+    "state": "9bbb2a3d928916aa"
+  },
+  "an error while finishing": {
+    "sameEnd": true,
+    "sameEvents": true,
+    "tried": 13,
+    "refused": 13,
+    "unchanged": true,
+    "last": "completed",
+    "reasons": "commit_failed",
+    "done": 1,
+    "wood": 1,
+    "wheat": 8,
+    "claims": 0,
+    "state": "a82dc8cb1edb9f9c"
+  }
+}

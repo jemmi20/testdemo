@@ -1,0 +1,909 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "frames": {
+    "low overview": {
+      "VIL-1.1": {
+        "preset": "low",
+        "mode": "overview",
+        "height": 540,
+        "median": 4.8,
+        "p95": 5.9,
+        "max": 7,
+        "calls": 370,
+        "triangles": 835945
+      },
+      "VIL-2.1": {
+        "preset": "low",
+        "mode": "overview",
+        "height": 540,
+        "median": 2.9,
+        "p95": 3.7,
+        "max": 4,
+        "calls": 370,
+        "triangles": 835945
+      },
+      "now": {
+        "preset": "low",
+        "mode": "overview",
+        "height": 540,
+        "median": 3,
+        "p95": 3.6,
+        "max": 4.1,
+        "calls": 370,
+        "triangles": 835945
+      }
+    },
+    "low explore": {
+      "VIL-1.1": {
+        "preset": "low",
+        "mode": "explore",
+        "height": 540,
+        "median": 2.1,
+        "p95": 3.6,
+        "max": 4.7,
+        "calls": 332,
+        "triangles": 778339
+      },
+      "VIL-2.1": {
+        "preset": "low",
+        "mode": "explore",
+        "height": 540,
+        "median": 2.7,
+        "p95": 3.3,
+        "max": 3.6,
+        "calls": 332,
+        "triangles": 778339
+      },
+      "now": {
+        "preset": "low",
+        "mode": "explore",
+        "height": 540,
+        "median": 2.7,
+        "p95": 3.3,
+        "max": 3.7,
+        "calls": 332,
+        "triangles": 778339
+      }
+    },
+    "medium overview": {
+      "VIL-1.1": {
+        "preset": "medium",
+        "mode": "overview",
+        "height": 900,
+        "median": 2.4,
+        "p95": 2.7,
+        "max": 3.3,
+        "calls": 370,
+        "triangles": 1965904
+      },
+      "VIL-2.1": {
+        "preset": "medium",
+        "mode": "overview",
+        "height": 900,
+        "median": 2.6,
+        "p95": 3.5,
+        "max": 4.4,
+        "calls": 370,
+        "triangles": 1965904
+      },
+      "now": {
+        "preset": "medium",
+        "mode": "overview",
+        "height": 900,
+        "median": 2.6,
+        "p95": 3,
+        "max": 3.3,
+        "calls": 370,
+        "triangles": 1965904
+      }
+    },
+    "medium explore": {
+      "VIL-1.1": {
+        "preset": "medium",
+        "mode": "explore",
+        "height": 900,
+        "median": 2.5,
+        "p95": 2.9,
+        "max": 3.1,
+        "calls": 332,
+        "triangles": 1886552
+      },
+      "VIL-2.1": {
+        "preset": "medium",
+        "mode": "explore",
+        "height": 900,
+        "median": 2.5,
+        "p95": 3,
+        "max": 4.1,
+        "calls": 332,
+        "triangles": 1886552
+      },
+      "now": {
+        "preset": "medium",
+        "mode": "explore",
+        "height": 900,
+        "median": 2.7,
+        "p95": 3.4,
+        "max": 3.9,
+        "calls": 332,
+        "triangles": 1886552
+      }
+    },
+    "high overview": {
+      "VIL-1.1": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.2,
+        "p95": 3.6,
+        "max": 3.9,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "VIL-2.1": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.2,
+        "p95": 3.6,
+        "max": 3.7,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "now": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.2,
+        "p95": 4.3,
+        "max": 5.3,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "VIL-1.1 walking": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 4.2,
+        "p95": 5.7,
+        "max": 6.5,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "VIL-2.1 walking": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 4.1,
+        "p95": 5.2,
+        "max": 6.4,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "now walking": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 4.1,
+        "p95": 5.3,
+        "max": 6.7,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "VIL-1.1 walking 10x": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 5.2,
+        "p95": 6.9,
+        "max": 9.6,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "VIL-2.1 walking 10x": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 5.1,
+        "p95": 6.5,
+        "max": 7.1,
+        "calls": 379,
+        "triangles": 3388636
+      },
+      "now walking 10x": {
+        "preset": "high",
+        "mode": "overview",
+        "height": 1080,
+        "median": 5.2,
+        "p95": 6.6,
+        "max": 7.4,
+        "calls": 379,
+        "triangles": 3388636
+      }
+    },
+    "high explore": {
+      "VIL-1.1": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.2,
+        "p95": 3.5,
+        "max": 3.9,
+        "calls": 341,
+        "triangles": 3170810
+      },
+      "VIL-2.1": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.2,
+        "p95": 3.7,
+        "max": 3.8,
+        "calls": 341,
+        "triangles": 3170810
+      },
+      "now": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.2,
+        "p95": 3.6,
+        "max": 4,
+        "calls": 341,
+        "triangles": 3170810
+      },
+      "VIL-1.1 walking": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.3,
+        "p95": 4,
+        "max": 4.6,
+        "calls": 382,
+        "triangles": 3256988
+      },
+      "VIL-2.1 walking": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.3,
+        "p95": 4,
+        "max": 4.4,
+        "calls": 382,
+        "triangles": 3256988
+      },
+      "now walking": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.3,
+        "p95": 4.1,
+        "max": 4.4,
+        "calls": 382,
+        "triangles": 3256988
+      },
+      "VIL-1.1 walking 10x": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 4.2,
+        "p95": 5.4,
+        "max": 7.6,
+        "calls": 352,
+        "triangles": 3195674
+      },
+      "VIL-2.1 walking 10x": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 4.2,
+        "p95": 5.1,
+        "max": 5.7,
+        "calls": 359,
+        "triangles": 3211470
+      },
+      "now walking 10x": {
+        "preset": "high",
+        "mode": "explore",
+        "height": 1080,
+        "median": 4.1,
+        "p95": 4.8,
+        "max": 5.4,
+        "calls": 352,
+        "triangles": 3195674
+      }
+    },
+    "ultra overview": {
+      "VIL-1.1": {
+        "preset": "ultra",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.8,
+        "p95": 4.1,
+        "max": 4.3,
+        "calls": 379,
+        "triangles": 5553376
+      },
+      "VIL-2.1": {
+        "preset": "ultra",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.8,
+        "p95": 4.2,
+        "max": 4.7,
+        "calls": 379,
+        "triangles": 5553376
+      },
+      "now": {
+        "preset": "ultra",
+        "mode": "overview",
+        "height": 1080,
+        "median": 3.9,
+        "p95": 4.3,
+        "max": 4.9,
+        "calls": 379,
+        "triangles": 5553376
+      }
+    },
+    "ultra explore": {
+      "VIL-1.1": {
+        "preset": "ultra",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.9,
+        "p95": 4.2,
+        "max": 5.3,
+        "calls": 341,
+        "triangles": 5267848
+      },
+      "VIL-2.1": {
+        "preset": "ultra",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.9,
+        "p95": 4.1,
+        "max": 4.3,
+        "calls": 341,
+        "triangles": 5267848
+      },
+      "now": {
+        "preset": "ultra",
+        "mode": "explore",
+        "height": 1080,
+        "median": 3.9,
+        "p95": 4.3,
+        "max": 4.8,
+        "calls": 341,
+        "triangles": 5267848
+      }
+    }
+  },
+  "costs": {
+    "VIL-1.1": [
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.3,
+            "max": 32.2,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1.1,
+            "max": 23.7,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 19,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.8,
+            "max": 20.1,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 3310,
+        "saveMs": {
+          "median": 0.01,
+          "p95": 0.02,
+          "p99": 0.02,
+          "max": 0.02,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.02,
+          "p95": 0.04,
+          "p99": 0.06,
+          "max": 0.06,
+          "samples": 200
+        }
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.2,
+            "max": 30.6,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.2,
+            "max": 24.8,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.8,
+            "p99": 1.1,
+            "max": 22.7,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.8,
+            "max": 22.5,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 3310,
+        "saveMs": {
+          "median": 0.01,
+          "p95": 0.015,
+          "p99": 0.02,
+          "max": 0.02,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.02,
+          "p95": 0.04,
+          "p99": 0.04,
+          "max": 0.06,
+          "samples": 200
+        }
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.3,
+            "max": 32,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.2,
+            "max": 23.8,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.8,
+            "p99": 1.1,
+            "max": 19.2,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.8,
+            "max": 19.2,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 3310,
+        "saveMs": {
+          "median": 0.015,
+          "p95": 0.02,
+          "p99": 0.02,
+          "max": 0.02,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.02,
+          "p95": 0.04,
+          "p99": 0.06,
+          "max": 0.06,
+          "samples": 200
+        }
+      }
+    ],
+    "VIL-2.1": [
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.3,
+            "max": 14.8,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.3,
+            "max": 6.3,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.8,
+            "p99": 1.1,
+            "max": 5,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.3,
+            "p99": 2.1,
+            "max": 5.2,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 9017,
+        "saveMs": {
+          "median": 0.02,
+          "p95": 0.035,
+          "p99": 0.05,
+          "max": 0.05,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.38,
+          "p95": 0.6,
+          "p99": 0.66,
+          "max": 0.68,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 0.6,
+          "p95": 1.2,
+          "p99": 1.2,
+          "max": 1.8,
+          "samples": 150
+        },
+        "wholeActionUs": {
+          "median": 2,
+          "p95": 3.5,
+          "p99": 4.5,
+          "max": 5.5,
+          "samples": 150
+        },
+        "reserveMeanUs": 0.233,
+        "commitMeanUs": 1.933
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1.3,
+            "max": 15.8,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1.2,
+            "max": 5.6,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.8,
+            "p99": 1.1,
+            "max": 4.7,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.7,
+            "max": 5.1,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 9017,
+        "saveMs": {
+          "median": 0.02,
+          "p95": 0.03,
+          "p99": 0.035,
+          "max": 0.035,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.38,
+          "p95": 0.6,
+          "p99": 0.66,
+          "max": 0.7,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 0.6,
+          "p95": 1.2,
+          "p99": 1.6,
+          "max": 1.6,
+          "samples": 150
+        },
+        "wholeActionUs": {
+          "median": 2,
+          "p95": 3.5,
+          "p99": 4.5,
+          "max": 5.5,
+          "samples": 150
+        },
+        "reserveMeanUs": 0.4,
+        "commitMeanUs": 1.667
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.3,
+            "max": 13.1,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.3,
+            "max": 7,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.7,
+            "p99": 1.1,
+            "max": 5.6,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.3,
+            "p99": 1.8,
+            "max": 5.5,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 9017,
+        "saveMs": {
+          "median": 0.02,
+          "p95": 0.035,
+          "p99": 0.04,
+          "max": 0.04,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.38,
+          "p95": 0.6,
+          "p99": 0.66,
+          "max": 0.7,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 0.6,
+          "p95": 1.2,
+          "p99": 1.2,
+          "max": 2,
+          "samples": 150
+        },
+        "wholeActionUs": {
+          "median": 2,
+          "p95": 3,
+          "p99": 4,
+          "max": 5.5,
+          "samples": 150
+        },
+        "reserveMeanUs": 0.233,
+        "commitMeanUs": 2
+      }
+    ],
+    "now": [
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1.3,
+            "max": 14.8,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.2,
+            "max": 5.7,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 6.2,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.3,
+            "p99": 1.9,
+            "max": 4.9,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 10368,
+        "saveMs": {
+          "median": 0.03,
+          "p95": 0.045,
+          "p99": 0.05,
+          "max": 0.05,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.42,
+          "p95": 0.62,
+          "p99": 0.66,
+          "max": 0.78,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 1,
+          "p95": 1.8,
+          "p99": 2,
+          "max": 2,
+          "samples": 150
+        },
+        "wholeActionUs": {
+          "median": 2.5,
+          "p95": 4.5,
+          "p99": 6,
+          "max": 6,
+          "samples": 150
+        },
+        "reserveMeanUs": 1.267,
+        "commitMeanUs": 1.833
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.9,
+            "p99": 1.3,
+            "max": 15.6,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1.1,
+            "max": 5.2,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.8,
+            "p99": 1.1,
+            "max": 5.1,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.8,
+            "max": 5.1,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 10368,
+        "saveMs": {
+          "median": 0.03,
+          "p95": 0.04,
+          "p99": 0.05,
+          "max": 0.05,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.42,
+          "p95": 0.64,
+          "p99": 0.86,
+          "max": 0.94,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 1,
+          "p95": 1.8,
+          "p99": 2,
+          "max": 2,
+          "samples": 150
+        },
+        "wholeActionUs": {
+          "median": 2.5,
+          "p95": 4.5,
+          "p99": 5.5,
+          "max": 5.5,
+          "samples": 150
+        },
+        "reserveMeanUs": 1.467,
+        "commitMeanUs": 1.5
+      },
+      {
+        "frames": {
+          "1x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1.3,
+            "max": 14.1,
+            "samples": 2400
+          },
+          "2x": {
+            "median": 0,
+            "p95": 0.8,
+            "p99": 1.1,
+            "max": 5.7,
+            "samples": 2400
+          },
+          "5x": {
+            "median": 0.3,
+            "p95": 0.8,
+            "p99": 1,
+            "max": 5.7,
+            "samples": 2400
+          },
+          "10x": {
+            "median": 0.2,
+            "p95": 1.2,
+            "p99": 1.9,
+            "max": 4.9,
+            "samples": 2400
+          }
+        },
+        "saveCharacters": 10368,
+        "saveMs": {
+          "median": 0.03,
+          "p95": 0.045,
+          "p99": 0.055,
+          "max": 0.055,
+          "samples": 100
+        },
+        "restoreMs": {
+          "median": 0.42,
+          "p95": 0.64,
+          "p99": 0.72,
+          "max": 0.78,
+          "samples": 200
+        },
+        "lookupUs": {
+          "median": 1,
+          "p95": 1.8,
+          "p99": 2,
+          "max": 2,
+          "samples": 150
+        },
+        "wholeActionUs": {
+          "median": 2.5,
+          "p95": 4,
+          "p99": 4.5,
+          "max": 6,
+          "samples": 150
+        },
+        "reserveMeanUs": 1.3,
+        "commitMeanUs": 1.767
+      }
+    ]
+  },
+  "note": "costs: three rounds, the versions taking turns. Times in milliseconds unless the name ends in Us (microseconds)."
+}

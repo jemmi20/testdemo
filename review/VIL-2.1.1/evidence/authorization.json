@@ -1,0 +1,152 @@
+{
+  "falseClaims": {
+    "attacks": {
+      "more output": {
+        "refused": true,
+        "reason": "not_authorized",
+        "unchanged": true,
+        "thenRight": true
+      },
+      "another resource": {
+        "refused": true,
+        "reason": "not_authorized",
+        "unchanged": true,
+        "thenRight": true
+      },
+      "another recipient": {
+        "refused": true,
+        "reason": "not_authorized",
+        "unchanged": true,
+        "thenRight": true
+      },
+      "one more output": {
+        "refused": true,
+        "reason": "not_authorized",
+        "unchanged": true,
+        "thenRight": true
+      },
+      "a better need change": {
+        "refused": true,
+        "reason": "not_authorized",
+        "unchanged": true,
+        "thenRight": true
+      },
+      "another need": {
+        "refused": true,
+        "reason": "not_authorized",
+        "unchanged": true,
+        "thenRight": true
+      },
+      "no results": {
+        "refused": true,
+        "reason": "not_authorized",
+        "unchanged": true,
+        "thenRight": true
+      },
+      "another villager": {
+        "refused": true,
+        "reason": "not_authorized",
+        "unchanged": true,
+        "thenRight": true
+      },
+      "the number of another action": {
+        "refused": true,
+        "reason": "not_authorized",
+        "unchanged": true,
+        "thenRight": true
+      },
+      "a made-up number": {
+        "refused": true,
+        "reason": "unknown_action",
+        "unchanged": true,
+        "thenRight": true
+      }
+    },
+    "rebuilt": {
+      "more output": true,
+      "another resource": true,
+      "another recipient": true,
+      "one more output": true,
+      "a better need change": true,
+      "another need": true,
+      "no results": true,
+      "another villager": true,
+      "the number of another action": true,
+      "a made-up number": true
+    },
+    "copies": true,
+    "owned": [
+      1,
+      0,
+      70
+    ],
+    "once": [
+      true,
+      "already_committed",
+      "already_committed",
+      true,
+      true,
+      "unknown_action",
+      true,
+      1
+    ],
+    "cancelled": [
+      "unknown_action",
+      0
+    ],
+    "failed": [
+      "failed",
+      0,
+      0,
+      10
+    ]
+  },
+  "record": {
+    "action": "job.1",
+    "actor": "npc.guard",
+    "type": "test_batch",
+    "inputs": [
+      {
+        "owner": "loc.mill",
+        "resource": "resource.wheat",
+        "quantity": 2
+      },
+      {
+        "owner": "loc.fountain",
+        "resource": "resource.water",
+        "quantity": 1
+      }
+    ],
+    "outputs": [
+      {
+        "owner": "npc.guard",
+        "resource": "resource.wood",
+        "quantity": 1
+      }
+    ],
+    "needs": {
+      "energy": -5
+    },
+    "station": "station.farm.crops"
+  },
+  "tamperedSaves": {
+    "more output": "wrong_authorization",
+    "another output": "wrong_authorization",
+    "an extra output": "wrong_authorization",
+    "another recipient": "wrong_authorization",
+    "another need change": "wrong_authorization",
+    "another villager": "wrong_authorization",
+    "another kind of action": "wrong_authorization",
+    "fewer inputs": "wrong_authorization",
+    "another station": "wrong_authorization",
+    "another action number": "orphan_authorization",
+    "the number of a waiting action": "orphan_authorization",
+    "an extra field": "bad_authorization",
+    "fewer inputs, with the reservation changed to match": "missing_reservation:npc.guard",
+    "one listed twice": "bad_authorization",
+    "one missing": "missing_authorization",
+    "none at all": "missing_authorization",
+    "the list missing": "bad_villagers_shape",
+    "text instead of the list": "bad_actions"
+  }
+}

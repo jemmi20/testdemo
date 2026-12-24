@@ -32,11 +32,13 @@ Village.Actions = (() => {
     point: v => plain(v) && number(v.x) && number(v.z) && Math.abs(v.x) < 1e4 && Math.abs(v.z) < 1e4, angle: v => number(v) && Math.abs(v) < 1e4, seconds: v => number(v) && v > 0 && v <= LONGEST, clip: (v, world) => world.clips().includes(v),
   };
   const FIELDS = ['needs', 'parameters', 'check', 'ready', 'target', 'follows', 'station', 'inputs', 'outputs', 'changes', 'seconds', 'interruptible', 'gesture', 'keep', 'testing'];
+  // Definitions keep their own frozen copy of every list, so changing the original afterwards changes nothing.
+  const own = v => Array.isArray(v) ? Object.freeze(v.map(own)) : plain(v) ? Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, own(x)]))) : v;
   function define(type, def) {
     if (typeof type !== 'string' || !/^[a-z][a-z0-9_]{0,39}$/.test(type)) throw Error('Bad action name'); if (all.has(type)) throw Error('Action already defined: ' + type); const wrong = Object.keys(def).find(k => !FIELDS.includes(k)); if (wrong) throw Error(`Unknown part of action ${type}: ${wrong}`);
     for (const [k, p] of Object.entries(def.parameters || {})) if (k === 'type' || !KINDS[p.is]) throw Error(`Bad parameter of action ${type}: ${k}`);
     for (const k of ['inputs', 'outputs']) if (def[k] && typeof def[k] !== 'function' && !(Array.isArray(def[k]) && def[k].every(g => plain(g) && typeof g.owner === 'string' && typeof g.resource === 'string' && Number.isSafeInteger(g.quantity) && g.quantity > 0))) throw Error(`Bad ${k} of action ${type}`);
-    if (def.seconds !== undefined && typeof def.seconds !== 'function' && !KINDS.seconds(def.seconds)) throw Error('Bad seconds of action ' + type); const d = Object.freeze({ interruptible: true, ...def, type, parameters: Object.freeze({ ...def.parameters }) }); all.set(type, d); return d;
+    if (def.seconds !== undefined && typeof def.seconds !== 'function' && !KINDS.seconds(def.seconds)) throw Error('Bad seconds of action ' + type); const d = Object.freeze({ interruptible: true, ...def, ...Object.fromEntries(['inputs', 'outputs', 'changes'].filter(k => def[k]).map(k => [k, own(def[k])])), type, parameters: own({ ...def.parameters }) }); all.set(type, d); return d;
   }
   // Takes a request apart. Gives { action: a clean copy } or { reason }.
   function parse(raw, world) {

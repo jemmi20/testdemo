@@ -4,19 +4,28 @@
 // Nothing is loaded without full validation, and nothing refused is thrown away.
 Village.SaveStore = (() => {
   const KEY = 'medieval-village-sim', BACKUP = KEY + '-backup', REFUSED = KEY + '-refused', FORMAT = 'medieval-village-simulation', EVERY = 15;
-  // Older save versions, each turned into the next. Each step accepts only the exact shape it knows.
+  // Older save versions, each turned into the next (or the version it names) as { state, runtime }, or into { reason }. This is the only
+  // way villagers can be missing from a save. The result is then checked in full, like any other save.
   const UPGRADE = {
     // 1 kept whole steps only. The part of a step it lost is unknown, so the clock starts exactly on its step.
-    1: s => { const c = s && s.clock; return c && Object.keys(c).join() === 'tick' ? { ...s, clock: { tick: c.tick, progress: 0, debt: 0 } } : null; },
-    // 2 did not save villagers. They start from their usual places, as they did then.
-    2: s => s,
+    1: ({ state }) => { const c = state && state.clock; return c && Object.keys(c).join() === 'tick' ? { state: { ...state, clock: { tick: c.tick, progress: 0, debt: 0 } } } : { reason: 'bad_shape' }; },
+    // 2 did not save villagers. They start from their usual places, as they did then. That part is made in today's form, so no later step applies.
+    2: ({ state }, { sim, agents }) => ({ state, runtime: agents ? agents.startingRuntime() : null, version: sim.schema }),
+    // 3 did not save what each action under way was authorized to do. Its definition says so, and the check
+    // afterwards refuses it unless what the action had reserved is exactly what that definition asks for.
+    3({ state, runtime }, { sim, agents }) {
+      if (!agents || !runtime) return { state, runtime }; if (Object.hasOwn(runtime, 'authorizations')) return { reason: 'bad_villagers_shape', villagersOnly: true }; const authorizations = [];
+      try { for (const [id, v] of Object.entries(runtime.villagers)) if (v.current) { const is = sim.actions.authorize(id, v.current.action); if (!is.ok) return { reason: 'unknown_authorization', villagersOnly: true }; authorizations.push({ action: v.current.id, ...is.permit }); } } catch { return { reason: 'bad_villagers_shape', villagersOnly: true }; }
+      const number = a => +String(a.action).slice(4); return { state, runtime: { ...runtime, authorizations: authorizations.sort((a, b) => number(a) - number(b)) } };
+    },
   }, FIRST_WITH_VILLAGERS = 3;
   // Everything that decides what happens next, as plain data.
   const capture = ({ sim, agents = null }) => ({ state: sim.exportState(), runtime: agents ? agents.exportRuntime() : null });
-  // Takes over captured data only if all of it is valid and its parts agree. runtime may be null: villagers then start from their usual places.
-  function restore({ sim, agents = null }, { state, runtime }) {
-    let reason = sim.checkState(state); if (reason) return { ok: false, reason }; if (agents && runtime !== null && (reason = agents.check(runtime, state))) return { ok: false, reason, villagersOnly: true };
-    if (agents) agents.clear(); sim.importState(state); if (agents && runtime !== null) agents.adopt(runtime); return { ok: true };
+  // Takes over captured data only if all of it is valid and its parts agree. Everything is checked and made ready first, so a refusal changes nothing.
+  // Without agents only the simulation's state is looked at.
+  function restore({ sim, agents = null }, data) {
+    let state, runtime; try { ({ state, runtime } = JSON.parse(JSON.stringify(data))); } catch { return { ok: false, reason: 'bad_shape' }; } let reason = sim.checkState(state); if (reason) return { ok: false, reason }; if (!agents) return sim.importState(state);
+    reason = runtime === undefined || runtime === null ? 'no_villagers' : agents.check(runtime, state); if (reason) return { ok: false, reason, villagersOnly: true }; let place; try { place = agents.prepare(runtime); } catch { return { ok: false, reason: 'bad_villagers_shape', villagersOnly: true }; } agents.clear(); sim.importState(state); place(); return { ok: true };
   }
   // storage: a function returning a Storage object; it may throw when storage is blocked.
   // agents: leave out to keep only the simulation's state.
@@ -24,12 +33,15 @@ Village.SaveStore = (() => {
     let last = null, good = null, hold = false, since = 0, status = { state: 'new', message: 'Not saved yet', at: null };
     const say = (state, message, at = status.at) => { status = { state, message, at }; return state === 'saved' || state === 'loaded'; };
     const read = k => storage().getItem(k), write = (k, v) => { const s = storage(); s.setItem(k, v); if (s.getItem(k) !== v) throw Error('write not kept'); };
-    // alone: use only the simulation's state, for when the villagers' part is damaged.
-    function take(raw, alone = false) {
-      let d; try { d = JSON.parse(raw); } catch { return { reason: 'it is damaged' }; } if (!d || typeof d !== 'object' || d.format !== FORMAT) return { reason: 'it is not a village save' };
-      let version = d.schema, state = d.state; while (version !== sim.schema && Object.hasOwn(UPGRADE, version) && typeof version === 'number') { try { state = UPGRADE[version](state); } catch { state = null; } if (!state) return { reason: 'it failed a check (bad_shape)' }; version++; }
-      if (version !== sim.schema) return { reason: `it uses save version ${String(d.schema).slice(0, 12)}, and this village reads version ${sim.schema}` }; const runtime = d.schema < FIRST_WITH_VILLAGERS || alone ? null : d.runtime === undefined ? 'missing' : d.runtime, r = restore({ sim, agents }, { state, runtime }); if (alone && r.ok) { const n = Math.max(0, ...[...raw.matchAll(/"job\.(\d{1,14})"/g)].map(m => +m[1])), next = d.runtime && d.runtime.next; sim.actions.skipTo(Math.max(n + 1, Number.isSafeInteger(next) ? next : 1)); } return r.ok ? { from: d.schema, at: typeof d.savedAt === 'string' ? d.savedAt : null } : { reason: `it failed a check (${r.reason})`, villagersOnly: !!r.villagersOnly };
+    // startOver: keep only the simulation's state and send villagers to their starting places, for when their part is damaged.
+    function take(raw, startOver = false) {
+      let d; try { d = JSON.parse(raw); } catch { return { reason: 'it is damaged' }; } if (!d || typeof d !== 'object' || d.format !== FORMAT) return { reason: 'it is not a village save' }; const failed = r => ({ reason: `it failed a check (${r.reason})`, villagersOnly: !!r.villagersOnly });
+      let version = d.schema, data = { state: d.state, runtime: d.runtime }; while (version !== sim.schema && Object.hasOwn(UPGRADE, version) && typeof version === 'number' && !(startOver && version >= FIRST_WITH_VILLAGERS)) { data = UPGRADE[version](data, { sim, agents }); if (data.reason) return failed(data); version = data.version || version + 1; }
+      if (version !== sim.schema && !(startOver && Object.hasOwn(UPGRADE, version))) return { reason: `it uses save version ${String(d.schema).slice(0, 12)}, and this village reads version ${sim.schema}` }; if (startOver) data = { state: data.state, runtime: agents.startingRuntime(firstUnused(raw, d)) };
+      const r = restore({ sim, agents }, data); return r.ok ? { from: d.schema, at: typeof d.savedAt === 'string' ? d.savedAt : null } : failed(r);
     }
+    // Above every action number found anywhere in a damaged save, so none is used twice.
+    const firstUnused = (raw, d) => { const next = d.runtime && d.runtime.next; return Math.max(1, ...[...raw.matchAll(/"job\.(\d{1,14})"/g)].map(m => +m[1] + 1), Number.isSafeInteger(next) && next <= 1e14 ? next : 1); };
     // Call once at the start. Falls back to the previous save, then to the defaults.
     function load() {
       let raw, older; try { raw = read(KEY); older = read(BACKUP); } catch { hold = true; say('unavailable', 'This browser is not allowing saves'); return 'defaults'; }

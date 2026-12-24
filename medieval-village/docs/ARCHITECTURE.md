@@ -68,7 +68,7 @@ Future AI -> checked operations -> simulation state -> daylight, panel, saving
 
 | Who owns it | What |
 |---|---|
-| `Simulation` | Clock, pause, speed, need rates, needs, inventories, coins, each villager's home and workplace. Also action numbers, reserved goods, who is using each station, and whether an action's results were applied |
+| `Simulation` | Clock, pause, speed, need rates, needs, inventories, coins, each villager's home and workplace. Also action numbers, what each action under way is authorized to do, reserved goods, who is using each station, and whether an action's results were applied |
 | `Agents` | Where each villager stands, what they are doing, their action queue |
 | `Actions` | Definitions, which never change while running |
 | `People` | Ids, names and occupations, which never change |
@@ -152,19 +152,22 @@ A save holds two parts, written together:
 | Part | Contents |
 |---|---|
 | `state` | Clock, settings, needs, goods, coins, homes and workplaces |
-| `runtime` | For each villager: position, facing, gesture, current action with its progress and route, queue, last result. Then reserved goods, station use, and the next action number |
+| `runtime` | For each villager: position, facing, gesture, current action with its progress and route, queue, last result. Then reserved goods, station use, what each action under way is authorized to do, and the next action number |
 
 It saves every 15 seconds, when the page is hidden or closed, after a reset, and when you press **Save now**. Each write is read back to confirm it. A save loads only if every value in it is valid. Otherwise the village uses the backup, then the starting values, and says so in the panel. If the refused text cannot be copied, autosave stays off until you press **Save now**. If another tab has saved since, autosave stops instead of overwriting it.
 
 A restored village carries on exactly as if it had never stopped, down to the same part of the same step. Routes are saved whole, because a new route from the same spot can differ slightly. Heights are worked out again. Not saved: the half-drawn position between two steps, the camera and visitor, and whether the **Scripted walk** button was on. Its villagers still finish their walk.
 
-The two parts must agree. Every reservation must belong to an action under way and match its definition exactly; nothing can be reserved twice over, no station can hold too many, positions must be walkable, and routes must lead to the right place. If only the villagers' part is damaged and there is no usable backup, goods, needs and time are kept and villagers start over from their usual places. Action numbers then carry on after the highest one found in the save.
+Both parts must be there. A save without its villagers is refused; only the migrations below may supply them. Everything is checked and made ready before anything is replaced, so a refused save never touches the running village.
+
+The two parts must also agree. Every action under way must have one authorization, identical to what its definition gives. Every reservation must belong to an action under way and match its definition exactly; nothing can be reserved twice over, no station can hold too many, positions must be walkable, and routes must lead to the right place. If only the villagers' part is damaged and there is no usable backup, goods, needs and time are kept and villagers start over from their usual places. Action numbers then carry on after the highest one found in the save.
 
 | Save version | From | When loaded now |
 |---|---|---|
 | 1 | VIL-1 | Starts exactly on its saved step, then as version 2 |
 | 2 | VIL-1.1 | Everything kept; villagers start from their usual places, as they did then |
-| 3 | VIL-2.1 | Continues exactly |
+| 3 | VIL-2.1 | Continues exactly. Authorizations are rebuilt from the definitions, and only if what each action had reserved matches its definition exactly. Otherwise the villagers' part is refused |
+| 4 | VIL-2.1.1 | Continues exactly |
 
 The original of an upgraded save becomes the backup at the next save. Older versions of the village cannot read newer saves.
 
@@ -233,6 +236,14 @@ A station is a working place inside a location, with a limit on how many can use
 
 If the simulation's goods are replaced by a reset or import, actions that had reserved some fail with `goods_replaced`.
 
+### What an action is authorized to do
+
+When goods and station are reserved, the simulation works out what the action may do from its definition and keeps it as a frozen record: action number, villager, kind of action, inputs, outputs and who gets them, need changes, and station. The caller passes only the request, never a list of results. The record is saved, and goes when the action ends.
+
+`sim.actions.commit(id)` applies that record and nothing else. A caller may add what it believes it is finishing, such as `{ actor, outputs }`. One difference from the record and the call is refused with `not_authorized`, changing nothing.
+
+The simulation does not judge whether the villager has walked there and done the work. `Village.Agents` decides when to commit.
+
 ### Applying results once
 
 `sim.actions.commit` uses up what the action reserved, makes its outputs, changes the villager's needs, frees the station and marks the action settled. It builds the new state beside the old one and swaps it in with one assignment. A refusal or error before that leaves everything as it was, and the action fails. After it, the action counts as complete whatever else goes wrong. `done` is announced only afterwards.
@@ -260,7 +271,7 @@ Village.Actions.define('sweep', {
 });
 ```
 
-`actions.js` lists every field. An action can only use and make what its definition lists. Define it before the save is loaded, or a save that contains it is refused.
+`actions.js` lists every field. The definition keeps its own frozen copy of the lists. An action can only use and make what its definition lists. Define it before the save is loaded, or a save that contains it is refused.
 
 `test_batch` and `test_station` exist to show all this working. The batch turns 2 wheat from the windmill and 1 water from the fountain into 1 wood, which is no real recipe. Production comes later.
 

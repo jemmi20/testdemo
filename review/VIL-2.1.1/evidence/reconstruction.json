@@ -1,0 +1,192 @@
+{
+  "rebuild": {
+    "endState": "2bfa28476c2c5fd7",
+    "events": 33,
+    "savesTried": 100,
+    "stagesSaved": {
+      "navigating": 236,
+      "executing": 135
+    },
+    "rebuiltEverySecond": [
+      70,
+      true,
+      true
+    ],
+    "speeds": [
+      {
+        "speed": 1,
+        "state": true,
+        "events": true,
+        "rebuildsWithStepsOwed": 0
+      },
+      {
+        "speed": 2,
+        "state": true,
+        "events": true,
+        "rebuildsWithStepsOwed": 1
+      },
+      {
+        "speed": 5,
+        "state": true,
+        "events": true,
+        "rebuildsWithStepsOwed": 7
+      },
+      {
+        "speed": 10,
+        "state": true,
+        "events": true,
+        "rebuildsWithStepsOwed": 10
+      }
+    ]
+  },
+  "faults": {
+    "injectedErrors": [
+      {
+        "point": "checked",
+        "hit": 1,
+        "status": "failed",
+        "reason": "commit_failed",
+        "wheat": 10,
+        "water": 200,
+        "wood": 0,
+        "claims": 0,
+        "ended": 1,
+        "next": "done",
+        "clean": true
+      },
+      {
+        "point": "inputs taken",
+        "hit": 1,
+        "status": "failed",
+        "reason": "commit_failed",
+        "wheat": 10,
+        "water": 200,
+        "wood": 0,
+        "claims": 0,
+        "ended": 1,
+        "next": "done",
+        "clean": true
+      },
+      {
+        "point": "outputs made",
+        "hit": 1,
+        "status": "failed",
+        "reason": "commit_failed",
+        "wheat": 10,
+        "water": 200,
+        "wood": 0,
+        "claims": 0,
+        "ended": 1,
+        "next": "done",
+        "clean": true
+      },
+      {
+        "point": "needs changed",
+        "hit": 1,
+        "status": "failed",
+        "reason": "commit_failed",
+        "wheat": 10,
+        "water": 200,
+        "wood": 0,
+        "claims": 0,
+        "ended": 1,
+        "next": "done",
+        "clean": true
+      },
+      {
+        "point": "claims released",
+        "hit": 1,
+        "status": "failed",
+        "reason": "commit_failed",
+        "wheat": 10,
+        "water": 200,
+        "wood": 0,
+        "claims": 0,
+        "ended": 1,
+        "next": "done",
+        "clean": true
+      },
+      {
+        "point": "applied",
+        "hit": 1,
+        "status": "done",
+        "reason": null,
+        "wheat": 4,
+        "water": 199,
+        "wood": 1,
+        "claims": 0,
+        "ended": 1,
+        "next": "failed",
+        "clean": true
+      }
+    ],
+    "savedMidway": [
+      {
+        "point": "checked",
+        "stage": "committing",
+        "appliedInSave": false,
+        "wheat": 4,
+        "water": 199,
+        "wood": 1,
+        "claims": 0,
+        "completions": 1,
+        "whole": true
+      },
+      {
+        "point": "inputs taken",
+        "stage": "committing",
+        "appliedInSave": false,
+        "wheat": 4,
+        "water": 199,
+        "wood": 1,
+        "claims": 0,
+        "completions": 1,
+        "whole": true
+      },
+      {
+        "point": "outputs made",
+        "stage": "committing",
+        "appliedInSave": false,
+        "wheat": 4,
+        "water": 199,
+        "wood": 1,
+        "claims": 0,
+        "completions": 1,
+        "whole": true
+      },
+      {
+        "point": "needs changed",
+        "stage": "committing",
+        "appliedInSave": false,
+        "wheat": 4,
+        "water": 199,
+        "wood": 1,
+        "claims": 0,
+        "completions": 1,
+        "whole": true
+      },
+      {
+        "point": "claims released",
+        "stage": "committing",
+        "appliedInSave": false,
+        "wheat": 4,
+        "water": 199,
+        "wood": 1,
+        "claims": 0,
+        "completions": 1,
+        "whole": true
+      },
+      {
+        "point": "applied",
+        "stage": "committing",
+        "appliedInSave": true,
+        "wheat": 4,
+        "water": 199,
+        "wood": 1,
+        "claims": 0,
+        "completions": 1,
+        "whole": true
+      }
+    ]
+  }
+}

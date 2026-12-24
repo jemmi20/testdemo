@@ -1,0 +1,503 @@
+{
+  "note": "The same checks, run against the accepted VIL-2.1 and against this version.",
+  "vil21": {
+    "commit": "f65fde98b080ed8591e90ec62a99ca93e5106412",
+    "passed": 12,
+    "failed": 14,
+    "checks": [
+      {
+        "part": "h_permit",
+        "name": "finishing with more output is refused, changes nothing, and the action still ends as authorized",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with another resource is refused, changes nothing, and the action still ends as authorized",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with another recipient is refused, changes nothing, and the action still ends as authorized",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with one more output is refused, changes nothing, and the action still ends as authorized",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with a better need change is refused, changes nothing, and the action still ends as authorized",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with another need is refused, changes nothing, and the action still ends as authorized",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with no results is refused, changes nothing, and the action still ends as authorized",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with another villager is refused, changes nothing, and the action still ends as authorized",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with the number of another action is refused, changes nothing, and the action still ends as authorized",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with a made-up number is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "unknown_action"
+      },
+      {
+        "part": "h_permit",
+        "name": "all ten are refused after a save and rebuild too",
+        "pass": false,
+        "note": "more output, another resource, another recipient, one more output, a better need change, another need, no results, another villager, the number of another action"
+      },
+      {
+        "part": "h_permit",
+        "name": "changing the request, or any copy handed out, does not reach what was reserved",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "part": "h_permit",
+        "name": "changing the lists a definition was made from does not change what it may make",
+        "pass": false,
+        "note": "99 wood, 9 iron, energy 100"
+      },
+      {
+        "part": "h_permit",
+        "name": "the authorized results are applied once; repeating is refused and changes nothing",
+        "pass": true,
+        "note": "true, already_committed, already_committed, true, true, unknown_action, true, 1"
+      },
+      {
+        "part": "h_permit",
+        "name": "a cancelled or failed action frees everything and can no longer finish",
+        "pass": true,
+        "note": "unknown_action, 0, failed, 0, 0, 10"
+      },
+      {
+        "part": "h_permit",
+        "name": "no errors",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with villagers set to null is refused, and the running village is unchanged",
+        "pass": false,
+        "note": "accepted"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with no villagers part is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "bad_villagers_shape"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with an empty villagers part is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "bad_villagers_shape"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with the owner of a reservation missing is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "orphan_reservation"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with a station held by nobody is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "orphan_occupancy"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with reserved goods that differ from the action is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "missing_reservation:npc.guard"
+      },
+      {
+        "part": "h_saves",
+        "name": "with a good backup, each of them recovers from it exactly, and the refused save is kept",
+        "pass": false,
+        "note": "save,backup,backup,backup,backup,backup"
+      },
+      {
+        "part": "h_saves",
+        "name": "without one, starting villagers over is announced, never silent",
+        "pass": false,
+        "note": "save,partly,partly,partly,partly,partly"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save made at any stage of an action finishes it exactly once",
+        "pass": true,
+        "note": "reserved, checked, inputs taken, outputs made, needs changed, claims released, applied"
+      },
+      {
+        "part": "h_saves",
+        "name": "no errors",
+        "pass": true,
+        "note": ""
+      }
+    ],
+    "falseClaims": {
+      "attacks": {
+        "more output": {
+          "refused": false,
+          "reason": null,
+          "unchanged": false,
+          "thenRight": false
+        },
+        "another resource": {
+          "refused": false,
+          "reason": null,
+          "unchanged": false,
+          "thenRight": false
+        },
+        "another recipient": {
+          "refused": false,
+          "reason": null,
+          "unchanged": false,
+          "thenRight": false
+        },
+        "one more output": {
+          "refused": false,
+          "reason": null,
+          "unchanged": false,
+          "thenRight": true
+        },
+        "a better need change": {
+          "refused": false,
+          "reason": null,
+          "unchanged": false,
+          "thenRight": false
+        },
+        "another need": {
+          "refused": false,
+          "reason": null,
+          "unchanged": false,
+          "thenRight": false
+        },
+        "no results": {
+          "refused": false,
+          "reason": null,
+          "unchanged": false,
+          "thenRight": false
+        },
+        "another villager": {
+          "refused": false,
+          "reason": null,
+          "unchanged": false,
+          "thenRight": true
+        },
+        "the number of another action": {
+          "refused": false,
+          "reason": null,
+          "unchanged": false,
+          "thenRight": false
+        },
+        "a made-up number": {
+          "refused": true,
+          "reason": "unknown_action",
+          "unchanged": true,
+          "thenRight": true
+        }
+      },
+      "rebuilt": {
+        "more output": false,
+        "another resource": false,
+        "another recipient": false,
+        "one more output": false,
+        "a better need change": false,
+        "another need": false,
+        "no results": false,
+        "another villager": false,
+        "the number of another action": false,
+        "a made-up number": true
+      },
+      "copies": true,
+      "owned": [
+        99,
+        9,
+        100
+      ],
+      "once": [
+        true,
+        "already_committed",
+        "already_committed",
+        true,
+        true,
+        "unknown_action",
+        true,
+        1
+      ],
+      "cancelled": [
+        "unknown_action",
+        0
+      ],
+      "failed": [
+        "failed",
+        0,
+        0,
+        10
+      ]
+    },
+    "saves": {
+      "fixtures": {
+        "villagers set to null": {
+          "refused": false,
+          "reason": null,
+          "runningVillageUnchanged": false,
+          "loadedAs": "save",
+          "said": "Save loaded",
+          "withBackup": "save",
+          "backupExact": false,
+          "kept": false
+        },
+        "no villagers part": {
+          "refused": true,
+          "reason": "bad_villagers_shape",
+          "runningVillageUnchanged": true,
+          "loadedAs": "partly",
+          "said": "Villagers were sent back to their starting places: it failed a check (bad_villagers_shape). Goods, needs and time were kept. A copy was kept.",
+          "withBackup": "backup",
+          "backupExact": true,
+          "kept": true
+        },
+        "an empty villagers part": {
+          "refused": true,
+          "reason": "bad_villagers_shape",
+          "runningVillageUnchanged": true,
+          "loadedAs": "partly",
+          "said": "Villagers were sent back to their starting places: it failed a check (bad_villagers_shape). Goods, needs and time were kept. A copy was kept.",
+          "withBackup": "backup",
+          "backupExact": true,
+          "kept": true
+        },
+        "the owner of a reservation missing": {
+          "refused": true,
+          "reason": "orphan_reservation",
+          "runningVillageUnchanged": true,
+          "loadedAs": "partly",
+          "said": "Villagers were sent back to their starting places: it failed a check (orphan_reservation). Goods, needs and time were kept. A copy was kept.",
+          "withBackup": "backup",
+          "backupExact": true,
+          "kept": true
+        },
+        "a station held by nobody": {
+          "refused": true,
+          "reason": "orphan_occupancy",
+          "runningVillageUnchanged": true,
+          "loadedAs": "partly",
+          "said": "Villagers were sent back to their starting places: it failed a check (orphan_occupancy). Goods, needs and time were kept. A copy was kept.",
+          "withBackup": "backup",
+          "backupExact": true,
+          "kept": true
+        },
+        "reserved goods that differ from the action": {
+          "refused": true,
+          "reason": "missing_reservation:npc.guard",
+          "runningVillageUnchanged": true,
+          "loadedAs": "partly",
+          "said": "Villagers were sent back to their starting places: it failed a check (missing_reservation:npc.guard). Goods, needs and time were kept. A copy was kept.",
+          "withBackup": "backup",
+          "backupExact": true,
+          "kept": true
+        }
+      },
+      "stages": {
+        "reserved": true,
+        "checked": true,
+        "inputs taken": true,
+        "outputs made": true,
+        "needs changed": true,
+        "claims released": true,
+        "applied": true
+      }
+    }
+  },
+  "vil211": {
+    "passed": 26,
+    "failed": 0,
+    "checks": [
+      {
+        "part": "h_permit",
+        "name": "finishing with more output is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "not_authorized"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with another resource is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "not_authorized"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with another recipient is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "not_authorized"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with one more output is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "not_authorized"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with a better need change is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "not_authorized"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with another need is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "not_authorized"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with no results is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "not_authorized"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with another villager is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "not_authorized"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with the number of another action is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "not_authorized"
+      },
+      {
+        "part": "h_permit",
+        "name": "finishing with a made-up number is refused, changes nothing, and the action still ends as authorized",
+        "pass": true,
+        "note": "unknown_action"
+      },
+      {
+        "part": "h_permit",
+        "name": "all ten are refused after a save and rebuild too",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "part": "h_permit",
+        "name": "changing the request, or any copy handed out, does not reach what was reserved",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "part": "h_permit",
+        "name": "changing the lists a definition was made from does not change what it may make",
+        "pass": true,
+        "note": "1 wood, 0 iron, energy 70"
+      },
+      {
+        "part": "h_permit",
+        "name": "the authorized results are applied once; repeating is refused and changes nothing",
+        "pass": true,
+        "note": "true, already_committed, already_committed, true, true, unknown_action, true, 1"
+      },
+      {
+        "part": "h_permit",
+        "name": "a cancelled or failed action frees everything and can no longer finish",
+        "pass": true,
+        "note": "unknown_action, 0, failed, 0, 0, 10"
+      },
+      {
+        "part": "h_permit",
+        "name": "no errors",
+        "pass": true,
+        "note": ""
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with villagers set to null is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "no_villagers"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with no villagers part is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "no_villagers"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with an empty villagers part is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "bad_villagers_shape"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with the owner of a reservation missing is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "orphan_reservation"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with a station held by nobody is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "orphan_occupancy"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save of this version with reserved goods that differ from the action is refused, and the running village is unchanged",
+        "pass": true,
+        "note": "missing_reservation:npc.guard"
+      },
+      {
+        "part": "h_saves",
+        "name": "with a good backup, each of them recovers from it exactly, and the refused save is kept",
+        "pass": true,
+        "note": "backup,backup,backup,backup,backup,backup"
+      },
+      {
+        "part": "h_saves",
+        "name": "without one, starting villagers over is announced, never silent",
+        "pass": true,
+        "note": "partly,partly,partly,partly,partly,partly"
+      },
+      {
+        "part": "h_saves",
+        "name": "a save made at any stage of an action finishes it exactly once",
+        "pass": true,
+        "note": "reserved, checked, inputs taken, outputs made, needs changed, claims released, applied"
+      },
+      {
+        "part": "h_saves",
+        "name": "no errors",
+        "pass": true,
+        "note": ""
+      }
+    ]
+  }
+}

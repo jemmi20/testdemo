@@ -7,10 +7,10 @@
 // microseconds (accrue), waits as progress and debt, and is run off in steps (run).
 //
 // Where villagers stand and what they are doing belongs to Village.Agents, which
-// moves only when a step here tells it to (onStep). What an action has claimed, and
-// whether its results were applied, is kept here beside the goods (actions).
+// moves only when a step here tells it to (onStep). What an action is authorized to use
+// and make, and whether that was applied, is kept here beside the goods (actions).
 Village.Simulation = (() => {
-  const SCHEMA = 3, MAX = 1e9, DAY = 1440, NEEDS = ['hunger', 'energy', 'social'];
+  const SCHEMA = 4, MAX = 1e9, DAY = 1440, NEEDS = ['hunger', 'energy', 'social'];
   const has = Object.hasOwn, plain = o => o !== null && typeof o === 'object' && !Array.isArray(o), copy = o => JSON.parse(JSON.stringify(o)), fail = reason => ({ ok: false, reason }), OK = Object.freeze({ ok: true });
   const sameKeys = (o, keys) => plain(o) && Object.keys(o).length === keys.length && keys.every(k => has(o, k)), clamp = v => v < 0 ? 0 : v > 100 ? 100 : v;
 
@@ -72,7 +72,7 @@ Village.Simulation = (() => {
     const stockOf = id => typeof id !== 'string' ? null : has(state.villagers, id) ? state.villagers[id].inventory : has(state.locations, id) ? state.locations[id].inventory : null, known = r => typeof r === 'string' && has(C.resources, r), held = (s, r) => s[r] || 0, put = (s, r, n) => { if (n) s[r] = n; else delete s[r]; };
     const check = (owners, r, n) => owners.some(o => !stockOf(o)) ? 'unknown_owner' : !known(r) ? 'unknown_resource' : !goodCount(n) ? 'bad_quantity' : null;
     // Goods set aside for an action stay in their owner's stock, but nothing else may take them.
-    const setAside = (owner, r) => { let n = 0; for (const a of state.books.live.values()) for (const g of a.goods) if (g.owner === owner && g.resource === r) n += g.quantity; return n; }, lack = (owner, r, n) => { const has = held(stockOf(owner), r); return has < n ? 'not_enough' : has - setAside(owner, r) < n ? 'reserved' : null; };
+    const setAside = (owner, r) => { let n = 0; for (const a of state.books.live.values()) for (const g of goodsOf(a)) if (g.owner === owner && g.resource === r) n += g.quantity; return n; }, lack = (owner, r, n) => { const has = held(stockOf(owner), r); return has < n ? 'not_enough' : has - setAside(owner, r) < n ? 'reserved' : null; };
     function addResource(owner, r, n) { const bad = check([owner], r, n); if (bad) return fail(bad); const s = stockOf(owner), sum = held(s, r) + n; if (sum > MAX) return fail('too_many'); put(s, r, sum); return OK; }
     function removeResource(owner, r, n) { const bad = check([owner], r, n); if (bad) return fail(bad); const s = stockOf(owner), short = lack(owner, r, n); if (short) return fail(short); put(s, r, held(s, r) - n); return OK; }
     function transferResource(from, to, r, n) { const bad = check([from, to], r, n); if (bad) return fail(bad); if (from === to) return fail('same_owner'); const a = stockOf(from), b = stockOf(to), short = lack(from, r, n); if (short) return fail(short); if (held(b, r) + n > MAX) return fail('too_many'); put(a, r, held(a, r) - n); put(b, r, held(b, r) + n); return OK; }
@@ -82,52 +82,72 @@ Village.Simulation = (() => {
     // Where someone works from now on, or null for nowhere. For development until a later version manages jobs.
     function setWorkplace(id, location) { const v = purse(id); if (!v) return fail('unknown_owner'); if (location !== null && (typeof location !== 'string' || !goodWork(location))) return fail('unknown_location'); v.workplaceLocationId = location; return OK; }
 
-    // ---------- actions: identity, claims and results ----------
+    // ---------- actions: identity, authorization, claims and results ----------
     // Village.Agents decides what happens; this keeps the books. Every action has a number that is
-    // never used again. While it waits or runs it is live. A live action may claim goods and a place at a
-    // station (reserve), then apply its results once (commit), then it is closed and forgotten. A closed or
-    // unknown action can do nothing, so no list of finished ones is needed.
-    const live = id => typeof id === 'string' ? state.books.live.get(id) : undefined, users = station => { const out = []; for (const [id, a] of state.books.live) if (a.station === station) out.push(id); return out; };
-    function issue() { const id = 'job.' + state.books.next++; state.books.live.set(id, { actor: null, goods: [], station: null, open: false, settled: false }); return id; }
+    // never used again. While it waits or runs it is live. A live action may be authorized once (reserve),
+    // then apply its results once (commit), then it is closed and forgotten. A closed or unknown action
+    // can do nothing, so no list of finished ones is needed.
+    //
+    // The authorization says who does it, which kind of action it is, what it uses and makes and for whom,
+    // which needs it changes, and the station it holds. It is worked out here from the definition, never
+    // taken from the caller, and it is frozen. Claims and results are both read from it, so what is applied
+    // is always what was authorized.
+    const PERMIT = ['actor', 'type', 'inputs', 'outputs', 'needs', 'station'], freeze = o => { if (o && typeof o === 'object') Object.values(Object.freeze(o)).forEach(freeze); return o; }, text = o => JSON.stringify(o);
+    const live = id => typeof id === 'string' ? state.books.live.get(id) : undefined, goodsOf = a => a.permit && !a.settled ? a.permit.inputs : [], seatOf = a => a.permit && !a.settled ? a.permit.station : null, users = station => { const out = []; for (const [id, a] of state.books.live) if (seatOf(a) === station) out.push(id); return out; };
+    function issue() { const id = 'job.' + state.books.next++; state.books.live.set(id, { permit: null, settled: false }); return id; }
     // The same owner and resource listed twice counts as one larger amount.
     function merged(list) { const out = []; for (const g of list) { const same = out.find(o => o.owner === g.owner && o.resource === g.resource); if (same) same.quantity += g.quantity; else out.push({ owner: g.owner, resource: g.resource, quantity: g.quantity }); } return out; }
     const badGoods = list => { if (!Array.isArray(list)) return 'bad_goods'; for (const g of list) { const bad = !plain(g) ? 'bad_goods' : check([g.owner], g.resource, g.quantity); if (bad) return bad; } return null; }, badNeeds = change => !plain(change) || Object.entries(change).some(([k, v]) => !NEEDS.includes(k) || !Number.isFinite(v)) ? 'bad_needs' : null;
-    // Claim everything an action needs, or nothing. Outputs and need changes are checked now too, so nobody sets out for nothing.
-    function reserve(id, actor, { inputs = [], station = null, outputs = [], needs: change = {} } = {}) {
-      const a = live(id); if (!a || a.open) return fail('unknown_action'); if (!purse(actor)) return fail('unknown_actor'); const bad = badGoods(inputs) || badGoods(outputs) || badNeeds(change); if (bad) return fail(bad); const goods = merged(inputs);
-      for (const g of goods) { const why = lack(g.owner, g.resource, g.quantity); if (why) return { ...fail(why), detail: { ...g, available: held(stockOf(g.owner), g.resource) - setAside(g.owner, g.resource) } }; }
-      if (station !== null) { if (typeof station !== 'string' || !has(STATIONS, station)) return fail('unknown_station'); const by = users(station); if (by.length >= STATIONS[station].capacity) return { ...fail('station_busy'), detail: { station, usedBy: by } }; }
-      state.books.live.set(id, { actor, goods, station, open: true, settled: false }); return OK;
+    // What this villager may do with this action, by its definition. Changes nothing.
+    function authorize(actor, action) {
+      if (!purse(actor)) return fail('unknown_actor'); if (!plain(action) || !Village.Actions.get(action.type)) return fail('bad_definition'); const a = copy(action), t = Village.Actions.terms(a, actor), bad = badGoods(t.inputs) || badGoods(t.outputs) || badNeeds(t.needs); if (bad) return fail(bad); if (t.station !== null && (typeof t.station !== 'string' || !has(STATIONS, t.station))) return fail('unknown_station');
+      return { ok: true, permit: freeze({ actor, type: a.type, inputs: merged(t.inputs), outputs: merged(t.outputs), needs: pick(t.needs, NEEDS), station: t.station }) };
     }
-    // Apply an action's results: use up what it claimed, make its outputs, change its villager's needs,
-    // free its station and mark it settled. The new state is built beside the old one and swapped in by a
-    // single assignment, so a refusal or an error at any earlier point leaves everything as it was.
-    function commit(id, { outputs = [], needs: change = {} } = {}) {
-      const a = live(id); if (!a || !a.open) return fail('unknown_action'); if (a.settled) return fail('already_committed'); const bad = badGoods(outputs) || badNeeds(change); if (bad) return fail(bad); probe('checked', id);
+    // Authorize an action and claim everything it needs, or do nothing. Its results are checked now too, so nobody sets out for nothing.
+    function reserve(id, actor, action) {
+      const a = live(id); if (!a || a.permit) return fail('unknown_action'); const is = authorize(actor, action); if (!is.ok) return is; const { inputs, station } = is.permit;
+      for (const g of inputs) { const why = lack(g.owner, g.resource, g.quantity); if (why) return { ...fail(why), detail: { ...g, available: held(stockOf(g.owner), g.resource) - setAside(g.owner, g.resource) } }; }
+      if (station !== null) { const by = users(station); if (by.length >= STATIONS[station].capacity) return { ...fail('station_busy'), detail: { station, usedBy: by } }; }
+      state.books.live.set(id, { permit: is.permit, settled: false }); return OK;
+    }
+    // Does everything the caller says about an action match its authorization? Parts left out are not checked, and never used.
+    function agrees(permit, said) {
+      if (said === undefined) return true; const sorted = list => text(merged(list).map(g => text([g.owner, g.resource, g.quantity])).sort());
+      try { if (!plain(said)) return false; const s = copy(said); return Object.keys(said).every(k => PERMIT.includes(k) && (k === 'inputs' || k === 'outputs' ? !badGoods(s[k]) && sorted(s[k]) === sorted(permit[k]) : k === 'needs' ? !badNeeds(s[k]) && text(pick(s[k], NEEDS)) === text(permit[k]) : s[k] === permit[k])); } catch { return false; }
+    }
+    // Apply exactly what was authorized: use up what the action claimed, make its outputs, change its
+    // villager's needs, free its station and mark it settled. The new state is built beside the old one and
+    // swapped in by a single assignment, so a refusal or an error at any earlier point leaves everything as it was.
+    // said: optional, any parts of the authorization as the caller understands them. One difference and it is refused.
+    function commit(id, said) {
+      const a = live(id); if (!a || !a.permit) return fail('unknown_action'); if (a.settled) return fail('already_committed'); const P = a.permit; if (!agrees(P, said)) return fail('not_authorized'); probe('checked', id);
       const next = { ...state, villagers: { ...state.villagers }, locations: { ...state.locations }, books: { next: state.books.next, live: new Map(state.books.live) } }, fresh = new Set(), record = owner => { const group = has(next.villagers, owner) ? next.villagers : next.locations; if (!fresh.has(owner)) { fresh.add(owner); group[owner] = copy(group[owner]); } return group[owner]; };
-      for (const g of a.goods) { const s = record(g.owner).inventory, left = held(s, g.resource) - g.quantity; if (left < 0) return fail('not_enough'); put(s, g.resource, left); } probe('inputs taken', id);
-      for (const g of outputs) { const s = record(g.owner).inventory, sum = held(s, g.resource) + g.quantity; if (sum > MAX) return fail('too_many'); put(s, g.resource, sum); } probe('outputs made', id);
-      const n = record(a.actor).needs; for (const [k, v] of Object.entries(change)) n[k] = clamp(n[k] + v); probe('needs changed', id);
-      next.books.live.set(id, { ...a, goods: [], station: null, settled: true }); probe('claims released', id); state = next; probe('applied', id); return OK;
+      for (const g of P.inputs) { const s = record(g.owner).inventory, left = held(s, g.resource) - g.quantity; if (left < 0) return fail('not_enough'); put(s, g.resource, left); } probe('inputs taken', id);
+      for (const g of P.outputs) { const s = record(g.owner).inventory, sum = held(s, g.resource) + g.quantity; if (sum > MAX) return fail('too_many'); put(s, g.resource, sum); } probe('outputs made', id);
+      const n = record(P.actor).needs; for (const [k, v] of Object.entries(P.needs)) n[k] = clamp(n[k] + v); probe('needs changed', id);
+      next.books.live.set(id, { permit: P, settled: true }); probe('claims released', id); state = next; probe('applied', id); return OK;
     }
     // Finished, failed or cancelled: whatever it still claims is free again.
-    const close = id => state.books.live.delete(id), settled = id => !!live(id) && live(id).settled;
+    const close = id => state.books.live.delete(id), settled = id => !!live(id) && live(id).settled, authorized = id => { const a = live(id); return a && a.permit ? copy(a.permit) : null; };
     // Claims rest on the goods they were made against. When those are replaced, the actions holding them are dropped.
-    let onDrop = () => {}; function drop() { const ids = []; for (const [id, a] of state.books.live) if (a.goods.length) { ids.push(id); state.books.live.delete(id); } if (ids.length) onDrop(ids); }
+    let onDrop = () => {}; function drop() { const ids = []; for (const [id, a] of state.books.live) if (goodsOf(a).length) { ids.push(id); state.books.live.delete(id); } if (ids.length) onDrop(ids); }
     const number = id => typeof id === 'string' && /^job\.[1-9]\d{0,14}$/.test(id) ? +id.slice(4) : 0, inOrder = () => [...state.books.live].sort((a, b) => number(a[0]) - number(b[0]));
-    const exportBooks = () => ({ next: state.books.next, reservations: inOrder().flatMap(([id, a]) => a.goods.map(g => ({ action: id, ...g }))), occupancy: inOrder().filter(([, a]) => a.station !== null).map(([id, a]) => ({ action: id, station: a.station })), settled: inOrder().filter(([, a]) => a.settled).map(([id]) => id) });
-    // What is wrong with saved books, or null. world: the state they belong to. actions: every waiting or running action as { id, actor, open }.
+    const exportBooks = () => ({ next: state.books.next, reservations: inOrder().flatMap(([id, a]) => goodsOf(a).map(g => ({ action: id, ...g }))), occupancy: inOrder().filter(([, a]) => seatOf(a) !== null).map(([id, a]) => ({ action: id, station: seatOf(a) })), settled: inOrder().filter(([, a]) => a.settled).map(([id]) => id), authorizations: inOrder().filter(([, a]) => a.permit).map(([id, a]) => ({ action: id, ...copy(a.permit) })) });
+    // What is wrong with saved books, or null. world: the state they belong to. actions: every waiting or running action as { id, actor, open, action }.
     function checkBooks(b, world, actions) {
-      if (!Number.isSafeInteger(b.next) || b.next < 1 || b.next > 1e14 || ![b.reservations, b.occupancy, b.settled].every(Array.isArray)) return 'bad_actions'; const open = new Map(), ids = new Set(); for (const a of actions) { const n = number(a.id); if (!n || n >= b.next || ids.has(a.id)) return 'bad_action_id'; ids.add(a.id); if (a.open) open.set(a.id, a); }
+      if (!Number.isSafeInteger(b.next) || b.next < 1 || b.next > 1e14 || ![b.reservations, b.occupancy, b.settled, b.authorizations].every(Array.isArray)) return 'bad_actions'; const open = new Map(), ids = new Set(); for (const a of actions) { const n = number(a.id); if (!n || n >= b.next || ids.has(a.id)) return 'bad_action_id'; ids.add(a.id); if (a.open) open.set(a.id, a); }
       const done = new Set(b.settled); if (done.size !== b.settled.length || b.settled.some(id => !open.has(id))) return 'bad_settled'; const sum = new Map(), claimed = new Set(), used = {};
       for (const r of b.reservations) { if (!sameKeys(r, ['action', 'owner', 'resource', 'quantity']) || check([r.owner], r.resource, r.quantity)) return 'bad_reservation'; if (!open.has(r.action) || done.has(r.action)) return 'orphan_reservation'; const once = r.action + ' ' + r.owner + ' ' + r.resource, k = r.owner + ' ' + r.resource, stock = (world.villagers[r.owner] || world.locations[r.owner]).inventory; if (claimed.has(once)) return 'bad_reservation'; claimed.add(once); sum.set(k, (sum.get(k) || 0) + r.quantity); if (sum.get(k) > held(stock, r.resource)) return 'over_reserved'; }
-      const seated = new Set(); for (const o of b.occupancy) { if (!sameKeys(o, ['action', 'station']) || typeof o.station !== 'string' || !has(STATIONS, o.station) || seated.has(o.action)) return 'bad_occupancy'; if (!open.has(o.action) || done.has(o.action)) return 'orphan_occupancy'; seated.add(o.action); if ((used[o.station] = (used[o.station] || 0) + 1) > STATIONS[o.station].capacity) return 'over_capacity'; } return null;
+      const seated = new Set(); for (const o of b.occupancy) { if (!sameKeys(o, ['action', 'station']) || typeof o.station !== 'string' || !has(STATIONS, o.station) || seated.has(o.action)) return 'bad_occupancy'; if (!open.has(o.action) || done.has(o.action)) return 'orphan_occupancy'; seated.add(o.action); if ((used[o.station] = (used[o.station] || 0) + 1) > STATIONS[o.station].capacity) return 'over_capacity'; }
+      // Every action under way has one authorization. It must be what its definition gives, and its claims must be what it authorizes.
+      const seen = new Set(); for (const p of b.authorizations) {
+        if (!sameKeys(p, ['action', ...PERMIT]) || seen.has(p.action)) return 'bad_authorization'; const a = open.get(p.action); if (!a) return 'orphan_authorization'; seen.add(p.action); const is = authorize(a.actor, a.action), over = done.has(p.action); if (!is.ok || text({ action: p.action, ...is.permit }) !== text(p)) return 'wrong_authorization';
+        if (text(b.reservations.filter(r => r.action === p.action).map(r => [r.owner, r.resource, r.quantity])) !== text(over ? [] : p.inputs.map(g => [g.owner, g.resource, g.quantity]))) return 'wrong_reservation'; if (seated.has(p.action) !== (!over && p.station !== null) || b.occupancy.some(o => o.action === p.action && o.station !== p.station)) return 'wrong_occupancy';
+      } return seen.size === open.size ? null : 'missing_authorization';
     }
-    // Takes over books that passed the check above.
-    function importBooks(b, actions) { const books = { next: Math.max(b.next, state.books.next), live: new Map() }; for (const a of actions) books.live.set(a.id, { actor: a.actor, open: a.open, goods: b.reservations.filter(r => r.action === a.id).map(({ owner, resource, quantity }) => ({ owner, resource, quantity })), station: (b.occupancy.find(o => o.action === a.id) || { station: null }).station, settled: b.settled.includes(a.id) }); state = { ...state, books }; }
-    // Never hand out numbers below this one. For recovering from a save whose actions could not be used.
-    const skipTo = n => { if (Number.isSafeInteger(n) && n <= 1e14) state.books.next = Math.max(state.books.next, n); };
-    const actions = { tick: () => state.clock.tick, issue, reserve, commit, close, settled, claims: id => { const a = live(id); return a ? { goods: copy(a.goods), station: a.station } : null; }, export: exportBooks, check: checkBooks, load: importBooks, skipTo, onDrop(f) { onDrop = f; } };
+    // Takes over saved books that belong to the state now in place, only if they pass the check above.
+    function importBooks(b, actions) { const bad = checkBooks(b, state, actions); if (bad) return fail(bad); const books = { next: Math.max(b.next, state.books.next), live: new Map() }; for (const a of actions) { const p = b.authorizations.find(q => q.action === a.id); books.live.set(a.id, { permit: p ? freeze(copy(pick(p, PERMIT))) : null, settled: b.settled.includes(a.id) }); } state = { ...state, books }; return OK; }
+    const actions = { tick: () => state.clock.tick, issue, authorize, reserve, commit, close, settled, authorized, claims: id => { const a = live(id); return a ? { goods: copy(goodsOf(a)), station: seatOf(a) } : null; }, export: exportBooks, check: checkBooks, load: importBooks, onDrop(f) { onDrop = f; } };
 
     // ---------- reading: copies only ----------
     const workplace = id => purse(id) ? purse(id).workplaceLocationId : null;
