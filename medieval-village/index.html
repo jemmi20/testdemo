@@ -42,7 +42,7 @@
   #sim ul { list-style: none; margin: 6px 0; padding: 0; } #sim li { display: flex; justify-content: space-between; } #sim b { font-variant-numeric: tabular-nums; font-weight: 600; }
   .need { display: grid; grid-template-columns: 1fr auto; margin: 7px 0; } .need span { grid-column: 1 / 3; height: 8px; border-radius: 4px; background: #e6d4ae; overflow: hidden; } .need i { display: block; height: 100%; background: #4d7f43; } #n-hunger i { background: var(--accent); }
   #saved { margin: 8px 0; font-size: 13px; } #saved[data-state=recovered], #saved[data-state=failed], #saved[data-state=conflict], #saved[data-state=unavailable] { color: #8f2414; font-weight: 600; }
-  #dev { margin-top: 18px; border: 2px dashed #b59a6a; border-radius: 9px; padding: 10px; } #dev summary { cursor: pointer; font-weight: 600; } #dev label { display: block; margin-top: 8px; font-size: 13px; } #dev .row { margin-top: 8px; justify-content: flex-start; } #devSays { min-height: 20px; margin: 8px 0 0; font-size: 13px; } #devSays[data-ok=false] { color: #8f2414; }
+  #dev { margin-top: 18px; border: 2px dashed #b59a6a; border-radius: 9px; padding: 10px; } #dev summary { cursor: pointer; font-weight: 600; } #dev label, .tools label { display: block; margin-top: 8px; font-size: 13px; } #dev .row, #sim .tools .row { margin-top: 8px; justify-content: flex-start; } #devSays, #aSays { min-height: 20px; margin: 8px 0 0; font-size: 13px; } #devSays[data-ok=false], #aSays[data-ok=false] { color: #8f2414; } #sim button:disabled { opacity: .5; cursor: default; }
   #tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
   .tag { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 7px; font-size: 13px; white-space: nowrap; background: var(--paper); }
   .tag.place { background: var(--ink); color: var(--paper); font-weight: 600; }
@@ -58,7 +58,7 @@
   <div class="row"><button id="pause">Pause</button><div class="group" id="speeds" aria-label="Speed" style="flex:1"></div></div>
   <p id="saved" role="status"></p>
   <div class="row"><button id="simSave">Save now</button><button id="simReset">Reset simulation</button></div>
-  <div id="resetAsk" hidden><p>Reset the clock, needs, inventories, coins and speed to their starting values?</p><div class="row"><button id="resetYes">Yes, reset</button><button id="resetNo">Cancel</button></div></div>
+  <div id="resetAsk" hidden><p>Reset the clock, needs, inventories, coins and speed to their starting values, and send villagers back to where they start?</p><div class="row"><button id="resetYes">Yes, reset</button><button id="resetNo">Cancel</button></div></div>
   <h3>Villager</h3>
   <select id="who" aria-label="Villager"></select>
   <dl><dt>Occupation</dt><dd id="vJob"></dd><dt>Home</dt><dd id="vHome"></dd><dt>Workplace</dt><dd id="vWork"></dd><dt>Doing</dt><dd id="vDoing"></dd><dt>Coins</dt><dd id="vCoins"></dd></dl>
@@ -67,6 +67,22 @@
   <div class="need" id="n-social">Social satisfaction <b></b><span><i></i></span></div>
   Carrying
   <ul id="vStock"></ul>
+  <h3>Actions</h3>
+  <dl><dt>Position</dt><dd id="aWhere"></dd><dt>Going to</dt><dd id="aTo"></dd><dt>Action</dt><dd id="aWhat"></dd><dt>Stage</dt><dd id="aStage"></dd><dt>Station</dt><dd id="aStation"></dd><dt>Last result</dt><dd id="aLast"></dd></dl>
+  <div class="need">Progress <b id="aTime"></b><span><i id="aBar"></i></span></div>
+  Reserved for this action
+  <ul id="aHeld"></ul>
+  Queue
+  <ul id="aQueue"></ul>
+  <div class="tools">
+    <label>New action <select id="aType"></select></label>
+    <label>Place <select id="aPlace"></select></label>
+    <label>Station <select id="aSeat"></select></label>
+    <label>Seconds <input id="aSeconds" type="number" min="0.1" step="any" value="5"></label>
+    <div class="row"><button id="aNow">Do now</button><button id="aNext">Add to queue</button></div>
+    <div class="row"><button id="aCancel">Cancel action</button><button id="aCancelAll">Cancel all</button></div>
+    <p id="aSays" role="status"></p>
+  </div>
   <h3>Resources</h3>
   <select id="place" aria-label="Location"></select>
   <ul id="pStock"></ul>
@@ -114,6 +130,7 @@
 <script src="src/locations.js"></script>
 <script src="src/character.js"></script>
 <script src="src/animation.js"></script>
+<script src="src/actions.js"></script>
 <script src="src/npc.js"></script>
 <script src="src/people.js"></script>
 <script src="src/sim-config.js"></script>

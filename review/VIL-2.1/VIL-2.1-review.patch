@@ -1,0 +1,1160 @@
+diff --git a/README.md b/README.md
+index efafa60..947bea0 100644
+--- a/README.md
++++ b/README.md
+@@ -96,9 +96,9 @@ Settings has the same Auto, Low, Medium, High and Ultra choices as Gem Rumble, a
+ 
+ ### Time and saving
+ 
+-A day lasts 24 real minutes. The Simulation panel can pause time or run it at 1, 2, 5 or 10 times speed. It also shows each villager's needs, coins and belongings, and what each place has in stock. Pausing stops the clock, needs and villagers. You can still look around and walk. Time also stops while the tab is hidden.
++A day lasts 24 real minutes. The Simulation panel can pause time or run it at 1, 2, 5 or 10 times speed. It also shows each villager's needs, coins and belongings, and what each place has in stock. Under **Actions** you can ask a villager to do something, queue more, and cancel. Pausing stops the clock, needs and villagers. You can still look around and walk. Time also stops while the tab is hidden.
+ 
+-The village saves itself in your browser every 15 seconds and when you leave. **Reset simulation** starts again from Day 1. Clearing your browser's site data deletes the save.
++The village saves itself in your browser every 15 seconds and when you leave. Villagers carry on from where they were. **Reset simulation** starts again from Day 1. Clearing your browser's site data deletes the save.
+ 
+ ### Code
+ 
+diff --git a/medieval-village/docs/ARCHITECTURE.md b/medieval-village/docs/ARCHITECTURE.md
+index e1cdb5a..0e7ed0a 100644
+--- a/medieval-village/docs/ARCHITECTURE.md
++++ b/medieval-village/docs/ARCHITECTURE.md
+@@ -15,8 +15,9 @@ Each file uses only the ones above it, apart from the exceptions noted.
+ | Movement | `navigation.js` | Solid shapes, walkable grid, routes, collision |
+ | Places | `locations.js` | Named locations for agents |
+ | Characters | `character.js`, `animation.js` | One rig generator; animation clips |
+-| NPC state | `npc.js` | Villager data and the action interface |
+-| World simulation | `people.js`, `sim-config.js`, `simulation.js`, `scheduler.js`, `save.js` | The villager roster; starting values; time, needs, resources and money; turning real time into steps; saving |
++| Actions | `actions.js` | What each action needs, claims and changes |
++| NPC state | `npc.js` | Villager data; carries out actions |
++| World simulation | `people.js`, `sim-config.js`, `simulation.js`, `scheduler.js`, `save.js` | The villager roster; starting values; time, needs, resources, money and claims; turning real time into steps; saving |
+ | Composition | `village.js`, `villagers.js` | Builds the world; defines and draws the villagers |
+ | Effects | `effects.js` | Water, smoke, forge, windmill, hens, wind |
+ | Light | `daylight.js` | Turns simulated time into sky, sun, moon, windows and lanterns |
+@@ -67,11 +68,12 @@ Future AI -> checked operations -> simulation state -> daylight, panel, saving
+ 
+ | Who owns it | What |
+ |---|---|
+-| `Simulation` | Clock, pause, speed, need rates, needs, inventories, coins, each villager's home and workplace |
++| `Simulation` | Clock, pause, speed, need rates, needs, inventories, coins, each villager's home and workplace. Also action numbers, reserved goods, who is using each station, and whether an action's results were applied |
+ | `Agents` | Where each villager stands, what they are doing, their action queue |
++| `Actions` | Definitions, which never change while running |
+ | `People` | Ids, names and occupations, which never change |
+ 
+-`Agents` asks the simulation for workplaces instead of keeping a copy. It has no clock of its own: it moves only when the simulation takes a step. Positions and actions are not saved, so after a reload everyone is back where they start.
++`Agents` asks the simulation for workplaces instead of keeping a copy. It has no clock of its own: it moves only when the simulation takes a step.
+ 
+ ```js
+ const sim = Village.app.sim;
+@@ -102,7 +104,7 @@ Scheduler: settles what is owed, limits work per frame
+ Simulation: pause, speed, progress, debt -> one fixed step at a time
+    |-- 1. clock and needs
+    |-- 2. villagers: movement, collision, timers, action events
+-   |      (goods and coins change only through operations, between steps)
++   |      and results, applied all at once when an action completes
+    v
+ copies: drawing, daylight, panel, saves
+ ```
+@@ -145,11 +147,28 @@ If 30 simulated days are ever owed at once, further time is refused and counted
+ | `medieval-village-sim-backup` | The good save before it |
+ | `medieval-village-sim-refused` | A copy of the last save that could not be used |
+ 
++A save holds two parts, written together:
++
++| Part | Contents |
++|---|---|
++| `state` | Clock, settings, needs, goods, coins, homes and workplaces |
++| `runtime` | For each villager: position, facing, gesture, current action with its progress and route, queue, last result. Then reserved goods, station use, and the next action number |
++
+ It saves every 15 seconds, when the page is hidden or closed, after a reset, and when you press **Save now**. Each write is read back to confirm it. A save loads only if every value in it is valid. Otherwise the village uses the backup, then the starting values, and says so in the panel. If the refused text cannot be copied, autosave stays off until you press **Save now**. If another tab has saved since, autosave stops instead of overwriting it.
+ 
+-This is save version 2. It adds `progress` and `debt`, so a restored village carries on from the same part of the same step. Version 1 saves are upgraded when loaded, starting exactly on their saved step; the original becomes the backup at the next save. VIL-1 itself cannot read version 2.
++A restored village carries on exactly as if it had never stopped, down to the same part of the same step. Routes are saved whole, because a new route from the same spot can differ slightly. Heights are worked out again. Not saved: the half-drawn position between two steps, the camera and visitor, and whether the **Scripted walk** button was on. Its villagers still finish their walk.
++
++The two parts must agree. Every reservation must belong to an action under way and match its definition exactly; nothing can be reserved twice over, no station can hold too many, positions must be walkable, and routes must lead to the right place. If only the villagers' part is damaged and there is no usable backup, goods, needs and time are kept and villagers start over from their usual places. Action numbers then carry on after the highest one found in the save.
+ 
+-When the saved shape changes again, raise `SCHEMA` in `simulation.js` and add a step to `UPGRADE` in `save.js`.
++| Save version | From | When loaded now |
++|---|---|---|
++| 1 | VIL-1 | Starts exactly on its saved step, then as version 2 |
++| 2 | VIL-1.1 | Everything kept; villagers start from their usual places, as they did then |
++| 3 | VIL-2.1 | Continues exactly |
++
++The original of an upgraded save becomes the backup at the next save. Older versions of the village cannot read newer saves.
++
++When the saved shape changes again, raise `SCHEMA` in `simulation.js` and add a step to `UPGRADE` in `save.js`. Changing what an existing action reserves also makes saves with that action under way invalid, so treat it the same way.
+ 
+ ### Day and night
+ 
+@@ -157,7 +176,7 @@ When the saved shape changes again, raise `SCHEMA` in `simulation.js` and add a
+ 
+ ## NPC action interface
+ 
+-`Village.Agents` holds plain data and never touches Three.js, the scene or the renderer. The checks load `npc.js` with no scene at all to prove it.
++`Village.Agents` holds plain data and never touches Three.js, the scene or the renderer. The checks load it with no scene at all to prove it.
+ 
+ ```js
+ const job = Village.Agents.request('npc.baker', { type: 'move_to', location: 'loc.fountain' });
+@@ -165,7 +184,10 @@ const job = Village.Agents.request('npc.baker', { type: 'move_to', location: 'lo
+ 
+ Village.Agents.job(job.id).status;       // queued, running, done, failed or cancelled
+ Village.Agents.snapshot('npc.baker');    // a copy: id, name, occupation, workplace, spawn, position, facing, animation, job
++Village.Agents.inspect('npc.baker');     // a copy: current action with stage, progress, reservations and station; queue; last result
++Village.Agents.cancel('npc.baker', job.id);  // one action, or everything without an id
+ Village.Agents.onEvent(e => {});         // started, replanned, done, failed, cancelled; e.step is the simulation step
++Village.Agents.onStage(e => {});         // every move from one stage to the next
+ Village.Agents.actions();                // every action and what it needs
+ ```
+ 
+@@ -176,17 +198,82 @@ Village.Agents.actions();                // every action and what it needs
+ | `play` | `animation`, and optional `seconds` |
+ | `wait` | `seconds` |
+ | `work` | A workplace. Walks to its working spot and starts the usual animation |
++| `test_batch` | Optional `station`. Development only, see below |
++| `test_station` | `station` and `seconds`. Development only |
++
++A bad request returns `rejected` with a reason and changes nothing. A new request replaces the current one unless you pass `{ replace: false }`, which queues it, up to 32 for each villager. Requests made while paused wait for the next step.
++
++### Life of an action
++
++```
++requested -> validated -> reserved -> navigating -> executing -> committing -> completed
++                 |            |            |             |            |
++                 +------------+------------+-------------+------------+--> failed
++```
++
++| Stage | Meaning |
++|---|---|
++| `requested` | The request itself is valid. Waiting its turn. If it cannot be done when that comes, it fails from here |
++| `validated` | Its turn has come, and it can be done now |
++| `reserved` | The goods and station it needs are set aside, all or none |
++| `navigating` | Walking there and turning the right way. Skipped if there is nowhere to go |
++| `executing` | Doing it. Only this stage counts towards the duration, in simulation steps |
++| `committing` | Its results are being applied |
++| `completed`, `failed`, `cancelled` | Over. Everything it reserved is free |
++
++Any action can be cancelled before `committing`, unless its definition says it cannot be interrupted once under way. `status` is a short form: `queued`, `running`, `done`, `failed` or `cancelled`. When an action fails, the next in the queue starts.
++
++### Reserving goods and stations
++
++Reserved goods stay in their owner's stock. Nothing else can take them: transfers, removals and other actions see only the rest, and are refused with `reserved`. `sim.reserved(owner)` lists them.
++
++A station is a working place inside a location, with a limit on how many can use it at once. All nine are listed in `sim-config.js`. They have no models of their own; people stand at the location's working spot. `sim.stations()` shows who is using each. The place is held from `reserved` until the end, including the walk.
++
++**Nobody waits for a busy station or for goods.** The action fails at once with `station_busy`, `reserved` or `not_enough`, and says who has it or how much is free. When two villagers ask in the same step, the one earlier in `people.js` wins, so the result is always the same.
++
++If the simulation's goods are replaced by a reset or import, actions that had reserved some fail with `goods_replaced`.
++
++### Applying results once
++
++`sim.actions.commit` uses up what the action reserved, makes its outputs, changes the villager's needs, frees the station and marks the action settled. It builds the new state beside the old one and swaps it in with one assignment. A refusal or error before that leaves everything as it was, and the action fails. After it, the action counts as complete whatever else goes wrong. `done` is announced only afterwards.
++
++Every action has a number that is never used again, even after a reload or reset. Only waiting and running actions can commit, and only once. Finished numbers are forgotten, and a forgotten number can do nothing, so there is no list of finished actions to grow.
++
++A sender that may repeat itself can pass `{ ticket: n }`, a number that rises with each request to the same villager. A repeated or older ticket is refused with `duplicate_request`. One number per villager is saved.
++
++| Kept | How much |
++|---|---|
++| Queue | 32 actions for each villager |
++| Finished actions, for `job()` and `action()` | About the last 200, while running. Not saved |
++| Last result | One for each villager, saved |
++| Next action number, tickets | One, and one for each villager, saved |
++
++### Adding an action
++
++```js
++Village.Actions.define('sweep', {
++  needs: 'nothing', station: 'station.forge.anvil', seconds: 8, gesture: () => 'wave',
++  target: (action, world) => ({ at: world.station('station.forge.anvil').anchor, share: 'station', facing: 0 }),
++  inputs: [{ owner: 'loc.forge', resource: 'resource.wood', quantity: 1 }],
++  outputs: [{ owner: 'actor', resource: 'resource.tools', quantity: 1 }],
++  changes: { energy: -2 },
++});
++```
++
++`actions.js` lists every field. An action can only use and make what its definition lists. Define it before the save is loaded, or a save that contains it is refused.
++
++`test_batch` and `test_station` exist to show all this working. The batch turns 2 wheat from the windmill and 1 water from the fountain into 1 wood, which is no real recipe. Production comes later.
+ 
+-A bad request returns `rejected` with a reason and changes nothing. A new request replaces the current one unless you pass `{ replace: false }`, which queues it. Requests made while paused wait for the next step.
++### Work
+ 
+-**Work** always looks up the current workplace, never where the villager started. Without one, the request is refused with `no_workplace`. If the workplace changes while someone is walking there, they turn towards the new one as part of the same action and a `replanned` event is sent. If it is taken away, the action fails with `no_workplace`. Someone already settled at work stays until the next `work` request. If the spot is taken, they stand beside it.
++`work` always looks up the current workplace, never where the villager started. Without one, the request is refused with `no_workplace`. If the workplace changes while someone is walking there, they turn towards the new one as part of the same action and a `replanned` event is sent. If it is taken away, the action fails with `no_workplace`. Someone already settled at work stays until the next `work` request. If the spot is taken, they stand beside it.
+ 
+ This, with the simulation's operations, is where a local LLM would connect: read snapshots and locations, send an action, wait for the event. There is no model, decision-making, dialogue or memory in the demo today. Needs rise and fall, but nothing acts on them. Villagers idle where they start. The **Scripted walk** button runs the fixed list in `demo.js`.
+ 
+ ## Frame order
+ 
+-`main.js` runs input, the scheduler (clock, needs, then villagers), player, daylight, effects, character drawing, camera, then rendering. Effects run from the clock alone, so they carry on whatever the villagers do.
++`main.js` builds the villagers before loading the save, which then puts them back where they were. Each frame it runs input, the scheduler (clock, needs, then villagers), player, daylight, effects, character drawing, camera, then rendering. Effects run from the clock alone, so they carry on whatever the villagers do.
+ 
+ ## Movement
+ 
+-Solid things are boxes and circles in `navigation.js`, separate from the visible models. Routes use A* on a 0.25 m grid and prefer paths. The bridge is a raised deck with its own height curve; the stream and steep banks are blocked. If two villagers block each other for a second, they find a new route and may briefly overlap while squeezing past.
++Solid things are boxes and circles in `navigation.js`, separate from the visible models. Routes use A* on a 0.25 m grid and prefer paths. The cost of each grid square is worked out once and kept. The bridge is a raised deck with its own height curve; the stream and steep banks are blocked. If two villagers block each other for a second, they find a new route and may briefly overlap while squeezing past.
+diff --git a/medieval-village/docs/VERIFICATION.md b/medieval-village/docs/VERIFICATION.md
+index 3edf91f..410a3e6 100644
+--- a/medieval-village/docs/VERIFICATION.md
++++ b/medieval-village/docs/VERIFICATION.md
+@@ -1,6 +1,6 @@
+ # Medieval Village: verification report
+ 
+-This page covers the original village (VIL-0). The world simulation added in VIL-1 has its own [review report](../../review/VIL-1/REVIEW.md), and so does the timing work in [VIL-1.1](../../review/VIL-1.1/REVIEW.md).
++This page covers the original village (VIL-0). The world simulation added in VIL-1 has its own [review report](../../review/VIL-1/REVIEW.md), and so do the timing work in [VIL-1.1](../../review/VIL-1.1/REVIEW.md) and the action system in [VIL-2.1](../../review/VIL-2.1/REVIEW.md).
+ 
+ Checked on 24 December 2026 in headless Chrome on Windows 11, with an NVIDIA RTX 4070 Super.
+ 
+diff --git a/medieval-village/index.html b/medieval-village/index.html
+index fe3ec57..ca71225 100644
+--- a/medieval-village/index.html
++++ b/medieval-village/index.html
+@@ -42,7 +42,7 @@
+   #sim ul { list-style: none; margin: 6px 0; padding: 0; } #sim li { display: flex; justify-content: space-between; } #sim b { font-variant-numeric: tabular-nums; font-weight: 600; }
+   .need { display: grid; grid-template-columns: 1fr auto; margin: 7px 0; } .need span { grid-column: 1 / 3; height: 8px; border-radius: 4px; background: #e6d4ae; overflow: hidden; } .need i { display: block; height: 100%; background: #4d7f43; } #n-hunger i { background: var(--accent); }
+   #saved { margin: 8px 0; font-size: 13px; } #saved[data-state=recovered], #saved[data-state=failed], #saved[data-state=conflict], #saved[data-state=unavailable] { color: #8f2414; font-weight: 600; }
+-  #dev { margin-top: 18px; border: 2px dashed #b59a6a; border-radius: 9px; padding: 10px; } #dev summary { cursor: pointer; font-weight: 600; } #dev label { display: block; margin-top: 8px; font-size: 13px; } #dev .row { margin-top: 8px; justify-content: flex-start; } #devSays { min-height: 20px; margin: 8px 0 0; font-size: 13px; } #devSays[data-ok=false] { color: #8f2414; }
++  #dev { margin-top: 18px; border: 2px dashed #b59a6a; border-radius: 9px; padding: 10px; } #dev summary { cursor: pointer; font-weight: 600; } #dev label, .tools label { display: block; margin-top: 8px; font-size: 13px; } #dev .row, #sim .tools .row { margin-top: 8px; justify-content: flex-start; } #devSays, #aSays { min-height: 20px; margin: 8px 0 0; font-size: 13px; } #devSays[data-ok=false], #aSays[data-ok=false] { color: #8f2414; } #sim button:disabled { opacity: .5; cursor: default; }
+   #tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+   .tag { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 7px; font-size: 13px; white-space: nowrap; background: var(--paper); }
+   .tag.place { background: var(--ink); color: var(--paper); font-weight: 600; }
+@@ -58,7 +58,7 @@
+   <div class="row"><button id="pause">Pause</button><div class="group" id="speeds" aria-label="Speed" style="flex:1"></div></div>
+   <p id="saved" role="status"></p>
+   <div class="row"><button id="simSave">Save now</button><button id="simReset">Reset simulation</button></div>
+-  <div id="resetAsk" hidden><p>Reset the clock, needs, inventories, coins and speed to their starting values?</p><div class="row"><button id="resetYes">Yes, reset</button><button id="resetNo">Cancel</button></div></div>
++  <div id="resetAsk" hidden><p>Reset the clock, needs, inventories, coins and speed to their starting values, and send villagers back to where they start?</p><div class="row"><button id="resetYes">Yes, reset</button><button id="resetNo">Cancel</button></div></div>
+   <h3>Villager</h3>
+   <select id="who" aria-label="Villager"></select>
+   <dl><dt>Occupation</dt><dd id="vJob"></dd><dt>Home</dt><dd id="vHome"></dd><dt>Workplace</dt><dd id="vWork"></dd><dt>Doing</dt><dd id="vDoing"></dd><dt>Coins</dt><dd id="vCoins"></dd></dl>
+@@ -67,6 +67,22 @@
+   <div class="need" id="n-social">Social satisfaction <b></b><span><i></i></span></div>
+   Carrying
+   <ul id="vStock"></ul>
++  <h3>Actions</h3>
++  <dl><dt>Position</dt><dd id="aWhere"></dd><dt>Going to</dt><dd id="aTo"></dd><dt>Action</dt><dd id="aWhat"></dd><dt>Stage</dt><dd id="aStage"></dd><dt>Station</dt><dd id="aStation"></dd><dt>Last result</dt><dd id="aLast"></dd></dl>
++  <div class="need">Progress <b id="aTime"></b><span><i id="aBar"></i></span></div>
++  Reserved for this action
++  <ul id="aHeld"></ul>
++  Queue
++  <ul id="aQueue"></ul>
++  <div class="tools">
++    <label>New action <select id="aType"></select></label>
++    <label>Place <select id="aPlace"></select></label>
++    <label>Station <select id="aSeat"></select></label>
++    <label>Seconds <input id="aSeconds" type="number" min="0.1" step="any" value="5"></label>
++    <div class="row"><button id="aNow">Do now</button><button id="aNext">Add to queue</button></div>
++    <div class="row"><button id="aCancel">Cancel action</button><button id="aCancelAll">Cancel all</button></div>
++    <p id="aSays" role="status"></p>
++  </div>
+   <h3>Resources</h3>
+   <select id="place" aria-label="Location"></select>
+   <ul id="pStock"></ul>
+@@ -114,6 +130,7 @@
+ <script src="src/locations.js"></script>
+ <script src="src/character.js"></script>
+ <script src="src/animation.js"></script>
++<script src="src/actions.js"></script>
+ <script src="src/npc.js"></script>
+ <script src="src/people.js"></script>
+ <script src="src/sim-config.js"></script>
+diff --git a/medieval-village/src/actions.js b/medieval-village/src/actions.js
+new file mode 100644
+index 0000000..8086a9b
+--- /dev/null
++++ b/medieval-village/src/actions.js
+@@ -0,0 +1,68 @@
++// Every kind of action a villager can be asked to do, as plain definitions.
++// Village.Agents carries them out; nothing here moves anyone, touches goods or
++// draws. An animation name is only a hint for whoever does the drawing.
++//
++//   Village.Actions.define('sweep', { needs: 'nothing', seconds: 8, gesture: () => 'wave' })
++//
++// A definition may hold:
++//   needs        what it takes, in words
++//   parameters   { name: { is: a kind below, optional, bad: the reason given when it is wrong } }
++//   check        (action, world, actor) -> a reason to refuse the request, or null: rules
++//                between parameters, and who may do it
++//   ready        (action, world, actor) -> a reason why it cannot start now, or null
++//   target       (action, world, actor) -> where to go, or null to stay:
++//                { at, share, facing, place }. at: a point. share: stand beside whoever is
++//                there ('standing'), whoever works there ('working'), or whoever is there or
++//                on their way ('station'). facing: radians
++//   follows      go to the new workplace if it changes on the way
++//   station      a station id, or (action) -> id. One place at it is held until the end
++//   inputs       goods used up, and outputs: goods made. Lists of { owner, resource,
++//                quantity }, or (action) -> list. 'actor' means the villager doing it.
++//                These lists are the only goods an action may use or make
++//   changes      { need: amount } added to the villager's needs at the end
++//   seconds      how long it takes once in position, or (action) -> seconds
++//   interruptible  false: cannot be cancelled once it is under way
++//   gesture      (action, actor) -> an animation name. keep: leave it playing afterwards
++//   testing      true for development only
++Village.Actions = (() => {
++  const all = new Map(), LONGEST = 1e6, plain = o => o !== null && typeof o === 'object' && !Array.isArray(o), number = Number.isFinite;
++  // world: lookups supplied by Village.Agents.
++  const KINDS = {
++    place: (v, world) => typeof v === 'string' && !!world.location(v), station: (v, world) => typeof v === 'string' && !!world.station(v), target: (v, world) => typeof v === 'string' && !!world.spot(v),
++    point: v => plain(v) && number(v.x) && number(v.z) && Math.abs(v.x) < 1e4 && Math.abs(v.z) < 1e4, angle: v => number(v) && Math.abs(v) < 1e4, seconds: v => number(v) && v > 0 && v <= LONGEST, clip: (v, world) => world.clips().includes(v),
++  };
++  const FIELDS = ['needs', 'parameters', 'check', 'ready', 'target', 'follows', 'station', 'inputs', 'outputs', 'changes', 'seconds', 'interruptible', 'gesture', 'keep', 'testing'];
++  function define(type, def) {
++    if (typeof type !== 'string' || !/^[a-z][a-z0-9_]{0,39}$/.test(type)) throw Error('Bad action name'); if (all.has(type)) throw Error('Action already defined: ' + type); const wrong = Object.keys(def).find(k => !FIELDS.includes(k)); if (wrong) throw Error(`Unknown part of action ${type}: ${wrong}`);
++    for (const [k, p] of Object.entries(def.parameters || {})) if (k === 'type' || !KINDS[p.is]) throw Error(`Bad parameter of action ${type}: ${k}`);
++    for (const k of ['inputs', 'outputs']) if (def[k] && typeof def[k] !== 'function' && !(Array.isArray(def[k]) && def[k].every(g => plain(g) && typeof g.owner === 'string' && typeof g.resource === 'string' && Number.isSafeInteger(g.quantity) && g.quantity > 0))) throw Error(`Bad ${k} of action ${type}`);
++    if (def.seconds !== undefined && typeof def.seconds !== 'function' && !KINDS.seconds(def.seconds)) throw Error('Bad seconds of action ' + type); const d = Object.freeze({ interruptible: true, ...def, type, parameters: Object.freeze({ ...def.parameters }) }); all.set(type, d); return d;
++  }
++  // Takes a request apart. Gives { action: a clean copy } or { reason }.
++  function parse(raw, world) {
++    const def = plain(raw) && typeof raw.type === 'string' ? all.get(raw.type) : null; if (!def) return { reason: 'unknown_action' }; const action = { type: raw.type };
++    for (const k of Object.keys(raw)) { const p = Object.hasOwn(def.parameters, k) ? def.parameters[k] : null, v = raw[k]; if (k === 'type' || v === undefined) continue; if (!p) return { reason: 'unknown_parameter' }; if (!KINDS[p.is](v, world)) return { reason: p.bad }; action[k] = p.is === 'point' ? { x: v.x, z: v.z } : v; }
++    for (const [k, p] of Object.entries(def.parameters)) if (!p.optional && !Object.hasOwn(action, k)) return { reason: p.bad }; return { action };
++  }
++  const value = (v, ...given) => typeof v === 'function' ? v(...given) : v;
++  // What an action claims and changes, with 'actor' replaced by the villager's id.
++  function terms(action, actor) { const d = all.get(action.type), list = l => (value(l, action) || []).map(g => ({ owner: g.owner === 'actor' ? actor : g.owner, resource: g.resource, quantity: g.quantity })); return { inputs: list(d.inputs), outputs: list(d.outputs), needs: { ...value(d.changes, action) }, station: value(d.station, action) || null }; }
++  const seconds = action => value(all.get(action.type).seconds, action) || 0;
++
++  define('move_to', { needs: 'location (a location id) or position ({ x, z })', parameters: { location: { is: 'place', optional: true, bad: 'unknown_location' }, position: { is: 'point', optional: true, bad: 'bad_position' } }, check: a => a.location || a.position ? null : 'bad_position',
++    target: (a, world) => { if (!a.location) return { at: a.position, facing: null }; const l = world.location(a.location); return { at: l.access, share: 'standing', facing: l.interaction.facing }; } });
++  define('face', { needs: 'facing (radians), or toward (an NPC or location id)', parameters: { facing: { is: 'angle', optional: true, bad: 'bad_target' }, toward: { is: 'target', optional: true, bad: 'bad_target' } }, check: a => a.toward || a.facing !== undefined ? null : 'bad_target',
++    target: (a, world, actor) => { const to = a.toward && world.spot(a.toward), me = world.spot(actor); return { facing: to ? Math.atan2(to.x - me.x, to.z - me.z) : a.facing }; } });
++  define('play', { needs: 'animation (a clip name) and optional seconds', parameters: { animation: { is: 'clip', bad: 'unknown_animation' }, seconds: { is: 'seconds', optional: true, bad: 'bad_duration' } }, seconds: a => a.seconds, gesture: a => a.animation, keep: a => a.seconds === undefined });
++  define('wait', { needs: 'seconds', parameters: { seconds: { is: 'seconds', bad: 'bad_duration' } }, seconds: a => a.seconds });
++  define('work', { needs: 'nothing: go to the assigned workplace and do the usual job', check: (a, world, actor) => world.workplace(actor) ? null : 'no_workplace', ready: (a, world, actor) => world.location(world.workplace(actor)) ? null : 'no_workplace', follows: true, gesture: (a, actor, usual) => usual, keep: true,
++    target: (a, world, actor) => { const place = world.workplace(actor), l = world.location(place); if (!l) return null; const s = l.work || l.interaction; return { at: s, share: 'working', facing: s.facing, place }; } });
++
++  // ---------- development only ----------
++  // Made-up actions that show claims, stations and results working. They are not recipes: real production comes later.
++  const at = station => (a, world) => { const s = world.station(station(a)); return { at: s.anchor, share: 'station', facing: s.anchor.facing }; }, mill = a => a.station || 'station.mill.millstone', chosen = a => a.station;
++  define('test_batch', { needs: 'optional station. Uses 2 wheat from the windmill and 1 water from the fountain, makes 1 wood, costs 5 energy, takes 20 seconds', parameters: { station: { is: 'station', optional: true, bad: 'unknown_station' } }, station: mill, target: at(mill), seconds: 20, gesture: () => 'wave', testing: true,
++    inputs: [{ owner: 'loc.mill', resource: 'resource.wheat', quantity: 2 }, { owner: 'loc.fountain', resource: 'resource.water', quantity: 1 }], outputs: [{ owner: 'actor', resource: 'resource.wood', quantity: 1 }], changes: { energy: -5 } });
++  define('test_station', { needs: 'station and seconds. Holds a place there and changes nothing', parameters: { station: { is: 'station', bad: 'unknown_station' }, seconds: { is: 'seconds', bad: 'bad_duration' } }, station: chosen, target: at(chosen), seconds: a => a.seconds, gesture: () => 'wave', testing: true });
++  return { define, parse, terms, seconds, keeps: a => !!value(all.get(a.type).keep, a), get: type => all.get(type) || null, list: () => [...all.values()] };
++})();
+diff --git a/medieval-village/src/inspector.js b/medieval-village/src/inspector.js
+index ded48a3..7654bdc 100644
+--- a/medieval-village/src/inspector.js
++++ b/medieval-village/src/inspector.js
+@@ -1,5 +1,5 @@
+ // The Simulation panel. Reads copies from the simulation and NPC state a few
+-// times a second, and changes things only through simulation operations.
++// times a second, and changes things only through simulation operations and action requests.
+ Village.Inspector = (() => {
+   const $ = s => document.querySelector(s), two = n => String(n).padStart(2, '0');
+   function create({ sim, store, agents, locations, scheduler }) {
+@@ -9,24 +9,45 @@ Village.Inspector = (() => {
+     $('#speeds').replaceChildren(...sim.speeds().map(s => { const b = document.createElement('button'); b.dataset.speed = s; b.textContent = s + '×'; b.onclick = () => { sim.configure({ speed: s }); draw(); b.blur(); }; return b; }));
+ 
+     // What someone is physically doing, in words, from NPC state.
+-    const CLIPS = { hammer: 'Hammering', carry: 'Carrying bread', sell: 'Selling', pour: 'Watering crops', guard: 'Standing guard', wave: 'Waving', strum: 'Playing the lute', offer: 'Holding out a sack' };
+-    function doing(id) { const n = agents.snapshot(id), a = n.job && n.job.action; if (n.animation.base === 'walk') return !a ? 'Walking' : a.type === 'work' ? 'Walking to work' : a.location ? 'Walking to ' + nameOf(a.location) : 'Walking'; return CLIPS[n.animation.action] || (a && a.type === 'wait' ? 'Waiting' : 'Standing'); }
+-    const stock = (el, inv) => { const rows = Object.entries(inv); el.replaceChildren(...(rows.length ? rows : [[null, '']]).map(([r, n]) => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = r ? RES[r] : 'Nothing'; b.textContent = n; li.append(a, b); return li; })); };
++    const CLIPS = { hammer: 'Hammering', carry: 'Carrying bread', sell: 'Selling', pour: 'Watering crops', guard: 'Standing guard', wave: 'Waving', strum: 'Playing the lute', offer: 'Holding out a sack' }, TESTS = { test_batch: 'Making a test batch', test_station: 'Using a station' };
++    function doing(id) { const n = agents.snapshot(id), a = n.job && n.job.action; if (n.animation.base === 'walk') return !a ? 'Walking' : a.type === 'work' ? 'Walking to work' : a.location ? 'Walking to ' + nameOf(a.location) : 'Walking'; if (a && TESTS[a.type]) return TESTS[a.type]; return CLIPS[n.animation.action] || (a && a.type === 'wait' ? 'Waiting' : 'Standing'); }
++    const stock = (el, inv, held = {}) => { const rows = Object.entries(inv); el.replaceChildren(...(rows.length ? rows : [[null, '']]).map(([r, n]) => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = r ? RES[r] : 'Nothing'; b.textContent = held[r] ? `${n}, ${held[r]} reserved` : n; li.append(a, b); return li; })); };
+     const set = (sel, text) => { const el = $(sel); if (el.textContent !== text) el.textContent = text; };
+     function draw() {
+       const t = sim.time(), v = sim.villager($('#who').value), s = store.status(), sum = sim.totals(); set('#clock', `Day ${t.day}, ${two(t.hour)}:${two(t.minute)}`); set('#phase', t.paused ? `${t.phase}, paused` : t.phase); set('#pause', t.paused ? 'Resume' : 'Pause'); $('#pause').setAttribute('aria-pressed', t.paused); document.querySelectorAll('[data-speed]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.speed === t.speed));
+       set('#saved', s.message + (s.at && ['saved', 'loaded'].includes(s.state) ? ', ' + new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '')); $('#saved').dataset.state = s.state;
+-      set('#vJob', v.occupation); set('#vHome', v.homeLocationId ? nameOf(v.homeLocationId) : 'None'); set('#vWork', v.workplaceLocationId ? nameOf(v.workplaceLocationId) : 'None'); set('#vDoing', doing(v.id)); set('#vCoins', String(v.currency)); stock($('#vStock'), v.inventory);
+-      for (const k in v.needs) { set(`#n-${k} b`, v.needs[k].toFixed(1)); $(`#n-${k} i`).style.width = v.needs[k] + '%'; } stock($('#pStock'), sim.inventory($('#place').value)); stock($('#tStock'), sum.resources); set('#tCoins', String(sum.currency));
++      set('#vJob', v.occupation); set('#vHome', v.homeLocationId ? nameOf(v.homeLocationId) : 'None'); set('#vWork', v.workplaceLocationId ? nameOf(v.workplaceLocationId) : 'None'); set('#vDoing', doing(v.id)); set('#vCoins', String(v.currency)); stock($('#vStock'), v.inventory, sim.reserved(v.id));
++      for (const k in v.needs) { set(`#n-${k} b`, v.needs[k].toFixed(1)); $(`#n-${k} i`).style.width = v.needs[k] + '%'; } stock($('#pStock'), sim.inventory($('#place').value), sim.reserved($('#place').value)); stock($('#tStock'), sum.resources); set('#tCoins', String(sum.currency)); drawActions(v.id);
+     }
++
++    // Actions: what the chosen villager is doing, read from Village.Agents.
++    const STAGES = { requested: 'Waiting', validated: 'Checked', reserved: 'Claimed what it needs', navigating: 'On the way', executing: 'Under way', committing: 'Finishing', completed: 'Completed', failed: 'Failed', cancelled: 'Cancelled' };
++    const REASONS = { reset: 'the village was reset', no_workplace: 'no workplace', no_route: 'no way to get there', blocked: 'the way was blocked', station_busy: 'the station is in use', not_enough: 'not enough goods', reserved: 'the goods are reserved for another action', goods_replaced: 'the goods it had reserved were replaced', too_many: 'no room for what it makes', commit_failed: 'its results could not be applied', unknown_action: 'unknown action', unknown_parameter: 'unknown setting', unknown_location: 'unknown place', unknown_station: 'unknown station', bad_duration: 'enter a number of seconds above 0', bad_target: 'choose someone or somewhere else', queue_full: 'too many actions are waiting' }, why = r => REASONS[r] || r;
++    const title = t => ({ move_to: 'Go to a place', face: 'Face a place', play: 'Wave', wait: 'Wait', work: 'Go to work', test_batch: 'Test batch', test_station: 'Hold a station' })[t] || t, stationName = id => { const s = id && locations.station(id); return s ? `${s.name}, ${nameOf(s.location)}` : 'None'; }, spot = p => `${p.x.toFixed(1)}, ${p.z.toFixed(1)}`;
++    const told = a => title(a.action.type) + (a.action.location ? `: ${nameOf(a.action.location)}` : a.action.toward ? `: ${nameOf(a.action.toward)}` : a.action.position ? `: ${spot(a.action.position)}` : '');
++    function rows(el, list, none) { const text = list.length ? list : [[none, '']], now = JSON.stringify(text); if (el.dataset.now === now) return; el.dataset.now = now; el.replaceChildren(...text.map(([a, b]) => { const li = document.createElement('li'), s = document.createElement('span'), t = document.createElement('b'); s.textContent = a; t.textContent = b; li.append(s, t); return li; })); }
++    function drawActions(id) {
++      const n = agents.inspect(id), a = n.action, l = n.last; set('#aWhere', spot(n.position)); set('#aTo', a && a.destination ? spot(a.destination) : 'None'); set('#aWhat', a ? `${told(a)} (${a.id})` : 'None'); set('#aStage', a ? STAGES[a.stage] : 'Idle'); set('#aTime', a && a.of ? `${a.seconds.toFixed(1)} of ${+a.of.toFixed(1)} s` : 'Not timed'); $('#aBar').style.width = a && a.of ? Math.min(100, a.seconds / a.of * 100) + '%' : '0';
++      set('#aStation', a ? stationName(a.station) : 'None'); rows($('#aHeld'), a ? a.reserved.map(g => [`${RES[g.resource]}, ${nameOf(g.owner)}`, g.quantity]) : [], 'Nothing'); rows($('#aQueue'), n.queue.map((q, i) => [`${i + 1}. ${told(q)}`, q.id]), 'Nothing'); set('#aLast', l ? `${title(l.type)} (${l.id}): ${STAGES[l.stage].toLowerCase()}${l.reason ? `, ${why(l.reason)}` : ''}` : 'None'); $('#aCancel').disabled = !a; $('#aCancelAll').disabled = !a && !n.queue.length;
++    }
++    options($('#aType'), Object.keys(agents.actions()).map(t => [t, title(t)])); options($('#aPlace'), locations.list().map(l => [l.id, l.name])); options($('#aSeat'), locations.stations().map(s => [s.id, stationName(s.id)]));
++    // Show only the settings the chosen action uses.
++    const USES = { move_to: ['aPlace'], face: ['aPlace'], play: ['aSeconds'], wait: ['aSeconds'], test_batch: ['aSeat'], test_station: ['aSeat', 'aSeconds'] }, fields = () => { for (const f of ['aPlace', 'aSeat', 'aSeconds']) $('#' + f).parentElement.hidden = !(USES[$('#aType').value] || []).includes(f); }; $('#aType').onchange = fields; $('#aSeat').value = 'station.mill.millstone'; fields();
++    const says = (ok, text) => { set('#aSays', text); $('#aSays').dataset.ok = ok; draw(); };
++    function ask(replace) {
++      const type = $('#aType').value, place = $('#aPlace').value, seconds = $('#aSeconds').value.trim() === '' ? NaN : Number($('#aSeconds').value), station = $('#aSeat').value, more = { move_to: { location: place }, face: { toward: place }, play: { animation: 'wave', seconds }, wait: { seconds }, test_batch: { station }, test_station: { station, seconds } }[type] || {};
++      const id = $('#who').value, j = agents.request(id, { type, ...more }, { replace }); says(!j.reason, j.reason ? `Refused: ${why(j.reason)}` : `${nameOf(id)}: ${title(type)} ${replace ? 'requested' : 'added to the queue'} (${j.id})`);
++    }
++    function drop(all) { const id = $('#who').value, now = agents.inspect(id).action, r = agents.cancel(id, all ? null : now ? now.id : ''); says(!r.kept, r.kept ? `${r.kept} cannot be interrupted now` : r.cancelled.length ? `Cancelled ${r.cancelled.join(', ')}` : 'Nothing to cancel'); }
++    $('#aNow').onclick = () => ask(true); $('#aNext').onclick = () => ask(false); $('#aCancel').onclick = () => drop(false); $('#aCancelAll').onclick = () => drop(true);
+     // Developer tools: the same operations a later system would use.
+-    const WHY = { unknown_owner: 'That owner cannot hold this', unknown_resource: 'Unknown resource', bad_quantity: 'Enter a whole number above 0', bad_value: 'Enter a number from 0 to 100', not_enough: 'Not enough to do that', same_owner: 'Choose two different owners', too_many: 'That is more than one owner can hold', unknown_need: 'Unknown need' };
++    const WHY = { unknown_owner: 'That owner cannot hold this', unknown_resource: 'Unknown resource', bad_quantity: 'Enter a whole number above 0', bad_value: 'Enter a number from 0 to 100', not_enough: 'Not enough to do that', same_owner: 'Choose two different owners', too_many: 'That is more than one owner can hold', unknown_need: 'Unknown need', reserved: 'Some of it is reserved for an action' };
+     const tell = (r, done) => { set('#devSays', r.ok ? done : `Refused: ${WHY[r.reason] || r.reason}`); $('#devSays').dataset.ok = r.ok; draw(); }, number = sel => $(sel).value.trim() === '' ? NaN : Number($(sel).value);
+     const act = kind => { const from = $('#devFrom').value, to = $('#devTo').value, what = $('#devWhat').value, n = number('#devCount'), item = `${n} ${what === 'currency' ? 'coins' : RES[what].toLowerCase()}`; if (kind === 'move') return tell(what === 'currency' ? sim.transferCurrency(from, to, n) : sim.transferResource(from, to, what, n), `Moved ${item} from ${nameOf(from)} to ${nameOf(to)}`); tell(kind === 'add' ? sim.addResource(to, what, n) : sim.removeResource(from, what, n), kind === 'add' ? `Created ${item} for ${nameOf(to)}` : `Removed ${item} from ${nameOf(from)}`); };
+     $('#devMove').onclick = () => act('move'); $('#devAdd').onclick = () => act('add'); $('#devRemove').onclick = () => act('remove'); $('#devNeedSet').onclick = () => { const id = $('#who').value, need = $('#devNeed').value, n = number('#devLevel'); tell(sim.setNeed(id, need, n), `Set ${nameOf(id)}'s ${need} to ${n}`); };
+ 
+     const asking = on => { $('#resetAsk').hidden = !on; $('#simReset').hidden = on; }, toggle = (on = panel.hidden) => { panel.hidden = !on; $('#simOpen').setAttribute('aria-expanded', on); asking(false); if (on) draw(); return on; }, pause = () => { sim.configure({ paused: !sim.time().paused }); draw(); };
+-    $('#pause').onclick = e => { pause(); e.currentTarget.blur(); }; $('#simSave').onclick = () => { scheduler.sync(); store.save(true); draw(); }; $('#simReset').onclick = () => { asking(true); $('#resetNo').focus(); }; $('#resetNo').onclick = () => { asking(false); $('#simReset').focus(); }; $('#resetYes').onclick = () => { sim.reset(); store.save(true); asking(false); draw(); }; $('#simClose').onclick = () => { toggle(false); $('#simOpen').focus(); }; $('#who').onchange = $('#place').onchange = draw;
++    $('#pause').onclick = e => { pause(); e.currentTarget.blur(); }; $('#simSave').onclick = () => { scheduler.sync(); store.save(true); draw(); }; $('#simReset').onclick = () => { asking(true); $('#resetNo').focus(); }; $('#resetNo').onclick = () => { asking(false); $('#simReset').focus(); }; $('#resetYes').onclick = () => { agents.reset(); sim.reset(); store.save(true); asking(false); draw(); }; $('#simClose').onclick = () => { toggle(false); $('#simOpen').focus(); }; $('#who').onchange = $('#place').onchange = draw;
+     return { toggle, pause, draw, get open() { return !panel.hidden; }, tick(dt) { since += dt; if (since < 0.25 || panel.hidden) return; since = 0; draw(); } };
+   }
+   return { create };
+diff --git a/medieval-village/src/locations.js b/medieval-village/src/locations.js
+index 99dbb82..69b1f10 100644
+--- a/medieval-village/src/locations.js
++++ b/medieval-village/src/locations.js
+@@ -9,5 +9,7 @@ Village.Locations = (() => {
+     if (all.has(id)) throw Error('Location already registered: ' + id); if (!TYPES.includes(type)) throw Error('Unknown location type: ' + type);
+     const point = ([x, z]) => Object.freeze({ x: +x.toFixed(3), y: +Village.Nav.height(x, z).toFixed(3), z: +z.toFixed(3) }); const l = Object.freeze({ id, type, name, position: point(at), interaction: Object.freeze({ ...point(anchor), facing: +facing.toFixed(4) }), access: point(access), work: work && Object.freeze({ ...point(work.at), facing: +work.facing.toFixed(4) }) }); all.set(id, l); return l;
+   }
+-  return { register, get: id => all.get(id) || null, list: type => [...all.values()].filter(l => !type || l.type === type), TYPES };
++  // A station is a working place inside a location (see sim-config.js). Its anchor is where to stand. Who is using it is the simulation's business.
++  function station(id) { const s = typeof id === 'string' && Object.hasOwn(Village.SimConfig.stations, id) ? Village.SimConfig.stations[id] : null, l = s && all.get(s.location); return l ? { id, name: s.name, location: l.id, anchor: l.work || l.interaction } : null; }
++  return { register, station, stations: () => Object.keys(Village.SimConfig.stations).map(station).filter(Boolean), get: id => all.get(id) || null, list: type => [...all.values()].filter(l => !type || l.type === type), TYPES };
+ })();
+diff --git a/medieval-village/src/main.js b/medieval-village/src/main.js
+index 8c445e6..f554826 100644
+--- a/medieval-village/src/main.js
++++ b/medieval-village/src/main.js
+@@ -6,8 +6,9 @@
+   const V = Village, $ = s => document.querySelector(s), gfx = V.Graphics.create($('#view')), { scene, camera } = gfx; let world, effects, cam, player, time = 0, last = null, labels = [], showLabels = false, sim, store, inspector, daylight, scheduler;
+     function start() {
+     V.Geo.setTier(V.Graphics.PRESETS[gfx.settings.active].tier, scene); world = V.World.build(); scene.add(world.group); effects = V.Effects.build(world); scene.add(effects.group);
+-    sim = V.Simulation.create({ config: V.SimConfig, people: V.People, placeType: id => { const l = V.Locations.get(id); return l ? l.type : null; } }); store = V.SaveStore.create({ sim, storage: () => localStorage }); store.load();
+-    V.Villagers.build(scene, world); player = V.Player.create(scene); scheduler = V.Scheduler.create({ sim, agents: V.Agents, others: () => cam.mode === 'explore' ? [player.position] : [] }); cam = V.Camera.create(camera); V.Input.attach($('#view')); gfx.attach(world, effects); daylight = V.Daylight.create({ gfx, world, effects }); inspector = V.Inspector.create({ sim, store, agents: V.Agents, locations: V.Locations, scheduler });
++    sim = V.Simulation.create({ config: V.SimConfig, people: V.People, placeType: id => { const l = V.Locations.get(id); return l ? l.type : null; } }); V.Villagers.build(scene, world); player = V.Player.create(scene); scheduler = V.Scheduler.create({ sim, agents: V.Agents, others: () => cam.mode === 'explore' ? [player.position] : [] });
++    // Loading comes after the villagers exist, because a save also puts them back where they were.
++    store = V.SaveStore.create({ sim, agents: V.Agents, storage: () => localStorage }); store.load(); cam = V.Camera.create(camera); V.Input.attach($('#view')); gfx.attach(world, effects); daylight = V.Daylight.create({ gfx, world, effects }); inspector = V.Inspector.create({ sim, store, agents: V.Agents, locations: V.Locations, scheduler });
+     makeLabels(); wire(); setMode('overview');
+     // Hidden, frozen or closing: settle what is owed, stop owing, save. Coming back starts counting afresh.
+     const leave = () => { scheduler.suspend(); store.save(); }, back = () => { if (!document.hidden && !paused) { last = null; scheduler.resume(); } }; addEventListener('pagehide', leave); addEventListener('pageshow', back); for (const [name, f] of [['visibilitychange', () => document.hidden ? leave() : back()], ['freeze', leave], ['resume', back]]) document.addEventListener(name, f); if (document.hidden) scheduler.suspend();
+diff --git a/medieval-village/src/navigation.js b/medieval-village/src/navigation.js
+index 2675e65..299b9b7 100644
+--- a/medieval-village/src/navigation.js
++++ b/medieval-village/src/navigation.js
+@@ -3,7 +3,7 @@
+ // characters, NPCs or rendering.
+ Village.Nav = (() => {
+   const L = Village.Layout, Ter = Village.Terrain, solids = [], decks = [], CELL = 0.25, B = L.bounds, W = Math.round((B.x1 - B.x0) / CELL), H = Math.round((B.z1 - B.z0) / CELL);
+-  let grid = null, ground = null;
++  let grid = null, ground = null, costs = null;
+ 
+   const circle = (x, z, r, h = 1) => solids.push({ x, z, r, h, reach: r });
+   const box = (x, z, w, d, ry = 0, h = 3) => solids.push({ x, z, w: w / 2, d: d / 2, c: Math.cos(ry), s: Math.sin(ry), h, reach: Math.hypot(w, d) / 2 });
+@@ -28,15 +28,23 @@ Village.Nav = (() => {
+   const at = (i, j) => j * W + i, cellOf = (x, z) => [Math.max(0, Math.min(W - 1, Math.floor((x - B.x0) / CELL))), Math.max(0, Math.min(H - 1, Math.floor((z - B.z0) / CELL)))], centre = (i, j) => [B.x0 + (i + 0.5) * CELL, B.z0 + (j + 0.5) * CELL];
+   // Call once every solid is in place. room is the clearance walkers need.
+   function build(room = 0.3) {
+-    grid = new Uint8Array(W * H); ground = new Uint8Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = centre(i, j); if (badGround(x, z)) grid[at(i, j)] = ground[at(i, j)] = 1; }
++    costs = new Float64Array(W * H).fill(-1); grid = new Uint8Array(W * H); ground = new Uint8Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = centre(i, j); if (badGround(x, z)) grid[at(i, j)] = ground[at(i, j)] = 1; }
+     for (const s of solids) { s.top = s.h + Ter.height(s.x, s.z); const r = s.reach + room, [i0, j0] = cellOf(s.x - r, s.z - r), [i1, j1] = cellOf(s.x + r, s.z + r); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const [x, z] = centre(i, j); if (push(s, x, z, room)) grid[at(i, j)] = 1; } }
++    closePockets();
++  }
++  // Small gaps between walls can be clear yet have no way in. Block everything outside the largest open area, so nobody is ever sent there.
++  function closePockets() {
++    const area = new Int32Array(W * H), sizes = [0]; for (let first = 0; first < W * H; first++) if (!grid[first] && !area[first]) { const k = sizes.length, todo = [first]; let size = 0; area[first] = k; while (todo.length) { const n = todo.pop(), i = n % W, j = n / W | 0; size++; for (const [u, v] of [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]) if (u >= 0 && v >= 0 && u < W && v < H && !grid[at(u, v)] && !area[at(u, v)]) { area[at(u, v)] = k; todo.push(at(u, v)); } } sizes.push(size); }
++    const main = sizes.indexOf(Math.max(...sizes)); for (let n = 0; n < W * H; n++) if (!grid[n] && area[n] !== main) grid[n] = 1;
+   }
+   const walkable = (x, z) => { const [i, j] = cellOf(x, z); return x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1 && !grid[at(i, j)]; };
+   function nearestFree(x, z, max = 14) { const [i, j] = cellOf(x, z); if (!grid[at(i, j)]) return [i, j]; let best = null, bd = 1e9; for (let r = 1; r <= max && !best; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; const u = i + a, v = j + b; if (u < 0 || v < 0 || u >= W || v >= H || grid[at(u, v)]) continue; const d = a * a + b * b; if (d < bd) { bd = d; best = [u, v]; } } return best; }
+   function clearLine(a, b) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / (CELL * 0.4)); for (let i = 0; i <= n; i++) if (!walkable(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; }
+   // Slightly prefer paths, so people do not cut across flower beds.
+   const inField = (x, z) => L.fields.some(f => { const a = x - f.x, b = z - f.z, c = Math.cos(f.ry), s = Math.sin(f.ry); return Math.abs(a * c - b * s) < f.w / 2 + 0.15 && Math.abs(a * s + b * c) < f.d / 2 + 0.15; });
+-  const cost = (i, j) => { const [x, z] = centre(i, j); return inField(x, z) ? 5 : Ter.bare(x, z) > 0.5 || onDeck(x, z) !== null ? 1 : 1.35; };
++  // Worked out once for each cell, because routes ask for it constantly and the ground never changes.
++  const cost = (i, j) => { const n = at(i, j); return costs[n] < 0 ? costs[n] = roughness(i, j) : costs[n]; };
++  const roughness = (i, j) => { const [x, z] = centre(i, j); return inField(x, z) ? 5 : Ter.bare(x, z) > 0.5 || onDeck(x, z) !== null ? 1 : 1.35; };
+ 
+   // Route from one [x, z] to another as a list of points, or null if there is none.
+   function findPath(from, to) {
+diff --git a/medieval-village/src/npc.js b/medieval-village/src/npc.js
+index 878aa4f..8b086b5 100644
+--- a/medieval-village/src/npc.js
++++ b/medieval-village/src/npc.js
+@@ -4,68 +4,103 @@
+ // renderer reads the same state and draws it.
+ //
+ // It has no clock of its own. The simulation calls update once per step, so
+-// villagers stop when it pauses and keep pace with its speed.
++// villagers stop when it pauses and keep pace with its speed. What each action
++// is, is in actions.js. What it claims and changes is kept by the simulation.
+ //
+ //   Village.Agents.request('npc.baker', { type: 'move_to', location: 'loc.fountain' })
+ //   Village.Agents.snapshot('npc.baker')
+ Village.Agents = (() => {
+-  const npcs = new Map(), jobs = new Map(), listeners = new Set(), SPEED = 1.5, SLICE = 0.05, ROOM = 0.62; let nextJob = 1, clock = 0, stamp = null, workplaceOf = () => null;
+-  const TYPES = {
+-    move_to: { needs: 'location (a location id) or position ({ x, z })', check(a) { if (a.location !== undefined) return Village.Locations.get(a.location) ? null : 'unknown_location'; return a.position && Number.isFinite(a.position.x) && Number.isFinite(a.position.z) ? null : 'bad_position'; } },
+-    face: { needs: 'facing (radians), or toward (an NPC or location id)', check: a => Number.isFinite(a.facing) || where(a.toward) ? null : 'bad_target' },
+-    play: { needs: 'animation (a clip name) and optional seconds', check: a => Village.Animation.list().includes(a.animation) && (a.seconds === undefined || a.seconds > 0) ? null : 'unknown_animation' },
+-    wait: { needs: 'seconds', check: a => a.seconds > 0 ? null : 'bad_duration' },
+-    work: { needs: 'nothing: go to the assigned workplace and do the usual job', check: (a, id) => workplaceOf(id) ? null : 'no_workplace' },
+-  };
++  const npcs = new Map(), jobs = new Map(), listeners = new Set(), watchers = new Set(), SPEED = 1.5, SLICE = 0.05, ROOM = 0.62, LONGEST_QUEUE = 32, REMEMBERED = 200, Defs = Village.Actions; let clock = 0, stamp = null, workplaceOf = () => null;
++  // Used until a simulation is attached: gives out numbers, but has no goods or stations to claim.
++  let books = (() => { let next = 1; const OK = { ok: true }; return { issue: () => 'job.' + next++, reserve: (id, actor, t) => t.inputs.length || t.outputs.length || t.station ? { ok: false, reason: 'no_simulation' } : OK, commit: () => OK, close() {}, settled: () => false, claims: () => null }; })();
++
++  // The life of an action, and the only moves allowed between stages.
++  //   requested   accepted, waiting its turn
++  //   validated   its turn has come and it can be done now
++  //   reserved    the goods and station it needs are set aside
++  //   navigating  walking there, and turning the right way
++  //   executing   doing it; only this part counts towards its duration
++  //   committing  its results are being applied, all at once
++  const MOVES = { requested: ['validated', 'failed', 'cancelled'], validated: ['reserved', 'failed', 'cancelled'], reserved: ['navigating', 'executing', 'failed', 'cancelled'], navigating: ['executing', 'failed', 'cancelled'], executing: ['committing', 'failed', 'cancelled'], committing: ['completed', 'failed'], completed: [], failed: [], cancelled: [], rejected: [] };
++  const STATUS = { requested: 'queued', completed: 'done', failed: 'failed', cancelled: 'cancelled', rejected: 'rejected' }, statusOf = j => STATUS[j.stage] || 'running';
++  // One bad listener must not stop the village, so its error is reported and the step goes on.
++  const tell = (set, e) => { for (const f of [...set]) try { f(e); } catch (error) { console.error(error); } };
++  function enter(j, stage) { if (!MOVES[j.stage].includes(stage)) throw Error(`An action cannot go from ${j.stage} to ${stage}`); const from = j.stage; j.stage = stage; if (watchers.size) tell(watchers, { id: j.id, npc: j.npc, from, to: stage, step: stamp }); }
++
+   const where = id => { const n = npcs.get(id), l = Village.Locations.get(id); return n ? n.position : l ? l.position : null; };
++  // What action definitions may look up.
++  const world = { location: id => id ? Village.Locations.get(id) : null, station: id => Village.Locations.station(id), spot: where, workplace: id => workplaceOf(id), clips: () => Village.Animation.list() };
+   function create({ id, name, occupation, x, z, facing = 0, action = null }) {
+     if (npcs.has(id)) throw Error('NPC already exists: ' + id);
+-    const n = { id, name, occupation, position: { x, y: Village.Nav.height(x, z), z }, facing, animation: { base: 'idle', action }, speed: 0, spawn: Object.freeze({ x, z, facing }), clip: action, queue: [], job: null }; n.before = { ...n.position, facing }; npcs.set(id, n); return n;
++    const n = { id, name, occupation, position: { x, y: Village.Nav.height(x, z), z }, facing, animation: { base: 'idle', action }, speed: 0, spawn: Object.freeze({ x, z, facing }), clip: action, queue: [], job: null, ticket: 0, last: null }; n.before = { ...n.position, facing }; npcs.set(id, n); return n;
+   }
+-  const emit = (type, j) => { for (const f of listeners) f({ type, job: view(j), time: +(clock * SLICE).toFixed(2), step: stamp }); };
+-  const view = j => j && { id: j.id, npc: j.npc, action: { ...j.action }, status: j.status, reason: j.reason || null };
++  const emit = (type, j) => tell(listeners, { type, job: view(j), time: +(clock * SLICE).toFixed(2), step: stamp });
++  const plainAction = a => a.position ? { ...a, position: { ...a.position } } : { ...a }, view = j => j && { id: j.id, npc: j.npc, action: plainAction(j.action), status: statusOf(j), reason: j.reason || null };
++  // Everything there is to know about one action, as a copy.
++  const detail = j => { const c = books.claims(j.id); return { ...view(j), stage: j.stage, detail: j.detail ? JSON.parse(JSON.stringify(j.detail)) : null, seconds: j.time, of: Defs.seconds(j.action), destination: j.trip && j.trip.goal ? { ...j.trip.goal } : null, reserved: c ? c.goods : [], station: c ? c.station : null, result: j.result ? JSON.parse(JSON.stringify(j.result)) : null }; };
+ 
+-  // Ask an NPC to do something. Returns at once with a job; its status goes from
+-  // queued to running, then done, failed, or cancelled. { replace: true } drops earlier requests.
+-  function request(id, action, { replace = true } = {}) {
+-    const n = npcs.get(id), type = action && TYPES[action.type], reason = !n ? 'unknown_npc' : !type ? 'unknown_action' : type.check(action, id), j = { id: 'job.' + nextJob++, npc: id, action: { ...action }, status: reason ? 'rejected' : 'queued', reason }; if (reason) return view(j);
+-    if (replace) cancel(id); jobs.set(j.id, j); n.queue.push(j); if (jobs.size > 200) for (const [k, v] of jobs) if (!['queued', 'running'].includes(v.status)) { jobs.delete(k); break; } return view(j);
++  // Ask an NPC to do something. Returns at once with a job; its status goes from queued to
++  // running, then done, failed, or cancelled. { replace: true } drops earlier requests.
++  // ticket: an optional number, higher each time for the same NPC. A repeated or older one is
++  // refused, so a request that gets sent twice is only carried out once, even after a reload.
++  function request(id, raw, { replace = true, ticket } = {}) {
++    const n = npcs.get(id), p = n ? Defs.parse(raw, world) : { reason: 'unknown_npc' }, late = ticket !== undefined && n && (!Number.isSafeInteger(ticket) || ticket < 1 ? 'bad_ticket' : ticket <= n.ticket ? 'duplicate_request' : null), def = p.action && Defs.get(p.action.type);
++    const reason = p.reason || late || (def.check && def.check(p.action, world, id)) || (!replace && n.queue.length >= LONGEST_QUEUE ? 'queue_full' : null), j = { id: books.issue(), npc: id, action: p.action || { ...raw }, stage: reason ? 'rejected' : 'requested', reason: reason || null, time: 0, trip: null }; if (reason) { books.close(j.id); return view(j); }
++    if (ticket !== undefined) n.ticket = ticket; if (replace) cancel(id); jobs.set(j.id, j); n.queue.push(j); if (jobs.size > REMEMBERED) for (const [k, v] of jobs) if (!['queued', 'running'].includes(statusOf(v))) { jobs.delete(k); break; } return view(j);
++  }
++  // Drop everything an NPC is doing and planning, or only the action with this id. An action that
++  // may not be interrupted carries on. Returns what was cancelled, and what was kept.
++  function cancel(id, only = null, reason = null) {
++    const n = npcs.get(id), out = { cancelled: [], kept: null }; if (!n) return out; const drop = [], now = n.job; if (now && (only === null || only === now.id)) { if (reason !== 'reset' && (now.stage === 'committing' || now.stage === 'executing' && !Defs.get(now.action.type).interruptible)) out.kept = now.id; else { drop.push(now); n.job = null; stop(n); n.animation.action = null; } }
++    n.queue = n.queue.filter(j => only !== null && j.id !== only || !drop.push(j)); for (const j of drop) { end(n, j, j.stage === 'committing' ? 'failed' : 'cancelled', reason); out.cancelled.push(j.id); } return out;
+   }
+-  function cancel(id) { const n = npcs.get(id); if (!n) return; for (const j of [n.job, ...n.queue]) if (j) { j.status = 'cancelled'; emit('cancelled', j); } n.job = null; n.queue = []; stop(n); }
+   const stop = n => { n.speed = 0; n.animation.base = 'idle'; };
+-  function finish(n, status, reason) { const j = n.job; n.job = null; stop(n); j.status = status; j.reason = reason; emit(status, j); }
++  // Every action ends here, once. Its claims are free again before anyone is told.
++  function end(n, j, stage, reason = null, more = null) { books.close(j.id); enter(j, stage); j.reason = reason; j.detail = more; j.trip = null; n.last = { id: j.id, type: j.action.type, stage, reason, step: stamp }; emit(STATUS[stage], j); }
++  function finish(n, stage, reason, more) { const j = n.job; n.job = null; stop(n); if (stage !== 'completed' || !Defs.keeps(j.action)) n.animation.action = null; end(n, j, stage, reason, more); }
+ 
++  // Its turn has come: check it can be done now, claim what it needs, then plan the way.
+   function begin(n, j) {
+-    n.job = j; j.status = 'running'; const a = j.action; j.time = 0; j.stuck = 0; j.best = Infinity; j.squeeze = 0; j.tries = 0; n.animation.action = null;
+-    if (a.type === 'move_to' || a.type === 'work') {
+-      let to, facing = null; if (a.type === 'work') { const w = station(n, j); if (!w) return finish(n, 'failed', 'no_workplace'); to = w; facing = w.facing; } else if (a.location) { const l = Village.Locations.get(a.location); to = freeSpot(n, l); facing = l.interaction.facing; } else to = a.position;
+-      const path = Village.Nav.findPath([n.position.x, n.position.z], [to.x, to.z]); if (!path) return finish(n, 'failed', 'no_route'); j.path = path; j.at = 1; j.facing = facing; j.goal = to;
+-    }
+-    if (a.type === 'face') { const t = a.toward && where(a.toward); j.facing = t ? Math.atan2(t.x - n.position.x, t.z - n.position.z) : a.facing; } if (a.type === 'play') n.animation.action = a.animation; emit('started', j);
++    n.job = j; n.animation.action = null; const def = Defs.get(j.action.type), no = def.ready && def.ready(j.action, world, n.id); if (no) return finish(n, 'failed', no); enter(j, 'validated');
++    let r; try { r = books.reserve(j.id, n.id, Defs.terms(j.action, n.id)); } catch (e) { console.error(e); r = { ok: false, reason: 'bad_definition' }; } if (!r.ok) return finish(n, 'failed', r.reason, r.detail); enter(j, 'reserved'); const trip = plan(n, j); if (typeof trip === 'string') return finish(n, 'failed', trip);
++    j.trip = trip; if (trip) enter(j, 'navigating'); emit('started', j);
++  }
++  // Where to go and how, looked up each time and never remembered. Gives null to stay put, or a reason it cannot be done.
++  function plan(n, j) {
++    const def = Defs.get(j.action.type), t = def.target ? def.target(j.action, world, n.id) : null; if (!t) return def.follows ? 'no_workplace' : null; const trip = { goal: null, facing: t.facing === undefined ? null : t.facing, place: t.place || null, path: null, at: 0, stuck: 0, best: Infinity, squeeze: 0, tries: 0 }; if (!t.at) return trip;
++    // Someone settled at a working spot, or already on their way to work there, keeps it; others stand beside them.
++    const settled = (o, x, z) => { const at = !o.job ? o.position : o.job.action.type === 'work' && o.job.trip ? o.job.trip.goal : null; return at && Math.hypot(at.x - x, at.z - z) < ROOM; },
++      // At a station, whoever is heading for a spot keeps it too, so people who share one do not meet at the same point.
++      claimed = (o, x, z) => stands(o, x, z) || !!(o.job && o.job.trip && o.job.trip.goal && Defs.get(o.job.action.type).station && Math.hypot(o.job.trip.goal.x - x, o.job.trip.goal.z - z) < ROOM), to = t.share ? freeSpot(n, t.at, { working: settled, station: claimed }[t.share] || stands) : t.at;
++    trip.goal = { x: to.x, z: to.z }; trip.path = Village.Nav.findPath([n.position.x, n.position.z], [to.x, to.z]); trip.at = 1; return trip.path ? trip : 'no_route';
+   }
+-  // Where to work: the assigned place's working spot, looked up each time and never remembered.
+-  // Someone settled there, or already on their way to work there, keeps it; others stand beside them.
+-  function station(n, j) { j.place = workplaceOf(n.id); const l = j.place && Village.Locations.get(j.place); if (!l) return null; const s = l.work || l.interaction, keeps = (o, x, z) => { const at = !o.job ? o.position : o.job.action.type === 'work' ? o.job.goal : null; return at && Math.hypot(at.x - x, at.z - z) < ROOM; }; return { ...freeSpot(n, { access: s }, keeps), facing: s.facing }; }
+   // Given a new workplace on the way or on arrival: turn towards it. Same action, no second start.
+-  function replan(n) { const j = n.job, w = station(n, j); if (!w) return finish(n, 'failed', 'no_workplace'); const path = Village.Nav.findPath([n.position.x, n.position.z], [w.x, w.z]); if (!path) return finish(n, 'failed', 'no_route'); Object.assign(j, { path, at: 1, goal: w, facing: w.facing, stuck: 0, best: Infinity, squeeze: 0, tries: 0 }); emit('replanned', j); }
++  function replan(n) { const trip = plan(n, n.job); if (typeof trip === 'string') return finish(n, 'failed', trip); n.job.trip = trip; emit('replanned', n.job); }
+   // If someone already stands at a location, stop beside them instead.
+   const stands = (o, x, z) => Math.hypot(o.position.x - x, o.position.z - z) < ROOM;
+-  function freeSpot(n, l, there = stands) { const c = l.access, taken = (x, z) => [...npcs.values()].some(o => o !== n && there(o, x, z)); if (!taken(c.x, c.z)) return c; for (const r of [0.75, 1.2]) for (let i = 0; i < 10; i++) { const a = i * 0.628, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r; if (!taken(x, z) && Village.Nav.walkable(x, z)) return { x, z }; } return c; }
++  function freeSpot(n, c, there = stands) { const taken = (x, z) => [...npcs.values()].some(o => o !== n && there(o, x, z)); if (!taken(c.x, c.z)) return c; for (const r of [0.75, 1.2]) for (let i = 0; i < 10; i++) { const a = i * 0.628, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r; if (!taken(x, z) && Village.Nav.walkable(x, z)) return { x, z }; } return c; }
+   const turn = (n, to, dt, rate = 9) => { const d = Math.atan2(Math.sin(to - n.facing), Math.cos(to - n.facing)); n.facing += Math.sign(d) * Math.min(Math.abs(d), rate * dt); return Math.abs(d) < 0.03; };
+ 
++  // Apply the results, then say so. If applying them breaks off, either nothing was changed and the
++  // action fails, or everything was and it is complete. Goods never change without the action ending.
++  function settle(n) {
++    const j = n.job, t = Defs.terms(j.action, n.id); if (j.stage !== 'committing') enter(j, 'committing'); let r; if (books.settled(j.id)) r = { ok: true }; else try { r = books.commit(j.id, { outputs: t.outputs, needs: t.needs }); } catch (e) { r = books.settled(j.id) ? { ok: true } : { ok: false, reason: 'commit_failed', detail: { error: String(e && e.message || e).slice(0, 200) } }; }
++    if (!r.ok) return finish(n, 'failed', r.reason, r.detail); j.result = { used: t.inputs, made: t.outputs, needs: t.needs }; finish(n, 'completed');
++  }
++
+   function step(n, dt, blockers) {
+-    if (!n.job) { const j = n.queue.shift(); if (j) begin(n, j); if (!n.job) return; } if (n.job.action.type === 'work' && n.job.place !== workplaceOf(n.id)) { replan(n); if (!n.job) return; } const j = n.job, a = j.action; j.time += dt;
+-    if (j.path && j.at < j.path.length) {
+-      const p = n.position, [x, z] = j.path[j.at], dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz), last = j.at === j.path.length - 1; if (l < (last ? 0.05 : 0.16)) { j.at++; j.best = Infinity; if (j.at >= j.path.length) stop(n); return; }
++    if (!n.job) { const j = n.queue.shift(); if (j) begin(n, j); if (!n.job) return; } const j = n.job; if (j.stage === 'committing') return settle(n); if (j.trip && Defs.get(j.action.type).follows && j.trip.place !== workplaceOf(n.id)) { replan(n); if (!n.job) return; } const w = j.trip;
++    if (w && w.path && w.at < w.path.length) {
++      const p = n.position, [x, z] = w.path[w.at], dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz), last = w.at === w.path.length - 1; if (l < (last ? 0.05 : 0.16)) { w.at++; w.best = Infinity; if (w.at >= w.path.length) stop(n); return; }
+       // No closer for a second: find a new route and squeeze past people for a moment. Give up after a few tries.
+-      if (l < j.best - 0.04) { j.best = l; j.stuck = 0; } else j.stuck += dt; j.squeeze = Math.max(0, j.squeeze - dt);
+-      if (j.stuck > 1) { if (++j.tries > 6) return finish(n, 'failed', 'blocked'); j.stuck = 0; j.best = Infinity; j.squeeze = 1.2; const path = Village.Nav.findPath([p.x, p.z], [j.goal.x, j.goal.z]); if (path) { j.path = path; j.at = 1; } return; }
++      if (l < w.best - 0.04) { w.best = l; w.stuck = 0; } else w.stuck += dt; w.squeeze = Math.max(0, w.squeeze - dt);
++      if (w.stuck > 1) { if (++w.tries > 6) return finish(n, 'failed', 'blocked'); w.stuck = 0; w.best = Infinity; w.squeeze = 1.2; const path = Village.Nav.findPath([p.x, p.z], [w.goal.x, w.goal.z]); if (path) { w.path = path; w.at = 1; } return; }
+       // Step around people in the way.
+-      let vx = dx / l, vz = dz / l; const others = j.squeeze ? [] : blockers.filter(o => o !== p); for (const o of others) { const ox = o.x - p.x, oz = o.z - p.z, d = Math.hypot(ox, oz), ahead = ox * vx + oz * vz; if (d < 0.95 && ahead > 0) { const side = ox * vz - oz * vx > 0 ? -1 : 1, k = (0.95 - d) * 2.2; vx += dz / l * side * k; vz += -dx / l * side * k; } } const m = Math.hypot(vx, vz) || 1, s = Math.min(SPEED, l / dt);
++      let vx = dx / l, vz = dz / l; const others = w.squeeze ? [] : blockers.filter(o => o !== p); for (const o of others) { const ox = o.x - p.x, oz = o.z - p.z, d = Math.hypot(ox, oz), ahead = ox * vx + oz * vz; if (d < 0.95 && ahead > 0) { const side = ox * vz - oz * vx > 0 ? -1 : 1, k = (0.95 - d) * 2.2; vx += dz / l * side * k; vz += -dx / l * side * k; } } const m = Math.hypot(vx, vz) || 1, s = Math.min(SPEED, l / dt);
+       const [nx, nz] = Village.Nav.move(p.x, p.z, vx / m * s * dt, vz / m * s * dt, 0.22, others.map(o => ({ x: o.x, z: o.z, r: 0.2 }))), went = Math.hypot(nx - p.x, nz - p.z); turn(n, Math.atan2(vx, vz), dt); p.x = nx; p.z = nz; n.speed = went / dt; n.animation.base = 'walk'; return;
+     }
+-    if (j.facing !== null && j.facing !== undefined && !turn(n, j.facing, dt)) return; if (a.type === 'work') n.animation.action = n.clip;
+-    if (a.type === 'play') { if (a.seconds === undefined || j.time < a.seconds) return a.seconds === undefined ? finish(n, 'done') : undefined; n.animation.action = null; } if (a.type === 'wait' && j.time < a.seconds) return; finish(n, 'done');
++    if (j.stage !== 'executing') { if (w && w.facing !== null && !turn(n, w.facing, dt)) return; enter(j, 'executing'); const g = Defs.get(j.action.type).gesture; n.animation.action = g ? g(j.action, n.id, n.clip) || null : null; }
++    j.time += dt; if (j.time >= Defs.seconds(j.action)) settle(n);
+   }
+   // extra: other walkers to avoid, such as the player, as { x, z }.
+   // Only the simulation's steps should call this. However long dt is, walking and
+@@ -77,7 +112,52 @@ Village.Agents = (() => {
+ 
+   // Copies only, so callers cannot change the simulation by accident.
+   const snapshot = id => { const n = npcs.get(id); return n ? { id: n.id, name: n.name, occupation: n.occupation, workplace: workplaceOf(n.id), spawn: { ...n.spawn }, position: { ...n.position }, facing: n.facing, animation: { ...n.animation }, job: view(n.job), queued: n.queue.length } : null; };
++  // The same for actions: the current one, those waiting, and how the last one ended.
++  const inspect = id => { const n = npcs.get(id); return n ? { id: n.id, position: { ...n.position }, facing: n.facing, action: n.job && detail(n.job), queue: n.queue.map(detail), last: n.last && { ...n.last }, ticket: n.ticket } : null; };
++
++  // ---------- saving ----------
++  // Plain data with nothing left out that decides what happens next. Routes are kept whole, because a new
++  // route from the same place can differ slightly. Heights are worked out again.
++  const openEnd = v => v === Infinity ? null : v, saved = j => ({ id: j.id, action: plainAction(j.action), stage: j.stage, time: j.time, trip: j.trip && { ...j.trip, goal: j.trip.goal && { ...j.trip.goal }, path: j.trip.path && j.trip.path.map(p => [...p]), best: openEnd(j.trip.best) } });
++  function exportRuntime() { return { elapsed: clock, villagers: Object.fromEntries([...npcs.values()].map(n => [n.id, { position: { x: n.position.x, z: n.position.z }, facing: n.facing, walking: n.animation.base === 'walk', gesture: n.animation.action, ticket: n.ticket, current: n.job && saved(n.job), queue: n.queue.map(saved), last: n.last && { ...n.last } }])), ...books.export() }; }
++  const claimsOf = villagers => Object.entries(villagers).flatMap(([id, v]) => [v.current, ...v.queue].filter(Boolean).map(a => ({ id: a.id, actor: id, open: a === v.current })));
++  // What is wrong with saved villagers, or null. state: the saved goods and settings they belong to.
++  function check(s, state) { try { return problem(s, state); } catch { return 'bad_villagers_shape'; } }
++  function problem(s, state) {
++    const keys = (o, list) => o !== null && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).length === list.length && list.every(k => Object.hasOwn(o, k)), num = (v, most = 1e4) => Number.isFinite(v) && Math.abs(v) <= most, part = (v, most) => num(v, most) && v >= 0, whole = v => Number.isSafeInteger(v) && v >= 0, Nav = Village.Nav;
++    if (!keys(s, ['elapsed', 'villagers', 'next', 'reservations', 'occupancy', 'settled']) || !whole(s.elapsed)) return 'bad_villagers_shape'; if (!keys(s.villagers, [...npcs.keys()])) return 'bad_villager_list'; const clips = world.clips(), asSaved = { ...world, workplace: id => state.villagers[id].workplaceLocationId, spot: id => s.villagers[id] ? s.villagers[id].position : where(id) };
++    for (const [id, v] of Object.entries(s.villagers)) {
++      if (!keys(v, ['position', 'facing', 'walking', 'gesture', 'ticket', 'current', 'queue', 'last'])) return 'bad_villager_record:' + id; const { x, z } = v.position; if (!keys(v.position, ['x', 'z']) || !num(x) || !num(z) || Nav.badGround(x, z) || Nav.hits(x, z, 0.15)) return 'bad_position:' + id;
++      if (!num(v.facing, 1e6) || typeof v.walking !== 'boolean' || (v.gesture !== null && !clips.includes(v.gesture)) || !whole(v.ticket)) return 'bad_villager_record:' + id; const l = v.last; if (l !== null && (!keys(l, ['id', 'type', 'stage', 'reason', 'step']) || !/^job\.\d+$/.test(l.id) || +l.id.slice(4) >= s.next || !Defs.get(l.type) || !['completed', 'failed', 'cancelled'].includes(l.stage) || (l.reason !== null && !/^[a-z_]{1,40}$/.test(l.reason)) || (l.step !== null && !whole(l.step)))) return 'bad_last_action:' + id;
++      if (!Array.isArray(v.queue) || v.queue.length > LONGEST_QUEUE) return 'bad_queue:' + id;
++      for (const a of [v.current, ...v.queue]) if (a) {
++        const now = a === v.current, bad = 'bad_action:' + id; if (!keys(a, ['id', 'action', 'stage', 'time', 'trip'])) return bad; const p = Defs.parse(a.action, asSaved), def = p.action && Defs.get(p.action.type); if (p.reason || JSON.stringify(p.action) !== JSON.stringify(a.action) || (def.check && !def.follows && def.check(p.action, asSaved, id))) return bad;
++        if (!now) { if (a.stage !== 'requested' || a.time !== 0 || a.trip !== null) return bad; continue; } const long = Defs.seconds(p.action), w = a.trip; if (!['navigating', 'executing', 'committing'].includes(a.stage) || !part(a.time, long + 1) || (a.stage === 'navigating' ? a.time !== 0 || !w : a.stage === 'executing' ? a.time >= long && long > 0 : a.time < long)) return 'bad_progress:' + id;
++        const t = def.target ? def.target(p.action, def.follows && w ? { ...asSaved, workplace: () => w.place } : asSaved, id) : null; if (!w !== !t) return 'bad_destination:' + id;
++        if (w) {
++          if (!keys(w, ['goal', 'facing', 'place', 'path', 'at', 'stuck', 'best', 'squeeze', 'tries']) || (w.facing !== null && !num(w.facing)) || w.place !== (t.place || null) || !part(w.stuck, 1.1) || !(w.best === null || part(w.best)) || !part(w.squeeze, 1.2) || !whole(w.tries) || w.tries > 6 || !whole(w.at)) return 'bad_route:' + id; if (!w.goal !== !t.at || !w.path !== !t.at) return 'bad_destination:' + id;
++          if (w.goal) { if (!keys(w.goal, ['x', 'z']) || !num(w.goal.x) || !num(w.goal.z) || Math.hypot(w.goal.x - t.at.x, w.goal.z - t.at.z) > (t.share ? 1.21 : 0)) return 'bad_destination:' + id; if (!Array.isArray(w.path) || !w.path.length || w.path.length > 500 || w.at < 1 || w.at > Math.max(1, w.path.length) || !w.path.every(q => Array.isArray(q) && q.length === 2 && num(q[0]) && num(q[1]) && Nav.walkable(q[0], q[1]))) return 'bad_route:' + id; const e = w.path[w.path.length - 1]; if (a.stage !== 'navigating' && Math.hypot(x - e[0], z - e[1]) > 0.1) return 'not_in_place:' + id; }
++        }
++        // Its claims must be exactly what its definition asks for, or nothing at all once its results are applied.
++        const need = Defs.terms(p.action, id), done = Array.isArray(s.settled) && s.settled.includes(a.id), sum = list => { const m = {}; for (const g of list) { const k = g.owner + ' ' + g.resource; m[k] = (m[k] || 0) + g.quantity; } return JSON.stringify(Object.entries(m).sort()); }; if (done && a.stage !== 'committing') return 'bad_settled'; if (!Array.isArray(s.reservations) || !Array.isArray(s.occupancy) || sum(s.reservations.filter(r => r.action === a.id)) !== sum(done ? [] : need.inputs)) return 'missing_reservation:' + id; const seat = s.occupancy.find(o => o.action === a.id); if ((seat ? seat.station : null) !== (done ? null : need.station)) return 'missing_occupancy:' + id;
++      }
++    } return books.check(s, state, claimsOf(s.villagers));
++  }
++  // Back to the start, telling nobody. Action numbers still carry on.
++  function clear() { for (const n of npcs.values()) { for (const j of [n.job, ...n.queue]) if (j) books.close(j.id); const { x, z, facing } = n.spawn; place(n, x, z, facing); n.animation.base = 'idle'; n.animation.action = n.clip; n.job = n.last = null; n.queue = []; n.ticket = 0; } jobs.clear(); clock = 0; stamp = null; }
++  function place(n, x, z, facing) { Object.assign(n.position, { x, y: Village.Nav.height(x, z), z }); n.facing = facing; n.speed = 0; Object.assign(n.before, n.position, { facing }); }
++  // Takes over saved villagers that passed the check above.
++  function adopt(s) {
++    clear(); s = JSON.parse(JSON.stringify(s)); clock = s.elapsed; books.load(s, claimsOf(s.villagers)); stamp = clock ? books.tick() : null;
++    for (const [id, v] of Object.entries(s.villagers)) { const n = npcs.get(id), back = a => { const j = { id: a.id, npc: id, action: a.action, stage: a.stage, reason: null, time: a.time, trip: a.trip && { ...a.trip, best: a.trip.best === null ? Infinity : a.trip.best } }; jobs.set(j.id, j); return j; }; place(n, v.position.x, v.position.z, v.facing); n.animation.base = v.walking ? 'walk' : 'idle'; n.animation.action = v.gesture; n.ticket = v.ticket; n.last = v.last; n.job = v.current && back(v.current); n.queue = v.queue.map(back); }
++  }
++  // For a reset while running: end every action properly, then send everyone back. Tickets stay used.
++  function reset() { for (const id of npcs.keys()) cancel(id, null, 'reset'); for (const n of npcs.values()) { place(n, n.spawn.x, n.spawn.z, n.spawn.facing); n.animation.action = n.clip; n.last = null; } }
++
+   // Workplaces belong to the simulation; it supplies this lookup so there is only one copy.
+   const useWorkplaces = f => { workplaceOf = f; };
+-  return { create, useWorkplaces, request, cancel, update, snapshot, list: () => [...npcs.keys()].map(snapshot), job: id => view(jobs.get(id)) || null, onEvent(f) { listeners.add(f); return () => listeners.delete(f); }, actions: () => Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v.needs])), read: () => npcs.values() };
++  // From now on this simulation keeps the numbers, claims and results. If its goods are replaced, actions that had claimed some fail.
++  function attach(sim) { books = sim.actions; books.onDrop(ids => { for (const n of npcs.values()) if (n.job && ids.includes(n.job.id)) finish(n, 'failed', 'goods_replaced'); }); }
++  const listen = set => f => { set.add(f); return () => set.delete(f); };
++  return { create, useWorkplaces, attach, request, cancel, update, snapshot, inspect, list: () => [...npcs.keys()].map(snapshot), job: id => view(jobs.get(id)) || null, action: id => jobs.has(id) ? detail(jobs.get(id)) : null, onEvent: listen(listeners), onStage: listen(watchers), stages: () => JSON.parse(JSON.stringify(MOVES)), actions: () => Object.fromEntries(Defs.list().map(d => [d.type, d.needs])), read: () => npcs.values(), exportRuntime, check, adopt, clear, reset };
+ })();
+diff --git a/medieval-village/src/save.js b/medieval-village/src/save.js
+index 45a3a50..62b4ad4 100644
+--- a/medieval-village/src/save.js
++++ b/medieval-village/src/save.js
+@@ -1,4 +1,5 @@
+-// Keeps the simulation in the browser's local storage. Three entries: the
++// Keeps the village in the browser's local storage: the simulation's state, and
++// the runtime (where villagers are and what they are doing). Three entries: the
+ // current save, the previous good save, and a copy of any save that was refused.
+ // Nothing is loaded without full validation, and nothing refused is thrown away.
+ Village.SaveStore = (() => {
+@@ -7,16 +8,27 @@ Village.SaveStore = (() => {
+   const UPGRADE = {
+     // 1 kept whole steps only. The part of a step it lost is unknown, so the clock starts exactly on its step.
+     1: s => { const c = s && s.clock; return c && Object.keys(c).join() === 'tick' ? { ...s, clock: { tick: c.tick, progress: 0, debt: 0 } } : null; },
+-  };
++    // 2 did not save villagers. They start from their usual places, as they did then.
++    2: s => s,
++  }, FIRST_WITH_VILLAGERS = 3;
++  // Everything that decides what happens next, as plain data.
++  const capture = ({ sim, agents = null }) => ({ state: sim.exportState(), runtime: agents ? agents.exportRuntime() : null });
++  // Takes over captured data only if all of it is valid and its parts agree. runtime may be null: villagers then start from their usual places.
++  function restore({ sim, agents = null }, { state, runtime }) {
++    let reason = sim.checkState(state); if (reason) return { ok: false, reason }; if (agents && runtime !== null && (reason = agents.check(runtime, state))) return { ok: false, reason, villagersOnly: true };
++    if (agents) agents.clear(); sim.importState(state); if (agents && runtime !== null) agents.adopt(runtime); return { ok: true };
++  }
+   // storage: a function returning a Storage object; it may throw when storage is blocked.
+-  function create({ sim, storage, now = () => new Date().toISOString() }) {
++  // agents: leave out to keep only the simulation's state.
++  function create({ sim, agents = null, storage, now = () => new Date().toISOString() }) {
+     let last = null, good = null, hold = false, since = 0, status = { state: 'new', message: 'Not saved yet', at: null };
+     const say = (state, message, at = status.at) => { status = { state, message, at }; return state === 'saved' || state === 'loaded'; };
+     const read = k => storage().getItem(k), write = (k, v) => { const s = storage(); s.setItem(k, v); if (s.getItem(k) !== v) throw Error('write not kept'); };
+-    function take(raw) {
++    // alone: use only the simulation's state, for when the villagers' part is damaged.
++    function take(raw, alone = false) {
+       let d; try { d = JSON.parse(raw); } catch { return { reason: 'it is damaged' }; } if (!d || typeof d !== 'object' || d.format !== FORMAT) return { reason: 'it is not a village save' };
+       let version = d.schema, state = d.state; while (version !== sim.schema && Object.hasOwn(UPGRADE, version) && typeof version === 'number') { try { state = UPGRADE[version](state); } catch { state = null; } if (!state) return { reason: 'it failed a check (bad_shape)' }; version++; }
+-      if (version !== sim.schema) return { reason: `it uses save version ${String(d.schema).slice(0, 12)}, and this village reads version ${sim.schema}` }; const r = sim.importState(state); return r.ok ? { from: d.schema, at: typeof d.savedAt === 'string' ? d.savedAt : null } : { reason: `it failed a check (${r.reason})` };
++      if (version !== sim.schema) return { reason: `it uses save version ${String(d.schema).slice(0, 12)}, and this village reads version ${sim.schema}` }; const runtime = d.schema < FIRST_WITH_VILLAGERS || alone ? null : d.runtime === undefined ? 'missing' : d.runtime, r = restore({ sim, agents }, { state, runtime }); if (alone && r.ok) { const n = Math.max(0, ...[...raw.matchAll(/"job\.(\d{1,14})"/g)].map(m => +m[1])), next = d.runtime && d.runtime.next; sim.actions.skipTo(Math.max(n + 1, Number.isSafeInteger(next) ? next : 1)); } return r.ok ? { from: d.schema, at: typeof d.savedAt === 'string' ? d.savedAt : null } : { reason: `it failed a check (${r.reason})`, villagersOnly: !!r.villagersOnly };
+     }
+     // Call once at the start. Falls back to the previous save, then to the defaults.
+     function load() {
+@@ -25,17 +37,19 @@ Village.SaveStore = (() => {
+       const main = raw === null ? { reason: 'it is missing' } : take(raw); if (!main.reason) { good = raw; say('loaded', main.from === sim.schema ? 'Save loaded' : `Save loaded and updated from version ${main.from}`, main.at); return 'save'; }
+       // Keep the refused text. If that is impossible, stop autosaving so it cannot be overwritten.
+       if (raw !== null) try { write(REFUSED, raw); } catch { hold = true; } const spare = older === null ? { reason: 'none' } : take(older), kept = raw === null ? '' : hold ? ' It is still in place, and autosave is off.' : ' A copy was kept.';
+-      if (!spare.reason) { good = older; say('recovered', `The last save was not used: ${main.reason}. The one before it was loaded.${kept}`, spare.at); return 'backup'; } say('recovered', `The save was not used: ${main.reason}. The village started afresh.${kept}`, null); return 'defaults';
++      if (!spare.reason) { good = older; say('recovered', `The last save was not used: ${main.reason}. The one before it was loaded.${kept}`, spare.at); return 'backup'; }
++      // Only the villagers' part is damaged, and there is nothing older: keep the goods, needs and time.
++      if (main.villagersOnly) { const part = take(raw, true); if (!part.reason) { say('recovered', `Villagers were sent back to their starting places: ${main.reason}. Goods, needs and time were kept.${kept}`, part.at); return 'partly'; } } say('recovered', `The save was not used: ${main.reason}. The village started afresh.${kept}`, null); return 'defaults';
+     }
+     // manual: asked for by a person, which also overrides a hold or another tab.
+     function save(manual = false) {
+       since = 0; if (hold && !manual) return false; try {
+         const found = read(KEY); if (!manual && found !== null && found !== last) return say('conflict', 'Another tab saved this village. Autosave is off here; Save now to keep this one instead');
+-        const at = now(), raw = JSON.stringify({ format: FORMAT, schema: sim.schema, savedAt: at, state: sim.exportState() }); if (good !== null) try { write(BACKUP, good); } catch { /* the main save matters more */ } write(KEY, raw); last = good = raw; hold = false; return say('saved', 'Saved', at);
++        const at = now(), raw = JSON.stringify({ format: FORMAT, schema: sim.schema, savedAt: at, ...capture({ sim, agents }) }); if (good !== null) try { write(BACKUP, good); } catch { /* the main save matters more */ } write(KEY, raw); last = good = raw; hold = false; return say('saved', 'Saved', at);
+       } catch { return say('failed', 'Could not save. This browser may be blocking storage or be out of space'); }
+     }
+     function tick(seconds) { since += seconds; if (since >= EVERY) save(); }
+     return { load, save, tick, status: () => ({ ...status }), KEY, BACKUP, REFUSED, EVERY };
+   }
+-  return { create };
++  return { create, capture, restore };
+ })();
+diff --git a/medieval-village/src/scheduler.js b/medieval-village/src/scheduler.js
+index 20f568c..84262a2 100644
+--- a/medieval-village/src/scheduler.js
++++ b/medieval-village/src/scheduler.js
+@@ -18,7 +18,7 @@ Village.Scheduler = (() => {
+   // now(): milliseconds, on the same clock as frame times. others(): walkers villagers should avoid.
+   function create({ sim, agents, now = () => performance.now(), others = () => [], budget = BUDGET, most = MOST }) {
+     let last = null, away = false, gap = 0; const stats = { frames: 0, busiest: 0, slowest: 0, gaps: 0, skipped: 0 };
+-    sim.onStep(tick => agents.update(STEP, others(), tick)); agents.useWorkplaces(id => sim.villager(id).workplaceLocationId);
++    sim.onStep(tick => agents.update(STEP, others(), tick)); agents.useWorkplaces(sim.workplace); if (agents.attach) agents.attach(sim);
+ 
+     // The simulation refuses only when paused, or when 30 days are already owed. The second is counted, never hidden.
+     function owe(micros) { if (!sim.accrue(micros) && !sim.time().paused) stats.skipped += micros / 1e6; }
+diff --git a/medieval-village/src/sim-config.js b/medieval-village/src/sim-config.js
+index 4ea8015..3a54307 100644
+--- a/medieval-village/src/sim-config.js
++++ b/medieval-village/src/sim-config.js
+@@ -29,6 +29,19 @@ Village.SimConfig = {
+     'npc.neighbour_1': { needs: { hunger: 14, energy: 91, social: 88 }, currency: 15, inventory: { 'resource.wood': 2 } },
+     'npc.neighbour_2': { needs: { hunger: 11, energy: 93, social: 92 }, currency: 17, inventory: { 'resource.bread': 1 } },
+   },
++  // Where things are done, and how many villagers can do them at once. People stand at the
++  // location's working spot, or at its interaction spot if it has none.
++  stations: {
++    'station.bakery.oven': { name: 'Oven', location: 'loc.bakery', capacity: 1 },
++    'station.forge.anvil': { name: 'Anvil', location: 'loc.forge', capacity: 1 },
++    'station.mill.millstone': { name: 'Millstone', location: 'loc.mill', capacity: 1 },
++    'station.farm.crops': { name: 'Crop rows', location: 'loc.farm', capacity: 2 },
++    'station.fountain.water': { name: 'Water collection', location: 'loc.fountain', capacity: 2 },
++    'station.residence.blue.rest': { name: 'Resting place', location: 'loc.residence.blue', capacity: 2 },
++    'station.residence.red.rest': { name: 'Resting place', location: 'loc.residence.red', capacity: 3 },
++    'station.residence.rose.rest': { name: 'Resting place', location: 'loc.residence.rose', capacity: 3 },
++    'station.residence.green.rest': { name: 'Resting place', location: 'loc.residence.green', capacity: 2 },
++  },
+   // Places that can own resources. Only villagers hold money.
+   locations: {
+     'loc.bakery': { 'resource.flour': 20, 'resource.bread': 12 },
+diff --git a/medieval-village/src/simulation.js b/medieval-village/src/simulation.js
+index a25d6d7..f7887a2 100644
+--- a/medieval-village/src/simulation.js
++++ b/medieval-village/src/simulation.js
+@@ -7,17 +7,20 @@
+ // microseconds (accrue), waits as progress and debt, and is run off in steps (run).
+ //
+ // Where villagers stand and what they are doing belongs to Village.Agents, which
+-// moves only when a step here tells it to (onStep).
++// moves only when a step here tells it to (onStep). What an action has claimed, and
++// whether its results were applied, is kept here beside the goods (actions).
+ Village.Simulation = (() => {
+-  const SCHEMA = 2, MAX = 1e9, DAY = 1440, NEEDS = ['hunger', 'energy', 'social'];
++  const SCHEMA = 3, MAX = 1e9, DAY = 1440, NEEDS = ['hunger', 'energy', 'social'];
+   const has = Object.hasOwn, plain = o => o !== null && typeof o === 'object' && !Array.isArray(o), copy = o => JSON.parse(JSON.stringify(o)), fail = reason => ({ ok: false, reason }), OK = Object.freeze({ ok: true });
+   const sameKeys = (o, keys) => plain(o) && Object.keys(o).length === keys.length && keys.every(k => has(o, k)), clamp = v => v < 0 ? 0 : v > 100 ? 100 : v;
+ 
+   // people: the roster (id, name, occupation, home, workplace).
+   // placeType(id): the kind of a location, or null if there is no such place.
+-  function create({ config, people, placeType }) {
++  // probe(point): called at each stage of applying an action's results. For checks, which may throw from it.
++  function create({ config, people, placeType, probe = () => {} }) {
+     const C = copy(config), IDS = people.map(p => p.id), WHO = new Map(people.map(p => [p.id, { name: p.name, occupation: p.occupation }])), PLACES = Object.keys(C.locations), RES = Object.keys(C.resources), PER_DAY = DAY * C.clock.ticksPerMinute;
+     { const c = C.clock, whole = (n, a, b) => Number.isInteger(n) && n >= a && n <= b; if (!whole(c.startDay, 1, 1e6) || !whole(c.startMinute, 0, DAY - 1) || !whole(c.ticksPerMinute, 1, 1000) || !Array.isArray(c.speeds) || !c.speeds.length || !c.speeds.every(v => Number.isFinite(v) && v > 0)) throw Error('Bad simulation settings: clock'); }
++    const STATIONS = C.stations || {}; for (const [id, s] of Object.entries(STATIONS)) if (!plain(s) || placeType(s.location) === null || !Number.isInteger(s.capacity) || s.capacity < 1 || s.capacity > 100) throw Error('Bad simulation settings: ' + id);
+     let state, crumbs = 0, busy = false, settle = () => {}; const followers = [], MOST_DEBT = PER_DAY * 30;
+     // Progress towards the next step is counted in whole units, so no rounding can creep in:
+     // each real microsecond adds speed x PER_DAY of them, and a step costs this many.
+@@ -63,21 +66,73 @@ Village.Simulation = (() => {
+     // Whoever feeds in real time registers here, so time already gone by is owed under the old settings before they change.
+     const beforeChange = f => { settle = f; };
+     // Change any of speed, paused, realMinutesPerDay and needRates together.
+-    function configure(change) { settle(); if (!plain(change) || !Object.keys(change).every(k => has(state.settings, k))) return fail('unknown_setting'); const next = { ...state, settings: { ...state.settings, ...copy(change) } }, had = cost(state.settings); if (!goodDay(next.settings.realMinutesPerDay)) return fail('bad_settings'); const price = cost(next.settings); next.clock = { ...state.clock, progress: Math.min(price - 1, Math.floor(state.clock.progress / had * price)) }; const bad = problem(next); if (bad) return fail(bad); if (price !== had) state.clock.progress = next.clock.progress; state.settings = next.settings; return OK; }
++    function configure(change) { settle(); if (!plain(change) || !Object.keys(change).every(k => has(state.settings, k))) return fail('unknown_setting'); const next = { clock: state.clock, settings: { ...state.settings, ...copy(change) }, villagers: state.villagers, locations: state.locations }, had = cost(state.settings); if (!goodDay(next.settings.realMinutesPerDay)) return fail('bad_settings'); const price = cost(next.settings); next.clock = { ...state.clock, progress: Math.min(price - 1, Math.floor(state.clock.progress / had * price)) }; const bad = problem(next); if (bad) return fail(bad); if (price !== had) state.clock.progress = next.clock.progress; state.settings = next.settings; return OK; }
+ 
+     // ---------- resources and money ----------
+     const stockOf = id => typeof id !== 'string' ? null : has(state.villagers, id) ? state.villagers[id].inventory : has(state.locations, id) ? state.locations[id].inventory : null, known = r => typeof r === 'string' && has(C.resources, r), held = (s, r) => s[r] || 0, put = (s, r, n) => { if (n) s[r] = n; else delete s[r]; };
+     const check = (owners, r, n) => owners.some(o => !stockOf(o)) ? 'unknown_owner' : !known(r) ? 'unknown_resource' : !goodCount(n) ? 'bad_quantity' : null;
++    // Goods set aside for an action stay in their owner's stock, but nothing else may take them.
++    const setAside = (owner, r) => { let n = 0; for (const a of state.books.live.values()) for (const g of a.goods) if (g.owner === owner && g.resource === r) n += g.quantity; return n; }, lack = (owner, r, n) => { const has = held(stockOf(owner), r); return has < n ? 'not_enough' : has - setAside(owner, r) < n ? 'reserved' : null; };
+     function addResource(owner, r, n) { const bad = check([owner], r, n); if (bad) return fail(bad); const s = stockOf(owner), sum = held(s, r) + n; if (sum > MAX) return fail('too_many'); put(s, r, sum); return OK; }
+-    function removeResource(owner, r, n) { const bad = check([owner], r, n); if (bad) return fail(bad); const s = stockOf(owner); if (held(s, r) < n) return fail('not_enough'); put(s, r, held(s, r) - n); return OK; }
+-    function transferResource(from, to, r, n) { const bad = check([from, to], r, n); if (bad) return fail(bad); if (from === to) return fail('same_owner'); const a = stockOf(from), b = stockOf(to); if (held(a, r) < n) return fail('not_enough'); if (held(b, r) + n > MAX) return fail('too_many'); put(a, r, held(a, r) - n); put(b, r, held(b, r) + n); return OK; }
++    function removeResource(owner, r, n) { const bad = check([owner], r, n); if (bad) return fail(bad); const s = stockOf(owner), short = lack(owner, r, n); if (short) return fail(short); put(s, r, held(s, r) - n); return OK; }
++    function transferResource(from, to, r, n) { const bad = check([from, to], r, n); if (bad) return fail(bad); if (from === to) return fail('same_owner'); const a = stockOf(from), b = stockOf(to), short = lack(from, r, n); if (short) return fail(short); if (held(b, r) + n > MAX) return fail('too_many'); put(a, r, held(a, r) - n); put(b, r, held(b, r) + n); return OK; }
+     const purse = id => typeof id === 'string' && has(state.villagers, id) ? state.villagers[id] : null;
+     function transferCurrency(from, to, n) { const a = purse(from), b = purse(to); if (!a || !b) return fail('unknown_owner'); if (!goodCount(n)) return fail('bad_quantity'); if (a === b) return fail('same_owner'); if (a.currency < n) return fail('not_enough'); if (b.currency + n > MAX) return fail('too_many'); a.currency -= n; b.currency += n; return OK; }
+     function setNeed(id, need, value) { const v = purse(id); if (!v) return fail('unknown_owner'); if (!NEEDS.includes(need)) return fail('unknown_need'); if (!Number.isFinite(value) || value < 0 || value > 100) return fail('bad_value'); v.needs[need] = value; return OK; }
+     // Where someone works from now on, or null for nowhere. For development until a later version manages jobs.
+     function setWorkplace(id, location) { const v = purse(id); if (!v) return fail('unknown_owner'); if (location !== null && (typeof location !== 'string' || !goodWork(location))) return fail('unknown_location'); v.workplaceLocationId = location; return OK; }
+ 
++    // ---------- actions: identity, claims and results ----------
++    // Village.Agents decides what happens; this keeps the books. Every action has a number that is
++    // never used again. While it waits or runs it is live. A live action may claim goods and a place at a
++    // station (reserve), then apply its results once (commit), then it is closed and forgotten. A closed or
++    // unknown action can do nothing, so no list of finished ones is needed.
++    const live = id => typeof id === 'string' ? state.books.live.get(id) : undefined, users = station => { const out = []; for (const [id, a] of state.books.live) if (a.station === station) out.push(id); return out; };
++    function issue() { const id = 'job.' + state.books.next++; state.books.live.set(id, { actor: null, goods: [], station: null, open: false, settled: false }); return id; }
++    // The same owner and resource listed twice counts as one larger amount.
++    function merged(list) { const out = []; for (const g of list) { const same = out.find(o => o.owner === g.owner && o.resource === g.resource); if (same) same.quantity += g.quantity; else out.push({ owner: g.owner, resource: g.resource, quantity: g.quantity }); } return out; }
++    const badGoods = list => { if (!Array.isArray(list)) return 'bad_goods'; for (const g of list) { const bad = !plain(g) ? 'bad_goods' : check([g.owner], g.resource, g.quantity); if (bad) return bad; } return null; }, badNeeds = change => !plain(change) || Object.entries(change).some(([k, v]) => !NEEDS.includes(k) || !Number.isFinite(v)) ? 'bad_needs' : null;
++    // Claim everything an action needs, or nothing. Outputs and need changes are checked now too, so nobody sets out for nothing.
++    function reserve(id, actor, { inputs = [], station = null, outputs = [], needs: change = {} } = {}) {
++      const a = live(id); if (!a || a.open) return fail('unknown_action'); if (!purse(actor)) return fail('unknown_actor'); const bad = badGoods(inputs) || badGoods(outputs) || badNeeds(change); if (bad) return fail(bad); const goods = merged(inputs);
++      for (const g of goods) { const why = lack(g.owner, g.resource, g.quantity); if (why) return { ...fail(why), detail: { ...g, available: held(stockOf(g.owner), g.resource) - setAside(g.owner, g.resource) } }; }
++      if (station !== null) { if (typeof station !== 'string' || !has(STATIONS, station)) return fail('unknown_station'); const by = users(station); if (by.length >= STATIONS[station].capacity) return { ...fail('station_busy'), detail: { station, usedBy: by } }; }
++      state.books.live.set(id, { actor, goods, station, open: true, settled: false }); return OK;
++    }
++    // Apply an action's results: use up what it claimed, make its outputs, change its villager's needs,
++    // free its station and mark it settled. The new state is built beside the old one and swapped in by a
++    // single assignment, so a refusal or an error at any earlier point leaves everything as it was.
++    function commit(id, { outputs = [], needs: change = {} } = {}) {
++      const a = live(id); if (!a || !a.open) return fail('unknown_action'); if (a.settled) return fail('already_committed'); const bad = badGoods(outputs) || badNeeds(change); if (bad) return fail(bad); probe('checked', id);
++      const next = { ...state, villagers: { ...state.villagers }, locations: { ...state.locations }, books: { next: state.books.next, live: new Map(state.books.live) } }, fresh = new Set(), record = owner => { const group = has(next.villagers, owner) ? next.villagers : next.locations; if (!fresh.has(owner)) { fresh.add(owner); group[owner] = copy(group[owner]); } return group[owner]; };
++      for (const g of a.goods) { const s = record(g.owner).inventory, left = held(s, g.resource) - g.quantity; if (left < 0) return fail('not_enough'); put(s, g.resource, left); } probe('inputs taken', id);
++      for (const g of outputs) { const s = record(g.owner).inventory, sum = held(s, g.resource) + g.quantity; if (sum > MAX) return fail('too_many'); put(s, g.resource, sum); } probe('outputs made', id);
++      const n = record(a.actor).needs; for (const [k, v] of Object.entries(change)) n[k] = clamp(n[k] + v); probe('needs changed', id);
++      next.books.live.set(id, { ...a, goods: [], station: null, settled: true }); probe('claims released', id); state = next; probe('applied', id); return OK;
++    }
++    // Finished, failed or cancelled: whatever it still claims is free again.
++    const close = id => state.books.live.delete(id), settled = id => !!live(id) && live(id).settled;
++    // Claims rest on the goods they were made against. When those are replaced, the actions holding them are dropped.
++    let onDrop = () => {}; function drop() { const ids = []; for (const [id, a] of state.books.live) if (a.goods.length) { ids.push(id); state.books.live.delete(id); } if (ids.length) onDrop(ids); }
++    const number = id => typeof id === 'string' && /^job\.[1-9]\d{0,14}$/.test(id) ? +id.slice(4) : 0, inOrder = () => [...state.books.live].sort((a, b) => number(a[0]) - number(b[0]));
++    const exportBooks = () => ({ next: state.books.next, reservations: inOrder().flatMap(([id, a]) => a.goods.map(g => ({ action: id, ...g }))), occupancy: inOrder().filter(([, a]) => a.station !== null).map(([id, a]) => ({ action: id, station: a.station })), settled: inOrder().filter(([, a]) => a.settled).map(([id]) => id) });
++    // What is wrong with saved books, or null. world: the state they belong to. actions: every waiting or running action as { id, actor, open }.
++    function checkBooks(b, world, actions) {
++      if (!Number.isSafeInteger(b.next) || b.next < 1 || b.next > 1e14 || ![b.reservations, b.occupancy, b.settled].every(Array.isArray)) return 'bad_actions'; const open = new Map(), ids = new Set(); for (const a of actions) { const n = number(a.id); if (!n || n >= b.next || ids.has(a.id)) return 'bad_action_id'; ids.add(a.id); if (a.open) open.set(a.id, a); }
++      const done = new Set(b.settled); if (done.size !== b.settled.length || b.settled.some(id => !open.has(id))) return 'bad_settled'; const sum = new Map(), claimed = new Set(), used = {};
++      for (const r of b.reservations) { if (!sameKeys(r, ['action', 'owner', 'resource', 'quantity']) || check([r.owner], r.resource, r.quantity)) return 'bad_reservation'; if (!open.has(r.action) || done.has(r.action)) return 'orphan_reservation'; const once = r.action + ' ' + r.owner + ' ' + r.resource, k = r.owner + ' ' + r.resource, stock = (world.villagers[r.owner] || world.locations[r.owner]).inventory; if (claimed.has(once)) return 'bad_reservation'; claimed.add(once); sum.set(k, (sum.get(k) || 0) + r.quantity); if (sum.get(k) > held(stock, r.resource)) return 'over_reserved'; }
++      const seated = new Set(); for (const o of b.occupancy) { if (!sameKeys(o, ['action', 'station']) || typeof o.station !== 'string' || !has(STATIONS, o.station) || seated.has(o.action)) return 'bad_occupancy'; if (!open.has(o.action) || done.has(o.action)) return 'orphan_occupancy'; seated.add(o.action); if ((used[o.station] = (used[o.station] || 0) + 1) > STATIONS[o.station].capacity) return 'over_capacity'; } return null;
++    }
++    // Takes over books that passed the check above.
++    function importBooks(b, actions) { const books = { next: Math.max(b.next, state.books.next), live: new Map() }; for (const a of actions) books.live.set(a.id, { actor: a.actor, open: a.open, goods: b.reservations.filter(r => r.action === a.id).map(({ owner, resource, quantity }) => ({ owner, resource, quantity })), station: (b.occupancy.find(o => o.action === a.id) || { station: null }).station, settled: b.settled.includes(a.id) }); state = { ...state, books }; }
++    // Never hand out numbers below this one. For recovering from a save whose actions could not be used.
++    const skipTo = n => { if (Number.isSafeInteger(n) && n <= 1e14) state.books.next = Math.max(state.books.next, n); };
++    const actions = { tick: () => state.clock.tick, issue, reserve, commit, close, settled, claims: id => { const a = live(id); return a ? { goods: copy(a.goods), station: a.station } : null; }, export: exportBooks, check: checkBooks, load: importBooks, skipTo, onDrop(f) { onDrop = f; } };
++
+     // ---------- reading: copies only ----------
++    const workplace = id => purse(id) ? purse(id).workplaceLocationId : null;
++    // How much of an owner's stock is set aside, by resource; and every station with who is using it.
++    const reserved = owner => Object.fromEntries(RES.map(r => [r, setAside(owner, r)]).filter(e => e[1])), stations = () => Object.entries(STATIONS).map(([id, s]) => ({ id, ...s, usedBy: users(id) }));
+     const villager = id => purse(id) ? { id, ...WHO.get(id), ...copy(state.villagers[id]) } : null, inventory = id => stockOf(id) ? { ...stockOf(id) } : null, currency = id => purse(id) ? purse(id).currency : null;
+     function totals() { const resources = Object.fromEntries(RES.map(r => [r, 0])); let money = 0; for (const o of [...IDS, ...PLACES]) for (const [r, n] of Object.entries(stockOf(o))) resources[r] += n; for (const id of IDS) money += state.villagers[id].currency; return { resources, currency: money }; }
+     const snapshot = () => ({ time: time(), settings: copy(state.settings), villagers: IDS.map(villager), locations: PLACES.map(id => ({ id, inventory: inventory(id) })), totals: totals() });
+@@ -85,10 +140,13 @@ Village.Simulation = (() => {
+     // ---------- whole state ----------
+     const exportState = () => tidy(state);
+     // Takes over saved state only if every part of it is valid.
+-    function importState(s) { let bad; try { bad = problem(s); } catch { bad = 'bad_shape'; } if (bad) return fail(bad); settle(); state = copy(tidy(s)); crumbs = 0; return OK; }
+-    function reset() { settle(); state = defaults(); crumbs = 0; return OK; }
+-    reset();
+-    return { schema: SCHEMA, onStep, beforeChange, step, accrue, run, advance, time, configure, addResource, removeResource, transferResource, transferCurrency, setNeed, setWorkplace, villager, inventory, currency, totals, snapshot, exportState, importState, reset, ids: () => [...IDS], places: () => [...PLACES], resources: () => ({ ...C.resources }), speeds: () => [...C.clock.speeds] };
++    function importState(s) { const bad = checkState(s); if (bad) return fail(bad); settle(); replace(copy(tidy(s))); return OK; }
++    function reset() { settle(); replace(defaults()); return OK; }
++    // Action numbers carry on, so an old one can never come back.
++    function replace(s) { state = { ...s, books: state.books }; crumbs = 0; drop(); }
++    const checkState = s => { try { return problem(s); } catch { return 'bad_shape'; } };
++    state = { ...defaults(), books: { next: 1, live: new Map() } };
++    return { schema: SCHEMA, onStep, beforeChange, step, accrue, run, advance, time, configure, addResource, removeResource, transferResource, transferCurrency, setNeed, setWorkplace, actions, workplace, reserved, stations, checkState, villager, inventory, currency, totals, snapshot, exportState, importState, reset, ids: () => [...IDS], places: () => [...PLACES], resources: () => ({ ...C.resources }), speeds: () => [...C.clock.speeds] };
+   }
+   return { create, SCHEMA };
+ })();
+diff --git a/medieval-village/tools/action-checks.mjs b/medieval-village/tools/action-checks.mjs
+new file mode 100644
+index 0000000..5c0cba3
+--- /dev/null
++++ b/medieval-village/tools/action-checks.mjs
+@@ -0,0 +1,174 @@
++// Checks for actions: their life, what they claim, how results are applied, and
++// how villagers are saved. The g parts use only what a player or a later system
++// can reach in the live page, so they also run against VIL-1.1, where they must fail.
++import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
++import { execFileSync } from 'node:child_process';
++import { createContext, runInContext } from 'node:vm';
++import { tmpdir } from 'node:os';
++import { join, resolve } from 'node:path';
++
++const ROOT = resolve(import.meta.dirname, '..'), REPO = resolve(ROOT, '..');
++export const VIL11 = '99d84b85a2239bec9a5fbabc5533e38967308a72'; // the accepted VIL-1.1 commit
++
++export const actionParts = ({ open, ready, HELP, core }) => {
++  const { make, read, PLACES } = core;
++  // Runs inside the page: separate worlds on the real map, each with its own simulation, villagers and scheduler.
++  const RIG = `${HELP} const NPC = ${JSON.stringify(read('npc'))}, DEFS = V.Actions, SPAWN = Object.fromEntries(Agents.list().map(n => [n.id, n.spawn])), placeType = id => (Locations.get(id) || {}).type || null, clone = o => JSON.parse(JSON.stringify(o)), pause = () => new Promise(r => setTimeout(r));
++    const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
++    if (DEFS && !DEFS.get('check_fixed')) { const mill = 'station.mill.millstone', wheat = q => [{ owner: 'loc.mill', resource: 'resource.wheat', quantity: q }], wood = q => [{ owner: 'actor', resource: 'resource.wood', quantity: q }], def = (t, d) => DEFS.define(t, { needs: 'for checks', ...d });
++      def('check_fixed', { seconds: 3, interruptible: false, inputs: wheat(1), outputs: wood(1) }); def('check_here', { seconds: 2, inputs: [...wheat(6), { owner: 'loc.fountain', resource: 'resource.water', quantity: 1 }], outputs: wood(1), changes: { energy: -5 } }); def('check_greedy', { seconds: 1, inputs: [...wheat(4), { owner: 'loc.forge', resource: 'resource.iron', quantity: 99 }] }); def('check_nowhere', { seconds: 1, inputs: wheat(1), outputs: [{ owner: 'loc.moon', resource: 'resource.wood', quantity: 1 }] }); def('check_flood', { seconds: 1, inputs: wheat(1), outputs: [...wood(1), { owner: 'loc.mill', resource: 'resource.wood', quantity: 1e9 }] });
++      def('check_amount', { parameters: { seconds: { is: 'seconds', bad: 'bad_duration' } }, inputs: a => [{ owner: 'loc.mill', resource: 'resource.wheat', quantity: [0, -1, 1.5, NaN, Infinity][a.seconds - 1] }], outputs: wood(1) }); def('check_guard', { seconds: 1, check: (a, w, id) => id === 'npc.guard' ? null : 'not_eligible' }); }
++    function rig(opts = {}) { const { probe, change, nav = V.Nav } = opts; const config = clone(V.SimConfig); if (change) change(config); const own = Object.assign(Object.create(V), { Nav: nav }); new Function('Village', NPC)(own); const agents = own.Agents, r = { agents, events: [], stages: [], at: 0, probe: probe || (() => {}), opts }, sim = r.sim = V.Simulation.create({ config, people: V.People, placeType, probe: (p, id) => r.probe(p, id) });
++      for (const p of V.People) agents.create({ id: p.id, name: p.name, occupation: p.occupation, ...SPAWN[p.id], action: p.action }); r.sch = V.Scheduler.create({ sim, agents, now: () => r.at, ...(opts.most ? { most: opts.most } : {}) }); r.sch.frame(0); agents.onEvent(e => r.events.push([e.step, e.type, e.job.npc, e.job.id, e.job.action.type, e.job.reason])); agents.onStage(e => r.stages.push([e.id, e.from, e.to]));
++      r.save = () => JSON.stringify(V.SaveStore.capture(r)); r.load = text => V.SaveStore.restore(r, JSON.parse(text)); r.ask = (id, type, more, o) => agents.request(id, { type, ...more }, o); r.info = id => agents.action(id); r.path = id => r.stages.filter(s => s[0] === id).map(s => s[2]).join(' '); r.run = (id, most = 5000) => { for (let i = 0; i < most; i++) { const s = agents.snapshot(id); if (!s.job && !s.queued) return i; sim.step(1); } return -1; }; r.until = (f, most = 5000) => { for (let i = 0; i < most && !f(); i++) sim.step(1); return f(); }; r.stock = (o, x) => sim.inventory(o)['resource.' + x] || 0; r.books = () => sim.actions.export(); r.claims = () => { const b = r.books(); return b.reservations.length + b.occupancy.length + b.settled.length; };
++      r.frame = s => { r.at += s * 1000; return r.sch.frame(r.at); }; r.settle = () => { let n = 0; while (sim.time().debt && !sim.time().paused && n++ < 1e5) r.sch.frame(r.at); }; return r; }
++    // A completely new world, given only the saved text.
++    const reborn = (r, text = r.save()) => { const n = rig(r.opts), got = n.load(text); if (!got.ok) throw Error('not restored: ' + got.reason); n.at = r.at; n.sch.rebase(); n.sch.sync(n.at); return n; };`;
++  const LIVE = `const V = Village, A = V.app, S = A.sim, { Agents, Locations } = V, KEY = 'medieval-village-sim', wait = ms => new Promise(r => setTimeout(r, ms)), at = id => ({ ...Agents.snapshot(id).position }), gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), until = async (f, ms = 30000) => { const t = performance.now(); while (!f()) { if (performance.now() - t > ms) return false; await wait(8); } return true; }, stock = (o, r) => S.inventory(o)['resource.' + r] || 0, status = j => (Agents.job(j.id) || j).status;`;
++  const fresh = async o => { const b = await open(o); await b.run(`localStorage.clear(); Village.app.gfx.choose('low'); Village.app.sim.reset(); return 0`); return b; }, reload = async b => { await b.send('Page.reload'); await b.sleep(400); await b.settle(); };
++
++  return {
++    // ---------- also run against VIL-1.1 ----------
++    async g1_reload(ok) {
++      const b = await fresh(); try {
++        const was = await b.run(`${LIVE} S.configure({ speed: 2 }); const from = at('npc.guard'), a = Agents.request('npc.guard', { type: 'move_to', location: 'loc.forge' }); Agents.request('npc.guard', { type: 'wait', seconds: 2 }, { replace: false }); Agents.request('npc.guard', { type: 'face', facing: 1 }, { replace: false }); const c = Agents.request('npc.baker', { type: 'wait', seconds: 30 }); await until(() => gap(at('npc.guard'), from) > 4); S.configure({ paused: true }); A.store.save(true); return { at: at('npc.guard'), facing: Agents.snapshot('npc.guard').facing, ids: [a.id, c.id], from, tick: S.time().tick };`); await reload(b);
++        const now = await b.run(`${LIVE} const n = Agents.snapshot('npc.guard'), fresh = Agents.request('npc.bard', { type: 'wait', seconds: 1 }).id, seen = []; Agents.onEvent(e => { if (e.job.npc === 'npc.guard') seen.push(e.type + ' ' + e.job.action.type); }); const t0 = S.time().tick; S.configure({ paused: false, speed: 10 }); await until(() => { const s = Agents.snapshot('npc.guard'); return !s.job && !s.queued; }, 20000); const baker = Agents.snapshot('npc.baker'); return { at: n.position, facing: n.facing, job: n.job && n.job.id, status: n.job && n.job.status, queued: n.queued, fresh, seen, end: at('npc.guard'), forge: Locations.get('loc.forge').access, baker: baker.job && baker.job.id, t0 };`);
++        const d = Math.hypot(now.at.x - was.at.x, now.at.z - was.at.z); ok('after a real reload, a walking villager is exactly where they were saved, facing the same way', d === 0 && now.facing === was.facing, `${d.toFixed(2)} m away`); ok('they are still on the same action, with the queue in place', now.job === was.ids[0] && now.status === 'running' && now.queued === 2, `${now.job}, ${now.queued} waiting`); ok('they finish it and the queue in order, without starting it again', now.seen.join() === 'done move_to,started wait,done wait,started face,done face' && Math.hypot(now.end.x - now.forge.x, now.end.z - now.forge.z) < 1.4, now.seen.join(', ') || 'nothing happened'); ok('new action numbers are never ones already used', !was.ids.includes(now.fresh), `${now.fresh} after ${was.ids.join(' and ')}`); ok('no errors', !b.errors.length, b.errors[0]);
++      } finally { await b.close(); }
++    },
++    async g2_claims(ok) {
++      const b = await fresh(); try {
++        const r = await b.run(`${LIVE} S.configure({ paused: true }); S.transferResource('loc.mill', 'loc.farm', 'resource.wheat', 7); const a = Agents.request('npc.farmer', { type: 'test_batch', station: 'station.farm.crops' }), c = Agents.request('npc.guard', { type: 'test_batch', station: 'station.fountain.water' }); S.configure({ paused: false, speed: 5 }); await until(() => status(a) !== 'queued' && status(c) !== 'queued', 3000); await wait(100); S.configure({ paused: true }); const one = [status(a), status(c)], held = stock('loc.mill', 'wheat'), steal = S.transferResource('loc.mill', 'loc.farm', 'resource.wheat', 2); const w = [status(a) === 'running' ? 'npc.farmer' : 'npc.guard']; Agents.cancel(w[0]); const after = S.transferResource('loc.mill', 'loc.farm', 'resource.wheat', 2);
++          const x = Agents.request('npc.farmer', { type: 'test_station', station: 'station.forge.anvil', seconds: 5 }), y = Agents.request('npc.guard', { type: 'test_station', station: 'station.forge.anvil', seconds: 5 }); S.configure({ paused: false }); await until(() => !['queued', 'running'].includes(status(x)) && !['queued', 'running'].includes(status(y))); return { one, held, steal, after, two: [status(x), status(y)], why: Agents.job(y.id) && Agents.job(y.id).reason };`);
++        ok('two villagers want the last 2 wheat: one gets it, the other is refused', r.one.slice().sort().join() === 'failed,running', r.one.join(' and ')); ok('claimed wheat stays in stock but cannot be moved', r.held === 3 && r.steal.reason === 'reserved', `${r.held} in stock; ${r.steal.reason || 'moved anyway'}`); ok('cancelling frees it', r.one.includes('running') && r.after.ok); ok('a station for one villager serves one villager', r.two.join() === 'done,failed' && r.why === 'station_busy', `${r.two.join(' and ')}, ${r.why}`);
++      } finally { await b.close(); }
++    },
++    async g3_once(ok) {
++      const b = await fresh(); try {
++        const was = await b.run(`${LIVE} S.configure({ speed: 10 }); const j = Agents.request('npc.child', { type: 'test_batch', station: 'station.residence.red.rest' }), sum = S.totals().resources, i = () => Agents.inspect ? Agents.inspect('npc.child').action : null; await until(() => { const a = i(); return a && a.seconds > 8 || !Agents.snapshot('npc.child').job && status(j) !== 'queued'; }); S.configure({ paused: true }); A.store.save(true); return { id: j.id, sum, now: S.totals().resources, at: i() && i().seconds, wood: stock('npc.child', 'wood') };`); await reload(b);
++        const now = await b.run(`${LIVE} const i = () => Agents.inspect ? Agents.inspect('npc.child').action : null, start = i() && i().seconds, id = i() && i().id, done = []; Agents.onEvent(e => { if (e.type === 'done') done.push(e.job.id); }); S.configure({ paused: false, speed: 10 }); const t = S.time().tick; await until(() => done.length, 6000); const steps = S.time().tick - t; await wait(700); S.configure({ paused: true }); A.store.save(true); return { start, id, done, steps, sum: S.totals().resources, wood: stock('npc.child', 'wood') };`); await reload(b); const end = await b.run(`${LIVE} S.configure({ paused: false, speed: 10 }); await wait(700); return { sum: S.totals().resources, wood: stock('npc.child', 'wood') };`), k = 'resource.';
++        ok('halfway through, nothing has been used or made', was.at > 8 && JSON.stringify(was.sum) === JSON.stringify(was.now), was.at ? `${was.at.toFixed(1)} of 20 s` : 'the action was refused'); ok('after a reload it continues from the same moment', was.at > 0 && now.start === was.at && now.id === was.id && Math.abs(now.steps - (20 - was.at) * 10) < 25, `${now.start}`); ok('it finishes once: 2 wheat and 1 water used, 1 wood made', now.done.join() === was.id && was.sum[k + 'wheat'] - now.sum[k + 'wheat'] === 2 && was.sum[k + 'water'] - now.sum[k + 'water'] === 1 && now.wood === 1); ok('and not again after another reload', now.wood === 1 && end.wood === 1 && JSON.stringify(end.sum) === JSON.stringify(now.sum), `${end.wood} wood`); ok('no errors', !b.errors.length, b.errors[0]);
++      } finally { await b.close(); }
++    },
++
++    // ---------- this version only ----------
++    async a_lifecycle(ok) {
++      const b = await ready(); try {
++        const r = await b.run(`${RIG} const out = {}, r = rig(), go = (id, type, more) => { const j = r.ask(id, type, more); r.run(id); return r.info(j.id).status + ': ' + r.path(j.id); };
++          out.paths = { move_to: go('npc.guard', 'move_to', { location: 'loc.fountain' }), face: go('npc.guard', 'face', { facing: 1 }), play: go('npc.guard', 'play', { animation: 'wave', seconds: 1 }), wait: go('npc.guard', 'wait', { seconds: 1 }), work: go('npc.guard', 'work'), test_station: go('npc.guard', 'test_station', { station: 'station.farm.crops', seconds: 1 }), test_batch: go('npc.guard', 'test_batch') };
++          const moves = r.agents.stages(), seen = new Set(r.stages.map(s => s[1] + '>' + s[2])); out.legal = [...seen].every(s => { const [a, z] = s.split('>'); return moves[a].includes(z); }); out.ends = ['completed', 'failed', 'cancelled', 'rejected'].every(s => !moves[s].length) && Object.values(moves).every(l => l.every(s => moves[s])); moves.requested.push('completed'); out.copy = !r.agents.stages().requested.includes('completed');
++          const bad = [[{ type: 'wait' }, 'bad_duration'], [{ type: 'wait', seconds: Infinity }, 'bad_duration'], [{ type: 'wait', seconds: '5' }, 'bad_duration'], [{ type: 'wait', seconds: 1, then: 'x' }, 'unknown_parameter'], [{ type: 'move_to' }, 'bad_position'], [{ type: 'move_to', position: { x: 1, z: NaN } }, 'bad_position'], [{ type: 'test_station', station: 'station.moon', seconds: 1 }, 'unknown_station'], [{ type: 'test_batch', station: '__proto__' }, 'unknown_station'], [{ type: 'play', animation: 'fly' }, 'unknown_animation'], [{ type: 'constructor' }, 'unknown_action'], [{ type: 'check_guard' }, 'not_eligible'], [[], 'unknown_action'], ['wait', 'unknown_action']], before = clone(JSON.parse(r.save()));
++          out.bad = bad.map(([a, why]) => { const j = r.agents.request('npc.baker', a); return j.status === 'rejected' && j.reason === why ? null : JSON.stringify(a) + ' gave ' + j.status + ' ' + j.reason; }).filter(Boolean); const later = JSON.parse(r.save()); later.runtime.next = before.runtime.next; out.badClean = JSON.stringify(later) === JSON.stringify(before); out.eligible = r.agents.request('npc.guard', { type: 'check_guard' }).status;
++          out.defs = [['Bad Name', {}], ['wait', {}], ['check_new', { colour: 1 }], ['check_new', { parameters: { a: { is: 'magic' } } }], ['check_new', { inputs: [{ owner: 'actor', resource: 'resource.wood', quantity: -1 }] }], ['check_new', { outputs: [{ owner: 'actor', resource: 'resource.wood', quantity: NaN }] }], ['check_new', { seconds: -3 }]].map(a => { try { DEFS.define(...a); return a[0]; } catch { return null; } }).filter(Boolean);
++          // Queue: order, cancelling one, cancelling all, the limit, numbers.
++          { const q = rig(), ids = [1, 2, 3, 4].map(s => q.ask('npc.bard', 'wait', { seconds: s / 10 }, { replace: false }).id); q.sim.step(1); const c = q.agents.cancel('npc.bard', ids[2]), order = q.agents.inspect('npc.bard').queue.map(a => a.id); q.run('npc.bard'); out.queue = [c.cancelled.join() === ids[2], order.join() === [ids[1], ids[3]].join(), q.events.filter(e => e[1] === 'done').map(e => e[3]).join() === [ids[0], ids[1], ids[3]].join()]; const l = []; for (let i = 0; i < 40; i++) l.push(q.ask('npc.bard', 'wait', { seconds: 1 }, { replace: false })); out.limit = [l.filter(j => j.status === 'queued').length, l[39].reason]; const all = q.agents.cancel('npc.bard'); out.all = [all.cancelled.length, q.claims(), new Set(l.map(j => j.id)).size]; q.sim.step(5); out.quiet = !q.agents.snapshot('npc.bard').job; }
++          // An action that may not be interrupted, and gestures after cancelling.
++          { const q = rig(), j = q.ask('npc.bard', 'check_fixed'); q.sim.step(5); const c = q.agents.cancel('npc.bard'), n = q.ask('npc.bard', 'wait', { seconds: 0.5 }); q.run('npc.bard'); out.fixed = [c.kept === j.id, q.info(j.id).status, q.info(n.id).status, q.stock('npc.bard', 'wood')]; q.ask('npc.bard', 'play', { animation: 'wave', seconds: 9 }); q.sim.step(3); const waving = q.agents.snapshot('npc.bard').animation.action; q.agents.cancel('npc.bard'); out.gesture = [waving, q.agents.snapshot('npc.bard').animation.action]; }
++          // Requests that are sent twice.
++          { let q = rig(); const a = q.ask('npc.bard', 'test_batch', {}, { ticket: 7 }), z = q.ask('npc.bard', 'test_batch', {}, { ticket: 7 }); q.run('npc.bard'); q = reborn(q); const y = q.ask('npc.bard', 'test_batch', {}, { ticket: 7 }), x = q.ask('npc.bard', 'wait', { seconds: 1 }, { ticket: 6 }), w = q.ask('npc.bard', 'wait', { seconds: 1 }, { ticket: 8 }), v = q.ask('npc.bard', 'wait', { seconds: 1 }, { ticket: 'a' }); out.tickets = [a.status, z.reason, y.reason, x.reason, w.status, v.reason, q.stock('npc.bard', 'wood')]; }
++          // A broken listener.
++          { const q = rig(), log = console.error; let n = 0; console.error = () => n++; q.agents.onEvent(() => { throw Error('listener'); }); q.ask('npc.bard', 'test_batch', { station: 'station.fountain.water' }); q.run('npc.bard'); console.error = log; out.listener = [n, q.stock('npc.bard', 'wood'), q.claims()]; } return out;`);
++        const full = 'done: validated reserved navigating executing committing completed', still = 'done: validated reserved executing committing completed', p = r.paths; ok('all five actions and both test actions follow the same life', [p.move_to, p.face, p.work, p.test_station, p.test_batch].every(x => x === full) && p.play === still && p.wait === still, full); ok('only allowed moves between stages happen, and nothing leaves an ending', r.legal && r.ends && r.copy); ok('bad requests are refused with a reason and change nothing', !r.bad.length && r.badClean, r.bad.join('; ')); ok('a definition can limit who may do it', r.eligible === 'queued'); ok('bad definitions are refused', !r.defs.length, r.defs.join()); ok('the queue runs in order, and one waiting action can be cancelled', r.queue.every(Boolean), r.queue.join()); ok('at most 32 actions wait for each villager', r.limit.join() === '32,queue_full', r.limit.join(', ')); ok('cancelling all leaves nothing behind', r.all[0] === 32 && r.all[1] === 0 && r.all[2] === 40 && r.quiet); ok('an action that may not be interrupted finishes, and the new request follows it', r.fixed.join() === 'true,done,done,1', r.fixed.join(', ')); ok('cancelling stops the gesture', r.gesture[0] === 'wave' && r.gesture[1] === null); ok('a request sent twice is carried out once, even after a rebuild', r.tickets.join() === 'queued,duplicate_request,duplicate_request,duplicate_request,queued,bad_ticket,1', r.tickets.join(', ')); ok('a listener that throws is reported and does no harm', r.listener[0] === 2 && r.listener[1] === 1 && r.listener[2] === 0); ok('no errors', !b.errors.length, b.errors[0]);
++      } finally { await b.close(); }
++    },
++    async a_claims(ok) {
++      const b = await ready(); try {
++        const r = await b.run(`${RIG} const out = {}, two = (r, f) => { const a = r.ask('npc.guard', ...f), z = r.ask('npc.bard', ...f); r.sim.step(1); return [a, z]; };
++          { const r = rig(), [a, z] = two(r, ['check_here']), i = r.info(z.id); out.goods = [r.info(a.id).status, i.status, i.reason, i.detail && i.detail.available, r.stock('loc.mill', 'wheat'), r.sim.reserved('loc.mill')['resource.wheat']]; out.take = [r.sim.transferResource('loc.mill', 'npc.baker', 'resource.wheat', 5).reason, r.sim.removeResource('loc.mill', 'resource.wheat', 5).reason, r.sim.transferResource('loc.mill', 'npc.baker', 'resource.wheat', 11).reason, r.sim.transferResource('loc.mill', 'npc.baker', 'resource.wheat', 4).ok]; r.run('npc.guard'); out.used = [r.stock('loc.mill', 'wheat'), r.stock('npc.guard', 'wood'), r.claims()]; }
++          { const r = rig(), was = r.sim.exportState(), j = r.ask('npc.guard', 'check_greedy'); r.sim.step(1); const s = r.sim.exportState(); out.partial = [r.info(j.id).reason, r.info(j.id).detail.resource, r.claims(), JSON.stringify(s.locations) === JSON.stringify(was.locations)]; }
++          out.wrong = [['check_nowhere'], ...[1, 2, 3, 4, 5].map(seconds => ['check_amount', { seconds }])].map(a => { const r = rig(), sum = JSON.stringify(r.sim.totals()), j = r.ask('npc.guard', ...a); r.run('npc.guard'); return [r.info(j.id).reason, JSON.stringify(r.sim.totals()) === sum, r.claims()].join(' '); });
++          { const r = rig(), [a, z] = two(r, ['test_station', { station: 'station.forge.anvil', seconds: 2 }]); out.seat = [r.info(a.id).status, r.info(z.id).reason, r.info(z.id).detail.usedBy.join() === a.id]; r.run('npc.guard'); const y = r.ask('npc.bard', 'test_station', { station: 'station.forge.anvil', seconds: 1 }); r.run('npc.bard'); out.seat.push(r.info(y.id).status, r.claims()); }
++          { const r = rig({ change: c => { c.stations['station.forge.anvil'].capacity = 3; } }); const js = ['npc.guard', 'npc.bard', 'npc.baker', 'npc.child'].map(id => r.ask(id, 'test_station', { station: 'station.forge.anvil', seconds: 20 })); let most = 0, near = 9; r.until(() => { const s = r.sim.stations().find(s => s.id === 'station.forge.anvil'); most = Math.max(most, s.usedBy.length); const on = js.map(j => r.info(j.id)).filter(i => i.stage === 'executing').map(i => r.agents.snapshot(i.npc).position); on.forEach((p, i) => on.forEach((q, k) => { if (k < i) near = Math.min(near, Math.hypot(p.x - q.x, p.z - q.z)); })); return js.every(j => !['queued', 'running'].includes(r.info(j.id).status)); }); out.three = [js.filter(j => r.info(j.id).status === 'done').length, most, near > 0.4]; }
++          // Every way an action can end early must free what it claimed.
++          const ways = { 'cancelled while claimed': r => { r.sim.step(3); r.agents.cancel('npc.guard'); }, 'replaced by a new request': r => { r.sim.step(3); r.ask('npc.guard', 'wait', { seconds: 0.1 }); }, 'cancelled halfway through': r => { r.until(() => r.agents.inspect('npc.guard').action.seconds > 9); r.agents.cancel('npc.guard'); }, 'goods replaced by a reset': r => { r.sim.step(3); r.sim.reset(); }, 'goods replaced by an import': r => { r.sim.step(3); r.sim.importState(r.sim.exportState()); }, 'whole village reset': r => { r.sim.step(3); r.agents.reset(); r.sim.reset(); } };
++          out.ends = Object.entries(ways).map(([k, f]) => { const r = rig(), j = r.ask('npc.guard', 'test_batch'); r.sim.step(1); const had = r.claims(), sum = JSON.stringify(r.sim.totals()); f(r); const i = r.info(j.id); return [k, had, r.claims(), i.status, i.reason, JSON.stringify(r.sim.totals()) === sum]; });
++          { let shut = false; const nav = { ...V.Nav, findPath: (...a) => shut ? null : V.Nav.findPath(...a) }, r = rig({ nav }); shut = true; const j = r.ask('npc.guard', 'test_batch'); r.sim.step(1); out.noRoute = [r.path(j.id), r.info(j.id).reason, r.claims()]; const stuck = { ...V.Nav, move: (x, z) => [x, z] }, q = rig({ nav: stuck }), k = q.ask('npc.guard', 'test_batch'); q.sim.step(5); const had = q.claims(); q.run('npc.guard'); out.blocked = [had, q.path(k.id), q.info(k.id).reason, q.claims()]; }
++          { const r = rig(); r.sim.setWorkplace('npc.guard', null); const j = r.ask('npc.guard', 'work'); r.sim.setWorkplace('npc.guard', 'loc.forge'); const k = r.ask('npc.guard', 'work'); r.sim.step(3); r.sim.setWorkplace('npc.guard', null); r.sim.step(1); out.place = [j.reason, r.info(k.id).reason, r.claims()]; }
++          out.stations = Locations.stations().map(s => [s.id, Nav.walkable(s.anchor.x, s.anchor.z) || Math.min(...[0, 1, 2, 3, 4, 5, 6, 7].map(a => Nav.walkable(s.anchor.x + Math.cos(a * 0.785) * 0.3, s.anchor.z + Math.sin(a * 0.785) * 0.3) ? 0 : 1)) === 0, !!Locations.get(s.location)]); { const r = rig(); out.reach = Locations.stations().map(s => { const j = r.ask('npc.guard', 'test_station', { station: s.id, seconds: 0.5 }); r.run('npc.guard'); return r.info(j.id).status; }); }
++          { let n = 0; for (const l of Locations.list()) for (const c of [l.access, l.interaction, l.work]) if (c) for (const far of [0.75, 1.2]) for (let i = 0; i < 10; i++) { const x = c.x + Math.cos(i * 0.628) * far, z = c.z + Math.sin(i * 0.628) * far; if (Nav.walkable(x, z) && !Nav.findPath([0, 3.2], [x, z])) n++; } out.pockets = n; }
++          out.badSeats = [0, -1, 1.5, NaN, 1000].filter(n => { try { rig({ change: c => { c.stations['station.forge.anvil'].capacity = n; } }); return true; } catch { return false; } }).length; return out;`);
++        ok('two villagers want the same wheat: the first in line claims it, the other fails with the amount available', r.goods.join() === 'running,failed,reserved,4,10,6', r.goods.join(', ')); ok('reserved goods stay in stock; transfers and removals can take only the rest', r.take.join() === 'reserved,reserved,not_enough,true', r.take.join(', ')); ok('finishing uses exactly what was claimed', r.used.join() === '0,1,0', r.used.join(', ')); ok('if one of several goods is short, nothing at all is claimed', r.partial.join() === 'not_enough,resource.iron,0,true', r.partial.join(', ')); ok('an unknown destination or malformed amount is refused before anyone sets out', r.wrong.join() === 'unknown_owner true 0,' + Array(5).fill('bad_quantity true 0').join(), r.wrong.join('; ')); ok('two villagers want a station for one: the second is told who has it, and can use it afterwards', r.seat.join() === 'running,station_busy,true,done,0', r.seat.join(', ')); ok('a station for three takes three, standing apart', r.three.join() === '3,3,true', r.three.join(', '));
++        for (const [k, had, left, status, why, same] of r.ends) ok(`${k}: claims are freed and no goods change`, had === 3 && left === 0 && ['cancelled', 'failed'].includes(status) && same, `${status}${why ? ', ' + why : ''}`); ok('no route after claiming: the action fails and claims are freed', r.noRoute.join() === 'validated reserved failed,no_route,0', r.noRoute.join(', ')); ok('blocked on the way: the same', r.blocked[0] === 3 && r.blocked[2] === 'blocked' && r.blocked[3] === 0, r.blocked.join(', ')); ok('losing the destination on the way: the same', r.place.join() === 'no_workplace,no_workplace,0', r.place.join(', ')); ok('all nine stations belong to real places and can be reached', r.stations.length === 9 && r.stations.every(s => s[1] && s[2]) && r.reach.every(s => s === 'done'), r.reach.join()); ok('every spot where someone may stand beside a place can be reached', r.pockets === 0, `${r.pockets} cannot`); ok('impossible capacities are refused', r.badSeats === 0); ok('no errors', !b.errors.length, b.errors[0]);
++      } finally { await b.close(); }
++    },
++    async a_commit(ok, report) {
++      const POINTS = ['checked', 'inputs taken', 'outputs made', 'needs changed', 'claims released', 'applied'], b = await ready(); try {
++        const r = await b.run(`${RIG} const POINTS = ${JSON.stringify(POINTS)}, out = { faults: [], cuts: [] }, facts = r => ({ wheat: r.stock('loc.mill', 'wheat'), water: r.stock('loc.fountain', 'water'), wood: r.stock('npc.guard', 'wood'), claims: r.claims() }), whole = { wheat: 4, water: 199, wood: 1, claims: 0 }, none = { wheat: 10, water: 200, wood: 0, claims: 0 };
++          for (const point of POINTS) { // Break off at this point.
++            const r = rig({ probe: () => {} }); let hit = 0; r.probe = p => { if (p === point) { hit++; throw Error('injected'); } }; const j = r.ask('npc.guard', 'check_here'); r.run('npc.guard'); const i = r.info(j.id), f = facts(r); r.probe = () => {}; const again = r.ask('npc.guard', 'check_here'); r.run('npc.guard'); out.faults.push({ point, hit, status: i.status, reason: i.reason, ...f, ended: r.events.filter(e => e[3] === j.id && ['done', 'failed'].includes(e[1])).length, next: r.info(again.id).status, clean: JSON.stringify(f) === JSON.stringify(point === 'applied' ? whole : none) });
++            // Save at this point, as if the power were cut here, and carry on in a new world.
++            const q = rig(); let text = null; q.probe = p => { if (p === point && !text) text = q.save(); }; const k = q.ask('npc.guard', 'check_here'); q.run('npc.guard'); const n = reborn(q, text), before = facts(n); n.run('npc.guard'); n.sim.step(100); out.cuts.push({ point, stage: JSON.parse(text).runtime.villagers['npc.guard'].current.stage, appliedInSave: before.wood === 1, ...facts(n), completions: n.events.filter(e => e[1] === 'done' && e[3] === k.id).length, whole: JSON.stringify(facts(n)) === JSON.stringify(whole) });
++          }
++          { const r = rig(), j = r.ask('npc.guard', 'check_here'); let twice, inside; r.probe = (p, id) => { if (p === 'applied') twice = r.sim.actions.commit(id, { outputs: [{ owner: 'npc.guard', resource: 'resource.wood', quantity: 1 }] }).reason; }; let books; r.agents.onEvent(e => { if (e.type === 'done') { inside = [r.stock('npc.guard', 'wood'), r.stock('loc.mill', 'wheat'), r.claims()].join(); books = r.sim.actions.commit(e.job.id, {}).reason; } }); r.run('npc.guard'); const B = r.sim.actions; out.twice = [twice, books, B.commit(j.id, {}).reason, B.reserve(j.id, 'npc.guard', {}).reason, B.commit('job.999', {}).reason, B.commit('__proto__', {}).reason, r.stock('npc.guard', 'wood')]; out.inside = inside; }
++          { const r = rig(), sum = JSON.stringify(r.sim.totals()), j = r.ask('npc.guard', 'check_flood'); r.sim.addResource('loc.mill', 'resource.wood', 5); const was = r.save().match(/"loc.mill":\\{[^}]*\\}/)[0]; r.run('npc.guard'); out.flood = [r.info(j.id).reason, r.save().match(/"loc.mill":\\{[^}]*\\}/)[0] === was, r.stock('npc.guard', 'wood'), r.claims()]; }
++          { const r = rig(), B = r.sim.actions, id = B.issue(); B.reserve(id, 'npc.guard', { inputs: [{ owner: 'loc.mill', resource: 'resource.wheat', quantity: 2 }] }); const was = r.save(), wood = quantity => ({ outputs: [{ owner: 'npc.guard', resource: 'resource.wood', quantity }] }); out.malformed = [wood(NaN), wood(Infinity), wood(-1), wood(0.5), wood('1'), { outputs: [{ owner: '__proto__', resource: 'resource.wood', quantity: 1 }] }, { outputs: [{ owner: 'npc.guard', resource: 'resource.gold', quantity: 1 }] }, { outputs: 'x' }, { outputs: [null] }, { needs: { energy: NaN } }, { needs: { thirst: 1 } }, { needs: null }].filter(e => B.commit(id, e).ok || r.save() !== was).length; out.merged = B.reserve(B.issue(), 'npc.bard', { inputs: [5, 4].map(quantity => ({ owner: 'loc.mill', resource: 'resource.wheat', quantity })) }).reason; }
++          { const r = rig(), n = r.sim.villager('npc.guard').needs; r.sim.configure({ needRates: { hunger: 0, energy: 0, social: 0 } }); r.ask('npc.guard', 'check_here'); r.run('npc.guard'); out.energy = [n.energy, r.sim.villager('npc.guard').needs.energy]; r.sim.setNeed('npc.guard', 'energy', 2); r.sim.addResource('loc.mill', 'resource.wheat', 9); r.ask('npc.guard', 'check_here'); r.run('npc.guard'); out.energy.push(r.sim.villager('npc.guard').needs.energy); } return out;`);
++        for (const f of r.faults) ok(`an error at "${f.point}" leaves ${f.point === 'applied' ? 'everything applied, once' : 'everything as it was'}`, f.hit === 1 && f.clean && f.ended === 1 && f.status === (f.point === 'applied' ? 'done' : 'failed') && f.next === (f.point === 'applied' ? 'failed' : 'done'), `${f.status}${f.reason ? ', ' + f.reason : ''}`); ok('a save taken at any of the six points finishes exactly once in a new world', r.cuts.every(c => c.whole && c.completions === 1) && r.cuts.map(c => c.appliedInSave).join() === 'false,false,false,false,false,true', r.cuts.map(c => c.completions).join());
++        ok('a second attempt to finish the same action is refused at every moment', r.twice.join() === 'already_committed,unknown_action,unknown_action,unknown_action,unknown_action,unknown_action,1', r.twice.join(', ')); ok('completion is announced only after everything is applied', r.inside === '1,4,0', r.inside); ok('if one output does not fit, none are made and nothing is used', r.flood.join() === 'too_many,true,0,0', r.flood.join(', ')); ok('12 kinds of malformed result are refused and change nothing', r.malformed === 0); ok('the same goods listed twice count together', r.merged === 'not_enough' || r.merged === 'reserved', r.merged); ok('needs change with the goods, and stay within 0 to 100', r.energy.join() === '75,70,0', r.energy.join(', ')); report.faults = { injectedErrors: r.faults, savedMidway: r.cuts };
++      } finally { await b.close(); }
++    },
++    async a_rebuild(ok, report) {
++      const b = await ready(); try {
++        const r = await b.run(`${RIG} const out = {}, script = r => { r.ask('npc.guard', 'test_batch'); r.ask('npc.guard', 'move_to', { location: 'loc.forge' }, { replace: false }); r.ask('npc.guard', 'work', {}, { replace: false }); r.ask('npc.baker', 'move_to', { location: 'loc.bridge' }); r.ask('npc.baker', 'work', {}, { replace: false }); r.ask('npc.child', 'test_station', { station: 'station.fountain.water', seconds: 15 }); r.ask('npc.child', 'face', { toward: 'npc.angler' }, { replace: false }); r.ask('npc.farmer', 'move_to', { location: 'loc.fountain' }); r.ask('npc.farmer', 'wait', { seconds: 7.3 }, { replace: false }); r.ask('npc.merchant', 'move_to', { position: { x: 2.2, z: 3.1 } }); r.ask('npc.bard', 'play', { animation: 'wave', seconds: 33 }); r.ask('npc.innkeeper', 'test_batch', { station: 'station.farm.crops' }); r.ask('npc.neighbour_1', 'move_to', { location: 'loc.mill' }); r.ask('npc.neighbour_2', 'move_to', { location: 'loc.mill' }); r.ask('npc.blacksmith', 'move_to', { location: 'loc.tavern' }); r.ask('npc.customer', 'move_to', { location: 'loc.farm' }); r.ask('npc.angler', 'test_station', { station: 'station.mill.millstone', seconds: 3 }); };
++          const LONG = 700, M = rig(); script(M); const trail = []; for (let i = 0; i < LONG; i++) { M.sim.step(1); trail.push(M.save()); } const end = M.save(), events = JSON.stringify(M.events); out.hash = await hash(end); out.events = M.events.length;
++          // Cut at 100 different steps; each time, everything from there on must match exactly.
++          let bad = [], stages = {}; for (let cut = 3; cut < LONG; cut += 7) { const B = rig(), got = B.load(trail[cut]); if (!got.ok) { bad.push(cut + ' ' + got.reason); continue; } for (const v of Object.values(JSON.parse(trail[cut]).runtime.villagers)) if (v.current) stages[v.current.stage] = (stages[v.current.stage] || 0) + 1; if (B.save() !== trail[cut]) bad.push(cut + ' changed by loading'); B.sim.step(LONG - 1 - cut); if (B.save() !== end) bad.push(cut + ' ends differently'); if (JSON.stringify([...M.events.filter(e => e[0] <= 6001 + cut), ...B.events]) !== events) bad.push(cut + ' events differ'); if (cut % 35 === 3) await pause(); } out.bad = bad; out.stages = stages;
++          // Destroyed and rebuilt at every tenth step of one run.
++          { let r = rig(); script(r); const all = []; let n = 0; for (let i = 0; i < LONG; i++) { r.sim.step(1); if (i % 10 === 9) { all.push(...r.events); r = reborn(r); n++; } } all.push(...r.events); out.often = [n, r.save() === end, JSON.stringify(all) === events]; }
++          // In real time: every speed, pauses, freezes and steps still owed.
++          out.speeds = []; for (const speed of [1, 2, 5, 10]) { const go = cut => { let r = rig({ most: 20 }), all = []; script(r); r.sim.configure({ speed }); let debt = 0; for (let i = 0; i < 420; i++) { r.frame(i % 90 === 50 ? 2.5 : 1 / 60); if (i % 100 === 60) r.sim.configure({ paused: true }); if (i % 100 === 75) r.sim.configure({ paused: false }); if (cut && (i % 17 === 5 || i % 90 === 52)) { r.sch.sync(r.at); debt += r.sim.time().debt > 0; all.push(...r.events); r = reborn(r); } } r.sim.configure({ paused: false }); r.settle(); all.push(...r.events); return [r.save(), JSON.stringify(all), debt]; }, a = go(false), z = go(true); out.speeds.push([speed, a[0] === z[0], a[1] === z[1], z[2]]); await pause(); }
++          // Just before and just after the step in which a batch completes.
++          { const j = M.events.find(e => e[1] === 'done' && e[4] === 'test_batch'), i = j[0] - 6001; out.edge = [i - 1, i].map(k => { const B = rig(); B.load(trail[k]); const had = B.sim.totals().resources['resource.wood']; B.sim.step(200); return [had, B.sim.totals().resources['resource.wood'], B.events.filter(e => e[3] === j[3] && e[1] === 'done').length].join(); }); }
++          { const x = JSON.parse(trail[60]), text = trail[60]; out.plain = !/uuid|matrix|geometry|Infinity|NaN|:null,"y"/.test(text) && JSON.stringify(x) === text; out.bytes = [JSON.stringify(x.state).length, text.length]; out.sameHeight = (() => { const B = rig(); B.load(end); return B.agents.list().every((n, i) => n.position.y === M.agents.list()[i].position.y); })(); } return out;`);
++        ok('100 saves during walking and doing: a new world built from each one ends exactly like the uninterrupted one', !r.bad.length && r.stages.navigating > 50 && r.stages.executing > 50, r.bad.slice(0, 3).join('; ') || `${r.stages.navigating} actions saved on the way, ${r.stages.executing} under way; end state ${r.hash}; ${r.events} events`); ok('destroying and rebuilding the world every second changes nothing', r.often[1] && r.often[2], `${r.often[0]} rebuilds`); for (const [v, a, z, debt] of r.speeds) ok(`${v}x: rebuilding during pauses, freezes and catch-up changes nothing`, a && z && (v < 5 || debt > 0), `${debt} rebuilds with steps still owed`); ok('saved just before a batch completes: it completes once. Saved just after: it does not again', r.edge.length === 2 && r.edge[0].split(',')[2] === '1' && r.edge[1].split(',')[2] === '0', r.edge.join(' and ')); ok('only plain data is saved, and heights come back the same', r.plain && r.sameHeight, `${r.bytes[0]} characters without villagers, ${r.bytes[1]} with twelve busy ones`); report.rebuild = { endState: r.hash, events: r.events, savesTried: 100, stagesSaved: r.stages, rebuiltEverySecond: r.often, speeds: r.speeds.map(([speed, state, events, owed]) => ({ speed, state, events, rebuildsWithStepsOwed: owed })) }; ok('no errors', !b.errors.length, b.errors[0]);
++      } finally { await b.close(); }
++    },
++    async a_damage(ok, report) {
++      // Genuine saves written by the VIL-1.1 code itself.
++      const old = createContext({}); runInContext('var Village = {};', old); for (const f of ['people', 'sim-config', 'simulation', 'save']) runInContext(execFileSync('git', ['-C', REPO, 'show', `${VIL11}:medieval-village/src/${f}.js`], { encoding: 'utf8' }), old); const O = old.Village, was = O.Simulation.create({ config: O.SimConfig, people: O.People, placeType: id => PLACES[id] || null }), m = new Map(), W = O.SaveStore.create({ sim: was, storage: () => ({ getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); } }), now: () => '2026-01-01T00:00:00.000Z' }); was.configure({ speed: 5 }); was.accrue(3012345); was.run(20); was.transferResource('loc.farm', 'npc.baker', 'resource.wheat', 9); was.setNeed('npc.guard', 'social', 1 / 3); was.configure({ paused: true }); W.save(true); const v2 = m.get(W.KEY);
++      const b = await ready(); try {
++        const r = await b.run(`${RIG} const out = {}, KEY = 'medieval-village-sim', v2 = ${JSON.stringify(v2)}, box = (o = {}) => { const m = new Map(Object.entries(o)); return { m, getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); } }; }, store = (r, s) => V.SaveStore.create({ sim: r.sim, agents: r.agents, storage: () => s });
++          { const r = rig(), s = box({ [KEY]: v2 }), T = store(r, s), how = T.load(), d = JSON.parse(v2); out.old = [how, T.status().message, JSON.stringify(r.sim.exportState()) === JSON.stringify(d.state), r.agents.list().every(n => n.position.x === SPAWN[n.id].x && n.position.z === SPAWN[n.id].z && !n.job), d.schema, d.state.clock]; r.sim.configure({ paused: false }); r.ask('npc.guard', 'test_batch'); r.sim.step(30); T.save(true); const now = JSON.parse(s.m.get(KEY)); out.oldNext = [now.schema, s.m.get(KEY + '-backup') === v2, !!now.runtime.villagers['npc.guard'].current]; const q = rig(); store(q, s).load(); out.oldAgain = q.save() === r.save(); s.m.set(KEY, 'cut'); const p = rig(), P = store(p, s); out.oldBackup = [P.load(), JSON.stringify(p.sim.exportState()) === JSON.stringify(d.state)]; }
++          // A busy village: one walking, one doing a batch, one with a queue.
++          const L = rig(); L.ask('npc.guard', 'test_batch', { station: 'station.farm.crops' }); L.sim.step(1); L.until(() => L.agents.inspect('npc.guard').action.seconds > 5); L.ask('npc.baker', 'test_batch'); L.ask('npc.baker', 'wait', { seconds: 2 }, { replace: false }); L.ask('npc.child', 'work'); L.ask('npc.farmer', 'work'); L.ask('npc.bard', 'wait', { seconds: 60 }); L.sim.step(10); const good = JSON.stringify({ format: 'medieval-village-simulation', schema: 3, savedAt: '2026-01-02T00:00:00.000Z', ...JSON.parse(L.save()) }), edit = f => { const d = JSON.parse(good); f(d.runtime, d.runtime.villagers, d); return JSON.stringify(d); }, g = 'npc.guard', k = 'npc.baker';
++          { const d = JSON.parse(good).runtime; out.setup = [d.villagers[g].current.stage, d.villagers[k].current.stage, d.reservations.length, d.occupancy.length]; }
++          const bad = { 'a reservation nobody owns': edit(r => { r.reservations.push({ action: 'job.1', owner: 'loc.farm', resource: 'resource.wheat', quantity: 1 }); r.reservations[r.reservations.length - 1].action = 'job.999'; }), 'a reservation of a finished action': edit((r, v) => { v[g].current = null; }), 'a reservation of a waiting action': edit((r, v) => { r.reservations.push({ action: v[k].queue[0].id, owner: 'loc.farm', resource: 'resource.wheat', quantity: 1 }); }), 'more reserved than exists': edit((r, v, d) => { d.state.locations['loc.mill'].inventory['resource.wheat'] = 3; }), 'a reservation too small': edit(r => { r.reservations[0].quantity = 1; }), 'a reservation missing': edit(r => { r.reservations.pop(); }), 'a negative reservation': edit(r => { r.reservations[0].quantity = -2; }), 'a reservation listed twice': edit(r => { r.reservations.push(r.reservations[0]); }), 'reservations as text': edit(r => { r.reservations = 'x'; }),
++            'a station held by nobody': edit(r => { r.occupancy.push({ action: 'job.999', station: 'station.forge.anvil' }); }), 'an unknown station': edit(r => { r.occupancy[0].station = 'station.moon'; }), 'a station not held': edit(r => { r.occupancy.pop(); }), 'the wrong station held': edit(r => { r.occupancy[0].station = 'station.forge.anvil'; }), 'marked finished while under way': edit((r, v) => { r.settled.push(v[g].current.id); }), 'an unknown action marked finished': edit(r => { r.settled.push('job.999'); }), 'the same number twice': edit((r, v) => { v[k].queue[0].id = v[g].current.id; }), 'a number not given out yet': edit(r => { r.next = 2; }), 'a bad next number': edit(r => { r.next = 1.5; }), 'no next number': edit(r => { delete r.next; }), 'a number as a path': edit((r, v) => { v[k].queue[0].id = '__proto__'; }),
++            'a missing villager': edit((r, v) => { delete v['npc.bard']; }), 'an extra villager': edit((r, v) => { v['npc.zed'] = v['npc.bard']; }), 'standing in the stream': edit((r, v) => { v['npc.bard'].position = { x: -9, z: 6.3 }; for (let x = -18; x < 8; x += 0.5) if (Nav.badGround(x, 6)) v['npc.bard'].position = { x, z: 6 }; }), 'standing inside the tavern': edit((r, v) => { const p = Locations.get('loc.tavern').position; v['npc.bard'].position = { x: p.x, z: p.z }; }), 'nowhere': edit((r, v) => { v['npc.bard'].position.x = null; }), 'far outside the map': edit((r, v) => { v['npc.bard'].position.x = 5000; }), 'facing as text': edit((r, v) => { v['npc.bard'].facing = '1'; }), 'an unknown gesture': edit((r, v) => { v['npc.bard'].gesture = 'fly'; }), 'a bad ticket': edit((r, v) => { v['npc.bard'].ticket = -1; }), 'an extra field': edit((r, v) => { v['npc.bard'].mesh = {}; }),
++            'an unknown action': edit((r, v) => { v[k].queue[0].action = { type: 'fly' }; }), 'an action with a bad setting': edit((r, v) => { v[k].queue[0].action.seconds = -1; }), 'a waiting action already begun': edit((r, v) => { v[k].queue[0].time = 1; }), 'a stage that does not exist': edit((r, v) => { v[g].current.stage = 'nearly'; }), 'a finished stage': edit((r, v) => { v[g].current.stage = 'completed'; }), 'committing too early': edit((r, v) => { v[g].current.stage = 'committing'; }), 'more progress than possible': edit((r, v) => { v[g].current.time = 25; }), 'negative progress': edit((r, v) => { v[g].current.time = -1; }), 'doing it from far away': edit((r, v) => { v[g].position = { x: 0, z: 3.2 }; }), 'a destination moved elsewhere': edit((r, v) => { v[k].current.trip.goal = { x: 0, z: 3.2 }; }), 'no destination': edit((r, v) => { v[k].current.trip = null; }), 'a route through a wall': edit((r, v) => { const p = Locations.get('loc.tavern').position; v[k].current.trip.path.splice(1, 0, [p.x, p.z]); }), 'a route of nonsense': edit((r, v) => { v[k].current.trip.path = [[1, null]]; }), 'a place on the route that is not there': edit((r, v) => { v[k].current.trip.at = 400; }), 'a queue too long': edit((r, v) => { v[k].queue = Array(40).fill(v[k].queue[0]); }), 'a queue as an object': edit((r, v) => { v[k].queue = {}; }), 'a last result with markup': edit((r, v) => { v[k].last = { id: 'job.1', type: 'wait', stage: 'failed', reason: '<b>', step: 1 }; }), 'runtime missing': edit((r, v, d) => { delete d.runtime; }), 'runtime as a list': edit((r, v, d) => { d.runtime = []; }) };
++          { const r = rig(), T = store(r, box({ [KEY]: good })); out.good = [T.load(), JSON.stringify(V.SaveStore.capture(r)) === L.save()]; } const kinds = {}, wrong = []; const older = JSON.stringify({ ...JSON.parse(good), savedAt: 'older' }), start = rig().save(); for (const [n, raw] of Object.entries(bad)) { const r = rig(), was = r.save(), d = JSON.parse(raw), direct = d.runtime === undefined ? { ok: false, reason: 'missing' } : V.SaveStore.restore(r, d); kinds[n] = direct.reason; if (direct.ok || r.save() !== was) wrong.push(n + ': accepted or changed something'); const s = box({ [KEY]: raw, [KEY + '-backup']: older }), q = rig(), T = store(q, s); if (T.load() !== 'backup' || q.save() !== L.save() || s.m.get(KEY + '-refused') !== raw) wrong.push(n + ': backup not used');
++            const p = rig(), P = store(p, box({ [KEY]: raw })), how = P.load(), goods = JSON.stringify(p.sim.exportState()) === JSON.stringify(d.state), home = p.agents.list().every(n => !n.job && n.position.x === SPAWN[n.id].x); if (how !== 'partly' || !goods || !home || p.claims() || !/starting places/.test(P.status().message)) wrong.push(n + ': goods not kept (' + how + ')'); const id = p.ask('npc.bard', 'wait', { seconds: 1 }).id; if (!n.startsWith('runtime') && JSON.parse(good).runtime.villagers[g].current.id === id) wrong.push(n + ': reuses a number'); p.run('npc.bard'); } out.kinds = kinds; out.wrong = wrong;
++          { const d = JSON.parse(good); d.state.villagers['npc.bard'].currency = -1; const r = rig(); out.both = store(r, box({ [KEY]: JSON.stringify(d) })).load(); } { const r = rig(); r.sim.step(5); const n = clone(JSON.parse(L.save())); n.runtime = null; out.none = [V.SaveStore.restore(r, n).ok, r.agents.list().every(x => !x.job && x.position.x === SPAWN[x.id].x)]; } return out;`);
++        ok('a real VIL-1.1 save loads with every value kept, and villagers start from their usual places', r.old[0] === 'save' && r.old[2] && r.old[3], r.old[1]); ok('it is then saved as version 3 with villagers, and the VIL-1.1 save stays as the backup', r.oldNext.join() === '3,true,true' && r.oldAgain); ok('that VIL-1.1 backup still works if the new save is damaged', r.oldBackup.join() === 'backup,true'); ok('a busy village loads back exactly', r.good.join() === 'save,true' && r.setup.join() === 'executing,navigating,4,2', r.setup.join(', ')); const n = Object.keys(r.kinds).length; ok(`${n} kinds of damaged villager record are refused and change nothing, and the previous save is used`, !r.wrong.length, r.wrong.slice(0, 4).join('; ')); ok('with no previous save, goods, needs and time are kept and villagers start over', !r.wrong.length); ok('an orphaned reservation is named as such', r.kinds['a reservation nobody owns'] === 'orphan_reservation' && r.kinds['a station held by nobody'] === 'orphan_occupancy', r.kinds['a reservation nobody owns']); ok('if the goods are damaged too, the village starts afresh', r.both === 'defaults'); ok('a save without villagers is allowed on purpose', r.none.every(Boolean)); ok('no errors', !b.errors.length, b.errors[0]); report.migration11 = { from: r.old[4], to: r.oldNext[0], clock: r.old[5], everyValueKept: r.old[2], villagersAtUsualPlaces: r.old[3], keptAsBackup: r.oldNext[1] }; report.damagedVillagers = r.kinds;
++      } finally { await b.close(); }
++    },
++    async a_stress(ok, report) {
++      const SEED = 20261225, OPS = 2400, once = async rebuild => { const b = await ready(); try { return await b.run(`${RIG} let seed = ${SEED}; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647, pick = a => a[R() * a.length | 0]; let r = rig(); const ids = r.sim.ids(), owners = [...ids, ...r.sim.places()], res = Object.keys(r.sim.resources()), spots = Locations.list().map(l => l.id), seats = Locations.stations().map(s => s.id), made = {}, start = r.sim.totals(), count = {}, bad = [], events = [], stages = {}, slots = new Set(), checker = rig(); let solid = 0, last = r.sim.time().tick, order = true, most = 0, rebuilds = 0, longest = 0, bytes = 0;
++          const watch = () => { r.sim.onStep(t => { if (t !== last + 1) order = false; last = t; for (const n of r.agents.read()) if (Nav.hits(n.position.x, n.position.z, 0.15) || Nav.badGround(n.position.x, n.position.z)) solid++; }); r.agents.onEvent(e => { if (e.type === 'done') { const t = DEFS.terms(e.job.action, e.job.npc); for (const g of t.inputs) made[g.resource] = (made[g.resource] || 0) - g.quantity; for (const g of t.outputs) made[g.resource] = (made[g.resource] || 0) + g.quantity; } }); }; watch(); const collect = () => { events.push(...r.events); for (const s of r.stages) stages[s[2]] = (stages[s[2]] || 0) + 1; }, ask = (type, more, keep = 0.55) => r.ask(pick(ids), type, more, { replace: R() < keep });
++          const kinds = [['frames', 24, () => { const n = 1 + (R() * 24 | 0); for (let i = 0; i < n; i++) r.frame(0.004 + R() * 0.05); }], ['freeze', 2, () => r.frame(1 + R() * 4)], ['pause', 4, () => r.sim.configure({ paused: true })], ['resume', 9, () => r.sim.configure({ paused: false })], ['speed', 6, () => r.sim.configure({ speed: pick(r.sim.speeds()) })], ['walk', 8, () => ask('move_to', { location: pick(spots) })], ['work', 5, () => ask('work')], ['wait', 3, () => ask('wait', { seconds: 0.1 + R() * 4 }, 0)], ['face', 2, () => ask('face', { toward: pick(ids) }, 0)], ['batch', 10, () => ask('test_batch', { station: pick(seats) })], ['same batch', 5, () => ask('test_batch', {}, 0.3)], ['here', 5, () => ask('check_here', {}, 0.3)], ['fixed', 3, () => ask('check_fixed')], ['short of goods', 2, () => ask('check_greedy')], ['station', 7, () => ask('test_station', { station: pick(seats), seconds: 0.5 + R() * 9 })], ['cancel all', 4, () => r.agents.cancel(pick(ids))], ['cancel one', 3, () => { const n = r.agents.inspect(pick(ids)), l = [n.action, ...n.queue].filter(Boolean); if (l.length) r.agents.cancel(n.id, pick(l).id); }], ['goods moved', 7, () => r.sim.transferResource(pick(owners), pick(owners), pick(res), 1 + (R() * 9 | 0))], ['wheat brought', 5, () => { const n = 2 + (R() * 9 | 0); if (r.sim.addResource('loc.mill', 'resource.wheat', n).ok) made['resource.wheat'] = (made['resource.wheat'] || 0) + n; }], ['wheat taken', 3, () => r.sim.transferResource('loc.mill', 'loc.farm', 'resource.wheat', 1 + (R() * 8 | 0))], ['workplace', 3, () => r.sim.setWorkplace(pick(ids), R() < 0.15 ? null : pick(spots))], ['rebuild', 7, () => { r.sch.sync(r.at); if (!${rebuild}) return; collect(); const text = r.save(); r = reborn(r, text); if (r.save() !== text) bad.push('rebuild differs'); watch(); rebuilds++; }]], all = kinds.reduce((s, k) => s + k[1], 0);
++          const audit = i => { const text = r.save(), d = JSON.parse(text), e = checker.agents.check(d.runtime, d.state) || checker.sim.checkState(d.state); if (e) bad.push(i + ' ' + e); const now = r.sim.totals(); for (const k of res) if (now.resources[k] !== start.resources[k] + (made[k] || 0)) bad.push(i + ' accounting of ' + k); if (now.currency !== start.currency) bad.push(i + ' coins'); for (const s of r.sim.stations()) if (s.usedBy.length > s.capacity) bad.push(i + ' over capacity'); const live = new Set(r.agents.list().flatMap(n => { const x = r.agents.inspect(n.id); return x.action ? [x.action.id] : []; })); for (const c of [...d.runtime.reservations, ...d.runtime.occupancy]) if (!live.has(c.action)) bad.push(i + ' orphan'); most = Math.max(most, d.runtime.reservations.length); bytes = Math.max(bytes, text.length); longest = Math.max(longest, ...Object.values(d.runtime.villagers).map(v => v.queue.length)); };
++          for (let i = 0; i < ${OPS}; i++) { let x = R() * all, k = 0; while ((x -= kinds[k][1]) > 0) k++; kinds[k][2](); count[kinds[k][0]] = (count[kinds[k][0]] || 0) + 1; audit(i); if (i % 40 === 0) await pause(); }
++          r.sim.configure({ paused: false }); r.settle(); r.sim.configure({ speed: 10 }); for (let i = 0; i < 1500 && r.agents.list().some(n => n.job || n.queued); i++) { r.frame(1); r.settle(); if (i % 20 === 0) await pause(); } audit('end'); collect(); const jobs = {}; for (const e of events) (jobs[e[3]] = jobs[e[3]] || []).push(e); const ends = ['done', 'failed', 'cancelled'], wrong = Object.values(jobs).filter(l => l.filter(e => ends.includes(e[1])).length !== 1 || !ends.includes(l[l.length - 1][1]) || l.filter(e => e[1] === 'started').length > 1 || new Set(l.map(e => e[2] + e[4])).size !== 1).length, reasons = {}, types = {}; for (const e of events) { if (e[1] === 'failed') reasons[e[5]] = (reasons[e[5]] || 0) + 1; if (e[1] === 'done') types[e[4]] = (types[e[4]] || 0) + 1; }
++          return { count, bad: bad.slice(0, 4), solid, order, wrong, jobs: Object.keys(jobs).length, busy: new Set(events.map(e => e[2])).size, reasons, types, stages, most, longest, bytes, rebuilds, left: r.claims() + r.agents.list().filter(n => n.job || n.queued).length, steps: r.sim.time().tick - 6000, state: await hash(r.save()), events: await hash(JSON.stringify(events)) };`); } finally { await b.close(); } };
++      const [a, c, d] = await Promise.all([once(true), once(true), once(false)]); report.actionStress = { seed: SEED, operations: OPS, ...a, secondRun: { state: c.state, events: c.events }, withoutRebuilding: { state: d.state, events: d.events } };
++      ok(`${OPS} mixed operations end in the same world twice, in separate browsers`, a.state === c.state && a.events === c.events, `seed ${SEED}, state ${a.state}, events ${a.events}, ${a.steps} steps`); ok('and the same with no rebuilding at all', d.state === a.state && d.events === a.events && a.rebuilds > 80 && d.rebuilds === 0, `${a.rebuilds} rebuilds`); ok('after every operation the save is valid, goods and coins add up, and no claim is orphaned or over the limit', [a, c, d].every(x => !x.bad.length), a.bad.join('; ')); ok('every action ends exactly once, and nothing is left claimed', a.wrong === 0 && a.left === 0 && a.busy === 12, `${a.jobs} actions by ${a.busy} villagers; done: ${Object.entries(a.types).map(e => e.join(' ')).join(', ')}`); ok('villagers really competed for goods and stations', a.reasons.station_busy > 5 && (a.reasons.reserved || 0) > 3, Object.entries(a.reasons).map(e => e.join(' ')).join(', ')); ok('nobody was sent where there is no way in', !a.reasons.no_route); ok('steps ran in order, and nobody ended up inside a solid or in the water', a.order && a.solid === 0);
++    },
++    async a_panel(ok) {
++      const b = await ready(); try {
++        const r = await b.run(`${HELP} const S = A.sim, $ = q => document.querySelector(q), set = (q, v) => { $(q).value = v; $(q).dispatchEvent(new Event('change')); }, t = q => $(q).textContent, step = n => { S.step(n); A.inspector.draw(); }, out = {}; $('#simOpen').click(); set('#who', 'npc.guard'); out.idle = [t('#aStage'), t('#aWhat'), $('#aCancel').disabled]; out.types = [...$('#aType').options].map(o => o.textContent).join(', ');
++          set('#aType', 'test_batch'); out.fields = ['#aPlace', '#aSeat', '#aSeconds'].map(q => $(q).parentElement.hidden).join(); $('#aNow').click(); out.asked = t('#aSays'); set('#aType', 'wait'); $('#aSeconds').value = '3'; $('#aNext').click(); set('#aType', 'move_to'); set('#aPlace', 'loc.bridge'); $('#aNext').click(); step(5); const n = Agents.inspect('npc.guard'); out.walking = [t('#aStage'), t('#aWhat').includes(n.action.id), t('#aStation'), t('#aHeld'), t('#aQueue')]; set('#place', 'loc.mill'); out.reserved = t('#pStock');
++          for (let i = 0; i < 900 && Agents.inspect('npc.guard').action.seconds < 10; i++) S.step(1); step(1); out.doing = [t('#aStage'), t('#aTime'), $('#aBar').style.width, t('#vDoing')]; $('#aCancel').click(); out.cancelled = [t('#aSays'), t('#aLast'), S.reserved('loc.mill')['resource.wheat'], t('#aHeld'), t('#pStock')]; step(2); out.next = t('#aWhat'); $('#aCancelAll').click(); step(1); out.all = [t('#aStage'), t('#aQueue')];
++          set('#aType', 'wait'); $('#aSeconds').value = ''; const was = JSON.stringify(V.SaveStore.capture({ sim: S, agents: Agents }).runtime.villagers); $('#aNow').click(); out.refused = [t('#aSays'), $('#aSays').dataset.ok, JSON.stringify(V.SaveStore.capture({ sim: S, agents: Agents }).runtime.villagers) === was]; Agents.request('npc.baker', { type: 'test_station', station: 'station.mill.millstone', seconds: 30 }); S.step(1); set('#aType', 'test_batch'); $('#aNow').click(); step(1); out.busy = t('#aLast');
++          Agents.request('npc.guard', { type: 'move_to', location: 'loc.forge' }); step(40); const next = Agents.exportRuntime().next; $('#simReset').click(); $('#resetYes').click(); out.reset = [Agents.list().every(n => !n.job && n.position.x === n.spawn.x && n.position.z === n.spawn.z), Agents.exportRuntime().next >= next, S.actions.export().occupancy.length]; const src = [...document.scripts].map(s => s.src).filter(Boolean).map(s => s.split('/').pop()); out.order = src.indexOf('actions.js') < src.indexOf('npc.js'); return out;`), src = read('inspector');
++        ok('an idle villager reads as idle, with nothing to cancel', r.idle.join() === 'Idle,None,true'); ok('all seven actions can be chosen, each with only its own settings', r.fields === 'true,false,true' && ['Go to a place', 'Face a place', 'Wave', 'Wait', 'Go to work', 'Test batch', 'Hold a station'].every(x => r.types.includes(x)), r.types); ok('requested and queued actions are shown with stage, station, reservations and order', r.walking[0] === 'On the way' && r.walking[1] && /Millstone/.test(r.walking[2]) && /Wheat, Windmill2/.test(r.walking[3]) && /1\. Wait.*2\. Go to a place: Stone bridge/.test(r.walking[4]), r.asked); ok('the Resources list shows what is reserved', /10, 2 reserved/.test(r.reserved)); ok('progress is shown while it is under way', r.doing[0] === 'Under way' && /^10\.\d of 20 s$/.test(r.doing[1]) && parseFloat(r.doing[2]) > 49, r.doing.join(', ')); ok('Cancel action frees the goods and moves on to the queue', /^Cancelled job/.test(r.cancelled[0]) && /cancelled/.test(r.cancelled[1]) && r.cancelled[2] == null && /Nothing/.test(r.cancelled[3]) && !/reserved/.test(r.cancelled[4]) && /^Wait/.test(r.next), JSON.stringify([r.cancelled, r.next])); ok('Cancel all empties the queue', r.all[0] === 'Idle' && /Nothing/.test(r.all[1])); ok('a bad request explains itself and changes nothing', /^Refused/.test(r.refused[0]) && r.refused[1] === 'false' && r.refused[2], r.refused[0]); ok('a busy station is explained', /station is in use/.test(r.busy), r.busy); ok('Reset sends everyone back, frees everything and keeps numbers unique', r.reset.slice(0, 2).every(Boolean) && r.reset[2] === 0); ok('the panel only reads copies and sends requests', !/agents\.(read|adopt|update|create|attach)|sim\.actions/.test(src) && r.order); ok('no errors', !b.errors.length, b.errors[0]);
++      } finally { await b.close(); }
++    },
++    async a_cost(ok, report) {
++      const b = await ready(); try { const r = await b.run(`${RIG} const real = () => performance.now(), out = {}, per = (n, f) => { for (let i = 0; i < n / 5; i++) f(i); const t = real(); for (let i = 0; i < n; i++) f(i); return +((real() - t) / n * 1000).toFixed(3); };
++          { const r = rig(), B = r.sim.actions; for (const id of r.sim.ids()) r.ask(id, 'test_station', { station: 'station.farm.crops', seconds: 500 }); r.sim.addResource('loc.mill', 'resource.wheat', 1e6); r.sim.addResource('loc.fountain', 'resource.water', 1e6); for (const id of r.sim.ids()) r.ask(id, 'check_here', {}, { replace: true }); r.sim.step(1); out.claimsHeld = r.books().reservations.length; out.lookupMicroseconds = per(20000, () => r.sim.reserved('loc.mill')); out.refusedTransferMicroseconds = per(20000, () => r.sim.transferResource('loc.mill', 'loc.farm', 'resource.wheat', 999999)); const G = { inputs: [{ owner: 'loc.farm', resource: 'resource.wheat', quantity: 1 }], outputs: [{ owner: 'loc.farm', resource: 'resource.wheat', quantity: 1 }] }; out.wholeActionMicroseconds = per(5000, () => { const id = B.issue(); if (!B.reserve(id, 'npc.bard', G).ok || !B.commit(id, G).ok) throw Error('refused'); B.close(id); }); }
++          { const r = rig(); for (const id of r.sim.ids()) r.ask(id, 'wait', { seconds: 9999 }); r.sim.step(2); out.doingStepMicroseconds = per(5000, () => r.sim.step(1)); const q = rig(); out.idleStepMicroseconds = per(5000, () => q.sim.step(1)); }
++          { const r = rig(); for (const id of r.sim.ids()) { r.ask(id, 'move_to', { location: 'loc.bridge' }); for (let i = 0; i < 31; i++) r.ask(id, 'move_to', { location: 'loc.farm' }, { replace: false }); } r.sim.step(3); const full = r.save(); out.fullQueuesBytes = full.length; const n = rig(); n.ask('npc.guard', 'test_batch'); n.sim.step(20); const text = n.save(); out.usualBytes = text.length; out.goodsOnlyBytes = JSON.stringify(n.sim.exportState()).length; out.saveMs = per(500, () => n.save()) / 1000; const into = rig(); out.restoreMs = per(300, () => into.load(text)) / 1000; out.fullRestoreMs = per(30, () => into.load(full)) / 1000; }
++          { const r = rig(); const many = n => { for (let i = 0; i < n; i++) { r.ask('npc.bard', 'wait', { seconds: 0.1 }); r.sim.step(2); } return r.save().length; }; out.after100Bytes = many(100); out.after3000Bytes = many(2900); out.remembered = Array.from({ length: 3000 }, (_, i) => r.agents.job('job.' + (i + 1))).filter(Boolean).length; } return out;`); report.actionCost = r; ok('claims, results and saving are quick', r.lookupMicroseconds < 50 && r.wholeActionMicroseconds < 200 && r.saveMs < 5 && r.restoreMs < 10, `lookup ${r.lookupMicroseconds} microseconds, claim and commit ${r.wholeActionMicroseconds}, save ${r.saveMs.toFixed(2)} ms, restore ${r.restoreMs.toFixed(2)} ms`); ok('3,000 finished actions leave nothing growing behind', r.after3000Bytes - r.after100Bytes < 100 && r.remembered <= 201, `save size changed by ${r.after3000Bytes - r.after100Bytes} characters between 100 and 3,000; ${r.remembered} remembered while running`); ok('the largest possible queues still save', r.fullQueuesBytes < 1e5, `${r.fullQueuesBytes} characters`); } finally { await b.close(); }
++    },
++  };
++};
+diff --git a/medieval-village/tools/timing-checks.mjs b/medieval-village/tools/timing-checks.mjs
+index e7f40e5..5d4ed83 100644
+--- a/medieval-village/tools/timing-checks.mjs
++++ b/medieval-village/tools/timing-checks.mjs
+@@ -49,7 +49,7 @@ export const timingParts = ({ open, ready, HELP, core }) => {
+       // Genuine VIL-1 saves, written by the VIL-1 code itself.
+       const old = createContext({}); runInContext('var Village = {};', old); for (const f of ['people', 'sim-config', 'simulation', 'save']) runInContext(execFileSync('git', ['-C', REPO, 'show', `${VIL1}:medieval-village/src/${f}.js`], { encoding: 'utf8' }), old); const O = old.Village, was = O.Simulation.create({ config: O.SimConfig, people: O.People, placeType: id => PLACES[id] || null }), box = store(), W = O.SaveStore.create({ sim: was, storage: () => box, now: () => '2026-01-01T00:00:00.000Z' });
+       was.configure({ speed: 5 }); was.advance(777.77); was.transferResource('loc.farm', 'npc.baker', 'resource.wheat', 9); was.transferCurrency('npc.merchant', 'npc.bard', 5); was.setNeed('npc.guard', 'social', 1 / 3); W.save(true); was.step(100); was.configure({ paused: true }); W.save(true); const main = box.m.get(W.KEY), before = was.exportState(), n = make(), N = saver(n, box), how = N.load(), after = n.exportState(), strip = s => JSON.stringify({ ...s, clock: { tick: s.clock.tick } });
+-      ok('a real VIL-1 save is upgraded, with every value kept', how === 'save' && strip(after) === strip(before) && after.clock.progress === 0 && after.clock.debt === 0, N.status().message); N.save(true); const now = JSON.parse(box.m.get(N.KEY)); ok('it is saved as version 2, and the VIL-1 save stays as the backup', now.schema === 2 && box.m.get(N.BACKUP) === main && saver(make(), box).load() === 'save');
++      ok('a real VIL-1 save is upgraded, with every value kept', how === 'save' && strip(after) === strip(before) && after.clock.progress === 0 && after.clock.debt === 0, N.status().message); N.save(true); const now = JSON.parse(box.m.get(N.KEY)); ok('it is saved as the current version, and the VIL-1 save stays as the backup', now.schema === V.Simulation.SCHEMA && box.m.get(N.BACKUP) === main && saver(make(), box).load() === 'save');
+       report.migration = { from: JSON.parse(main).schema, to: now.schema, clockBefore: before.clock, clockAfter: now.state.clock, restUnchanged: strip(after) === strip(before) };
+       box.m.set(N.KEY, box.m.get(N.KEY).slice(0, 500)); const r = make(), Rr = saver(r, box); ok('if the new save is damaged, the VIL-1 backup is upgraded and used', Rr.load() === 'backup' && strip(r.exportState()) === strip(before)); const broken = f => { const d = JSON.parse(main); f(d); const b = store(); b.m.set(N.KEY, JSON.stringify(d)); const s = make(), T = saver(s, b); return T.load() === 'defaults' && text(s) === text(make()) && b.m.get(N.REFUSED) === JSON.stringify(d); }; ok('damaged VIL-1 saves are still refused and kept', [d => { d.state.clock.tick = -1; }, d => { d.state.clock.debt = 5; }, d => { delete d.state.clock; }, d => { d.state = null; }, d => { d.state.villagers['npc.bard'].currency = -1; }, d => { d.schema = '1'; }, d => { d.schema = 0; }].every(broken));
+     },
+@@ -95,7 +95,7 @@ export const timingParts = ({ open, ready, HELP, core }) => {
+         // Freeze the page for real, then watch it catch up while drawing.
+         const r = await b.run(`const A = Village.app, S = A.sim, wait = ms => new Promise(q => setTimeout(q, ms)); Village.Demo.start(); S.configure({ speed: 10 }); await wait(500); A.scheduler.clearStats(); const t0 = performance.now(); while (performance.now() - t0 < 4000); const free = performance.now(), gaps = []; let last = free, most = 0; await new Promise(q => { const f = t => { const n = performance.now(); gaps.push(n - last); last = n; most = Math.max(most, S.time().debt); if (gaps.length > 5 && !S.time().debt || n - free > 15000) q(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }); return { recover: performance.now() - free, frames: gaps.length, worst: Math.max(...gaps.slice(1)), most, ...A.scheduler.stats() };`); ok('after a real 4 second freeze at 10x the page keeps drawing while it catches up', r.recover < 6000 && r.worst < 100 && r.most > 200, `${r.most} steps owed, repaid in ${(r.recover / 1000).toFixed(1)} s over ${r.frames} frames; longest frame ${r.worst.toFixed(0)} ms`); ok('no frame spent much over its limit', r.slowest < 40, `most steps in a frame ${r.busiest}, slowest ${r.slowest.toFixed(1)} ms`); report.freeze = r;
+         // Drawing between steps: smooth while moving, exactly still while paused.
+-        const d = await b.run(`const A = Village.app, S = A.sim, rig = Village.Villagers.rig('npc.guard').root.position, wait = ms => new Promise(q => setTimeout(q, ms)), frame = () => new Promise(q => requestAnimationFrame(q)); S.configure({ speed: 1 }); Village.Agents.request('npc.guard', { type: 'move_to', location: 'loc.forge' }); await wait(900); const go = []; let p = [rig.x, rig.z]; for (let i = 0; i < 60; i++) { await frame(); go.push(Math.hypot(rig.x - p[0], rig.z - p[1])); p = [rig.x, rig.z]; } S.configure({ paused: true }); await wait(1200); const leg = Village.Villagers.rig('npc.guard').legs.left.hip.rotation, a = [rig.x, rig.z, leg.x]; await wait(500); const c = [rig.x, rig.z, leg.x]; S.configure({ paused: false }); await frame(); await frame(); const e = Math.hypot(rig.x - c[0], rig.z - c[1]); return { still: go.filter(x => x < 0.002).length, most: Math.max(...go), frozen: a.slice(0, 2).join() === c.slice(0, 2).join() && Math.abs(a[2] - c[2]) < 1e-4, first: e };`); ok('walking is drawn smoothly between steps', d.still < 12 && d.most < 0.12, `${60 - d.still} of 60 frames moved, at most ${d.most.toFixed(3)} m`); ok('paused villagers are drawn perfectly still, then move on without a jump', d.frozen && d.first < 0.12, `${d.first.toFixed(3)} m in the first frames`); ok('no errors', !b.errors.length, b.errors[0]);
++        const d = await b.run(`const A = Village.app, S = A.sim, rig = Village.Villagers.rig('npc.guard').root.position, wait = ms => new Promise(q => setTimeout(q, ms)), frame = () => new Promise(q => requestAnimationFrame(q)); S.configure({ speed: 1 }); Village.Agents.request('npc.guard', { type: 'move_to', location: 'loc.forge' }); await wait(900); const go = []; let p = [rig.x, rig.z]; for (let i = 0; i < 60; i++) { await frame(); go.push(Math.hypot(rig.x - p[0], rig.z - p[1])); p = [rig.x, rig.z]; } S.configure({ paused: true }); await wait(1200); const leg = Village.Villagers.rig('npc.guard').legs.left.hip.rotation, a = [rig.x, rig.z, leg.x]; await wait(500); const c = [rig.x, rig.z, leg.x]; S.configure({ paused: false }); const t0 = performance.now(); await frame(); await frame(); const e = Math.hypot(rig.x - c[0], rig.z - c[1]), passed = performance.now() - t0; return { still: go.filter(x => x < 0.002).length, most: Math.max(...go), frozen: a.slice(0, 2).join() === c.slice(0, 2).join() && Math.abs(a[2] - c[2]) < 1e-4, first: e, passed };`); ok('walking is drawn smoothly between steps', d.still < 12 && d.most < 0.12, `${60 - d.still} of 60 frames moved, at most ${d.most.toFixed(3)} m`); ok('paused villagers are drawn perfectly still, then move on without a jump', d.frozen && d.first < 1.5 * (d.passed + 20) / 1000 + 0.01, `${d.first.toFixed(3)} m in the first ${d.passed.toFixed(0)} ms`); ok('no errors', !b.errors.length, b.errors[0]);
+       } finally { await b.close(); }
+     },
+     // The same moments pictured in VIL-1 and now, from time zero, after the picture has settled.
+diff --git a/medieval-village/tools/verify.mjs b/medieval-village/tools/verify.mjs
+index 79d411b..141459a 100644
+--- a/medieval-village/tools/verify.mjs
++++ b/medieval-village/tools/verify.mjs
+@@ -3,7 +3,8 @@
+ //   node tools/verify.mjs player npc  run only these parts
+ //   node tools/verify.mjs evidence    retake the VIL-0 pictures in docs/evidence
+ //   node tools/verify.mjs evidence1   retake the VIL-1 pictures in docs/evidence/vil-1
+-//   node tools/verify.mjs compare     speed of the accepted VIL-1 version against this one
++//   node tools/verify.mjs evidence21  retake the VIL-2.1 pictures in docs/evidence/vil-2.1
++//   node tools/verify.mjs compare     speed of the accepted VIL-1.1 version against this one
+ //   add --json <file> to save the results
+ // Parts use separate browsers, a few at a time. Speed runs alone, so nothing else skews it.
+ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+@@ -12,7 +13,8 @@ import { createContext, runInContext } from 'node:vm';
+ import { open, PAGE } from './browser.mjs';
+ import { CORE_PARTS, browserParts, baseline, BASELINE, core1 } from './simulation-checks.mjs';
+ import { findingParts } from './finding-checks.mjs';
+-import { timingParts, VIL1 } from './timing-checks.mjs';
++import { timingParts } from './timing-checks.mjs';
++import { actionParts, VIL11 } from './action-checks.mjs';
+ 
+ const ROOT = resolve(import.meta.dirname, '..'), results = [], report = {};
+ const ready = async (o, preset = 'low') => { const b = await open(o); if (b.errors.length) throw Error(b.errors[0]); await b.run(`Village.app.paused = true; localStorage.clear(); Village.app.gfx.choose('${preset}');`); return b; };
+@@ -84,7 +86,7 @@ const PARTS = {
+   },
+   async npc(ok) {
+     // The interface must work with no scene at all, so load it alone with stand-ins.
+-    const ctx = createContext({ Map, Set, Math }); runInContext(`var Village = { Nav: { height: () => 0, walkable: () => true, findPath: (a, b) => [a, b], move: (x, z, dx, dz) => [x + dx, z + dz] }, Locations: { get: id => id === 'loc.x' ? { position: { x: 5, z: 0 }, access: { x: 5, z: 0 }, interaction: { x: 5, z: 0, facing: 1 } } : null }, Animation: { list: () => ['wave'] } };`, ctx); runInContext(readFileSync(join(ROOT, 'src/npc.js'), 'utf8'), ctx);
++    const ctx = createContext({ Map, Set, Math }); runInContext(`var Village = { Nav: { height: () => 0, walkable: () => true, findPath: (a, b) => [a, b], move: (x, z, dx, dz) => [x + dx, z + dz] }, Locations: { get: id => id === 'loc.x' ? { position: { x: 5, z: 0 }, access: { x: 5, z: 0 }, interaction: { x: 5, z: 0, facing: 1 } } : null }, Animation: { list: () => ['wave'] } };`, ctx); for (const f of ['actions', 'npc']) runInContext(readFileSync(join(ROOT, `src/${f}.js`), 'utf8'), ctx);
+     const alone = JSON.parse(runInContext(`var A = Village.Agents, seen = []; A.onEvent(e => seen.push(e.type)); A.create({ id: 'n', name: 'N', occupation: 'baker', x: 0, z: 0 }); var j = A.request('n', { type: 'move_to', location: 'loc.x' }); for (var i = 0; i < 200; i++) A.update(.05); JSON.stringify({ job: A.job(j.id), at: A.snapshot('n'), seen: seen })`, ctx)); ok('the action interface runs without the scene, renderer or browser', alone.job.status === 'done' && Math.abs(alone.at.position.x - 5) < 0.1 && alone.seen.join() === 'started,done', alone.seen.join(', '));
+     const b = await ready(); try {
+       const r = await b.run(`${HELP} const S = Agents.list(), full = S.every(n => n.id && n.name && n.occupation && Number.isFinite(n.position.x + n.position.z + n.facing) && n.animation.base), jobs = S.filter(n => n.occupation !== 'villager' && n.occupation !== 'bard').every(n => Locations.get(n.workplace)), before = JSON.stringify(Agents.snapshot('npc.baker')); Agents.snapshot('npc.baker').position.x = 99; const safe = JSON.stringify(Agents.snapshot('npc.baker')) === before;
+@@ -116,7 +118,7 @@ const PARTS = {
+   },
+ };
+ 
+-Object.assign(PARTS, CORE_PARTS, browserParts({ open, ready, HELP }), findingParts({ open, core: core1 }), timingParts({ open, ready, HELP, core: core1 }));
++Object.assign(PARTS, CORE_PARTS, browserParts({ open, ready, HELP }), findingParts({ open, core: core1 }), timingParts({ open, ready, HELP, core: core1 }), actionParts({ open, ready, HELP, core: core1 }));
+ 
+ // Frame cost with the GPU forced to finish each frame, so it can't hide behind vsync.
+ async function speed({ url = PAGE, minute = null, quiet = false, walk = 0, presets = ['low', 'medium', 'high', 'ultra'] } = {}) {
+@@ -143,13 +145,20 @@ async function evidence1() {
+   const take = async (list, bar) => { for (const [n, code] of Object.entries(list)) { const b = await ready({ width: 1600, height: 900 }, 'ultra'); try { await b.sleep(700); await b.run(`${HELP} document.querySelector('.bar').style.display = '${bar}'; A.sim.configure({ paused: true }); ${code} for (let i = 0; i < 40; i++) A.advance(0.05); A.draw(); await new Promise(r => requestAnimationFrame(() => { A.draw(); setTimeout(r, 200); }));`); writeFileSync(join(dir, n + '.jpg'), await b.shot(90)); console.log('saved docs/evidence/vil-1/' + n + '.jpg'); } finally { await b.close(); } } }; await Promise.all([take(views, 'none'), take(panels, '')]);
+ }
+ 
++// Pictures for VIL-2.1: the Actions part of the Simulation panel, on the way and under way.
++async function evidence21() {
++  const dir = join(ROOT, 'docs/evidence/vil-2.1'); mkdirSync(dir, { recursive: true }); const b = await ready({ width: 1600, height: 900 }, 'ultra'); try {
++    await b.sleep(700); for (const [n, code] of Object.entries({ '1-actions-on-the-way': 'A.sim.step(25);', '2-actions-under-way': 'for (let i = 0; i < 900 && Agents.inspect("npc.guard").action.seconds < 9; i++) A.sim.step(1);' })) { await b.run(`${HELP} const q = s => document.querySelector(s); if (q('#sim').hidden) { q('#simOpen').click(); q('#who').value = 'npc.guard'; for (const [t, now] of [['test_batch', true], ['wait', false], ['work', false]]) { q('#aType').value = t; q('#aType').dispatchEvent(new Event('change')); q(now ? '#aNow' : '#aNext').click(); } } ${code} A.inspector.draw(); q('#sim').scrollTop = q('#aWhere').offsetTop - 60; const p = Agents.snapshot('npc.guard').position; A.cam.place({ x: p.x + 1.5, y: 1, z: p.z, yaw: 0.3, pitch: 0.3, dist: 11 }); for (let i = 0; i < 20; i++) A.advance(0.05); A.draw(); await new Promise(r => requestAnimationFrame(() => { A.draw(); setTimeout(r, 200); }));`); writeFileSync(join(dir, n + '.jpg'), await b.shot(88)); console.log('saved docs/evidence/vil-2.1/' + n + '.jpg'); }
++  } finally { await b.close(); }
++}
++
+ // Old and new in turn, twice, keeping the better median of each, so a passing hiccup does not decide it.
+ async function compare() {
+-  const base = baseline(VIL1), best = {}, high = ['high']; let gpu; try { for (let round = 0; round < 2; round++) for (const [name, o] of [['VIL-1', { url: base.url }], ['now', {}], ['VIL-1 walking', { url: base.url, walk: 1, presets: high }], ['now walking', { walk: 1, presets: high }], ['now walking 10x', { walk: 10, presets: high }]]) { const r = await speed({ ...o, quiet: true }); gpu = r.gpu; for (const x of r.rows) { const k = `${x.preset} ${x.mode}`, c = (best[k] = best[k] || {}); if (!c[name] || x.median < c[name].median) c[name] = x; } } } finally { base.remove(); }
+-  console.log(`\nMedian frame time at 1920 x 1080 on ${gpu}`); for (const [k, c] of Object.entries(best)) console.log(`  ${k.padEnd(17)} ` + Object.entries(c).map(([n, x]) => `${n} ${x.median} ms (95th ${x.p95})`).join('   ')); return { gpu, baseline: VIL1, best };
++  const base = baseline(VIL11), best = {}, high = ['high']; let gpu; try { for (let round = 0; round < 2; round++) for (const [name, o] of [['VIL-1.1', { url: base.url }], ['now', {}], ['VIL-1.1 walking', { url: base.url, walk: 1, presets: high }], ['now walking', { walk: 1, presets: high }], ['VIL-1.1 walking 10x', { url: base.url, walk: 10, presets: high }], ['now walking 10x', { walk: 10, presets: high }]]) { const r = await speed({ ...o, quiet: true }); gpu = r.gpu; for (const x of r.rows) { const k = `${x.preset} ${x.mode}`, c = (best[k] = best[k] || {}); if (!c[name] || x.median < c[name].median) c[name] = x; } } } finally { base.remove(); }
++  console.log(`\nMedian frame time at 1920 x 1080 on ${gpu}`); for (const [k, c] of Object.entries(best)) console.log(`  ${k.padEnd(17)} ` + Object.entries(c).map(([n, x]) => `${n} ${x.median} ms (95th ${x.p95})`).join('   ')); return { gpu, baseline: VIL11, best };
+ }
+ 
+-const argv = process.argv.slice(2), at = argv.indexOf('--json'), jsonFile = at < 0 ? null : argv.splice(at, 2)[1], asked = argv, all = Object.keys(PARTS), unknown = asked.filter(a => !all.includes(a) && !['speed', 'evidence', 'evidence1', 'compare'].includes(a)); if (unknown.length) { console.error(`Unknown part: ${unknown.join(', ')}. Choose from: ${[...all, 'speed', 'compare', 'evidence', 'evidence1'].join(', ')}`); process.exit(2); }
++const argv = process.argv.slice(2), at = argv.indexOf('--json'), jsonFile = at < 0 ? null : argv.splice(at, 2)[1], asked = argv, all = Object.keys(PARTS), unknown = asked.filter(a => !all.includes(a) && !['speed', 'evidence', 'evidence1', 'evidence21', 'compare'].includes(a)); if (unknown.length) { console.error(`Unknown part: ${unknown.join(', ')}. Choose from: ${[...all, 'speed', 'compare', 'evidence', 'evidence1', 'evidence21'].join(', ')}`); process.exit(2); }
+ const todo = asked.length ? all.filter(p => asked.includes(p)) : [...all]; const lanes = Array.from({ length: 4 }, async () => { for (let p; (p = todo.shift());) { const mine = [], began = Date.now(); try { await PARTS[p]((name, pass, note = '') => mine.push({ part: p, name, pass: !!pass, note }), report); } catch (e) { mine.push({ part: p, name: 'ran to the end', pass: false, note: e.message.slice(0, 400) }); } results.push(...mine); console.log(`\n${p} (${((Date.now() - began) / 1000).toFixed(1)} s)\n` + mine.map(r => `  ${r.pass ? 'pass' : 'FAIL'}  ${r.name}${r.note ? `  (${r.note})` : ''}`).join('\n')); } }); await Promise.all(lanes);
+-if (!asked.length || asked.includes('speed')) report.speed = await speed(); if (asked.includes('compare')) report.compare = await compare(); if (asked.includes('evidence')) await evidence(); if (asked.includes('evidence1')) await evidence1();
++if (!asked.length || asked.includes('speed')) report.speed = await speed(); if (asked.includes('compare')) report.compare = await compare(); if (asked.includes('evidence')) await evidence(); if (asked.includes('evidence1')) await evidence1(); if (asked.includes('evidence21')) await evidence21();
+ const failed = results.filter(r => !r.pass).length; if (results.length) console.log(`\n${results.length - failed} passed, ${failed} failed`); if (jsonFile) writeFileSync(jsonFile, JSON.stringify({ baseline: BASELINE, passed: results.length - failed, failed, checks: results, ...report }, null, 2) + '\n'); process.exit(failed ? 1 : 0);

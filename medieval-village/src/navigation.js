@@ -3,7 +3,7 @@
 // characters, NPCs or rendering.
 Village.Nav = (() => {
   const L = Village.Layout, Ter = Village.Terrain, solids = [], decks = [], CELL = 0.25, B = L.bounds, W = Math.round((B.x1 - B.x0) / CELL), H = Math.round((B.z1 - B.z0) / CELL);
-  let grid = null, ground = null;
+  let grid = null, ground = null, costs = null;
 
   const circle = (x, z, r, h = 1) => solids.push({ x, z, r, h, reach: r });
   const box = (x, z, w, d, ry = 0, h = 3) => solids.push({ x, z, w: w / 2, d: d / 2, c: Math.cos(ry), s: Math.sin(ry), h, reach: Math.hypot(w, d) / 2 });
@@ -28,15 +28,23 @@ Village.Nav = (() => {
   const at = (i, j) => j * W + i, cellOf = (x, z) => [Math.max(0, Math.min(W - 1, Math.floor((x - B.x0) / CELL))), Math.max(0, Math.min(H - 1, Math.floor((z - B.z0) / CELL)))], centre = (i, j) => [B.x0 + (i + 0.5) * CELL, B.z0 + (j + 0.5) * CELL];
   // Call once every solid is in place. room is the clearance walkers need.
   function build(room = 0.3) {
-    grid = new Uint8Array(W * H); ground = new Uint8Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = centre(i, j); if (badGround(x, z)) grid[at(i, j)] = ground[at(i, j)] = 1; }
+    costs = new Float64Array(W * H).fill(-1); grid = new Uint8Array(W * H); ground = new Uint8Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = centre(i, j); if (badGround(x, z)) grid[at(i, j)] = ground[at(i, j)] = 1; }
     for (const s of solids) { s.top = s.h + Ter.height(s.x, s.z); const r = s.reach + room, [i0, j0] = cellOf(s.x - r, s.z - r), [i1, j1] = cellOf(s.x + r, s.z + r); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const [x, z] = centre(i, j); if (push(s, x, z, room)) grid[at(i, j)] = 1; } }
+    closePockets();
+  }
+  // Small gaps between walls can be clear yet have no way in. Block everything outside the largest open area, so nobody is ever sent there.
+  function closePockets() {
+    const area = new Int32Array(W * H), sizes = [0]; for (let first = 0; first < W * H; first++) if (!grid[first] && !area[first]) { const k = sizes.length, todo = [first]; let size = 0; area[first] = k; while (todo.length) { const n = todo.pop(), i = n % W, j = n / W | 0; size++; for (const [u, v] of [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]) if (u >= 0 && v >= 0 && u < W && v < H && !grid[at(u, v)] && !area[at(u, v)]) { area[at(u, v)] = k; todo.push(at(u, v)); } } sizes.push(size); }
+    const main = sizes.indexOf(Math.max(...sizes)); for (let n = 0; n < W * H; n++) if (!grid[n] && area[n] !== main) grid[n] = 1;
   }
   const walkable = (x, z) => { const [i, j] = cellOf(x, z); return x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1 && !grid[at(i, j)]; };
   function nearestFree(x, z, max = 14) { const [i, j] = cellOf(x, z); if (!grid[at(i, j)]) return [i, j]; let best = null, bd = 1e9; for (let r = 1; r <= max && !best; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; const u = i + a, v = j + b; if (u < 0 || v < 0 || u >= W || v >= H || grid[at(u, v)]) continue; const d = a * a + b * b; if (d < bd) { bd = d; best = [u, v]; } } return best; }
   function clearLine(a, b) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / (CELL * 0.4)); for (let i = 0; i <= n; i++) if (!walkable(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; }
   // Slightly prefer paths, so people do not cut across flower beds.
   const inField = (x, z) => L.fields.some(f => { const a = x - f.x, b = z - f.z, c = Math.cos(f.ry), s = Math.sin(f.ry); return Math.abs(a * c - b * s) < f.w / 2 + 0.15 && Math.abs(a * s + b * c) < f.d / 2 + 0.15; });
-  const cost = (i, j) => { const [x, z] = centre(i, j); return inField(x, z) ? 5 : Ter.bare(x, z) > 0.5 || onDeck(x, z) !== null ? 1 : 1.35; };
+  // Worked out once for each cell, because routes ask for it constantly and the ground never changes.
+  const cost = (i, j) => { const n = at(i, j); return costs[n] < 0 ? costs[n] = roughness(i, j) : costs[n]; };
+  const roughness = (i, j) => { const [x, z] = centre(i, j); return inField(x, z) ? 5 : Ter.bare(x, z) > 0.5 || onDeck(x, z) !== null ? 1 : 1.35; };
 
   // Route from one [x, z] to another as a list of points, or null if there is none.
   function findPath(from, to) {

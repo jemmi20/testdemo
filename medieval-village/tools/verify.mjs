@@ -3,7 +3,8 @@
 //   node tools/verify.mjs player npc  run only these parts
 //   node tools/verify.mjs evidence    retake the VIL-0 pictures in docs/evidence
 //   node tools/verify.mjs evidence1   retake the VIL-1 pictures in docs/evidence/vil-1
-//   node tools/verify.mjs compare     speed of the accepted VIL-1 version against this one
+//   node tools/verify.mjs evidence21  retake the VIL-2.1 pictures in docs/evidence/vil-2.1
+//   node tools/verify.mjs compare     speed of the accepted VIL-1.1 version against this one
 //   add --json <file> to save the results
 // Parts use separate browsers, a few at a time. Speed runs alone, so nothing else skews it.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
@@ -12,7 +13,8 @@ import { createContext, runInContext } from 'node:vm';
 import { open, PAGE } from './browser.mjs';
 import { CORE_PARTS, browserParts, baseline, BASELINE, core1 } from './simulation-checks.mjs';
 import { findingParts } from './finding-checks.mjs';
-import { timingParts, VIL1 } from './timing-checks.mjs';
+import { timingParts } from './timing-checks.mjs';
+import { actionParts, VIL11 } from './action-checks.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..'), results = [], report = {};
 const ready = async (o, preset = 'low') => { const b = await open(o); if (b.errors.length) throw Error(b.errors[0]); await b.run(`Village.app.paused = true; localStorage.clear(); Village.app.gfx.choose('${preset}');`); return b; };
@@ -84,7 +86,7 @@ const PARTS = {
   },
   async npc(ok) {
     // The interface must work with no scene at all, so load it alone with stand-ins.
-    const ctx = createContext({ Map, Set, Math }); runInContext(`var Village = { Nav: { height: () => 0, walkable: () => true, findPath: (a, b) => [a, b], move: (x, z, dx, dz) => [x + dx, z + dz] }, Locations: { get: id => id === 'loc.x' ? { position: { x: 5, z: 0 }, access: { x: 5, z: 0 }, interaction: { x: 5, z: 0, facing: 1 } } : null }, Animation: { list: () => ['wave'] } };`, ctx); runInContext(readFileSync(join(ROOT, 'src/npc.js'), 'utf8'), ctx);
+    const ctx = createContext({ Map, Set, Math }); runInContext(`var Village = { Nav: { height: () => 0, walkable: () => true, findPath: (a, b) => [a, b], move: (x, z, dx, dz) => [x + dx, z + dz] }, Locations: { get: id => id === 'loc.x' ? { position: { x: 5, z: 0 }, access: { x: 5, z: 0 }, interaction: { x: 5, z: 0, facing: 1 } } : null }, Animation: { list: () => ['wave'] } };`, ctx); for (const f of ['actions', 'npc']) runInContext(readFileSync(join(ROOT, `src/${f}.js`), 'utf8'), ctx);
     const alone = JSON.parse(runInContext(`var A = Village.Agents, seen = []; A.onEvent(e => seen.push(e.type)); A.create({ id: 'n', name: 'N', occupation: 'baker', x: 0, z: 0 }); var j = A.request('n', { type: 'move_to', location: 'loc.x' }); for (var i = 0; i < 200; i++) A.update(.05); JSON.stringify({ job: A.job(j.id), at: A.snapshot('n'), seen: seen })`, ctx)); ok('the action interface runs without the scene, renderer or browser', alone.job.status === 'done' && Math.abs(alone.at.position.x - 5) < 0.1 && alone.seen.join() === 'started,done', alone.seen.join(', '));
     const b = await ready(); try {
       const r = await b.run(`${HELP} const S = Agents.list(), full = S.every(n => n.id && n.name && n.occupation && Number.isFinite(n.position.x + n.position.z + n.facing) && n.animation.base), jobs = S.filter(n => n.occupation !== 'villager' && n.occupation !== 'bard').every(n => Locations.get(n.workplace)), before = JSON.stringify(Agents.snapshot('npc.baker')); Agents.snapshot('npc.baker').position.x = 99; const safe = JSON.stringify(Agents.snapshot('npc.baker')) === before;
@@ -116,7 +118,7 @@ const PARTS = {
   },
 };
 
-Object.assign(PARTS, CORE_PARTS, browserParts({ open, ready, HELP }), findingParts({ open, core: core1 }), timingParts({ open, ready, HELP, core: core1 }));
+Object.assign(PARTS, CORE_PARTS, browserParts({ open, ready, HELP }), findingParts({ open, core: core1 }), timingParts({ open, ready, HELP, core: core1 }), actionParts({ open, ready, HELP, core: core1 }));
 
 // Frame cost with the GPU forced to finish each frame, so it can't hide behind vsync.
 async function speed({ url = PAGE, minute = null, quiet = false, walk = 0, presets = ['low', 'medium', 'high', 'ultra'] } = {}) {
@@ -143,13 +145,20 @@ async function evidence1() {
   const take = async (list, bar) => { for (const [n, code] of Object.entries(list)) { const b = await ready({ width: 1600, height: 900 }, 'ultra'); try { await b.sleep(700); await b.run(`${HELP} document.querySelector('.bar').style.display = '${bar}'; A.sim.configure({ paused: true }); ${code} for (let i = 0; i < 40; i++) A.advance(0.05); A.draw(); await new Promise(r => requestAnimationFrame(() => { A.draw(); setTimeout(r, 200); }));`); writeFileSync(join(dir, n + '.jpg'), await b.shot(90)); console.log('saved docs/evidence/vil-1/' + n + '.jpg'); } finally { await b.close(); } } }; await Promise.all([take(views, 'none'), take(panels, '')]);
 }
 
-// Old and new in turn, twice, keeping the better median of each, so a passing hiccup does not decide it.
-async function compare() {
-  const base = baseline(VIL1), best = {}, high = ['high']; let gpu; try { for (let round = 0; round < 2; round++) for (const [name, o] of [['VIL-1', { url: base.url }], ['now', {}], ['VIL-1 walking', { url: base.url, walk: 1, presets: high }], ['now walking', { walk: 1, presets: high }], ['now walking 10x', { walk: 10, presets: high }]]) { const r = await speed({ ...o, quiet: true }); gpu = r.gpu; for (const x of r.rows) { const k = `${x.preset} ${x.mode}`, c = (best[k] = best[k] || {}); if (!c[name] || x.median < c[name].median) c[name] = x; } } } finally { base.remove(); }
-  console.log(`\nMedian frame time at 1920 x 1080 on ${gpu}`); for (const [k, c] of Object.entries(best)) console.log(`  ${k.padEnd(17)} ` + Object.entries(c).map(([n, x]) => `${n} ${x.median} ms (95th ${x.p95})`).join('   ')); return { gpu, baseline: VIL1, best };
+// Pictures for VIL-2.1: the Actions part of the Simulation panel, on the way and under way.
+async function evidence21() {
+  const dir = join(ROOT, 'docs/evidence/vil-2.1'); mkdirSync(dir, { recursive: true }); const b = await ready({ width: 1600, height: 900 }, 'ultra'); try {
+    await b.sleep(700); for (const [n, code] of Object.entries({ '1-actions-on-the-way': 'A.sim.step(25);', '2-actions-under-way': 'for (let i = 0; i < 900 && Agents.inspect("npc.guard").action.seconds < 9; i++) A.sim.step(1);' })) { await b.run(`${HELP} const q = s => document.querySelector(s); if (q('#sim').hidden) { q('#simOpen').click(); q('#who').value = 'npc.guard'; for (const [t, now] of [['test_batch', true], ['wait', false], ['work', false]]) { q('#aType').value = t; q('#aType').dispatchEvent(new Event('change')); q(now ? '#aNow' : '#aNext').click(); } } ${code} A.inspector.draw(); q('#sim').scrollTop = q('#aWhere').offsetTop - 60; const p = Agents.snapshot('npc.guard').position; A.cam.place({ x: p.x + 1.5, y: 1, z: p.z, yaw: 0.3, pitch: 0.3, dist: 11 }); for (let i = 0; i < 20; i++) A.advance(0.05); A.draw(); await new Promise(r => requestAnimationFrame(() => { A.draw(); setTimeout(r, 200); }));`); writeFileSync(join(dir, n + '.jpg'), await b.shot(88)); console.log('saved docs/evidence/vil-2.1/' + n + '.jpg'); }
+  } finally { await b.close(); }
 }
 
-const argv = process.argv.slice(2), at = argv.indexOf('--json'), jsonFile = at < 0 ? null : argv.splice(at, 2)[1], asked = argv, all = Object.keys(PARTS), unknown = asked.filter(a => !all.includes(a) && !['speed', 'evidence', 'evidence1', 'compare'].includes(a)); if (unknown.length) { console.error(`Unknown part: ${unknown.join(', ')}. Choose from: ${[...all, 'speed', 'compare', 'evidence', 'evidence1'].join(', ')}`); process.exit(2); }
+// Old and new in turn, twice, keeping the better median of each, so a passing hiccup does not decide it.
+async function compare() {
+  const base = baseline(VIL11), best = {}, high = ['high']; let gpu; try { for (let round = 0; round < 2; round++) for (const [name, o] of [['VIL-1.1', { url: base.url }], ['now', {}], ['VIL-1.1 walking', { url: base.url, walk: 1, presets: high }], ['now walking', { walk: 1, presets: high }], ['VIL-1.1 walking 10x', { url: base.url, walk: 10, presets: high }], ['now walking 10x', { walk: 10, presets: high }]]) { const r = await speed({ ...o, quiet: true }); gpu = r.gpu; for (const x of r.rows) { const k = `${x.preset} ${x.mode}`, c = (best[k] = best[k] || {}); if (!c[name] || x.median < c[name].median) c[name] = x; } } } finally { base.remove(); }
+  console.log(`\nMedian frame time at 1920 x 1080 on ${gpu}`); for (const [k, c] of Object.entries(best)) console.log(`  ${k.padEnd(17)} ` + Object.entries(c).map(([n, x]) => `${n} ${x.median} ms (95th ${x.p95})`).join('   ')); return { gpu, baseline: VIL11, best };
+}
+
+const argv = process.argv.slice(2), at = argv.indexOf('--json'), jsonFile = at < 0 ? null : argv.splice(at, 2)[1], asked = argv, all = Object.keys(PARTS), unknown = asked.filter(a => !all.includes(a) && !['speed', 'evidence', 'evidence1', 'evidence21', 'compare'].includes(a)); if (unknown.length) { console.error(`Unknown part: ${unknown.join(', ')}. Choose from: ${[...all, 'speed', 'compare', 'evidence', 'evidence1', 'evidence21'].join(', ')}`); process.exit(2); }
 const todo = asked.length ? all.filter(p => asked.includes(p)) : [...all]; const lanes = Array.from({ length: 4 }, async () => { for (let p; (p = todo.shift());) { const mine = [], began = Date.now(); try { await PARTS[p]((name, pass, note = '') => mine.push({ part: p, name, pass: !!pass, note }), report); } catch (e) { mine.push({ part: p, name: 'ran to the end', pass: false, note: e.message.slice(0, 400) }); } results.push(...mine); console.log(`\n${p} (${((Date.now() - began) / 1000).toFixed(1)} s)\n` + mine.map(r => `  ${r.pass ? 'pass' : 'FAIL'}  ${r.name}${r.note ? `  (${r.note})` : ''}`).join('\n')); } }); await Promise.all(lanes);
-if (!asked.length || asked.includes('speed')) report.speed = await speed(); if (asked.includes('compare')) report.compare = await compare(); if (asked.includes('evidence')) await evidence(); if (asked.includes('evidence1')) await evidence1();
+if (!asked.length || asked.includes('speed')) report.speed = await speed(); if (asked.includes('compare')) report.compare = await compare(); if (asked.includes('evidence')) await evidence(); if (asked.includes('evidence1')) await evidence1(); if (asked.includes('evidence21')) await evidence21();
 const failed = results.filter(r => !r.pass).length; if (results.length) console.log(`\n${results.length - failed} passed, ${failed} failed`); if (jsonFile) writeFileSync(jsonFile, JSON.stringify({ baseline: BASELINE, passed: results.length - failed, failed, checks: results, ...report }, null, 2) + '\n'); process.exit(failed ? 1 : 0);

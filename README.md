@@ -96,9 +96,9 @@ Settings has the same Auto, Low, Medium, High and Ultra choices as Gem Rumble, a
 
 ### Time and saving
 
-A day lasts 24 real minutes. The Simulation panel can pause time or run it at 1, 2, 5 or 10 times speed. It also shows each villager's needs, coins and belongings, and what each place has in stock. Pausing stops the clock, needs and villagers. You can still look around and walk. Time also stops while the tab is hidden.
+A day lasts 24 real minutes. The Simulation panel can pause time or run it at 1, 2, 5 or 10 times speed. It also shows each villager's needs, coins and belongings, and what each place has in stock. Under **Actions** you can ask a villager to do something, queue more, and cancel. Pausing stops the clock, needs and villagers. You can still look around and walk. Time also stops while the tab is hidden.
 
-The village saves itself in your browser every 15 seconds and when you leave. **Reset simulation** starts again from Day 1. Clearing your browser's site data deletes the save.
+The village saves itself in your browser every 15 seconds and when you leave. Villagers carry on from where they were. **Reset simulation** starts again from Day 1. Clearing your browser's site data deletes the save.
 
 ### Code
 

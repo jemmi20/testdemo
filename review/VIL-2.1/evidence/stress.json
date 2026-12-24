@@ -1,0 +1,106 @@
+{
+  "vil21": {
+    "seed": 20261225,
+    "operations": 2400,
+    "count": {
+      "batch": 162,
+      "wheat brought": 89,
+      "goods moved": 135,
+      "short of goods": 42,
+      "resume": 164,
+      "work": 100,
+      "cancel all": 68,
+      "speed": 102,
+      "frames": 494,
+      "same batch": 106,
+      "face": 34,
+      "rebuild": 123,
+      "station": 138,
+      "cancel one": 65,
+      "walk": 149,
+      "here": 106,
+      "workplace": 50,
+      "freeze": 43,
+      "wait": 59,
+      "fixed": 46,
+      "wheat taken": 45,
+      "pause": 80
+    },
+    "bad": [],
+    "solid": 0,
+    "order": true,
+    "wrong": 0,
+    "jobs": 921,
+    "busy": 12,
+    "reasons": {
+      "not_enough": 29,
+      "station_busy": 67,
+      "reserved": 31
+    },
+    "types": {
+      "work": 43,
+      "face": 21,
+      "check_here": 51,
+      "wait": 30,
+      "test_station": 43,
+      "move_to": 66,
+      "check_fixed": 34,
+      "test_batch": 37
+    },
+    "stages": {
+      "cancelled": 469,
+      "validated": 636,
+      "reserved": 509,
+      "navigating": 386,
+      "failed": 127,
+      "executing": 377,
+      "committing": 325,
+      "completed": 325
+    },
+    "most": 12,
+    "longest": 4,
+    "bytes": 13558,
+    "rebuilds": 123,
+    "left": 0,
+    "steps": 10212,
+    "state": "1a20f82b5e56254b",
+    "events": "a5a71b2b9ea195f7",
+    "secondRun": {
+      "state": "1a20f82b5e56254b",
+      "events": "a5a71b2b9ea195f7"
+    },
+    "withoutRebuilding": {
+      "state": "1a20f82b5e56254b",
+      "events": "a5a71b2b9ea195f7"
+    }
+  },
+  "firstRunState": "1a20f82b5e56254b",
+  "vil11Operations": {
+    "seed": 20261224,
+    "operations": 1200,
+    "kinds": {
+      "walk": 130,
+      "pause": 66,
+      "frames": 341,
+      "save and restore": 56,
+      "goods": 86,
+      "play": 53,
+      "resume": 104,
+      "work": 93,
+      "cancel": 22,
+      "workplace": 38,
+      "wait": 35,
+      "coins": 63,
+      "speed": 67,
+      "freeze": 21,
+      "hidden": 25
+    },
+    "steps": 4654,
+    "jobs": 297,
+    "simulationHash": "d341bd8df778b1f6",
+    "worldHash": "f2efa3772b40213e",
+    "secondRun": "f2efa3772b40213e",
+    "withoutSaving": "f2efa3772b40213e",
+    "sameAsVil11": true
+  }
+}

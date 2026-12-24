@@ -1,0 +1,78 @@
+{
+  "vil11Save": {
+    "from": 2,
+    "to": 3,
+    "clock": {
+      "tick": 6020,
+      "progress": 888840000,
+      "debt": 130
+    },
+    "everyValueKept": true,
+    "villagersAtUsualPlaces": true,
+    "keptAsBackup": true
+  },
+  "vil1Save": {
+    "from": 1,
+    "to": 3,
+    "clockBefore": {
+      "tick": 44988
+    },
+    "clockAfter": {
+      "tick": 44988,
+      "progress": 0,
+      "debt": 0
+    },
+    "restUnchanged": true
+  },
+  "damagedVillagerRecords": {
+    "a reservation nobody owns": "orphan_reservation",
+    "a reservation of a finished action": "orphan_reservation",
+    "a reservation of a waiting action": "orphan_reservation",
+    "more reserved than exists": "over_reserved",
+    "a reservation too small": "missing_reservation:npc.guard",
+    "a reservation missing": "missing_reservation:npc.baker",
+    "a negative reservation": "missing_reservation:npc.guard",
+    "a reservation listed twice": "missing_reservation:npc.guard",
+    "reservations as text": "missing_reservation:npc.baker",
+    "a station held by nobody": "orphan_occupancy",
+    "an unknown station": "missing_occupancy:npc.guard",
+    "a station not held": "missing_occupancy:npc.baker",
+    "the wrong station held": "missing_occupancy:npc.guard",
+    "marked finished while under way": "bad_settled",
+    "an unknown action marked finished": "bad_settled",
+    "the same number twice": "bad_action_id",
+    "a number not given out yet": "bad_last_action:npc.farmer",
+    "a bad next number": "bad_last_action:npc.farmer",
+    "no next number": "bad_villagers_shape",
+    "a number as a path": "bad_action_id",
+    "a missing villager": "bad_villager_list",
+    "an extra villager": "bad_villager_list",
+    "standing in the stream": "bad_position:npc.bard",
+    "standing inside the tavern": "bad_position:npc.bard",
+    "nowhere": "bad_position:npc.bard",
+    "far outside the map": "bad_position:npc.bard",
+    "facing as text": "bad_villager_record:npc.bard",
+    "an unknown gesture": "bad_villager_record:npc.bard",
+    "a bad ticket": "bad_villager_record:npc.bard",
+    "an extra field": "bad_villager_record:npc.bard",
+    "an unknown action": "bad_action:npc.baker",
+    "an action with a bad setting": "bad_action:npc.baker",
+    "a waiting action already begun": "bad_action:npc.baker",
+    "a stage that does not exist": "bad_progress:npc.guard",
+    "a finished stage": "bad_progress:npc.guard",
+    "committing too early": "bad_progress:npc.guard",
+    "more progress than possible": "bad_progress:npc.guard",
+    "negative progress": "bad_progress:npc.guard",
+    "doing it from far away": "not_in_place:npc.guard",
+    "a destination moved elsewhere": "bad_destination:npc.baker",
+    "no destination": "bad_progress:npc.baker",
+    "a route through a wall": "bad_route:npc.baker",
+    "a route of nonsense": "bad_route:npc.baker",
+    "a place on the route that is not there": "bad_route:npc.baker",
+    "a queue too long": "bad_queue:npc.baker",
+    "a queue as an object": "bad_queue:npc.baker",
+    "a last result with markup": "bad_last_action:npc.baker",
+    "runtime missing": "missing",
+    "runtime as a list": "bad_villagers_shape"
+  }
+}

@@ -18,7 +18,7 @@ Village.Scheduler = (() => {
   // now(): milliseconds, on the same clock as frame times. others(): walkers villagers should avoid.
   function create({ sim, agents, now = () => performance.now(), others = () => [], budget = BUDGET, most = MOST }) {
     let last = null, away = false, gap = 0; const stats = { frames: 0, busiest: 0, slowest: 0, gaps: 0, skipped: 0 };
-    sim.onStep(tick => agents.update(STEP, others(), tick)); agents.useWorkplaces(id => sim.villager(id).workplaceLocationId);
+    sim.onStep(tick => agents.update(STEP, others(), tick)); agents.useWorkplaces(sim.workplace); if (agents.attach) agents.attach(sim);
 
     // The simulation refuses only when paused, or when 30 days are already owed. The second is counted, never hidden.
     function owe(micros) { if (!sim.accrue(micros) && !sim.time().paused) stats.skipped += micros / 1e6; }

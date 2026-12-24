@@ -1,0 +1,40 @@
+{
+  "endState": "d3afea9074241011",
+  "events": 33,
+  "savesTried": 100,
+  "stagesSaved": {
+    "navigating": 236,
+    "executing": 135
+  },
+  "rebuiltEverySecond": [
+    70,
+    true,
+    true
+  ],
+  "speeds": [
+    {
+      "speed": 1,
+      "state": true,
+      "events": true,
+      "rebuildsWithStepsOwed": 0
+    },
+    {
+      "speed": 2,
+      "state": true,
+      "events": true,
+      "rebuildsWithStepsOwed": 1
+    },
+    {
+      "speed": 5,
+      "state": true,
+      "events": true,
+      "rebuildsWithStepsOwed": 7
+    },
+    {
+      "speed": 10,
+      "state": true,
+      "events": true,
+      "rebuildsWithStepsOwed": 10
+    }
+  ]
+}

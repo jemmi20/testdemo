@@ -29,6 +29,19 @@ Village.SimConfig = {
     'npc.neighbour_1': { needs: { hunger: 14, energy: 91, social: 88 }, currency: 15, inventory: { 'resource.wood': 2 } },
     'npc.neighbour_2': { needs: { hunger: 11, energy: 93, social: 92 }, currency: 17, inventory: { 'resource.bread': 1 } },
   },
+  // Where things are done, and how many villagers can do them at once. People stand at the
+  // location's working spot, or at its interaction spot if it has none.
+  stations: {
+    'station.bakery.oven': { name: 'Oven', location: 'loc.bakery', capacity: 1 },
+    'station.forge.anvil': { name: 'Anvil', location: 'loc.forge', capacity: 1 },
+    'station.mill.millstone': { name: 'Millstone', location: 'loc.mill', capacity: 1 },
+    'station.farm.crops': { name: 'Crop rows', location: 'loc.farm', capacity: 2 },
+    'station.fountain.water': { name: 'Water collection', location: 'loc.fountain', capacity: 2 },
+    'station.residence.blue.rest': { name: 'Resting place', location: 'loc.residence.blue', capacity: 2 },
+    'station.residence.red.rest': { name: 'Resting place', location: 'loc.residence.red', capacity: 3 },
+    'station.residence.rose.rest': { name: 'Resting place', location: 'loc.residence.rose', capacity: 3 },
+    'station.residence.green.rest': { name: 'Resting place', location: 'loc.residence.green', capacity: 2 },
+  },
   // Places that can own resources. Only villagers hold money.
   locations: {
     'loc.bakery': { 'resource.flour': 20, 'resource.bread': 12 },

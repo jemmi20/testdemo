@@ -1,0 +1,470 @@
+{
+  "frames": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "baseline": "99d84b85a2239bec9a5fbabc5533e38967308a72",
+    "best": {
+      "low overview": {
+        "VIL-1.1": {
+          "preset": "low",
+          "mode": "overview",
+          "height": 540,
+          "median": 5.4,
+          "p95": 8.2,
+          "calls": 370,
+          "triangles": 835945
+        },
+        "now": {
+          "preset": "low",
+          "mode": "overview",
+          "height": 540,
+          "median": 5.1,
+          "p95": 6.8,
+          "calls": 370,
+          "triangles": 835945
+        }
+      },
+      "low explore": {
+        "VIL-1.1": {
+          "preset": "low",
+          "mode": "explore",
+          "height": 540,
+          "median": 2.2,
+          "p95": 5.3,
+          "calls": 332,
+          "triangles": 778339
+        },
+        "now": {
+          "preset": "low",
+          "mode": "explore",
+          "height": 540,
+          "median": 2.2,
+          "p95": 2.4,
+          "calls": 332,
+          "triangles": 778339
+        }
+      },
+      "medium overview": {
+        "VIL-1.1": {
+          "preset": "medium",
+          "mode": "overview",
+          "height": 900,
+          "median": 3.3,
+          "p95": 4.4,
+          "calls": 370,
+          "triangles": 1965904
+        },
+        "now": {
+          "preset": "medium",
+          "mode": "overview",
+          "height": 900,
+          "median": 3.3,
+          "p95": 3.9,
+          "calls": 370,
+          "triangles": 1965904
+        }
+      },
+      "medium explore": {
+        "VIL-1.1": {
+          "preset": "medium",
+          "mode": "explore",
+          "height": 900,
+          "median": 3.1,
+          "p95": 3.7,
+          "calls": 332,
+          "triangles": 1886552
+        },
+        "now": {
+          "preset": "medium",
+          "mode": "explore",
+          "height": 900,
+          "median": 3.1,
+          "p95": 3.6,
+          "calls": 332,
+          "triangles": 1886552
+        }
+      },
+      "high overview": {
+        "VIL-1.1": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 3.3,
+          "p95": 3.7,
+          "calls": 379,
+          "triangles": 3388636
+        },
+        "now": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 3.6,
+          "p95": 4.4,
+          "calls": 379,
+          "triangles": 3388636
+        },
+        "VIL-1.1 walking": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 4.5,
+          "p95": 6.2,
+          "calls": 379,
+          "triangles": 3388636
+        },
+        "now walking": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 3.4,
+          "p95": 4.4,
+          "calls": 379,
+          "triangles": 3388636
+        },
+        "VIL-1.1 walking 10x": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 4.4,
+          "p95": 5.9,
+          "calls": 379,
+          "triangles": 3388636
+        },
+        "now walking 10x": {
+          "preset": "high",
+          "mode": "overview",
+          "height": 1080,
+          "median": 4.5,
+          "p95": 5.5,
+          "calls": 379,
+          "triangles": 3388636
+        }
+      },
+      "high explore": {
+        "VIL-1.1": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.3,
+          "p95": 3.8,
+          "calls": 341,
+          "triangles": 3170810
+        },
+        "now": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.4,
+          "p95": 3.9,
+          "calls": 341,
+          "triangles": 3170810
+        },
+        "VIL-1.1 walking": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.6,
+          "p95": 4.4,
+          "calls": 382,
+          "triangles": 3256988
+        },
+        "now walking": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 3.5,
+          "p95": 4.3,
+          "calls": 382,
+          "triangles": 3256988
+        },
+        "VIL-1.1 walking 10x": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 4.6,
+          "p95": 6.1,
+          "calls": 352,
+          "triangles": 3195674
+        },
+        "now walking 10x": {
+          "preset": "high",
+          "mode": "explore",
+          "height": 1080,
+          "median": 4.5,
+          "p95": 5.8,
+          "calls": 353,
+          "triangles": 3206970
+        }
+      },
+      "ultra overview": {
+        "VIL-1.1": {
+          "preset": "ultra",
+          "mode": "overview",
+          "height": 1080,
+          "median": 4,
+          "p95": 4.4,
+          "calls": 379,
+          "triangles": 5553376
+        },
+        "now": {
+          "preset": "ultra",
+          "mode": "overview",
+          "height": 1080,
+          "median": 4.1,
+          "p95": 4.6,
+          "calls": 379,
+          "triangles": 5553376
+        }
+      },
+      "ultra explore": {
+        "VIL-1.1": {
+          "preset": "ultra",
+          "mode": "explore",
+          "height": 1080,
+          "median": 4,
+          "p95": 4.6,
+          "calls": 341,
+          "triangles": 5267848
+        },
+        "now": {
+          "preset": "ultra",
+          "mode": "explore",
+          "height": 1080,
+          "median": 4.1,
+          "p95": 4.5,
+          "calls": 341,
+          "triangles": 5267848
+        }
+      }
+    }
+  },
+  "villagerCost": {
+    "vil11": [
+      {
+        "1x": {
+          "stepsPerFrame": 0.17,
+          "meanMs": 0.176,
+          "p95Ms": 1.1,
+          "maxMs": 4.6
+        },
+        "2x": {
+          "stepsPerFrame": 0.33,
+          "meanMs": 0.314,
+          "p95Ms": 1,
+          "maxMs": 6.9
+        },
+        "5x": {
+          "stepsPerFrame": 0.83,
+          "meanMs": 0.811,
+          "p95Ms": 1.2,
+          "maxMs": 19.3
+        },
+        "10x": {
+          "stepsPerFrame": 1.67,
+          "meanMs": 1.35,
+          "p95Ms": 2.3,
+          "maxMs": 25.9
+        },
+        "idle10x": 0.1207,
+        "scheduler10x": 0.00033
+      },
+      {
+        "1x": {
+          "stepsPerFrame": 0.17,
+          "meanMs": 0.242,
+          "p95Ms": 1.5,
+          "maxMs": 6
+        },
+        "2x": {
+          "stepsPerFrame": 0.33,
+          "meanMs": 0.463,
+          "p95Ms": 1.5,
+          "maxMs": 7.7
+        },
+        "5x": {
+          "stepsPerFrame": 0.83,
+          "meanMs": 1.047,
+          "p95Ms": 1.7,
+          "maxMs": 18.6
+        },
+        "10x": {
+          "stepsPerFrame": 1.67,
+          "meanMs": 1.852,
+          "p95Ms": 3,
+          "maxMs": 31.4
+        },
+        "idle10x": 0.1663,
+        "scheduler10x": 0.00042
+      },
+      {
+        "1x": {
+          "stepsPerFrame": 0.17,
+          "meanMs": 0.214,
+          "p95Ms": 1.4,
+          "maxMs": 5.5
+        },
+        "2x": {
+          "stepsPerFrame": 0.33,
+          "meanMs": 0.398,
+          "p95Ms": 1.4,
+          "maxMs": 7.5
+        },
+        "5x": {
+          "stepsPerFrame": 0.83,
+          "meanMs": 0.932,
+          "p95Ms": 1.4,
+          "maxMs": 19.5
+        },
+        "10x": {
+          "stepsPerFrame": 1.67,
+          "meanMs": 1.575,
+          "p95Ms": 2.6,
+          "maxMs": 30.3
+        },
+        "idle10x": 0.1508,
+        "scheduler10x": 0.00043
+      }
+    ],
+    "vil21": [
+      {
+        "1x": {
+          "stepsPerFrame": 0.17,
+          "meanMs": 0.242,
+          "p95Ms": 1.5,
+          "maxMs": 2.3
+        },
+        "2x": {
+          "stepsPerFrame": 0.33,
+          "meanMs": 0.396,
+          "p95Ms": 1.4,
+          "maxMs": 2.8
+        },
+        "5x": {
+          "stepsPerFrame": 0.83,
+          "meanMs": 0.769,
+          "p95Ms": 1.4,
+          "maxMs": 4.6
+        },
+        "10x": {
+          "stepsPerFrame": 1.67,
+          "meanMs": 1.298,
+          "p95Ms": 2.5,
+          "maxMs": 5.5
+        },
+        "idle10x": 0.1268,
+        "scheduler10x": 0.00033
+      },
+      {
+        "1x": {
+          "stepsPerFrame": 0.17,
+          "meanMs": 0.211,
+          "p95Ms": 1.4,
+          "maxMs": 2.8
+        },
+        "2x": {
+          "stepsPerFrame": 0.33,
+          "meanMs": 0.402,
+          "p95Ms": 1.5,
+          "maxMs": 2.7
+        },
+        "5x": {
+          "stepsPerFrame": 0.83,
+          "meanMs": 0.92,
+          "p95Ms": 1.6,
+          "maxMs": 5.1
+        },
+        "10x": {
+          "stepsPerFrame": 1.67,
+          "meanMs": 1.501,
+          "p95Ms": 2.9,
+          "maxMs": 7.2
+        },
+        "idle10x": 0.1633,
+        "scheduler10x": 0.00043
+      },
+      {
+        "1x": {
+          "stepsPerFrame": 0.17,
+          "meanMs": 0.195,
+          "p95Ms": 1.3,
+          "maxMs": 1.8
+        },
+        "2x": {
+          "stepsPerFrame": 0.33,
+          "meanMs": 0.352,
+          "p95Ms": 1.4,
+          "maxMs": 2.6
+        },
+        "5x": {
+          "stepsPerFrame": 0.83,
+          "meanMs": 0.831,
+          "p95Ms": 1.5,
+          "maxMs": 5
+        },
+        "10x": {
+          "stepsPerFrame": 1.67,
+          "meanMs": 1.434,
+          "p95Ms": 2.7,
+          "maxMs": 5.4
+        },
+        "idle10x": 0.1423,
+        "scheduler10x": 0.00033
+      }
+    ],
+    "afterClosingMapGaps": {
+      "1x": {
+        "stepsPerFrame": 0.17,
+        "meanMs": 0.204,
+        "p95Ms": 1.4,
+        "maxMs": 2.1
+      },
+      "2x": {
+        "stepsPerFrame": 0.33,
+        "meanMs": 0.349,
+        "p95Ms": 1.3,
+        "maxMs": 3.3
+      },
+      "5x": {
+        "stepsPerFrame": 0.83,
+        "meanMs": 0.835,
+        "p95Ms": 1.5,
+        "maxMs": 5.1
+      },
+      "10x": {
+        "stepsPerFrame": 1.67,
+        "meanMs": 1.441,
+        "p95Ms": 2.6,
+        "maxMs": 5.8
+      },
+      "idle10x": 0.1644,
+      "scheduler10x": 0.00045
+    }
+  },
+  "actions": {
+    "claimsHeld": 24,
+    "lookupMicroseconds": 1.295,
+    "refusedTransferMicroseconds": 0.375,
+    "wholeActionMicroseconds": 2.76,
+    "doingStepMicroseconds": 101.48,
+    "idleStepMicroseconds": 100.04,
+    "fullQueuesBytes": 49445,
+    "usualBytes": 6013,
+    "goodsOnlyBytes": 3290,
+    "saveMs": 0.025,
+    "restoreMs": 0.453667,
+    "fullRestoreMs": 1.07,
+    "after100Bytes": 5474,
+    "after3000Bytes": 5480,
+    "remembered": 200
+  },
+  "simulation": {
+    "thirtyDaysMs": 68.3,
+    "microsecondsPerStep": 0.158,
+    "msPerFrameAt10xAnd60fps": 0.00026,
+    "snapshotMs": 0.054,
+    "exportMs": 0.0369,
+    "saveBytes": 2730
+  },
+  "saveBytes": {
+    "vil11": 2730
+  }
+}
