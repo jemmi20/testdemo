@@ -29,11 +29,14 @@ canvas{position:fixed;inset:0;width:100%!important;height:100%!important;display
 #banner{position:absolute;top:17%;width:100%;text-align:center;font-size:clamp(36px,6vw,76px);font-weight:700;color:#fff0cd;opacity:0;transform:scale(.7);transition:.2s}
 #banner.on{opacity:1;transform:none}
 #fps{position:absolute;right:12px;bottom:8px;font-size:13px;display:none}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 7vw;background:linear-gradient(90deg,#102638ee 0,#102638b0 45%,#10263800 75%)}
-#menu[hidden]{display:none}
-h1{font-size:clamp(48px,8vw,104px);line-height:.95;margin:0 0 12px;color:#fff0cd}
+#menu{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;padding:0 7vw;background:linear-gradient(90deg,#102638ee 0,#102638b0 45%,#10263800 75%)}
+[hidden]{display:none!important}
+h1{font-size:clamp(40px,min(8vw,11vh),104px);line-height:.95;margin:0 0 12px;color:#fff0cd}
 #menu p{margin:0 0 20px;font-size:18px;max-width:30em;line-height:1.45}
-.row{display:flex;gap:10px;margin-bottom:26px}
+.row{display:flex;gap:10px;margin-bottom:18px}
+.small{flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;font-size:16px}.small>span:first-child{width:96px}.small button{font-size:15px;padding:7px 14px}
+input[type=range]{width:240px;accent-color:#ffb52e}
+.padrow{outline:3px solid #fff;outline-offset:6px;border-radius:8px}
 button{font:700 18px "Trebuchet MS",sans-serif;padding:12px 24px;border:0;border-radius:8px;background:#fff;color:#14283a;cursor:pointer}
 button:hover{background:#ffe2a0}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button.sel{background:#ffb52e}
@@ -49,21 +52,32 @@ kbd{display:inline-block;min-width:26px;text-align:center;padding:2px 7px;border
 </div>
 <div id="menu">
  <h1 id="title">Gem<br>Rumble</h1>
- <p id="sub">Grab all three gems to power up. Hard hits knock gems loose, so steal them back.</p>
+ <p id="sub" data-start="Grab all three gems to power up. Hard hits knock gems loose, so steal them back.">Grab all three gems to power up. Hard hits knock gems loose, so steal them back.</p>
+ <div class="row" id="level"><button data-l="quay">Harbour</button><button data-l="city">Crossroads</button></div>
  <div class="row" id="diff"><button data-d="0">Easy</button><button data-d="1" class="sel">Normal</button><button data-d="2">Hard</button></div>
- <div class="row"><button id="go">Fight (Enter)</button></div>
- <table>
-  <tr><td>Move</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>or arrow keys</td></tr>
-  <tr><td>Punch, x3 for a combo</td><td><kbd>J</kbd></td><td><kbd>Z</kbd></td></tr>
-  <tr><td>Jump</td><td><kbd>K</kbd> <kbd>Space</kbd></td><td><kbd>X</kbd></td></tr>
-  <tr><td>Pick up, throw</td><td><kbd>L</kbd></td><td><kbd>C</kbd></td></tr>
-  <tr><td>Special, when powered up</td><td><kbd>U</kbd></td><td><kbd>V</kbd></td></tr>
-  <tr><td>Pause, restart, mute, FPS</td><td><kbd>Esc</kbd> <kbd>R</kbd> <kbd>M</kbd> <kbd>F</kbd></td><td></td></tr>
+ <div class="row"><button id="go">Fight (Enter or A)</button><button id="more">Settings</button></div>
+ <div id="settings" hidden>
+ <div class="row small" id="gfx"><span>Graphics</span><button data-g="auto">Auto</button><button data-g="low">Low</button><button data-g="medium">Medium</button><button data-g="high">High</button><button data-g="ultra">Ultra</button></div>
+ <div class="row small" id="res"><span>Resolution</span><input type="range" id="scale" min="50" max="200" step="25" value="100" aria-label="Resolution scale"><span id="scaleText">100%</span></div>
+ <div class="row small" id="music"><span>Music</span><input type="range" min="0" max="100" step="10" aria-label="Music volume"><output></output></div>
+ <div class="row small" id="effects"><span>Effects</span><input type="range" min="0" max="100" step="10" aria-label="Sound effects volume"><output></output></div>
+ </div>
+ <table id="controls">
+  <tr><td></td><td>Keyboard</td><td></td><td>Xbox controller</td></tr>
+  <tr><td>Move</td><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>or arrow keys</td><td>Left stick</td></tr>
+  <tr><td>Punch, x3 for a combo</td><td><kbd>J</kbd></td><td><kbd>Z</kbd></td><td><kbd>X</kbd></td></tr>
+  <tr><td>Jump</td><td><kbd>K</kbd> <kbd>Space</kbd></td><td><kbd>X</kbd></td><td><kbd>A</kbd></td></tr>
+  <tr><td>Pick up, throw</td><td><kbd>L</kbd></td><td><kbd>C</kbd></td><td><kbd>B</kbd></td></tr>
+  <tr><td>Special, when powered up</td><td><kbd>U</kbd></td><td><kbd>V</kbd></td><td><kbd>Y</kbd></td></tr>
+  <tr><td>Pause, restart, mute, FPS</td><td><kbd>Esc</kbd> <kbd>R</kbd> <kbd>M</kbd> <kbd>F</kbd></td><td></td><td><kbd>Menu</kbd> to pause</td></tr>
  </table>
 </div>
 <script src="lib/three.min.js"></script>
 <script src="art.js"></script>
 <script src="audio.js"></script>
+<script src="city.js"></script>
+<script src="traffic.js"></script>
+<script src="post.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

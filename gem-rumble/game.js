@@ -7,8 +7,14 @@ const TUNE = {
   reach: 1.55, throwDmg: 14, bombDmg: 20, bombRadius: 2.7, shotDmg: 14,
   powerTime: 12, shotCost: 2.5, powerScale: 1.5, maxProps: 7,
 };
-const AI = [{ think: 0.5, attack: 0.45, dmg: 0.7 }, { think: 0.28, attack: 0.7, dmg: 0.9 }, { think: 0.14, attack: 0.95, dmg: 1 }];
-const BOUND = { x: 10.6, z0: -6.9, z1: 7.1 };
+// dodge is the chance of noticing a car, look how many seconds ahead it is seen
+const AI = [{ think: 0.5, attack: 0.45, dmg: 0.7, dodge: 0.45, look: 0.5 }, { think: 0.28, attack: 0.7, dmg: 0.9, dodge: 0.75, look: 0.8 }, { think: 0.14, attack: 0.95, dmg: 1, dodge: 0.95, look: 1.1 }];
+// Levels. floor is the ground height at a point. For the camera, zoom pulls it
+// back, high is how steeply it looks down and aim is the height it looks at.
+const STAGES = {
+  quay: { build: Art.arena, solids: Art.solids, floor: () => 0, bound: { x: 10.6, z0: -6.9, z1: 7.1 }, zoom: 1, high: 0.58, aim: 1.2 },
+  city: { build: City.build, solids: City.solids, floor: City.floor, bound: { x: 10.8, z0: -6.9, z1: 7.1 }, zoom: 1.24, high: 0.47, aim: 2.5 },
+};
 
 const $ = s => document.querySelector(s), rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -16,7 +22,7 @@ const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // ---------- renderer and scene ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 document.body.prepend(renderer.domElement);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -35,16 +41,46 @@ sun.position.set(-9, 17, 9); sun.castShadow = true;
 sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
 Object.assign(sun.shadow.camera, { left: -20, right: 19, top: 16, bottom: -14, near: 1, far: 45 });
 scene.add(sun);
-const world = Art.arena(); scene.add(world.group);
+let stageId = 'quay'; try { const s = localStorage.getItem('gem-rumble-level'); if (Object.hasOwn(STAGES, s)) stageId = s; } catch { /* storage blocked: start at the harbour */ }
+let stage = STAGES[stageId], world = stage.world = stage.build(); scene.add(world.group);
+Puffs.init(scene); Sound.place(stageId);
 
-// Render height drops automatically if the machine can't hold the frame rate.
-const HEIGHTS = [900, 800, 720, 540]; let quality = 0;
+// Graphics settings. height caps the drawing height in pixels, before the resolution slider;
+// the result is then scaled to the window. models is the detail tier in art.js, 0 to 3.
+const GFX = {
+  low: { height: 540, shadow: 1024, soft: 1, models: 0 },
+  medium: { height: 900, shadow: 1536, soft: 1, models: 1 },
+  high: { height: 1440, shadow: 3072, soft: 1.5, models: 2, post: true, ao: 10 },
+  ultra: { height: 2160, shadow: 4096, soft: 2, models: 3, post: true, ao: 20 },
+};
+// Auto starts at the top of this list and steps down if the machine can't hold the frame rate.
+const AUTO = [['high', 1440], ['medium', 900], ['medium', 800], ['medium', 720], ['low', 540]]; let quality = 0;
+const gfx = { preset: 'auto', scale: 100 }, post = Post(renderer, scene, camera);
+try { const s = JSON.parse(localStorage.getItem('gem-rumble-gfx')); if (s && (s.preset === 'auto' || Object.hasOwn(GFX, s.preset))) { gfx.preset = s.preset; gfx.scale = clamp(Math.round(s.scale / 25) * 25 || 100, 50, 200); } } catch { /* storage blocked or damaged: use the defaults */ }
+const gfxNow = () => gfx.preset === 'auto' ? AUTO[quality] : [gfx.preset, GFX[gfx.preset].height];
 function resize() {
-  const w = innerWidth, h = innerHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, HEIGHTS[quality] / h));
+  const w = innerWidth, h = innerHeight, [name, height] = gfxNow(), set = GFX[name];
+  const most = Math.min(8192, renderer.capabilities.maxTextureSize) / Math.max(w, h), ratio = Math.min(most, Math.min(devicePixelRatio, height / h) * gfx.scale / 100);
+  renderer.setPixelRatio(Math.min(most, Math.max(devicePixelRatio, ratio)));
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (sun.shadow.mapSize.x !== set.shadow) { sun.shadow.mapSize.set(set.shadow, set.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  sun.shadow.radius = set.soft; sun.shadow.normalBias = set.soft > 1 ? 0.07 : 0.03; // wider blur needs more offset to avoid stripes
+  post.setup(Math.max(1, Math.floor(w * ratio)), Math.max(1, Math.floor(h * ratio)), !!set.post, set.ao); world.detail(!!set.post); Art.setDetail(set.models, scene);
 }
+function setGfx(preset, scale) {
+  if (preset !== gfx.preset) quality = 0;
+  gfx.preset = preset; gfx.scale = scale; resize(); showGfx();
+  try { localStorage.setItem('gem-rumble-gfx', JSON.stringify(gfx)); } catch { /* not saved, still applied */ }
+}
+function showGfx() {
+  document.querySelectorAll('#gfx button').forEach(b => b.classList.toggle('sel', b.dataset.g === gfx.preset));
+  $('#gfx [data-g=auto]').textContent = gfx.preset === 'auto' ? `Auto (${gfxNow()[0]})` : 'Auto';
+  $('#scale').value = gfx.scale; $('#scaleText').textContent = gfx.scale + '%';
+}
+document.querySelectorAll('#gfx button').forEach(b => b.onclick = () => { setGfx(b.dataset.g, gfx.scale); b.blur(); });
+$('#scale').oninput = e => setGfx(gfx.preset, +e.target.value);
+showGfx();
 addEventListener('resize', resize); resize();
 
 // ---------- particles ----------
@@ -81,33 +117,42 @@ function makeFighter(kind, name, x, human) {
   const rig = Art.fighter(kind); scene.add(rig.root);
   return {
     kind, name, human, rig, pos: V(x, 0, 0), vel: V(), yaw: x < 0 ? Math.PI / 2 : -Math.PI / 2, hp: TUNE.hp, gems: [], power: 0,
-    state: 'move', t: 0, combo: 0, hitDone: false, inv: 0, carry: null, ground: true, flash: 0, walk: 0, shotCd: 0, dmg: 1, squash: 0,
+    state: 'move', t: 0, combo: 0, hitDone: false, inv: 0, launch: 0, landed: false, trail: 0, carry: null, ground: true, flash: 0, walk: 0, shotCd: 0, dmg: 1, squash: 0,
     in: { x: 0, z: 0 }, buf: { attack: 0, jump: 0, grab: 0, special: 0 }, ai: { t: 0, goal: 'fight', target: null, side: 1, stuck: 0 },
   };
 }
 function reset(newMode) {
   fighters.forEach(f => { scene.remove(f.rig.root); f.rig.body.children.forEach(m => m.geometry.dispose()); f.rig.material.dispose(); });
   [...props, ...gems, ...buns, ...shots].forEach(o => scene.remove(o.mesh));
-  props = []; gems = []; buns = []; shots = [];
+  props = []; gems = []; buns = []; shots = []; Traffic.reset(world);
   mode = newMode; time = 0; propTimer = 6; gemTimer = 1.2; stop = 0; endT = 0;
   fighters = [makeFighter('crumb', 'Crumb', -4, newMode === 'play'), makeFighter('morel', 'Morel', 4, false)];
   fighters[1].dmg = newMode === 'play' ? AI[level].dmg : 1;
   for (const [k, x, z] of [['crate', -2, 3.5], ['barrel', 2.5, -4], ['bomb', 0, -1.8], ['crate', 3, 4.6], ['barrel', -8.5, 3], ['crate', 8.6, -3.5]]) addProp(k, x, 0, z);
   if (newMode === 'play') banner('Fight!', 1);
 }
+function setStage(id) {
+  if (id !== stageId) {
+    scene.remove(world.group); stageId = id; stage = STAGES[id]; world = stage.world || (stage.world = stage.build());
+    scene.add(world.group); Art.refresh(world.group); world.detail(!!GFX[gfxNow()[0]].post); Sound.place(id);
+    try { localStorage.setItem('gem-rumble-level', id); } catch { /* not saved */ }
+    reset('title'); showMenu('Gem Rumble', $('#sub').dataset.start, 'Fight (Enter or A)');
+  }
+  document.querySelectorAll('#level button').forEach(b => b.classList.toggle('sel', b.dataset.l === stageId));
+}
 function banner(text, secs) { $('#banner').textContent = text; $('#banner').classList.add('on'); bannerT = secs; }
 
 // ---------- collision ----------
 const resting = p => !p.held && !p.thrown;
 function floorAt(x, z, y, m, self) {
-  let h = 0;
-  for (const s of Art.solids) if (x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m && y >= s.h - 0.3) h = Math.max(h, s.h);
+  let h = stage.floor(x, z);
+  for (const s of stage.solids) if (x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m && y >= s.h - 0.3) h = Math.max(h, s.h);
   for (const p of props) if (p !== self && resting(p) && Math.hypot(x - p.pos.x, z - p.pos.z) < 0.45 + m && y >= p.pos.y + 0.65) h = Math.max(h, p.pos.y + 0.95);
   return h;
 }
 function pushOut(o, r, self) { // returns true when something solid was touched
   const p = o.pos; let hit = false;
-  for (const s of Art.solids) {
+  for (const s of stage.solids) {
     if (p.y >= s.h - 0.3 || p.x <= s.x0 - r || p.x >= s.x1 + r || p.z <= s.z0 - r || p.z >= s.z1 + r) continue;
     const d = [p.x - s.x0 + r, s.x1 + r - p.x, p.z - s.z0 + r, s.z1 + r - p.z], i = d.indexOf(Math.min(...d));
     if (i === 0) p.x = s.x0 - r; else if (i === 1) p.x = s.x1 + r; else if (i === 2) p.z = s.z0 - r; else p.z = s.z1 + r;
@@ -118,7 +163,7 @@ function pushOut(o, r, self) { // returns true when something solid was touched
     const dx = p.x - q.pos.x, dz = p.z - q.pos.z, d = Math.hypot(dx, dz) || 0.01, R = r + 0.42;
     if (d < R) { p.x = q.pos.x + dx / d * R; p.z = q.pos.z + dz / d * R; hit = true; }
   }
-  const x = clamp(p.x, -BOUND.x, BOUND.x), z = clamp(p.z, BOUND.z0, BOUND.z1);
+  const x = clamp(p.x, -stage.bound.x, stage.bound.x), z = clamp(p.z, stage.bound.z0, stage.bound.z1);
   if (x !== p.x || z !== p.z) { p.x = x; p.z = z; hit = true; }
   return hit;
 }
@@ -209,7 +254,7 @@ function updateItems(dt) {
     let gone = s.life < 0 || Math.abs(s.pos.x) > 13 || s.pos.z < -8 || s.pos.z > 9;
     if (flat(e.pos, s.pos) < 1 && Math.abs(e.pos.y + 0.8 - s.pos.y) < 1.2 && hurt(e, TUNE.shotDmg * s.by.dmg, Math.sin(s.yaw), Math.cos(s.yaw), true)) gone = true;
     const q = !gone && props.find(p => !p.held && flat(p.pos, s.pos) < 0.8 && Math.abs(p.pos.y + 0.5 - s.pos.y) < 1); if (q) { smash(q, s.by); gone = true; }
-    if (Art.solids.some(b => s.pos.x > b.x0 && s.pos.x < b.x1 && s.pos.z > b.z0 && s.pos.z < b.z1 && s.pos.y < b.h)) gone = true;
+    if (stage.solids.some(b => s.pos.x > b.x0 && s.pos.x < b.x1 && s.pos.z > b.z0 && s.pos.z < b.z1 && s.pos.y < b.h)) gone = true;
     if (gone) { FX.burst(s.pos, s.color, 14, 5, 1.6); shots.splice(shots.indexOf(s), 1); scene.remove(s.mesh); s.mesh.material.dispose(); }
   }
 }
@@ -319,12 +364,14 @@ function updateFighter(f, foe, dt) {
   else if (f.state === 'ko') acc = f.ground ? 12 : 0;
   const dx = mx - f.vel.x, dz = mz - f.vel.z, d = Math.hypot(dx, dz), k = d ? Math.min(1, acc * dt / d) : 0;
   f.vel.x += dx * k; f.vel.z += dz * k; f.vel.y -= TUNE.gravity * dt;
-  const oldY = f.pos.y; f.pos.addScaledVector(f.vel, dt); f.touch = pushOut(f, 0.42);
+  const oldY = f.pos.y, from = f.launch ? f.pos.clone() : null; f.pos.addScaledVector(f.vel, dt); f.touch = pushOut(f, 0.42);
   const h = floorAt(f.pos.x, f.pos.z, oldY + 0.02, 0.15);
+  if (f.ground && f.vel.y <= 0 && f.pos.y > h && f.pos.y - h < 0.25) f.pos.y = h; // walk down kerbs without hopping
   if (f.pos.y <= h && f.vel.y <= 0) {
     if (!f.ground && f.vel.y < -4) { f.squash = -0.28; FX.burst(f.pos, '#e8dcc0', 5, 2); }
     f.pos.y = h; f.vel.y = 0; f.ground = true;
   } else f.ground = false;
+  if (from) launchTrail(f, from);
 }
 function separate() {
   const [a, b] = fighters, d = flat(a.pos, b.pos) || 0.01;
@@ -366,6 +413,7 @@ function think(f, foe, dt) {
   const n = Math.hypot(tx, tz) || 1; i.x = tx / n * go; i.z = tz / n * go;
   a.stuck = f.touch && go && Math.hypot(f.vel.x, f.vel.z) > 1 ? a.stuck + dt : 0;
   if (a.stuck > 0.25) { f.buf.jump = 0.1; a.stuck = 0; }
+  const car = Traffic.danger(f, L.look, L.dodge); if (car) { i.x = car.x; i.z = car.z; f.buf.attack = 0; if (car.t < 0.25) f.buf.jump = 0.1; }
 }
 
 // ---------- animation ----------
@@ -403,10 +451,10 @@ function animate(f, dt) {
 const camP = V(0, 9, 15), camT = V(0, 1, 0);
 function updateCamera(dt) {
   const [a, b] = fighters, d = Math.max(Math.abs(a.pos.x - b.pos.x), Math.abs(a.pos.z - b.pos.z) * 1.5), wide = Math.max(1, 1.6 / camera.aspect);
-  const z = clamp(10.5 + d * 0.62, 13.5, 19.5) * wide, cx = clamp((a.pos.x + b.pos.x) / 2, mode === "title" ? -10 : -6, 6), cz = clamp((a.pos.z + b.pos.z) / 2, -4, 4);
+  const z = clamp(10.5 + d * 0.62, 13.5, 19.5) * wide * stage.zoom, cx = clamp((a.pos.x + b.pos.x) / 2, mode === "title" ? -10 : -6, 6), cz = clamp((a.pos.z + b.pos.z) / 2, -4, 4);
   const off = mode === "title" ? -4.5 : 0;
-  camT.x = damp(camT.x, cx + off, 4, dt); camT.y = 1.2; camT.z = damp(camT.z, cz - 1.2, 4, dt);
-  camP.x = damp(camP.x, cx * 0.85 + off, 4, dt); camP.y = damp(camP.y, z * 0.58 + 1, 4, dt); camP.z = damp(camP.z, cz + z * 0.86, 4, dt);
+  camT.x = damp(camT.x, cx + off, 4, dt); camT.y = damp(camT.y, stage.aim, 4, dt); camT.z = damp(camT.z, cz - 1.2, 4, dt);
+  camP.x = damp(camP.x, cx * 0.85 + off, 4, dt); camP.y = damp(camP.y, z * stage.high + 1, 4, dt); camP.z = damp(camP.z, cz + z * 0.86, 4, dt);
   shake = Math.max(0, shake - dt * 0.9);
   camera.position.copy(camP); camera.position.x += rnd(-1, 1) * shake * 0.4; camera.position.y += rnd(-1, 1) * shake * 0.4; camera.lookAt(camT);
 }
@@ -430,8 +478,8 @@ function update(dt) {
     if (mode === 'over') f.in.x = f.in.z = 0; else if (f.human) readKeys(f); else think(f, foe, dt);
     updateFighter(f, foe, dt);
   }
-  separate(); updateItems(dt); fighters.forEach(f => animate(f, dt)); FX.update(dt); updateCamera(dt); updateHud();
-  if (mode === 'over' && endT > 2.6 && $('#menu').hidden) showMenu(fighters[0].hp > 0 ? 'You win!' : 'You lose', 'Pick a difficulty and go again.', 'Rematch (Enter)');
+  separate(); Traffic.update(dt); updateItems(dt); fighters.forEach(f => animate(f, dt)); FX.update(dt); Puffs.update(dt); updateCamera(dt); updateHud();
+  if (mode === 'over' && endT > 2.6 && $('#menu').hidden) showMenu(fighters[0].hp > 0 ? 'You win!' : 'You lose', 'Pick a difficulty and go again.', 'Rematch (Enter or A)');
 }
 
 // ---------- input and menus ----------
@@ -440,8 +488,49 @@ let paused = false;
 function readKeys(f) {
   const k = (...c) => c.some(x => keys[x]) ? 1 : 0;
   f.in.x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'); f.in.z = k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp');
+  if (!f.in.x && !f.in.z) { f.in.x = pad.x; f.in.z = pad.z; }
 }
-function showMenu(title, sub, go) { $('#title').textContent = title; $('#sub').textContent = sub; $('#go').textContent = go; $('#menu').hidden = false; }
+// Xbox controller, using the browser's standard button numbers.
+const PAD = { 0: 'jump', 1: 'grab', 2: 'attack', 3: 'special' }, DEAD = 0.25;
+const pad = { x: 0, z: 0, held: [], id: -1, row: 0 };
+function readPad() {
+  pad.x = pad.z = 0;
+  const pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected && p.mapping === 'standard');
+  const g = pads.find(p => p.index === pad.id) || pads[0];
+  if (!g) { pad.id = -1; pad.held = []; return; }
+  const now = g.buttons.map(b => b.pressed), hit = i => now[i] && !pad.held[i];
+  if (pad.id !== g.index) { pad.id = g.index; pad.held = now; }
+  if (document.hasFocus()) {
+    const [x, z] = g.axes, tilt = Math.hypot(x, z);
+    if (tilt > DEAD) { const s = Math.min(1, (tilt - DEAD) / (0.95 - DEAD)) / tilt; pad.x = x * s; pad.z = z * s; }
+    const dx = (now[15] ? 1 : 0) - (now[14] ? 1 : 0), dz = (now[13] ? 1 : 0) - (now[12] ? 1 : 0);
+    if (dx || dz) { pad.x = dx; pad.z = dz; }
+    if (!$('#menu').hidden) {
+      const rows = ['#level', '#diff', '#gfx', '#res', '#music', '#effects'], down = (hit(13) ? 1 : 0) - (hit(12) ? 1 : 0), step = (hit(15) || hit(5) ? 1 : 0) - (hit(14) || hit(4) ? 1 : 0);
+      if (down || step) { pad.row = clamp(pad.row + down, $('#level').hidden ? 1 : 0, 5); settings(pad.row > 1); rows.forEach((r, i) => $(r).classList.toggle('padrow', i === pad.row)); }
+      if (step && pad.row === 0) { const all = Object.keys(STAGES); setStage(all[clamp(all.indexOf(stageId) + step, 0, all.length - 1)]); }
+      if (step && pad.row === 1) document.querySelectorAll('#diff button')[clamp(level + step, 0, 2)].click();
+      if (step && pad.row === 2) { const all = ['auto', ...Object.keys(GFX)]; setGfx(all[clamp(all.indexOf(gfx.preset) + step, 0, all.length - 1)], gfx.scale); }
+      if (step && pad.row === 3) setGfx(gfx.preset, clamp(gfx.scale + step * 25, 50, 200));
+      if (step && pad.row > 3) { const k = pad.row === 4 ? 'music' : 'effects'; setVolume(k, clamp(Sound.vol[k] + step * 10, 0, 100)); }
+      if (hit(0) || hit(9)) start();
+    } else if (mode === 'play') {
+      if (hit(9)) pause();
+      else for (const i in PAD) if (hit(i)) fighters[0].buf[PAD[i]] = 0.18;
+    }
+  }
+  pad.held = now;
+}
+addEventListener('gamepaddisconnected', e => { if (e.gamepad.index === pad.id && mode === 'play' && !paused) pause(); });
+// Browsers only allow sound after a click or key press, so a controller-only start stays silent until one happens.
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { if (pad.id >= 0) Sound.init(); });
+function showMenu(title, sub, go) { $('#title').textContent = title; $('#sub').textContent = sub; $('#go').textContent = go; $('#menu').hidden = false; $('#level').hidden = mode === 'play'; }
+function settings(open) { $('#settings').hidden = !open; $('#controls').hidden = open; $('#more').textContent = open ? 'Show controls' : 'Settings'; }
+function setVolume(k, v) { Sound.volume(k, v); showVolume(k); if (k === 'effects') Sound.play('hit'); } // so you can hear the level
+function showVolume(k) { $(`#${k} input`).value = Sound.vol[k]; $(`#${k} output`).textContent = Sound.vol[k] ? Sound.vol[k] + '%' : 'Off'; }
+for (const k of ['music', 'effects']) { $(`#${k} input`).oninput = e => setVolume(k, +e.target.value); showVolume(k); }
+$('#more').onclick = e => { settings($('#settings').hidden); e.target.blur(); };
+document.querySelectorAll('#level button').forEach(b => b.onclick = () => { setStage(b.dataset.l); b.blur(); });
 function start() {
   Sound.init(); $('#menu').hidden = true;
   if (paused && mode === 'play') { paused = false; return; }
@@ -465,21 +554,22 @@ addEventListener('keydown', e => {
   else if (BTN[e.code] && mode === 'play' && !paused) fighters[0].buf[BTN[e.code]] = 0.18;
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-function pause() { paused = true; showMenu('Paused', 'Take a breath.', 'Resume (Enter)'); }
+function pause() { paused = true; showMenu('Paused', 'Take a breath.', 'Resume (Enter or A)'); }
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (mode === 'play' && !paused) pause(); });
 
 let last = performance.now(), frames = 0, acc = 0, settle = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const raw = (now - last) / 1000; last = now;
+  const raw = Math.max(0, now - last) / 1000; last = now; // the first frame can be stamped before the page finished loading
   if (raw < 0.25) { // ignore tab switches
     frames++; acc += raw;
     if (acc > 1) {
-      const fps = frames / acc; frames = acc = 0; $('#fps').textContent = `${fps.toFixed(0)} fps, ${renderer.domElement.height}p`;
-      if (fps < 56 && ++settle >= 3 && quality < HEIGHTS.length - 1) { quality++; settle = 0; resize(); } else if (fps >= 56) settle = 0;
+      const fps = frames / acc; frames = acc = 0; $('#fps').textContent = `${fps.toFixed(0)} fps, ${gfxNow()[0]}, ${post.height}p`;
+      if (gfx.preset !== 'auto' || fps >= 56) settle = 0; else if (++settle >= 3 && quality < AUTO.length - 1) { quality++; settle = 0; resize(); showGfx(); }
     }
   }
+  readPad();
   if (!paused) { update(Math.min(raw, 1 / 30)); world.update(time); }
-  renderer.render(scene, camera);
+  post.render();
 }
-reset('title'); requestAnimationFrame(frame);
+setStage(stageId); reset('title'); requestAnimationFrame(frame);

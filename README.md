@@ -16,25 +16,54 @@ More games will be added over time.
 
 Crumb the baker takes on Morel the mushroom ranger in a low-poly harbour square. Collect all three gems to power up. Hard hits knock gems loose, so they can be stolen. One player against the computer, with Easy, Normal and Hard settings.
 
+There are two levels, chosen on the start menu:
+
+- **Harbour**: a quiet square with raised platforms to fight around.
+- **Crossroads**: a city junction with traffic. A horn, flashing amber lights and arrows on the road warn you before cars come through. A car does damage, knocks a gem loose and sends the fighter flying with a trail of smoke. Cars hit both fighters, smash crates and set off bombs. You can jump over the low ones. The buildings are simple blocks for now.
+
 ### Play
 
 Download or clone the repo, then open `gem-rumble/index.html` in a desktop browser. There is nothing to install or build, and it works offline. It has been tested in Chrome on Windows.
 
-| Action | Keys |
+| Action | Keys | Xbox controller |
+|---|---|---|
+| Move | WASD or arrow keys | Left stick or D-pad |
+| Punch (three times for a combo, in the air to kick) | J or Z | X |
+| Jump | K, X or Space | A |
+| Pick up and throw | L or C | B |
+| Special, when powered up | U or V | Y |
+| Pause / restart / mute / show FPS | Esc / R / M / F | Menu button to pause |
+| Change settings / start, in menus | Mouse / Enter | D-pad / A |
+
+Connect the controller by USB or Bluetooth and press any button so the browser detects it. If you start with the controller, click or press a key once to turn the sound on.
+
+### Sound
+
+Open Settings on the start or pause menu for separate Music and Effects volumes. Each level has its own music. Your choice is remembered.
+
+### Graphics
+
+Change these under Settings on the start or pause menu. Your choice is remembered.
+
+| Setting | What you get |
 |---|---|
-| Move | WASD or arrow keys |
-| Punch (three times for a combo, in the air to kick) | J or Z |
-| Jump | K, X or Space |
-| Pick up and throw | L or C |
-| Special, when powered up | U or V |
-| Pause / restart / mute / show FPS | Esc / R / M / F |
+| Auto | Starts at High and steps down if the game can't stay near 60 fps |
+| Low | Up to 540p, simple faceted models, basic shadows |
+| Medium | Up to 900p, rounded and curved models, sharper shadows |
+| High | Up to 1440p, smoother models, detailed shadows, contact shading, glow and livelier water |
+| Ultra | Up to 2160p, with the smoothest models and the finest shadows and shading |
+
+The Resolution slider scales the picture from 50% to 200% of the setting. Lower is faster, higher is smoother. Anything below your screen's resolution is upscaled with a sharpening filter, while text and health bars stay full resolution. Distant scenery always uses simpler models than the arena. Press F to see the frame rate and current resolution.
 
 ### Code
 
 | File | Contents |
 |---|---|
 | `game.js` | Rules, fighting, computer opponent, camera. Tuning values are in `TUNE` at the top. |
-| `art.js` | All models, built in code from simple shapes |
+| `art.js` | All models, built in code from simple shapes and Bézier curves, at four detail levels |
+| `city.js` | The crossroads level and its cars |
+| `traffic.js` | Traffic waves, car hits and smoke puffs. Tuning values are in `ROADS` at the top. |
+| `post.js` | Upscaling, plus screen effects for the High and Ultra graphics settings |
 | `audio.js` | Music and sound effects, generated in code |
 | `lib/three.min.js` | [Three.js](https://threejs.org/) r160, MIT licence |
 
