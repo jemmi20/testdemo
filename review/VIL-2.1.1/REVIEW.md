@@ -1,19 +1,21 @@
 # VIL-2.1.1 review: actions do only what was authorized, and saves cannot skip the checks
 
-Baseline: VIL-2.1, commit `f65fde98b080ed8591e90ec62a99ca93e5106412`, with a clean working tree and 155 GB of free disk space. These changes are not committed or pushed. VIL-2.2 has not been started.
+Baseline: VIL-2.1, commit `f65fde98b080ed8591e90ec62a99ca93e5106412`, with a clean working tree and 155 GB of free disk space. These changes were committed and pushed to `main` as `2572ac7`, with the owner's approval. VIL-2.2 has not been started.
 
 **Result:** both findings are fixed. All 377 checks pass, twice in a row on the same code. Before the work, the full VIL-2.1 suite passed 315 of 315. 14 of the 26 failing-first checks failed on VIL-2.1; all 26 pass now. The village looks the same, and Gem Rumble is byte-identical.
 
-## Owner acceptance: 0 of 6
+## Owner acceptance: 6 of 6
+
+All six checks were passed by the owner on 24 December 2026.
 
 Open `medieval-village/index.html` by double-clicking it, then press **Simulation** (or I) and scroll to **Actions**. After a reload, open the panel again and choose the same villager.
 
-- [ ] 1. The village starts offline and the **Actions** section opens.
-- [ ] 2. Choose **Test batch** and press **Do now**. When it finishes, the windmill has 2 less wheat, the fountain 1 less water, and the villager 1 more wood.
-- [ ] 3. Start another and press **Cancel action**. Under **Resources**, the windmill's wheat no longer says "reserved".
-- [ ] 4. Start another and press **Save now** about halfway. Reload. It carries on and finishes once.
-- [ ] 5. Your existing save loads. The first time, the panel says "Save loaded and updated from version 3".
-- [ ] 6. Pause, Resume, all four speeds and the rest of the village work as before.
+- [x] 1. The village starts offline and the **Actions** section opens.
+- [x] 2. Choose **Test batch** and press **Do now**. When it finishes, the windmill has 2 less wheat, the fountain 1 less water, and the villager 1 more wood.
+- [x] 3. Start another and press **Cancel action**. Under **Resources**, the windmill's wheat no longer says "reserved".
+- [x] 4. Start another and press **Save now** about halfway. Reload. It carries on and finishes once.
+- [x] 5. Your existing save loads. The first time, the panel says "Save loaded and updated from version 3".
+- [x] 6. Pause, Resume, all four speeds and the rest of the village work as before.
 
 Do step 5 first if you want to see that message: it appears only on the first load of an old save.
 
