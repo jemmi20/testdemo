@@ -1,16 +1,8 @@
-# GR-3 handoff: Crumb's redesign, work in progress
+# GR-3 handoff: Crumb's redesign
 
-Paused on 25 December 2026 to move to another computer. Not accepted yet, so it lives on the branch `gr-3-crumb`, not on `main`. Starting point: commit `70c504b`.
+On `main` since 25 December 2026, at the owner's request. Starting point: commit `70c504b`.
 
-## Continue on the other computer
-
-```
-git clone https://github.com/jemmi20/testdemo.git
-cd testdemo
-git checkout gr-3-crumb
-```
-
-The branch holds everything, including the reference picture. The checks need Node 22 or later and Chrome.
+The checks need Node 22 or later and Chrome. `GR-3-wip.patch` is a backup of the first GR-3 commit against `70c504b`. It is not needed when working from `main`, and it lacks the later fix to the checks.
 
 ## Done
 
@@ -26,24 +18,17 @@ The branch holds everything, including the reference picture. The checks need No
 
 ## Check results
 
-| Parts | Result |
-|---|---|
-| `ids` `shared` `baseline` `attached` `loft` `crumb` | 56 of 56 passed on the final artwork |
-| `measure` `known` `repeat` `untouched` | 53 of 53 passed on the final artwork |
-| `sheet` | 10 of 10 passed on the final artwork |
-| `poses` | 4 of 5. The list of known contacts was then corrected, but **not rerun** |
-| `draw` `play` | Passed before the last small fix to the waist strap. **Rerun** |
-| `real` `speed` | **Not run** on the new Crumb |
+All 136 checks passed on the final artwork in one run. The results are in `verification.json`. They compare with `ec57f1c`, the accepted GR-2.1 artwork.
 
-`refinement-checks.mjs` belongs to GR-2 and is expected to fail for the new Crumb.
+- The first full run had one failure, a flaw in the check itself. It read the hair colour `#6e422b` as an infinite number. Colours are now compared as text.
+- Four planted mistakes were each caught: a shifted mustache tip, a tapered waist strap, a floating hat crown and a renamed pocket.
+- `refinement-checks.mjs` belongs to GR-2 and is expected to fail for the new Crumb.
 
 ## Left to do
 
-1. Run `node gem-rumble/tools/geometry-checks.mjs`. All parts should pass.
-2. Plant a few mistakes in a throwaway copy to prove the new checks catch them.
-3. Write `REVIEW.md`, `REFERENCE-ANALYSIS.md`, `ARTISTIC-ITERATIONS.md`, `GEOMETRY-CAPABILITIES.md` and `verification.json`, and split this patch into the three the brief asks for.
-4. Describe the new parts `loft` and `crumb` in `gem-rumble/tools/GEOMETRY-INSPECTION.md`.
-5. Owner acceptance. Until then: nothing goes to `main`, and `BASELINE` stays at `ec57f1c`.
+1. Write `REVIEW.md`, `REFERENCE-ANALYSIS.md`, `ARTISTIC-ITERATIONS.md` and `GEOMETRY-CAPABILITIES.md`, and split the patch into the three the brief asks for.
+2. Describe the new check parts `loft` and `crumb` in `gem-rumble/tools/GEOMETRY-INSPECTION.md`.
+3. Once the owner approves, move `BASELINE` in `geometry-checks.mjs` to the GR-3 commit and empty `CHANGED` and `PAGE`.
 
 To redo the evidence:
 
