@@ -1,0 +1,1365 @@
+{
+ "note": "joined: the two surfaces cross. deepest: how far the first piece's deepest corner sits inside the second, in units; 0 when only edges cross.",
+ "attachments": [
+  {
+   "piece": "ear.left",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.0539
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.06782
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.0724
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.07393
+    }
+   ]
+  },
+  {
+   "piece": "eye.left.iris",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02164
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.025
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02576
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02591
+    }
+   ]
+  },
+  {
+   "piece": "eyebrow.left",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02533
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03172
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03417
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03477
+    }
+   ]
+  },
+  {
+   "piece": "mustache.left",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.0327
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.05119
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.05064
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.05155
+    }
+   ]
+  },
+  {
+   "piece": "apron.strap.left",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00893
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00876
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00904
+    }
+   ]
+  },
+  {
+   "piece": "apron.strap.left",
+   "on": "apron.panel",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01094
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00915
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01028
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01011
+    }
+   ]
+  },
+  {
+   "piece": "apron.bow.left.loop",
+   "on": "apron.bow.knot",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00813
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.015
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.015
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.015
+    }
+   ]
+  },
+  {
+   "piece": "apron.bow.left.tail",
+   "on": "apron.bow.knot",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02439
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02625
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02625
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02625
+    }
+   ]
+  },
+  {
+   "piece": "arm.left.sleeve",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.08758
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.11309
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.11745
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.11852
+    }
+   ]
+  },
+  {
+   "piece": "arm.left.mitt.palm",
+   "on": "arm.left.sleeve",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    }
+   ]
+  },
+  {
+   "piece": "arm.left.mitt.thumb",
+   "on": "arm.left.mitt.palm",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03765
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.04484
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.04421
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.04475
+    }
+   ]
+  },
+  {
+   "piece": "leg.left.trouser",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.032
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.032
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.032
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.032
+    }
+   ]
+  },
+  {
+   "piece": "leg.left.shoe",
+   "on": "leg.left.trouser",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01
+    }
+   ]
+  },
+  {
+   "piece": "ear.right",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.0539
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.06782
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.0724
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.07393
+    }
+   ]
+  },
+  {
+   "piece": "eye.right.iris",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02164
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.025
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02576
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02591
+    }
+   ]
+  },
+  {
+   "piece": "eyebrow.right",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02533
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03172
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03417
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03477
+    }
+   ]
+  },
+  {
+   "piece": "mustache.right",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.0327
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.05119
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.05064
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.05155
+    }
+   ]
+  },
+  {
+   "piece": "apron.strap.right",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00893
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00876
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00904
+    }
+   ]
+  },
+  {
+   "piece": "apron.strap.right",
+   "on": "apron.panel",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01094
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00915
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01028
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01011
+    }
+   ]
+  },
+  {
+   "piece": "apron.bow.right.loop",
+   "on": "apron.bow.knot",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00813
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.015
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.015
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.015
+    }
+   ]
+  },
+  {
+   "piece": "apron.bow.right.tail",
+   "on": "apron.bow.knot",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02439
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02625
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02625
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02625
+    }
+   ]
+  },
+  {
+   "piece": "arm.right.sleeve",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.08758
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.11309
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.11745
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.11536
+    }
+   ]
+  },
+  {
+   "piece": "arm.right.mitt.palm",
+   "on": "arm.right.sleeve",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    }
+   ]
+  },
+  {
+   "piece": "arm.right.mitt.thumb",
+   "on": "arm.right.mitt.palm",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03765
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.04484
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.04421
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.04475
+    }
+   ]
+  },
+  {
+   "piece": "leg.right.trouser",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.032
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.032
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.032
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.032
+    }
+   ]
+  },
+  {
+   "piece": "leg.right.shoe",
+   "on": "leg.right.trouser",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01
+    }
+   ]
+  },
+  {
+   "piece": "mustache.left",
+   "on": "mustache.right",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00991
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01109
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01129
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01146
+    }
+   ]
+  },
+  {
+   "piece": "nose",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01626
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02272
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02255
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02286
+    }
+   ]
+  },
+  {
+   "piece": "hair",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02815
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.11288
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.13053
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.13214
+    }
+   ]
+  },
+  {
+   "piece": "hat.band",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.15403
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.15403
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.15403
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.15403
+    }
+   ]
+  },
+  {
+   "piece": "hat.band",
+   "on": "hair",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0
+    }
+   ]
+  },
+  {
+   "piece": "hat.crown",
+   "on": "hat.band",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.015
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03502
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03415
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.03306
+    }
+   ]
+  },
+  {
+   "piece": "neck",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.07
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.07
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.07
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.07
+    }
+   ]
+  },
+  {
+   "piece": "neck",
+   "on": "head.skin",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.035
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.035
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.035
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.035
+    }
+   ]
+  },
+  {
+   "piece": "collar.opening",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01966
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01994
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02006
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02012
+    }
+   ]
+  },
+  {
+   "piece": "apron.panel",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00167
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01311
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02024
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.02093
+    }
+   ]
+  },
+  {
+   "piece": "apron.pocket",
+   "on": "apron.panel",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01249
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01417
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01463
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01493
+    }
+   ]
+  },
+  {
+   "piece": "apron.waist",
+   "on": "shirt",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.203
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.203
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.203
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.203
+    }
+   ]
+  },
+  {
+   "piece": "apron.waist",
+   "on": "apron.panel",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00798
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01621
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01611
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01486
+    }
+   ]
+  },
+  {
+   "piece": "apron.bow.knot",
+   "on": "apron.waist",
+   "tiers": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01251
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01362
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01607
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01789
+    }
+   ]
+  }
+ ],
+ "symmetry": {
+  "ear": [
+   {
+    "detail": 0,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 1,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 2,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 3,
+    "symmetric": true,
+    "largestError": 0
+   }
+  ],
+  "eye": [
+   {
+    "detail": 0,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 1,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 2,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 3,
+    "symmetric": true,
+    "largestError": 0
+   }
+  ],
+  "eyebrow": [
+   {
+    "detail": 0,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 1,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 2,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 3,
+    "symmetric": true,
+    "largestError": 0
+   }
+  ],
+  "mustache": [
+   {
+    "detail": 0,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 1,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 2,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 3,
+    "symmetric": true,
+    "largestError": 0
+   }
+  ],
+  "apron.strap": [
+   {
+    "detail": 0,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 1,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 2,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 3,
+    "symmetric": true,
+    "largestError": 0
+   }
+  ],
+  "apron.bow": [
+   {
+    "detail": 0,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 1,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 2,
+    "symmetric": true,
+    "largestError": 0
+   },
+   {
+    "detail": 3,
+    "symmetric": true,
+    "largestError": 0
+   }
+  ]
+ },
+ "surfaces": [
+  {
+   "detail": 0,
+   "pieces": 36,
+   "open": [],
+   "withDegenerateTriangles": []
+  },
+  {
+   "detail": 1,
+   "pieces": 36,
+   "open": [],
+   "withDegenerateTriangles": []
+  },
+  {
+   "detail": 2,
+   "pieces": 36,
+   "open": [],
+   "withDegenerateTriangles": []
+  },
+  {
+   "detail": 3,
+   "pieces": 36,
+   "open": [],
+   "withDegenerateTriangles": []
+  }
+ ]
+}

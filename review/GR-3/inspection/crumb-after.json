@@ -1,0 +1,11332 @@
+{
+ "version": "GR-3",
+ "tier0": {
+  "query": "fighter",
+  "fighter": "crumb",
+  "detail": 0,
+  "pose": "bind",
+  "powered": false,
+  "notes": {
+   "units": "game units and radians",
+   "axes": "+x fighter's left, +y up, +z forward",
+   "bounds": "exact: measured on the generated triangles, to floating-point precision",
+   "size": "extent along the primitive's own axes, before rotation: exact: measured on the generated triangles, to floating-point precision",
+   "local": "relative to the body part's joint",
+   "world": "fighter standing at the origin, facing +z"
+  },
+  "bounds": {
+   "min": [
+    -0.555,
+    0.004,
+    -0.6278
+   ],
+   "max": [
+    0.555,
+    2.24514,
+    0.51033
+   ],
+   "center": [
+    0,
+    1.12457,
+    -0.05874
+   ],
+   "width": 1.11,
+   "height": 2.24114,
+   "depth": 1.13813,
+   "measured": "visible primitives"
+  },
+  "drawn": {
+   "vertices": 6288,
+   "triangles": 2096,
+   "meshes": 6
+  },
+  "stored": {
+   "vertices": 6234,
+   "triangles": 2078,
+   "note": "both arms draw one stored mesh, and so do both legs; armour is stored but hidden until powered up"
+  },
+  "parts": [
+   {
+    "part": "head",
+    "sharedGeometry": "crumb/head",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 3204,
+    "triangles": 1068,
+    "bounds": {
+     "min": [
+      -0.555,
+      0.905,
+      -0.6278
+     ],
+     "max": [
+      0.555,
+      2.24514,
+      0.51033
+     ],
+     "center": [
+      0,
+      1.57507,
+      -0.05874
+     ],
+     "width": 1.11,
+     "height": 1.34014,
+     "depth": 1.13813,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "head",
+     "parent": "body",
+     "pivot": [
+      0,
+      0.9,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0,
+      0.9,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0.9,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     {
+      "id": "head.skin",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "skin",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.skin"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 9,
+       "around": 12,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.90831,
+       "height": 0.855,
+       "depth": 0.881
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.45416,
+         0.005,
+         -0.435
+        ],
+        "max": [
+         0.45416,
+         0.86,
+         0.446
+        ],
+        "center": [
+         0,
+         0.4325,
+         0.0055
+        ],
+        "width": 0.90831,
+        "height": 0.855,
+        "depth": 0.881
+       },
+       "world": {
+        "min": [
+         -0.45416,
+         0.905,
+         -0.435
+        ],
+        "max": [
+         0.45416,
+         1.76,
+         0.446
+        ],
+        "center": [
+         0,
+         1.3325,
+         0.0055
+        ],
+        "width": 0.90831,
+        "height": 0.855,
+        "depth": 0.881
+       }
+      },
+      "geometry": {
+       "vertices": 636,
+       "triangles": 212,
+       "distinctPoints": 108,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 0
+      },
+      "color": {
+       "authored": "#edcabc",
+       "generated": {
+        "darkest": "#eac7b9",
+        "lightest": "#f0cdbe",
+        "brightness": [
+         0.97027,
+         1.02917
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.hair",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "hair",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.hair"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 15,
+       "around": 6,
+       "finest": 3
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.98831,
+       "height": 0.687,
+       "depth": 0.66968
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.49416,
+         0.113,
+         -0.4694
+        ],
+        "max": [
+         0.49416,
+         0.8,
+         0.20028
+        ],
+        "center": [
+         0,
+         0.4565,
+         -0.13456
+        ],
+        "width": 0.98831,
+        "height": 0.687,
+        "depth": 0.66968
+       },
+       "world": {
+        "min": [
+         -0.49416,
+         1.013,
+         -0.4694
+        ],
+        "max": [
+         0.49416,
+         1.7,
+         0.20028
+        ],
+        "center": [
+         0,
+         1.3565,
+         -0.13456
+        ],
+        "width": 0.98831,
+        "height": 0.687,
+        "depth": 0.66968
+       }
+      },
+      "geometry": {
+       "vertices": 528,
+       "triangles": 176,
+       "distinctPoints": 90,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 636
+      },
+      "color": {
+       "authored": "#70432c",
+       "generated": {
+        "darkest": "#6e422b",
+        "lightest": "#72442d",
+        "brightness": [
+         0.97014,
+         1.02987
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.ear.right",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "ear.right",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.ear.right"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 8,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.16807,
+       "height": 0.21804,
+       "depth": 0.15083
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.555,
+         0.28098,
+         -0.16541
+        ],
+        "max": [
+         -0.38693,
+         0.49902,
+         -0.01459
+        ],
+        "center": [
+         -0.47096,
+         0.39,
+         -0.09
+        ],
+        "width": 0.16807,
+        "height": 0.21804,
+        "depth": 0.15083
+       },
+       "world": {
+        "min": [
+         -0.555,
+         1.18098,
+         -0.16541
+        ],
+        "max": [
+         -0.38693,
+         1.39902,
+         -0.01459
+        ],
+        "center": [
+         -0.47096,
+         1.29,
+         -0.09
+        ],
+        "width": 0.16807,
+        "height": 0.21804,
+        "depth": 0.15083
+       }
+      },
+      "geometry": {
+       "vertices": 186,
+       "triangles": 62,
+       "distinctPoints": 33,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1164
+      },
+      "color": {
+       "authored": "#edcabc",
+       "generated": {
+        "darkest": "#eac7ba",
+        "lightest": "#f0cdbe",
+        "brightness": [
+         0.9716,
+         1.02961
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.eye.right.iris",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "eye.right.iris",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.eye.right.iris"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 10,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.084,
+       "height": 0.14266,
+       "depth": 0.05802
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.242,
+         0.36167,
+         0.38782
+        ],
+        "max": [
+         -0.158,
+         0.50433,
+         0.44584
+        ],
+        "center": [
+         -0.2,
+         0.433,
+         0.41683
+        ],
+        "width": 0.084,
+        "height": 0.14266,
+        "depth": 0.05802
+       },
+       "world": {
+        "min": [
+         -0.242,
+         1.26167,
+         0.38782
+        ],
+        "max": [
+         -0.158,
+         1.40433,
+         0.44584
+        ],
+        "center": [
+         -0.2,
+         1.333,
+         0.41683
+        ],
+        "width": 0.084,
+        "height": 0.14266,
+        "depth": 0.05802
+       }
+      },
+      "geometry": {
+       "vertices": 114,
+       "triangles": 38,
+       "distinctPoints": 21,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1350
+      },
+      "color": {
+       "authored": "#2d1b16",
+       "generated": {
+        "darkest": "#2c1b16",
+        "lightest": "#2e1c16",
+        "brightness": [
+         0.97318,
+         1.0297
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.eyebrow.right",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "eyebrow.right",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.eyebrow.right"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 6,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.22,
+       "height": 0.105,
+       "depth": 0.11455
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.316,
+         0.531,
+         0.35244
+        ],
+        "max": [
+         -0.096,
+         0.636,
+         0.46699
+        ],
+        "center": [
+         -0.206,
+         0.5835,
+         0.40972
+        ],
+        "width": 0.22,
+        "height": 0.105,
+        "depth": 0.11455
+       },
+       "world": {
+        "min": [
+         -0.316,
+         1.431,
+         0.35244
+        ],
+        "max": [
+         -0.096,
+         1.536,
+         0.46699
+        ],
+        "center": [
+         -0.206,
+         1.4835,
+         0.40972
+        ],
+        "width": 0.22,
+        "height": 0.105,
+        "depth": 0.11455
+       }
+      },
+      "geometry": {
+       "vertices": 168,
+       "triangles": 56,
+       "distinctPoints": 30,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1464
+      },
+      "color": {
+       "authored": "#70432c",
+       "generated": {
+        "darkest": "#6e422b",
+        "lightest": "#72442d",
+        "brightness": [
+         0.97017,
+         1.02967
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.mustache.right",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "mustache.right",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.mustache.right"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 6,
+       "around": 6,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.348,
+       "height": 0.18117,
+       "depth": 0.17427
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.336,
+         0.15543,
+         0.33606
+        ],
+        "max": [
+         0.012,
+         0.3366,
+         0.51033
+        ],
+        "center": [
+         -0.162,
+         0.24601,
+         0.42319
+        ],
+        "width": 0.348,
+        "height": 0.18117,
+        "depth": 0.17427
+       },
+       "world": {
+        "min": [
+         -0.336,
+         1.05543,
+         0.33606
+        ],
+        "max": [
+         0.012,
+         1.2366,
+         0.51033
+        ],
+        "center": [
+         -0.162,
+         1.14601,
+         0.42319
+        ],
+        "width": 0.348,
+        "height": 0.18117,
+        "depth": 0.17427
+       }
+      },
+      "geometry": {
+       "vertices": 174,
+       "triangles": 58,
+       "distinctPoints": 31,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1632
+      },
+      "color": {
+       "authored": "#784c35",
+       "generated": {
+        "darkest": "#764b34",
+        "lightest": "#7a4d36",
+        "brightness": [
+         0.97119,
+         1.02776
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.ear.left",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "ear.left",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.ear.left"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 8,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.16807,
+       "height": 0.21804,
+       "depth": 0.15083
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         0.38693,
+         0.28098,
+         -0.16541
+        ],
+        "max": [
+         0.555,
+         0.49902,
+         -0.01459
+        ],
+        "center": [
+         0.47096,
+         0.39,
+         -0.09
+        ],
+        "width": 0.16807,
+        "height": 0.21804,
+        "depth": 0.15083
+       },
+       "world": {
+        "min": [
+         0.38693,
+         1.18098,
+         -0.16541
+        ],
+        "max": [
+         0.555,
+         1.39902,
+         -0.01459
+        ],
+        "center": [
+         0.47096,
+         1.29,
+         -0.09
+        ],
+        "width": 0.16807,
+        "height": 0.21804,
+        "depth": 0.15083
+       }
+      },
+      "geometry": {
+       "vertices": 186,
+       "triangles": 62,
+       "distinctPoints": 33,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1806
+      },
+      "color": {
+       "authored": "#edcabc",
+       "generated": {
+        "darkest": "#eac8ba",
+        "lightest": "#f0cdbe",
+        "brightness": [
+         0.97293,
+         1.02926
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.eye.left.iris",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "eye.left.iris",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.eye.left.iris"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 10,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.084,
+       "height": 0.14266,
+       "depth": 0.05802
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         0.158,
+         0.36167,
+         0.38782
+        ],
+        "max": [
+         0.242,
+         0.50433,
+         0.44584
+        ],
+        "center": [
+         0.2,
+         0.433,
+         0.41683
+        ],
+        "width": 0.084,
+        "height": 0.14266,
+        "depth": 0.05802
+       },
+       "world": {
+        "min": [
+         0.158,
+         1.26167,
+         0.38782
+        ],
+        "max": [
+         0.242,
+         1.40433,
+         0.44584
+        ],
+        "center": [
+         0.2,
+         1.333,
+         0.41683
+        ],
+        "width": 0.084,
+        "height": 0.14266,
+        "depth": 0.05802
+       }
+      },
+      "geometry": {
+       "vertices": 114,
+       "triangles": 38,
+       "distinctPoints": 21,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1992
+      },
+      "color": {
+       "authored": "#2d1b16",
+       "generated": {
+        "darkest": "#2c1a16",
+        "lightest": "#2e1b16",
+        "brightness": [
+         0.97036,
+         1.02941
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.eyebrow.left",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "eyebrow.left",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.eyebrow.left"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 6,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.22,
+       "height": 0.105,
+       "depth": 0.11455
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         0.096,
+         0.531,
+         0.35244
+        ],
+        "max": [
+         0.316,
+         0.636,
+         0.46699
+        ],
+        "center": [
+         0.206,
+         0.5835,
+         0.40972
+        ],
+        "width": 0.22,
+        "height": 0.105,
+        "depth": 0.11455
+       },
+       "world": {
+        "min": [
+         0.096,
+         1.431,
+         0.35244
+        ],
+        "max": [
+         0.316,
+         1.536,
+         0.46699
+        ],
+        "center": [
+         0.206,
+         1.4835,
+         0.40972
+        ],
+        "width": 0.22,
+        "height": 0.105,
+        "depth": 0.11455
+       }
+      },
+      "geometry": {
+       "vertices": 168,
+       "triangles": 56,
+       "distinctPoints": 30,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 2106
+      },
+      "color": {
+       "authored": "#70432c",
+       "generated": {
+        "darkest": "#6e422b",
+        "lightest": "#71442d",
+        "brightness": [
+         0.97053,
+         1.02543
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.mustache.left",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "mustache.left",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.mustache.left"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 6,
+       "around": 6,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.348,
+       "height": 0.18117,
+       "depth": 0.17427
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.012,
+         0.15543,
+         0.33606
+        ],
+        "max": [
+         0.336,
+         0.3366,
+         0.51033
+        ],
+        "center": [
+         0.162,
+         0.24601,
+         0.42319
+        ],
+        "width": 0.348,
+        "height": 0.18117,
+        "depth": 0.17427
+       },
+       "world": {
+        "min": [
+         -0.012,
+         1.05543,
+         0.33606
+        ],
+        "max": [
+         0.336,
+         1.2366,
+         0.51033
+        ],
+        "center": [
+         0.162,
+         1.14601,
+         0.42319
+        ],
+        "width": 0.348,
+        "height": 0.18117,
+        "depth": 0.17427
+       }
+      },
+      "geometry": {
+       "vertices": 174,
+       "triangles": 58,
+       "distinctPoints": 31,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 2274
+      },
+      "color": {
+       "authored": "#784c35",
+       "generated": {
+        "darkest": "#764b34",
+        "lightest": "#7a4d36",
+        "brightness": [
+         0.9705,
+         1.02804
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.nose",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "nose",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.nose"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 8,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.14413,
+       "height": 0.10347,
+       "depth": 0.06403
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.07206,
+         0.28826,
+         0.41197
+        ],
+        "max": [
+         0.07206,
+         0.39174,
+         0.476
+        ],
+        "center": [
+         0,
+         0.34,
+         0.44399
+        ],
+        "width": 0.14413,
+        "height": 0.10347,
+        "depth": 0.06403
+       },
+       "world": {
+        "min": [
+         -0.07206,
+         1.18826,
+         0.41197
+        ],
+        "max": [
+         0.07206,
+         1.29174,
+         0.476
+        ],
+        "center": [
+         0,
+         1.24,
+         0.44399
+        ],
+        "width": 0.14413,
+        "height": 0.10347,
+        "depth": 0.06403
+       }
+      },
+      "geometry": {
+       "vertices": 90,
+       "triangles": 30,
+       "distinctPoints": 17,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 2448
+      },
+      "color": {
+       "authored": "#edcabc",
+       "generated": {
+        "darkest": "#eac8ba",
+        "lightest": "#f0ccbe",
+        "brightness": [
+         0.973,
+         1.02776
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.hat.band",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "hat.band",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.hat.band"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.4,
+       "radiusBottom": 0.45,
+       "height": 0.27,
+       "segments": 16
+      },
+      "transform": {
+       "position": [
+        0,
+        0.84,
+        -0.025
+       ],
+       "rotation": [
+        -0.12,
+        0,
+        0
+       ],
+       "scale": [
+        0.45,
+        0.27,
+        0.45
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0.99281,
+        -0.11971,
+        0,
+        0,
+        0.11971,
+        0.99281,
+        0,
+        0,
+        1.74,
+        -0.025,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.9,
+       "height": 0.27,
+       "depth": 0.9
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.45,
+         0.6521,
+         -0.4556
+        ],
+        "max": [
+         0.45,
+         1.02191,
+         0.43793
+        ],
+        "center": [
+         0,
+         0.83701,
+         -0.00884
+        ],
+        "width": 0.9,
+        "height": 0.36981,
+        "depth": 0.89353
+       },
+       "world": {
+        "min": [
+         -0.45,
+         1.5521,
+         -0.4556
+        ],
+        "max": [
+         0.45,
+         1.92191,
+         0.43793
+        ],
+        "center": [
+         0,
+         1.73701,
+         -0.00884
+        ],
+        "width": 0.9,
+        "height": 0.36981,
+        "depth": 0.89353
+       }
+      },
+      "geometry": {
+       "vertices": 192,
+       "triangles": 64,
+       "distinctPoints": 34,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 2538
+      },
+      "color": {
+       "authored": "#eaf1fd",
+       "generated": {
+        "darkest": "#e7eefa",
+        "lightest": "#edf4ff",
+        "brightness": [
+         0.97001,
+         1.02989
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "head.hat.crown",
+      "fighter": "crumb",
+      "part": "head",
+      "primitive": "hat.crown",
+      "sharedGeometry": "crumb/head",
+      "instances": [
+       "head.hat.crown"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 6,
+       "around": 16,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 1.06,
+       "height": 0.51557,
+       "depth": 1.04836
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.53,
+         0.82957,
+         -0.6278
+        ],
+        "max": [
+         0.53,
+         1.34514,
+         0.42056
+        ],
+        "center": [
+         0,
+         1.08735,
+         -0.10362
+        ],
+        "width": 1.06,
+        "height": 0.51557,
+        "depth": 1.04836
+       },
+       "world": {
+        "min": [
+         -0.53,
+         1.72957,
+         -0.6278
+        ],
+        "max": [
+         0.53,
+         2.24514,
+         0.42056
+        ],
+        "center": [
+         0,
+         1.98735,
+         -0.10362
+        ],
+        "width": 1.06,
+        "height": 0.51557,
+        "depth": 1.04836
+       }
+      },
+      "geometry": {
+       "vertices": 474,
+       "triangles": 158,
+       "distinctPoints": 81,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 2730
+      },
+      "color": {
+       "authored": "#eaf1fd",
+       "generated": {
+        "darkest": "#e7eefa",
+        "lightest": "#edf4ff",
+        "brightness": [
+         0.97015,
+         1.03
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "head",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.9,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.9,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.9,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "part": "torso",
+    "sharedGeometry": "crumb/torso",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 1536,
+    "triangles": 512,
+    "bounds": {
+     "min": [
+      -0.36313,
+      0.197,
+      -0.298
+     ],
+     "max": [
+      0.36313,
+      0.94,
+      0.291
+     ],
+     "center": [
+      0,
+      0.5685,
+      -0.0035
+     ],
+     "width": 0.72625,
+     "height": 0.743,
+     "depth": 0.589,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "torso",
+     "parent": "body",
+     "pivot": [
+      0,
+      0.36,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0,
+      0.36,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0.36,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     {
+      "id": "torso.shirt",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "shirt",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.shirt"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 7,
+       "around": 10,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.72625,
+       "height": 0.572,
+       "depth": 0.482
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.36313,
+         -0.012,
+         -0.25
+        ],
+        "max": [
+         0.36313,
+         0.56,
+         0.232
+        ],
+        "center": [
+         0,
+         0.274,
+         -0.009
+        ],
+        "width": 0.72625,
+        "height": 0.572,
+        "depth": 0.482
+       },
+       "world": {
+        "min": [
+         -0.36313,
+         0.348,
+         -0.25
+        ],
+        "max": [
+         0.36313,
+         0.92,
+         0.232
+        ],
+        "center": [
+         0,
+         0.634,
+         -0.009
+        ],
+        "width": 0.72625,
+        "height": 0.572,
+        "depth": 0.482
+       }
+      },
+      "geometry": {
+       "vertices": 408,
+       "triangles": 136,
+       "distinctPoints": 70,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 0
+      },
+      "color": {
+       "authored": "#2a86ae",
+       "generated": {
+        "darkest": "#2984ac",
+        "lightest": "#2b88b0",
+        "brightness": [
+         0.97004,
+         1.02992
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.neck",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "neck",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.neck"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.12,
+       "radiusBottom": 0.135,
+       "height": 0.09,
+       "segments": 8
+      },
+      "transform": {
+       "position": [
+        0,
+        0.535,
+        0.01
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        0.135,
+        0.09,
+        0.135
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.895,
+        0.01,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.27,
+       "height": 0.09,
+       "depth": 0.27
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.135,
+         0.49,
+         -0.125
+        ],
+        "max": [
+         0.135,
+         0.58,
+         0.145
+        ],
+        "center": [
+         0,
+         0.535,
+         0.01
+        ],
+        "width": 0.27,
+        "height": 0.09,
+        "depth": 0.27
+       },
+       "world": {
+        "min": [
+         -0.135,
+         0.85,
+         -0.125
+        ],
+        "max": [
+         0.135,
+         0.94,
+         0.145
+        ],
+        "center": [
+         0,
+         0.895,
+         0.01
+        ],
+        "width": 0.27,
+        "height": 0.09,
+        "depth": 0.27
+       }
+      },
+      "geometry": {
+       "vertices": 96,
+       "triangles": 32,
+       "distinctPoints": 18,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 408
+      },
+      "color": {
+       "authored": "#e2ad92",
+       "generated": {
+        "darkest": "#dfab90",
+        "lightest": "#e5af94",
+        "brightness": [
+         0.97201,
+         1.02787
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.collar.opening",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "collar.opening",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.collar.opening"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 2,
+       "around": 3,
+       "finest": 1
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.11,
+       "height": 0.105,
+       "depth": 0.091
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.055,
+         0.455,
+         0.095
+        ],
+        "max": [
+         0.055,
+         0.56,
+         0.186
+        ],
+        "center": [
+         0,
+         0.5075,
+         0.1405
+        ],
+        "width": 0.11,
+        "height": 0.105,
+        "depth": 0.091
+       },
+       "world": {
+        "min": [
+         -0.055,
+         0.815,
+         0.095
+        ],
+        "max": [
+         0.055,
+         0.92,
+         0.186
+        ],
+        "center": [
+         0,
+         0.8675,
+         0.1405
+        ],
+        "width": 0.11,
+        "height": 0.105,
+        "depth": 0.091
+       }
+      },
+      "geometry": {
+       "vertices": 24,
+       "triangles": 8,
+       "distinctPoints": 6,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 504
+      },
+      "color": {
+       "authored": "#e2b29e",
+       "generated": {
+        "darkest": "#e1b19d",
+        "lightest": "#e5b4a0",
+        "brightness": [
+         0.98993,
+         1.02565
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.panel",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.panel",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.panel"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 8,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.628,
+       "height": 0.573,
+       "depth": 0.193
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.314,
+         -0.163,
+         0.095
+        ],
+        "max": [
+         0.314,
+         0.41,
+         0.288
+        ],
+        "center": [
+         0,
+         0.1235,
+         0.1915
+        ],
+        "width": 0.628,
+        "height": 0.573,
+        "depth": 0.193
+       },
+       "world": {
+        "min": [
+         -0.314,
+         0.197,
+         0.095
+        ],
+        "max": [
+         0.314,
+         0.77,
+         0.288
+        ],
+        "center": [
+         0,
+         0.4835,
+         0.1915
+        ],
+        "width": 0.628,
+        "height": 0.573,
+        "depth": 0.193
+       }
+      },
+      "geometry": {
+       "vertices": 228,
+       "triangles": 76,
+       "distinctPoints": 40,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 528
+      },
+      "color": {
+       "authored": "#e2e8f2",
+       "generated": {
+        "darkest": "#dfe5ef",
+        "lightest": "#e5ebf5",
+        "brightness": [
+         0.97154,
+         1.02956
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.pocket",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.pocket",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.pocket"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 4,
+       "around": 5,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.306,
+       "height": 0.18,
+       "depth": 0.076
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.153,
+         -0.03,
+         0.215
+        ],
+        "max": [
+         0.153,
+         0.15,
+         0.291
+        ],
+        "center": [
+         0,
+         0.06,
+         0.253
+        ],
+        "width": 0.306,
+        "height": 0.18,
+        "depth": 0.076
+       },
+       "world": {
+        "min": [
+         -0.153,
+         0.33,
+         0.215
+        ],
+        "max": [
+         0.153,
+         0.51,
+         0.291
+        ],
+        "center": [
+         0,
+         0.42,
+         0.253
+        ],
+        "width": 0.306,
+        "height": 0.18,
+        "depth": 0.076
+       }
+      },
+      "geometry": {
+       "vertices": 108,
+       "triangles": 36,
+       "distinctPoints": 20,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 756
+      },
+      "color": {
+       "authored": "#dfe2e8",
+       "generated": {
+        "darkest": "#dcdfe5",
+        "lightest": "#e2e5eb",
+        "brightness": [
+         0.97124,
+         1.02853
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.waist",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.waist",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.waist"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.338,
+       "radiusBottom": 0.338,
+       "height": 0.066,
+       "segments": 10
+      },
+      "transform": {
+       "position": [
+        0,
+        0.158,
+        -0.008
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        0.338,
+        0.066,
+        0.246
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.518,
+        -0.008,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.64291,
+       "height": 0.066,
+       "depth": 0.492
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.32146,
+         0.125,
+         -0.254
+        ],
+        "max": [
+         0.32146,
+         0.191,
+         0.238
+        ],
+        "center": [
+         0,
+         0.158,
+         -0.008
+        ],
+        "width": 0.64291,
+        "height": 0.066,
+        "depth": 0.492
+       },
+       "world": {
+        "min": [
+         -0.32146,
+         0.485,
+         -0.254
+        ],
+        "max": [
+         0.32146,
+         0.551,
+         0.238
+        ],
+        "center": [
+         0,
+         0.518,
+         -0.008
+        ],
+        "width": 0.64291,
+        "height": 0.066,
+        "depth": 0.492
+       }
+      },
+      "geometry": {
+       "vertices": 120,
+       "triangles": 40,
+       "distinctPoints": 22,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 864
+      },
+      "color": {
+       "authored": "#edf1f8",
+       "generated": {
+        "darkest": "#eaeef5",
+        "lightest": "#f0f4fb",
+        "brightness": [
+         0.97113,
+         1.02959
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.strap.right",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.strap.right",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.strap.right"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 4,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.20655,
+       "height": 0.1806,
+       "depth": 0.3982
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.20255,
+         0.395,
+         -0.1852
+        ],
+        "max": [
+         0.004,
+         0.5756,
+         0.213
+        ],
+        "center": [
+         -0.09927,
+         0.4853,
+         0.0139
+        ],
+        "width": 0.20655,
+        "height": 0.1806,
+        "depth": 0.3982
+       },
+       "world": {
+        "min": [
+         -0.20255,
+         0.755,
+         -0.1852
+        ],
+        "max": [
+         0.004,
+         0.9356,
+         0.213
+        ],
+        "center": [
+         -0.09927,
+         0.8453,
+         0.0139
+        ],
+        "width": 0.20655,
+        "height": 0.1806,
+        "depth": 0.3982
+       }
+      },
+      "geometry": {
+       "vertices": 108,
+       "triangles": 36,
+       "distinctPoints": 20,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 984
+      },
+      "color": {
+       "authored": "#e2e8f2",
+       "generated": {
+        "darkest": "#dfe5ef",
+        "lightest": "#e5ebf5",
+        "brightness": [
+         0.97164,
+         1.02896
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.bow.right.loop",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.bow.right.loop",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.bow.right.loop"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 4,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.127,
+       "height": 0.115,
+       "depth": 0.046
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.142,
+         0.06,
+         -0.296
+        ],
+        "max": [
+         -0.015,
+         0.175,
+         -0.25
+        ],
+        "center": [
+         -0.0785,
+         0.1175,
+         -0.273
+        ],
+        "width": 0.127,
+        "height": 0.115,
+        "depth": 0.046
+       },
+       "world": {
+        "min": [
+         -0.142,
+         0.42,
+         -0.296
+        ],
+        "max": [
+         -0.015,
+         0.535,
+         -0.25
+        ],
+        "center": [
+         -0.0785,
+         0.4775,
+         -0.273
+        ],
+        "width": 0.127,
+        "height": 0.115,
+        "depth": 0.046
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1092
+      },
+      "color": {
+       "authored": "#edf1f8",
+       "generated": {
+        "darkest": "#eaeef5",
+        "lightest": "#f0f4fb",
+        "brightness": [
+         0.97122,
+         1.0289
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.bow.right.tail",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.bow.right.tail",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.bow.right.tail"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 4,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.102,
+       "height": 0.218,
+       "depth": 0.03
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.098,
+         -0.058,
+         -0.282
+        ],
+        "max": [
+         0.004,
+         0.16,
+         -0.252
+        ],
+        "center": [
+         -0.047,
+         0.051,
+         -0.267
+        ],
+        "width": 0.102,
+        "height": 0.218,
+        "depth": 0.03
+       },
+       "world": {
+        "min": [
+         -0.098,
+         0.302,
+         -0.282
+        ],
+        "max": [
+         0.004,
+         0.52,
+         -0.252
+        ],
+        "center": [
+         -0.047,
+         0.411,
+         -0.267
+        ],
+        "width": 0.102,
+        "height": 0.218,
+        "depth": 0.03
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1152
+      },
+      "color": {
+       "authored": "#edf1f8",
+       "generated": {
+        "darkest": "#eaeef5",
+        "lightest": "#eff3fa",
+        "brightness": [
+         0.97068,
+         1.02194
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.strap.left",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.strap.left",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.strap.left"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 4,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.20655,
+       "height": 0.1806,
+       "depth": 0.3982
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.004,
+         0.395,
+         -0.1852
+        ],
+        "max": [
+         0.20255,
+         0.5756,
+         0.213
+        ],
+        "center": [
+         0.09928,
+         0.4853,
+         0.0139
+        ],
+        "width": 0.20655,
+        "height": 0.1806,
+        "depth": 0.3982
+       },
+       "world": {
+        "min": [
+         -0.004,
+         0.755,
+         -0.1852
+        ],
+        "max": [
+         0.20255,
+         0.9356,
+         0.213
+        ],
+        "center": [
+         0.09928,
+         0.8453,
+         0.0139
+        ],
+        "width": 0.20655,
+        "height": 0.1806,
+        "depth": 0.3982
+       }
+      },
+      "geometry": {
+       "vertices": 108,
+       "triangles": 36,
+       "distinctPoints": 20,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1212
+      },
+      "color": {
+       "authored": "#e2e8f2",
+       "generated": {
+        "darkest": "#dfe5ef",
+        "lightest": "#e5ebf5",
+        "brightness": [
+         0.9707,
+         1.02996
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.bow.left.loop",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.bow.left.loop",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.bow.left.loop"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 4,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.127,
+       "height": 0.115,
+       "depth": 0.046
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         0.015,
+         0.06,
+         -0.296
+        ],
+        "max": [
+         0.142,
+         0.175,
+         -0.25
+        ],
+        "center": [
+         0.0785,
+         0.1175,
+         -0.273
+        ],
+        "width": 0.127,
+        "height": 0.115,
+        "depth": 0.046
+       },
+       "world": {
+        "min": [
+         0.015,
+         0.42,
+         -0.296
+        ],
+        "max": [
+         0.142,
+         0.535,
+         -0.25
+        ],
+        "center": [
+         0.0785,
+         0.4775,
+         -0.273
+        ],
+        "width": 0.127,
+        "height": 0.115,
+        "depth": 0.046
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1320
+      },
+      "color": {
+       "authored": "#edf1f8",
+       "generated": {
+        "darkest": "#eaeef5",
+        "lightest": "#f0f4fb",
+        "brightness": [
+         0.97049,
+         1.02662
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.bow.left.tail",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.bow.left.tail",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.bow.left.tail"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 4,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.102,
+       "height": 0.218,
+       "depth": 0.03
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.004,
+         -0.058,
+         -0.282
+        ],
+        "max": [
+         0.098,
+         0.16,
+         -0.252
+        ],
+        "center": [
+         0.047,
+         0.051,
+         -0.267
+        ],
+        "width": 0.102,
+        "height": 0.218,
+        "depth": 0.03
+       },
+       "world": {
+        "min": [
+         -0.004,
+         0.302,
+         -0.282
+        ],
+        "max": [
+         0.098,
+         0.52,
+         -0.252
+        ],
+        "center": [
+         0.047,
+         0.411,
+         -0.267
+        ],
+        "width": 0.102,
+        "height": 0.218,
+        "depth": 0.03
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1380
+      },
+      "color": {
+       "authored": "#edf1f8",
+       "generated": {
+        "darkest": "#eaeef5",
+        "lightest": "#f0f4fb",
+        "brightness": [
+         0.97348,
+         1.02777
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "torso.apron.bow.knot",
+      "fighter": "crumb",
+      "part": "torso",
+      "primitive": "apron.bow.knot",
+      "sharedGeometry": "crumb/torso",
+      "instances": [
+       "torso.apron.bow.knot"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 6,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.06235,
+       "height": 0.0828,
+       "depth": 0.063
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.03118,
+         0.1166,
+         -0.298
+        ],
+        "max": [
+         0.03118,
+         0.1994,
+         -0.235
+        ],
+        "center": [
+         0,
+         0.158,
+         -0.2665
+        ],
+        "width": 0.06235,
+        "height": 0.0828,
+        "depth": 0.063
+       },
+       "world": {
+        "min": [
+         -0.03118,
+         0.4766,
+         -0.298
+        ],
+        "max": [
+         0.03118,
+         0.5594,
+         -0.235
+        ],
+        "center": [
+         0,
+         0.518,
+         -0.2665
+        ],
+        "width": 0.06235,
+        "height": 0.0828,
+        "depth": 0.063
+       }
+      },
+      "geometry": {
+       "vertices": 96,
+       "triangles": 32,
+       "distinctPoints": 18,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 1440
+      },
+      "color": {
+       "authored": "#edf1f8",
+       "generated": {
+        "darkest": "#eaeef5",
+        "lightest": "#f0f4fb",
+        "brightness": [
+         0.97496,
+         1.02916
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "torso",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "part": "arm.left",
+    "sharedGeometry": "crumb/arm",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 510,
+    "triangles": 170,
+    "bounds": {
+     "min": [
+      0.21643,
+      0.33639,
+      -0.09949
+     ],
+     "max": [
+      0.44357,
+      0.86,
+      0.3037
+     ],
+     "center": [
+      0.33,
+      0.5982,
+      0.10211
+     ],
+     "width": 0.22715,
+     "height": 0.52361,
+     "depth": 0.4032,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "arm.left",
+     "parent": "body",
+     "pivot": [
+      0.33,
+      0.84,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0.33,
+      0.84,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0.33,
+      0.84,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     {
+      "id": "arm.left.sleeve",
+      "fighter": "crumb",
+      "part": "arm.left",
+      "primitive": "sleeve",
+      "sharedGeometry": "crumb/arm",
+      "instances": [
+       "arm.left.sleeve",
+       "arm.right.sleeve"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 8,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.33,
+        0.84,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.21401,
+       "height": 0.33444,
+       "depth": 0.23594
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.107,
+         -0.31444,
+         -0.09949
+        ],
+        "max": [
+         0.107,
+         0.02,
+         0.13644
+        ],
+        "center": [
+         0,
+         -0.14722,
+         0.01847
+        ],
+        "width": 0.21401,
+        "height": 0.33444,
+        "depth": 0.23594
+       },
+       "world": {
+        "min": [
+         0.223,
+         0.52556,
+         -0.09949
+        ],
+        "max": [
+         0.437,
+         0.86,
+         0.13644
+        ],
+        "center": [
+         0.33,
+         0.69278,
+         0.01847
+        ],
+        "width": 0.21401,
+        "height": 0.33444,
+        "depth": 0.23594
+       }
+      },
+      "geometry": {
+       "vertices": 186,
+       "triangles": 62,
+       "distinctPoints": 33,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 0
+      },
+      "color": {
+       "authored": "#2a86ae",
+       "generated": {
+        "darkest": "#2984ac",
+        "lightest": "#2b88b0",
+        "brightness": [
+         0.97111,
+         1.02996
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "arm.left",
+       "parent": "body",
+       "pivot": [
+        0.33,
+        0.84,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0.33,
+        0.84,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.33,
+        0.84,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "arm.left.mitt.palm",
+      "fighter": "crumb",
+      "part": "arm.left",
+      "primitive": "mitt.palm",
+      "sharedGeometry": "crumb/arm",
+      "instances": [
+       "arm.left.mitt.palm",
+       "arm.right.mitt.palm"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 8,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.33,
+        0.84,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.22715,
+       "height": 0.33246,
+       "depth": 0.32879
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.11357,
+         -0.49253,
+         -0.02509
+        ],
+        "max": [
+         0.11357,
+         -0.16006,
+         0.3037
+        ],
+        "center": [
+         0,
+         -0.32629,
+         0.13931
+        ],
+        "width": 0.22715,
+        "height": 0.33246,
+        "depth": 0.32879
+       },
+       "world": {
+        "min": [
+         0.21643,
+         0.34747,
+         -0.02509
+        ],
+        "max": [
+         0.44357,
+         0.67994,
+         0.3037
+        ],
+        "center": [
+         0.33,
+         0.51371,
+         0.13931
+        ],
+        "width": 0.22715,
+        "height": 0.33246,
+        "depth": 0.32879
+       }
+      },
+      "geometry": {
+       "vertices": 228,
+       "triangles": 76,
+       "distinctPoints": 40,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 186
+      },
+      "color": {
+       "authored": "#f0a631",
+       "generated": {
+        "darkest": "#eda430",
+        "lightest": "#f3a832",
+        "brightness": [
+         0.97113,
+         1.02937
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "arm.left",
+       "parent": "body",
+       "pivot": [
+        0.33,
+        0.84,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0.33,
+        0.84,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.33,
+        0.84,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "arm.left.mitt.thumb",
+      "fighter": "crumb",
+      "part": "arm.left",
+      "primitive": "mitt.thumb",
+      "sharedGeometry": "crumb/arm",
+      "instances": [
+       "arm.left.mitt.thumb",
+       "arm.right.mitt.thumb"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 6,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.33,
+        0.84,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.088,
+       "height": 0.17046,
+       "depth": 0.18511
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.044,
+         -0.50361,
+         0.02515
+        ],
+        "max": [
+         0.044,
+         -0.33315,
+         0.21026
+        ],
+        "center": [
+         0,
+         -0.41838,
+         0.11771
+        ],
+        "width": 0.088,
+        "height": 0.17046,
+        "depth": 0.18511
+       },
+       "world": {
+        "min": [
+         0.286,
+         0.33639,
+         0.02515
+        ],
+        "max": [
+         0.374,
+         0.50685,
+         0.21026
+        ],
+        "center": [
+         0.33,
+         0.42162,
+         0.11771
+        ],
+        "width": 0.088,
+        "height": 0.17046,
+        "depth": 0.18511
+       }
+      },
+      "geometry": {
+       "vertices": 96,
+       "triangles": 32,
+       "distinctPoints": 18,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 414
+      },
+      "color": {
+       "authored": "#f0a631",
+       "generated": {
+        "darkest": "#eda430",
+        "lightest": "#f3a832",
+        "brightness": [
+         0.97221,
+         1.0296
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "arm.left",
+       "parent": "body",
+       "pivot": [
+        0.33,
+        0.84,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0.33,
+        0.84,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.33,
+        0.84,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "part": "arm.right",
+    "sharedGeometry": "crumb/arm",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 510,
+    "triangles": 170,
+    "bounds": {
+     "min": [
+      -0.44357,
+      0.33639,
+      -0.09949
+     ],
+     "max": [
+      -0.21643,
+      0.86,
+      0.3037
+     ],
+     "center": [
+      -0.33,
+      0.5982,
+      0.10211
+     ],
+     "width": 0.22715,
+     "height": 0.52361,
+     "depth": 0.4032,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "arm.right",
+     "parent": "body",
+     "pivot": [
+      -0.33,
+      0.84,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      -0.33,
+      0.84,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      -0.33,
+      0.84,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     {
+      "id": "arm.right.sleeve",
+      "fighter": "crumb",
+      "part": "arm.right",
+      "primitive": "sleeve",
+      "sharedGeometry": "crumb/arm",
+      "instances": [
+       "arm.left.sleeve",
+       "arm.right.sleeve"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 8,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.33,
+        0.84,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.21401,
+       "height": 0.33444,
+       "depth": 0.23594
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.107,
+         -0.31444,
+         -0.09949
+        ],
+        "max": [
+         0.107,
+         0.02,
+         0.13644
+        ],
+        "center": [
+         0,
+         -0.14722,
+         0.01847
+        ],
+        "width": 0.21401,
+        "height": 0.33444,
+        "depth": 0.23594
+       },
+       "world": {
+        "min": [
+         -0.437,
+         0.52556,
+         -0.09949
+        ],
+        "max": [
+         -0.223,
+         0.86,
+         0.13644
+        ],
+        "center": [
+         -0.33,
+         0.69278,
+         0.01847
+        ],
+        "width": 0.21401,
+        "height": 0.33444,
+        "depth": 0.23594
+       }
+      },
+      "geometry": {
+       "vertices": 186,
+       "triangles": 62,
+       "distinctPoints": 33,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 0
+      },
+      "color": {
+       "authored": "#2a86ae",
+       "generated": {
+        "darkest": "#2984ac",
+        "lightest": "#2b88b0",
+        "brightness": [
+         0.97111,
+         1.02996
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "arm.right",
+       "parent": "body",
+       "pivot": [
+        -0.33,
+        0.84,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        -0.33,
+        0.84,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.33,
+        0.84,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "arm.right.mitt.palm",
+      "fighter": "crumb",
+      "part": "arm.right",
+      "primitive": "mitt.palm",
+      "sharedGeometry": "crumb/arm",
+      "instances": [
+       "arm.left.mitt.palm",
+       "arm.right.mitt.palm"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 5,
+       "around": 8,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.33,
+        0.84,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.22715,
+       "height": 0.33246,
+       "depth": 0.32879
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.11357,
+         -0.49253,
+         -0.02509
+        ],
+        "max": [
+         0.11357,
+         -0.16006,
+         0.3037
+        ],
+        "center": [
+         0,
+         -0.32629,
+         0.13931
+        ],
+        "width": 0.22715,
+        "height": 0.33246,
+        "depth": 0.32879
+       },
+       "world": {
+        "min": [
+         -0.44357,
+         0.34747,
+         -0.02509
+        ],
+        "max": [
+         -0.21643,
+         0.67994,
+         0.3037
+        ],
+        "center": [
+         -0.33,
+         0.51371,
+         0.13931
+        ],
+        "width": 0.22715,
+        "height": 0.33246,
+        "depth": 0.32879
+       }
+      },
+      "geometry": {
+       "vertices": 228,
+       "triangles": 76,
+       "distinctPoints": 40,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 186
+      },
+      "color": {
+       "authored": "#f0a631",
+       "generated": {
+        "darkest": "#eda430",
+        "lightest": "#f3a832",
+        "brightness": [
+         0.97113,
+         1.02937
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "arm.right",
+       "parent": "body",
+       "pivot": [
+        -0.33,
+        0.84,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        -0.33,
+        0.84,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.33,
+        0.84,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "arm.right.mitt.thumb",
+      "fighter": "crumb",
+      "part": "arm.right",
+      "primitive": "mitt.thumb",
+      "sharedGeometry": "crumb/arm",
+      "instances": [
+       "arm.left.mitt.thumb",
+       "arm.right.mitt.thumb"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 6,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.33,
+        0.84,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.088,
+       "height": 0.17046,
+       "depth": 0.18511
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.044,
+         -0.50361,
+         0.02515
+        ],
+        "max": [
+         0.044,
+         -0.33315,
+         0.21026
+        ],
+        "center": [
+         0,
+         -0.41838,
+         0.11771
+        ],
+        "width": 0.088,
+        "height": 0.17046,
+        "depth": 0.18511
+       },
+       "world": {
+        "min": [
+         -0.374,
+         0.33639,
+         0.02515
+        ],
+        "max": [
+         -0.286,
+         0.50685,
+         0.21026
+        ],
+        "center": [
+         -0.33,
+         0.42162,
+         0.11771
+        ],
+        "width": 0.088,
+        "height": 0.17046,
+        "depth": 0.18511
+       }
+      },
+      "geometry": {
+       "vertices": 96,
+       "triangles": 32,
+       "distinctPoints": 18,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 414
+      },
+      "color": {
+       "authored": "#f0a631",
+       "generated": {
+        "darkest": "#eda430",
+        "lightest": "#f3a832",
+        "brightness": [
+         0.97221,
+         1.0296
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "arm.right",
+       "parent": "body",
+       "pivot": [
+        -0.33,
+        0.84,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        -0.33,
+        0.84,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.33,
+        0.84,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "part": "leg.left",
+    "sharedGeometry": "crumb/leg",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 264,
+    "triangles": 88,
+    "bounds": {
+     "min": [
+      0.00403,
+      0.004,
+      -0.18478
+     ],
+     "max": [
+      0.29597,
+      0.38,
+      0.17554
+     ],
+     "center": [
+      0.15,
+      0.192,
+      -0.00462
+     ],
+     "width": 0.29195,
+     "height": 0.376,
+     "depth": 0.36031,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "leg.left",
+     "parent": "body",
+     "pivot": [
+      0.15,
+      0.4,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0.15,
+      0.4,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0.15,
+      0.4,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     {
+      "id": "leg.left.trouser",
+      "fighter": "crumb",
+      "part": "leg.left",
+      "primitive": "trouser",
+      "sharedGeometry": "crumb/leg",
+      "instances": [
+       "leg.left.trouser",
+       "leg.right.trouser"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 8,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.15,
+        0.4,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.29195,
+       "height": 0.29,
+       "depth": 0.34184
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.14597,
+         -0.31,
+         -0.18478
+        ],
+        "max": [
+         0.14597,
+         -0.02,
+         0.15706
+        ],
+        "center": [
+         0,
+         -0.165,
+         -0.01386
+        ],
+        "width": 0.29195,
+        "height": 0.29,
+        "depth": 0.34184
+       },
+       "world": {
+        "min": [
+         0.00403,
+         0.09,
+         -0.18478
+        ],
+        "max": [
+         0.29597,
+         0.38,
+         0.15706
+        ],
+        "center": [
+         0.15,
+         0.235,
+         -0.01386
+        ],
+        "width": 0.29195,
+        "height": 0.29,
+        "depth": 0.34184
+       }
+      },
+      "geometry": {
+       "vertices": 132,
+       "triangles": 44,
+       "distinctPoints": 24,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 0
+      },
+      "color": {
+       "authored": "#286d96",
+       "generated": {
+        "darkest": "#276c94",
+        "lightest": "#296e98",
+        "brightness": [
+         0.97166,
+         1.02892
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "leg.left",
+       "parent": "body",
+       "pivot": [
+        0.15,
+        0.4,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0.15,
+        0.4,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.15,
+        0.4,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "leg.left.shoe",
+      "fighter": "crumb",
+      "part": "leg.left",
+      "primitive": "shoe",
+      "sharedGeometry": "crumb/leg",
+      "instances": [
+       "leg.left.shoe",
+       "leg.right.shoe"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 8,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.15,
+        0.4,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.18847,
+       "height": 0.096,
+       "depth": 0.28456
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.09424,
+         -0.396,
+         -0.10902
+        ],
+        "max": [
+         0.09424,
+         -0.3,
+         0.17554
+        ],
+        "center": [
+         0,
+         -0.348,
+         0.03326
+        ],
+        "width": 0.18847,
+        "height": 0.096,
+        "depth": 0.28456
+       },
+       "world": {
+        "min": [
+         0.05576,
+         0.004,
+         -0.10902
+        ],
+        "max": [
+         0.24424,
+         0.1,
+         0.17554
+        ],
+        "center": [
+         0.15,
+         0.052,
+         0.03326
+        ],
+        "width": 0.18847,
+        "height": 0.096,
+        "depth": 0.28456
+       }
+      },
+      "geometry": {
+       "vertices": 132,
+       "triangles": 44,
+       "distinctPoints": 24,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 132
+      },
+      "color": {
+       "authored": "#5d3829",
+       "generated": {
+        "darkest": "#5c3728",
+        "lightest": "#5e392a",
+        "brightness": [
+         0.9721,
+         1.02726
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "leg.left",
+       "parent": "body",
+       "pivot": [
+        0.15,
+        0.4,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0.15,
+        0.4,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.15,
+        0.4,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "part": "leg.right",
+    "sharedGeometry": "crumb/leg",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 264,
+    "triangles": 88,
+    "bounds": {
+     "min": [
+      -0.29597,
+      0.004,
+      -0.18478
+     ],
+     "max": [
+      -0.00403,
+      0.38,
+      0.17554
+     ],
+     "center": [
+      -0.15,
+      0.192,
+      -0.00462
+     ],
+     "width": 0.29195,
+     "height": 0.376,
+     "depth": 0.36031,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "leg.right",
+     "parent": "body",
+     "pivot": [
+      -0.15,
+      0.4,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      -0.15,
+      0.4,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      -0.15,
+      0.4,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     {
+      "id": "leg.right.trouser",
+      "fighter": "crumb",
+      "part": "leg.right",
+      "primitive": "trouser",
+      "sharedGeometry": "crumb/leg",
+      "instances": [
+       "leg.left.trouser",
+       "leg.right.trouser"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 8,
+       "finest": 4
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.15,
+        0.4,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.29195,
+       "height": 0.29,
+       "depth": 0.34184
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.14597,
+         -0.31,
+         -0.18478
+        ],
+        "max": [
+         0.14597,
+         -0.02,
+         0.15706
+        ],
+        "center": [
+         0,
+         -0.165,
+         -0.01386
+        ],
+        "width": 0.29195,
+        "height": 0.29,
+        "depth": 0.34184
+       },
+       "world": {
+        "min": [
+         -0.29597,
+         0.09,
+         -0.18478
+        ],
+        "max": [
+         -0.00403,
+         0.38,
+         0.15706
+        ],
+        "center": [
+         -0.15,
+         0.235,
+         -0.01386
+        ],
+        "width": 0.29195,
+        "height": 0.29,
+        "depth": 0.34184
+       }
+      },
+      "geometry": {
+       "vertices": 132,
+       "triangles": 44,
+       "distinctPoints": 24,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 0
+      },
+      "color": {
+       "authored": "#286d96",
+       "generated": {
+        "darkest": "#276c94",
+        "lightest": "#296e98",
+        "brightness": [
+         0.97166,
+         1.02892
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "leg.right",
+       "parent": "body",
+       "pivot": [
+        -0.15,
+        0.4,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        -0.15,
+        0.4,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.15,
+        0.4,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "leg.right.shoe",
+      "fighter": "crumb",
+      "part": "leg.right",
+      "primitive": "shoe",
+      "sharedGeometry": "crumb/leg",
+      "instances": [
+       "leg.left.shoe",
+       "leg.right.shoe"
+      ],
+      "type": "loft",
+      "authored": {
+       "outlines": 3,
+       "around": 8,
+       "finest": 2
+      },
+      "transform": {
+       "position": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.15,
+        0.4,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.18847,
+       "height": 0.096,
+       "depth": 0.28456
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.09424,
+         -0.396,
+         -0.10902
+        ],
+        "max": [
+         0.09424,
+         -0.3,
+         0.17554
+        ],
+        "center": [
+         0,
+         -0.348,
+         0.03326
+        ],
+        "width": 0.18847,
+        "height": 0.096,
+        "depth": 0.28456
+       },
+       "world": {
+        "min": [
+         -0.24424,
+         0.004,
+         -0.10902
+        ],
+        "max": [
+         -0.05576,
+         0.1,
+         0.17554
+        ],
+        "center": [
+         -0.15,
+         0.052,
+         0.03326
+        ],
+        "width": 0.18847,
+        "height": 0.096,
+        "depth": 0.28456
+       }
+      },
+      "geometry": {
+       "vertices": 132,
+       "triangles": 44,
+       "distinctPoints": 24,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 132
+      },
+      "color": {
+       "authored": "#5d3829",
+       "generated": {
+        "darkest": "#5c3728",
+        "lightest": "#5e392a",
+        "brightness": [
+         0.9721,
+         1.02726
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "normal",
+        "powered"
+       ],
+       "visibleNow": true
+      },
+      "joint": {
+       "name": "leg.right",
+       "parent": "body",
+       "pivot": [
+        -0.15,
+        0.4,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        -0.15,
+        0.4,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.15,
+        0.4,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "part": "armour",
+    "sharedGeometry": "crumb/armour",
+    "visible": false,
+    "states": [
+     "powered"
+    ],
+    "vertices": 720,
+    "triangles": 240,
+    "bounds": {
+     "min": [
+      -0.95068,
+      0.54,
+      -0.85716
+     ],
+     "max": [
+      0.95068,
+      1.61836,
+      0.40656
+     ],
+     "center": [
+      0,
+      1.07918,
+      -0.2253
+     ],
+     "width": 1.90136,
+     "height": 1.07836,
+     "depth": 1.26372,
+     "measured": "hidden primitives"
+    },
+    "joint": {
+     "name": "armour",
+     "parent": "body",
+     "pivot": [
+      0,
+      0.36,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0,
+      0.36,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0.36,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     {
+      "id": "armour.pauldron.right.plate",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "pauldron.right.plate",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.pauldron.right.plate"
+      ],
+      "type": "sphere",
+      "authored": {
+       "radii": [
+        0.14,
+        0.13,
+        0.155
+       ],
+       "subdivisions": 0
+      },
+      "transform": {
+       "position": [
+        -0.38,
+        0.43,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        0.14,
+        0.13,
+        0.155
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.38,
+        0.79,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.23818,
+       "height": 0.22117,
+       "depth": 0.2637
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.49909,
+         0.31942,
+         -0.13185
+        ],
+        "max": [
+         -0.26091,
+         0.54059,
+         0.13185
+        ],
+        "center": [
+         -0.38,
+         0.43,
+         0
+        ],
+        "width": 0.23818,
+        "height": 0.22117,
+        "depth": 0.2637
+       },
+       "world": {
+        "min": [
+         -0.49909,
+         0.67942,
+         -0.13185
+        ],
+        "max": [
+         -0.26091,
+         0.90059,
+         0.13185
+        ],
+        "center": [
+         -0.38,
+         0.79,
+         0
+        ],
+        "width": 0.23818,
+        "height": 0.22117,
+        "depth": 0.2637
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 0
+      },
+      "color": {
+       "authored": "#ffcf40",
+       "generated": {
+        "darkest": "#fccd3f",
+        "lightest": "#ffd141",
+        "brightness": [
+         0.97427,
+         1.02721
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.pauldron.right.rim",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "pauldron.right.rim",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.pauldron.right.rim"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.15,
+       "radiusBottom": 0.175,
+       "height": 0.05,
+       "segments": 6
+      },
+      "transform": {
+       "position": [
+        -0.38,
+        0.42,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0.5
+       ],
+       "scale": [
+        0.175,
+        0.05,
+        0.175
+       ],
+       "world": [
+        0.87758,
+        0.47943,
+        0,
+        0,
+        -0.47943,
+        0.87758,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.38,
+        0.78,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.30311,
+       "height": 0.05,
+       "depth": 0.35
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.50599,
+         0.3254,
+         -0.175
+        ],
+        "max": [
+         -0.23501,
+         0.50422,
+         0.175
+        ],
+        "center": [
+         -0.3705,
+         0.41481,
+         0
+        ],
+        "width": 0.27097,
+        "height": 0.17882,
+        "depth": 0.35
+       },
+       "world": {
+        "min": [
+         -0.50599,
+         0.6854,
+         -0.175
+        ],
+        "max": [
+         -0.23501,
+         0.86422,
+         0.175
+        ],
+        "center": [
+         -0.3705,
+         0.77481,
+         0
+        ],
+        "width": 0.27097,
+        "height": 0.17882,
+        "depth": 0.35
+       }
+      },
+      "geometry": {
+       "vertices": 72,
+       "triangles": 24,
+       "distinctPoints": 14,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 60
+      },
+      "color": {
+       "authored": "#ff7a1a",
+       "generated": {
+        "darkest": "#fc781a",
+        "lightest": "#ff7b1a",
+        "brightness": [
+         0.97086,
+         1.01967
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.flame.right.stem",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "flame.right.stem",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.flame.right.stem"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.1,
+       "radiusBottom": 0.08,
+       "height": 0.56,
+       "segments": 5
+      },
+      "transform": {
+       "position": [
+        -0.19,
+        0.44,
+        -0.38
+       ],
+       "rotation": [
+        -1.27,
+        0,
+        0.47
+       ],
+       "scale": [
+        0.08,
+        0.56,
+        0.08
+       ],
+       "world": [
+        0.89157,
+        0.13418,
+        -0.43255,
+        0,
+        -0.45289,
+        0.26415,
+        -0.85154,
+        0,
+        0,
+        0.9551,
+        0.29628,
+        0,
+        -0.19,
+        0.8,
+        -0.38,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.19021,
+       "height": 0.56,
+       "depth": 0.1809
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.4016,
+         0.29791,
+         -0.66782
+        ],
+        "max": [
+         0.00464,
+         0.60947,
+         -0.10133
+        ],
+        "center": [
+         -0.19848,
+         0.45369,
+         -0.38458
+        ],
+        "width": 0.40624,
+        "height": 0.31156,
+        "depth": 0.56649
+       },
+       "world": {
+        "min": [
+         -0.4016,
+         0.65791,
+         -0.66782
+        ],
+        "max": [
+         0.00464,
+         0.96947,
+         -0.10133
+        ],
+        "center": [
+         -0.19848,
+         0.81369,
+         -0.38458
+        ],
+        "width": 0.40624,
+        "height": 0.31156,
+        "depth": 0.56649
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 132
+      },
+      "color": {
+       "authored": "#ff7a1a",
+       "generated": {
+        "darkest": "#fc781a",
+        "lightest": "#ff7c1a",
+        "brightness": [
+         0.97309,
+         1.02965
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.flame.right.outer",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "flame.right.outer",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.flame.right.outer"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.01,
+       "radiusBottom": 0.14,
+       "height": 0.96,
+       "segments": 5
+      },
+      "transform": {
+       "position": [
+        -0.62,
+        0.9,
+        -0.54
+       ],
+       "rotation": [
+        0.11,
+        0,
+        0.74
+       ],
+       "scale": [
+        0.14,
+        0.96,
+        0.14
+       ],
+       "world": [
+        0.73847,
+        0.67021,
+        0.07402,
+        0,
+        -0.67429,
+        0.73401,
+        0.08107,
+        0,
+        0,
+        -0.10978,
+        0.99396,
+        0,
+        -0.62,
+        1.26,
+        -0.54,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.2663,
+       "height": 0.96,
+       "depth": 0.25326
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.95068,
+         0.45369,
+         -0.69758
+        ],
+        "max": [
+         -0.19802,
+         1.25836,
+         -0.43976
+        ],
+        "center": [
+         -0.57435,
+         0.85602,
+         -0.56867
+        ],
+        "width": 0.75267,
+        "height": 0.80467,
+        "depth": 0.25782
+       },
+       "world": {
+        "min": [
+         -0.95068,
+         0.81369,
+         -0.69758
+        ],
+        "max": [
+         -0.19802,
+         1.61836,
+         -0.43976
+        ],
+        "center": [
+         -0.57435,
+         1.21602,
+         -0.56867
+        ],
+        "width": 0.75267,
+        "height": 0.80467,
+        "depth": 0.25782
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 192
+      },
+      "color": {
+       "authored": "#ff7a1a",
+       "generated": {
+        "darkest": "#fc781a",
+        "lightest": "#ff7c1a",
+        "brightness": [
+         0.97089,
+         1.02975
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.flame.right.inner",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "flame.right.inner",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.flame.right.inner"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.01,
+       "radiusBottom": 0.085,
+       "height": 0.9,
+       "segments": 5
+      },
+      "transform": {
+       "position": [
+        -0.21,
+        0.67,
+        -0.55
+       ],
+       "rotation": [
+        -0.77,
+        0,
+        0.29
+       ],
+       "scale": [
+        0.085,
+        0.9,
+        0.085
+       ],
+       "world": [
+        0.95824,
+        0.20529,
+        -0.19906,
+        0,
+        -0.28595,
+        0.68793,
+        -0.66707,
+        0,
+        0,
+        0.69614,
+        0.71791,
+        0,
+        -0.21,
+        1.03,
+        -0.55,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.16168,
+       "height": 0.9,
+       "depth": 0.15377
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.34779,
+         0.3023,
+         -0.85716
+        ],
+        "max": [
+         -0.00386,
+         0.98653,
+         -0.1888
+        ],
+        "center": [
+         -0.17582,
+         0.64442,
+         -0.52298
+        ],
+        "width": 0.34394,
+        "height": 0.68423,
+        "depth": 0.66836
+       },
+       "world": {
+        "min": [
+         -0.34779,
+         0.6623,
+         -0.85716
+        ],
+        "max": [
+         -0.00386,
+         1.34653,
+         -0.1888
+        ],
+        "center": [
+         -0.17582,
+         1.00442,
+         -0.52298
+        ],
+        "width": 0.34394,
+        "height": 0.68423,
+        "depth": 0.66836
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 252
+      },
+      "color": {
+       "authored": "#ffcf40",
+       "generated": {
+        "darkest": "#fccc3f",
+        "lightest": "#ffd241",
+        "brightness": [
+         0.97165,
+         1.02793
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.pauldron.left.plate",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "pauldron.left.plate",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.pauldron.left.plate"
+      ],
+      "type": "sphere",
+      "authored": {
+       "radii": [
+        0.14,
+        0.13,
+        0.155
+       ],
+       "subdivisions": 0
+      },
+      "transform": {
+       "position": [
+        0.38,
+        0.43,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        0.14,
+        0.13,
+        0.155
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.38,
+        0.79,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.23818,
+       "height": 0.22117,
+       "depth": 0.2637
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         0.26091,
+         0.31942,
+         -0.13185
+        ],
+        "max": [
+         0.49909,
+         0.54059,
+         0.13185
+        ],
+        "center": [
+         0.38,
+         0.43,
+         0
+        ],
+        "width": 0.23818,
+        "height": 0.22117,
+        "depth": 0.2637
+       },
+       "world": {
+        "min": [
+         0.26091,
+         0.67942,
+         -0.13185
+        ],
+        "max": [
+         0.49909,
+         0.90059,
+         0.13185
+        ],
+        "center": [
+         0.38,
+         0.79,
+         0
+        ],
+        "width": 0.23818,
+        "height": 0.22117,
+        "depth": 0.2637
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 312
+      },
+      "color": {
+       "authored": "#ffcf40",
+       "generated": {
+        "darkest": "#fccd3f",
+        "lightest": "#ffd141",
+        "brightness": [
+         0.97567,
+         1.01922
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.pauldron.left.rim",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "pauldron.left.rim",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.pauldron.left.rim"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.15,
+       "radiusBottom": 0.175,
+       "height": 0.05,
+       "segments": 6
+      },
+      "transform": {
+       "position": [
+        0.38,
+        0.42,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        -0.5
+       ],
+       "scale": [
+        0.175,
+        0.05,
+        0.175
+       ],
+       "world": [
+        0.87758,
+        -0.47943,
+        0,
+        0,
+        0.47943,
+        0.87758,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.38,
+        0.78,
+        0,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.30311,
+       "height": 0.05,
+       "depth": 0.35
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         0.23501,
+         0.3254,
+         -0.175
+        ],
+        "max": [
+         0.50599,
+         0.50422,
+         0.175
+        ],
+        "center": [
+         0.3705,
+         0.41481,
+         0
+        ],
+        "width": 0.27097,
+        "height": 0.17882,
+        "depth": 0.35
+       },
+       "world": {
+        "min": [
+         0.23501,
+         0.6854,
+         -0.175
+        ],
+        "max": [
+         0.50599,
+         0.86422,
+         0.175
+        ],
+        "center": [
+         0.3705,
+         0.77481,
+         0
+        ],
+        "width": 0.27097,
+        "height": 0.17882,
+        "depth": 0.35
+       }
+      },
+      "geometry": {
+       "vertices": 72,
+       "triangles": 24,
+       "distinctPoints": 14,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 372
+      },
+      "color": {
+       "authored": "#ff7a1a",
+       "generated": {
+        "darkest": "#fc781a",
+        "lightest": "#ff7c1a",
+        "brightness": [
+         0.97297,
+         1.02898
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.flame.left.stem",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "flame.left.stem",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.flame.left.stem"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.1,
+       "radiusBottom": 0.08,
+       "height": 0.56,
+       "segments": 5
+      },
+      "transform": {
+       "position": [
+        0.19,
+        0.44,
+        -0.38
+       ],
+       "rotation": [
+        -1.27,
+        0,
+        -0.47
+       ],
+       "scale": [
+        0.08,
+        0.56,
+        0.08
+       ],
+       "world": [
+        0.89157,
+        -0.13418,
+        0.43255,
+        0,
+        0.45289,
+        0.26415,
+        -0.85154,
+        0,
+        0,
+        0.9551,
+        0.29628,
+        0,
+        0.19,
+        0.8,
+        -0.38,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.19021,
+       "height": 0.56,
+       "depth": 0.1809
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.00464,
+         0.29791,
+         -0.66782
+        ],
+        "max": [
+         0.4016,
+         0.60947,
+         -0.10133
+        ],
+        "center": [
+         0.19848,
+         0.45369,
+         -0.38458
+        ],
+        "width": 0.40624,
+        "height": 0.31156,
+        "depth": 0.56649
+       },
+       "world": {
+        "min": [
+         -0.00464,
+         0.65791,
+         -0.66782
+        ],
+        "max": [
+         0.4016,
+         0.96947,
+         -0.10133
+        ],
+        "center": [
+         0.19848,
+         0.81369,
+         -0.38458
+        ],
+        "width": 0.40624,
+        "height": 0.31156,
+        "depth": 0.56649
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 444
+      },
+      "color": {
+       "authored": "#ff7a1a",
+       "generated": {
+        "darkest": "#fc7819",
+        "lightest": "#ff7b1a",
+        "brightness": [
+         0.97019,
+         1.02375
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.flame.left.outer",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "flame.left.outer",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.flame.left.outer"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.01,
+       "radiusBottom": 0.14,
+       "height": 0.96,
+       "segments": 5
+      },
+      "transform": {
+       "position": [
+        0.62,
+        0.9,
+        -0.54
+       ],
+       "rotation": [
+        0.11,
+        0,
+        -0.74
+       ],
+       "scale": [
+        0.14,
+        0.96,
+        0.14
+       ],
+       "world": [
+        0.73847,
+        -0.67021,
+        -0.07402,
+        0,
+        0.67429,
+        0.73401,
+        0.08107,
+        0,
+        0,
+        -0.10978,
+        0.99396,
+        0,
+        0.62,
+        1.26,
+        -0.54,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.2663,
+       "height": 0.96,
+       "depth": 0.25326
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         0.19802,
+         0.45369,
+         -0.69758
+        ],
+        "max": [
+         0.95068,
+         1.25836,
+         -0.43976
+        ],
+        "center": [
+         0.57435,
+         0.85602,
+         -0.56867
+        ],
+        "width": 0.75267,
+        "height": 0.80467,
+        "depth": 0.25782
+       },
+       "world": {
+        "min": [
+         0.19802,
+         0.81369,
+         -0.69758
+        ],
+        "max": [
+         0.95068,
+         1.61836,
+         -0.43976
+        ],
+        "center": [
+         0.57435,
+         1.21602,
+         -0.56867
+        ],
+        "width": 0.75267,
+        "height": 0.80467,
+        "depth": 0.25782
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 504
+      },
+      "color": {
+       "authored": "#ff7a1a",
+       "generated": {
+        "darkest": "#fc781a",
+        "lightest": "#ff7c1a",
+        "brightness": [
+         0.971,
+         1.02831
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.flame.left.inner",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "flame.left.inner",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.flame.left.inner"
+      ],
+      "type": "cylinder",
+      "authored": {
+       "radiusTop": 0.01,
+       "radiusBottom": 0.085,
+       "height": 0.9,
+       "segments": 5
+      },
+      "transform": {
+       "position": [
+        0.21,
+        0.67,
+        -0.55
+       ],
+       "rotation": [
+        -0.77,
+        0,
+        -0.29
+       ],
+       "scale": [
+        0.085,
+        0.9,
+        0.085
+       ],
+       "world": [
+        0.95824,
+        -0.20529,
+        0.19906,
+        0,
+        0.28595,
+        0.68793,
+        -0.66707,
+        0,
+        0,
+        0.69614,
+        0.71791,
+        0,
+        0.21,
+        1.03,
+        -0.55,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.16168,
+       "height": 0.9,
+       "depth": 0.15377
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         0.00386,
+         0.3023,
+         -0.85716
+        ],
+        "max": [
+         0.34779,
+         0.98653,
+         -0.1888
+        ],
+        "center": [
+         0.17583,
+         0.64442,
+         -0.52298
+        ],
+        "width": 0.34394,
+        "height": 0.68423,
+        "depth": 0.66836
+       },
+       "world": {
+        "min": [
+         0.00386,
+         0.6623,
+         -0.85716
+        ],
+        "max": [
+         0.34779,
+         1.34653,
+         -0.1888
+        ],
+        "center": [
+         0.17583,
+         1.00442,
+         -0.52298
+        ],
+        "width": 0.34394,
+        "height": 0.68423,
+        "depth": 0.66836
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 564
+      },
+      "color": {
+       "authored": "#ffcf40",
+       "generated": {
+        "darkest": "#fccc3f",
+        "lightest": "#ffd241",
+        "brightness": [
+         0.97181,
+         1.02817
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.chestplate.plate",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "chestplate.plate",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.chestplate.plate"
+      ],
+      "type": "box",
+      "authored": {
+       "size": [
+        0.44,
+        0.3,
+        0.12
+       ]
+      },
+      "transform": {
+       "position": [
+        0,
+        0.33,
+        0.28
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        0.44,
+        0.3,
+        0.12
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.69,
+        0.28,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.44,
+       "height": 0.3,
+       "depth": 0.12
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.22,
+         0.18,
+         0.22
+        ],
+        "max": [
+         0.22,
+         0.48,
+         0.34
+        ],
+        "center": [
+         0,
+         0.33,
+         0.28
+        ],
+        "width": 0.44,
+        "height": 0.3,
+        "depth": 0.12
+       },
+       "world": {
+        "min": [
+         -0.22,
+         0.54,
+         0.22
+        ],
+        "max": [
+         0.22,
+         0.84,
+         0.34
+        ],
+        "center": [
+         0,
+         0.69,
+         0.28
+        ],
+        "width": 0.44,
+        "height": 0.3,
+        "depth": 0.12
+       }
+      },
+      "geometry": {
+       "vertices": 36,
+       "triangles": 12,
+       "distinctPoints": 8,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 624
+      },
+      "color": {
+       "authored": "#ffcf40",
+       "generated": {
+        "darkest": "#fccc3f",
+        "lightest": "#ffd241",
+        "brightness": [
+         0.97182,
+         1.02802
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "id": "armour.chestplate.loaf",
+      "fighter": "crumb",
+      "part": "armour",
+      "primitive": "chestplate.loaf",
+      "sharedGeometry": "crumb/armour",
+      "instances": [
+       "armour.chestplate.loaf"
+      ],
+      "type": "sphere",
+      "authored": {
+       "radii": [
+        0.17,
+        0.1,
+        0.09
+       ],
+       "subdivisions": 0
+      },
+      "transform": {
+       "position": [
+        0,
+        0.33,
+        0.33
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        0.17,
+        0.1,
+        0.09
+       ],
+       "world": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.69,
+        0.33,
+        1
+       ]
+      },
+      "size": {
+       "width": 0.28922,
+       "height": 0.17013,
+       "depth": 0.15312
+      },
+      "bounds": {
+       "local": {
+        "min": [
+         -0.14461,
+         0.24494,
+         0.25344
+        ],
+        "max": [
+         0.14461,
+         0.41507,
+         0.40656
+        ],
+        "center": [
+         0,
+         0.33,
+         0.33
+        ],
+        "width": 0.28922,
+        "height": 0.17013,
+        "depth": 0.15312
+       },
+       "world": {
+        "min": [
+         -0.14461,
+         0.60494,
+         0.25344
+        ],
+        "max": [
+         0.14461,
+         0.77507,
+         0.40656
+        ],
+        "center": [
+         0,
+         0.69,
+         0.33
+        ],
+        "width": 0.28922,
+        "height": 0.17013,
+        "depth": 0.15312
+       }
+      },
+      "geometry": {
+       "vertices": 60,
+       "triangles": 20,
+       "distinctPoints": 12,
+       "degenerateTriangles": 0,
+       "closed": true,
+       "firstVertex": 660
+      },
+      "color": {
+       "authored": "#f3a24b",
+       "generated": {
+        "darkest": "#f0a04a",
+        "lightest": "#f6a44c",
+        "brightness": [
+         0.97537,
+         1.02963
+        ]
+       }
+      },
+      "visibility": {
+       "detailTiers": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "states": [
+        "powered"
+       ],
+       "visibleNow": false
+      },
+      "joint": {
+       "name": "armour",
+       "parent": "body",
+       "pivot": [
+        0,
+        0.36,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "pivotWorld": [
+        0,
+        0.36,
+        0
+       ],
+       "scaleWorld": [
+        1,
+        1,
+        1
+       ],
+       "matrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.36,
+        0,
+        1
+       ],
+       "parentMatrixWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "tier3": {
+  "query": "fighter",
+  "fighter": "crumb",
+  "detail": 3,
+  "pose": "bind",
+  "powered": false,
+  "notes": {
+   "units": "game units and radians",
+   "axes": "+x fighter's left, +y up, +z forward",
+   "bounds": "exact: measured on the generated triangles, to floating-point precision",
+   "size": "extent along the primitive's own axes, before rotation: exact: measured on the generated triangles, to floating-point precision",
+   "local": "relative to the body part's joint",
+   "world": "fighter standing at the origin, facing +z"
+  },
+  "bounds": {
+   "min": [
+    -0.55565,
+    0.004,
+    -0.64141
+   ],
+   "max": [
+    0.55565,
+    2.26634,
+    0.51208
+   ],
+   "center": [
+    0,
+    1.13517,
+    -0.06467
+   ],
+   "width": 1.1113,
+   "height": 2.26234,
+   "depth": 1.15349,
+   "measured": "visible primitives"
+  },
+  "drawn": {
+   "vertices": 62328,
+   "triangles": 20776,
+   "meshes": 6
+  },
+  "stored": {
+   "vertices": 67758,
+   "triangles": 22586,
+   "note": "both arms draw one stored mesh, and so do both legs; armour is stored but hidden until powered up"
+  },
+  "parts": [
+   {
+    "part": "head",
+    "sharedGeometry": "crumb/head",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 32064,
+    "triangles": 10688,
+    "bounds": {
+     "min": [
+      -0.55565,
+      0.905,
+      -0.64141
+     ],
+     "max": [
+      0.55565,
+      2.26634,
+      0.51208
+     ],
+     "center": [
+      0,
+      1.58567,
+      -0.06467
+     ],
+     "width": 1.1113,
+     "height": 1.36134,
+     "depth": 1.15349,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "head",
+     "parent": "body",
+     "pivot": [
+      0,
+      0.9,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0,
+      0.9,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0.9,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "skin",
+     "hair",
+     "ear.right",
+     "eye.right.iris",
+     "eyebrow.right",
+     "mustache.right",
+     "ear.left",
+     "eye.left.iris",
+     "eyebrow.left",
+     "mustache.left",
+     "nose",
+     "hat.band",
+     "hat.crown"
+    ]
+   },
+   {
+    "part": "torso",
+    "sharedGeometry": "crumb/torso",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 12564,
+    "triangles": 4188,
+    "bounds": {
+     "min": [
+      -0.37939,
+      0.197,
+      -0.298
+     ],
+     "max": [
+      0.37939,
+      0.94,
+      0.291
+     ],
+     "center": [
+      0,
+      0.5685,
+      -0.0035
+     ],
+     "width": 0.75877,
+     "height": 0.743,
+     "depth": 0.589,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "torso",
+     "parent": "body",
+     "pivot": [
+      0,
+      0.36,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0,
+      0.36,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0.36,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "shirt",
+     "neck",
+     "collar.opening",
+     "apron.panel",
+     "apron.pocket",
+     "apron.waist",
+     "apron.strap.right",
+     "apron.bow.right.loop",
+     "apron.bow.right.tail",
+     "apron.strap.left",
+     "apron.bow.left.loop",
+     "apron.bow.left.tail",
+     "apron.bow.knot"
+    ]
+   },
+   {
+    "part": "arm.left",
+    "sharedGeometry": "crumb/arm",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 6666,
+    "triangles": 2222,
+    "bounds": {
+     "min": [
+      0.20529,
+      0.33313,
+      -0.11017
+     ],
+     "max": [
+      0.45471,
+      0.86,
+      0.30975
+     ],
+     "center": [
+      0.33,
+      0.59657,
+      0.09979
+     ],
+     "width": 0.24941,
+     "height": 0.52687,
+     "depth": 0.41992,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "arm.left",
+     "parent": "body",
+     "pivot": [
+      0.33,
+      0.84,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0.33,
+      0.84,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0.33,
+      0.84,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "sleeve",
+     "mitt.palm",
+     "mitt.thumb"
+    ]
+   },
+   {
+    "part": "arm.right",
+    "sharedGeometry": "crumb/arm",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 6666,
+    "triangles": 2222,
+    "bounds": {
+     "min": [
+      -0.45471,
+      0.33313,
+      -0.11017
+     ],
+     "max": [
+      -0.20529,
+      0.86,
+      0.30975
+     ],
+     "center": [
+      -0.33,
+      0.59657,
+      0.09979
+     ],
+     "width": 0.24941,
+     "height": 0.52687,
+     "depth": 0.41992,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "arm.right",
+     "parent": "body",
+     "pivot": [
+      -0.33,
+      0.84,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      -0.33,
+      0.84,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      -0.33,
+      0.84,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "sleeve",
+     "mitt.palm",
+     "mitt.thumb"
+    ]
+   },
+   {
+    "part": "leg.left",
+    "sharedGeometry": "crumb/leg",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 2184,
+    "triangles": 728,
+    "bounds": {
+     "min": [
+      -0.00779,
+      0.004,
+      -0.19881
+     ],
+     "max": [
+      0.30779,
+      0.38,
+      0.18767
+     ],
+     "center": [
+      0.15,
+      0.192,
+      -0.00557
+     ],
+     "width": 0.31558,
+     "height": 0.376,
+     "depth": 0.38648,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "leg.left",
+     "parent": "body",
+     "pivot": [
+      0.15,
+      0.4,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0.15,
+      0.4,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0.15,
+      0.4,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "trouser",
+     "shoe"
+    ]
+   },
+   {
+    "part": "leg.right",
+    "sharedGeometry": "crumb/leg",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 2184,
+    "triangles": 728,
+    "bounds": {
+     "min": [
+      -0.30779,
+      0.004,
+      -0.19881
+     ],
+     "max": [
+      0.00779,
+      0.38,
+      0.18767
+     ],
+     "center": [
+      -0.15,
+      0.192,
+      -0.00557
+     ],
+     "width": 0.31558,
+     "height": 0.376,
+     "depth": 0.38648,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "leg.right",
+     "parent": "body",
+     "pivot": [
+      -0.15,
+      0.4,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      -0.15,
+      0.4,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      -0.15,
+      0.4,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "trouser",
+     "shoe"
+    ]
+   },
+   {
+    "part": "armour",
+    "sharedGeometry": "crumb/armour",
+    "visible": false,
+    "states": [
+     "powered"
+    ],
+    "vertices": 14280,
+    "triangles": 4760,
+    "bounds": {
+     "min": [
+      -0.95271,
+      0.54,
+      -0.88715
+     ],
+     "max": [
+      0.95272,
+      1.61314,
+      0.44577
+     ],
+     "center": [
+      0,
+      1.07657,
+      -0.22069
+     ],
+     "width": 1.90543,
+     "height": 1.07314,
+     "depth": 1.33291,
+     "measured": "hidden primitives"
+    },
+    "joint": {
+     "name": "armour",
+     "parent": "body",
+     "pivot": [
+      0,
+      0.36,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0,
+      0.36,
+      0
+     ],
+     "scaleWorld": [
+      1,
+      1,
+      1
+     ],
+     "matrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0.36,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "pauldron.right.plate",
+     "pauldron.right.rim",
+     "flame.right.outer",
+     "flame.right.inner",
+     "pauldron.left.plate",
+     "pauldron.left.rim",
+     "flame.left.outer",
+     "flame.left.inner",
+     "chestplate.plate",
+     "chestplate.loaf",
+     "chestplate.score.right",
+     "chestplate.score.middle",
+     "chestplate.score.left"
+    ]
+   }
+  ]
+ },
+ "tier3Powered": {
+  "query": "fighter",
+  "fighter": "crumb",
+  "detail": 3,
+  "pose": "bind",
+  "powered": true,
+  "notes": {
+   "units": "game units and radians",
+   "axes": "+x fighter's left, +y up, +z forward",
+   "bounds": "exact: measured on the generated triangles, to floating-point precision",
+   "size": "extent along the primitive's own axes, before rotation: exact: measured on the generated triangles, to floating-point precision",
+   "local": "relative to the body part's joint",
+   "world": "fighter standing at the origin, facing +z"
+  },
+  "bounds": {
+   "min": [
+    -1.16231,
+    0.00488,
+    -1.08232
+   ],
+   "max": [
+    1.16231,
+    2.76494,
+    0.62473
+   ],
+   "center": [
+    0,
+    1.38491,
+    -0.22879
+   ],
+   "width": 2.32463,
+   "height": 2.76006,
+   "depth": 1.70705,
+   "measured": "visible primitives"
+  },
+  "drawn": {
+   "vertices": 76608,
+   "triangles": 25536,
+   "meshes": 7
+  },
+  "stored": {
+   "vertices": 67758,
+   "triangles": 22586,
+   "note": "both arms draw one stored mesh, and so do both legs; armour is stored but hidden until powered up"
+  },
+  "parts": [
+   {
+    "part": "head",
+    "sharedGeometry": "crumb/head",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 32064,
+    "triangles": 10688,
+    "bounds": {
+     "min": [
+      -0.67789,
+      1.1041,
+      -0.78252
+     ],
+     "max": [
+      0.67789,
+      2.76494,
+      0.62473
+     ],
+     "center": [
+      0,
+      1.93452,
+      -0.07889
+     ],
+     "width": 1.35579,
+     "height": 1.66084,
+     "depth": 1.40726,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "head",
+     "parent": "body",
+     "pivot": [
+      0,
+      0.9,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0,
+      1.098,
+      0
+     ],
+     "scaleWorld": [
+      1.22,
+      1.22,
+      1.22
+     ],
+     "matrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      1.098,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "skin",
+     "hair",
+     "ear.right",
+     "eye.right.iris",
+     "eyebrow.right",
+     "mustache.right",
+     "ear.left",
+     "eye.left.iris",
+     "eyebrow.left",
+     "mustache.left",
+     "nose",
+     "hat.band",
+     "hat.crown"
+    ]
+   },
+   {
+    "part": "torso",
+    "sharedGeometry": "crumb/torso",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 12564,
+    "triangles": 4188,
+    "bounds": {
+     "min": [
+      -0.46285,
+      0.24034,
+      -0.36356
+     ],
+     "max": [
+      0.46285,
+      1.1468,
+      0.35502
+     ],
+     "center": [
+      0,
+      0.69357,
+      -0.00427
+     ],
+     "width": 0.9257,
+     "height": 0.90646,
+     "depth": 0.71858,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "torso",
+     "parent": "body",
+     "pivot": [
+      0,
+      0.36,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0,
+      0.4392,
+      0
+     ],
+     "scaleWorld": [
+      1.22,
+      1.22,
+      1.22
+     ],
+     "matrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0.4392,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "shirt",
+     "neck",
+     "collar.opening",
+     "apron.panel",
+     "apron.pocket",
+     "apron.waist",
+     "apron.strap.right",
+     "apron.bow.right.loop",
+     "apron.bow.right.tail",
+     "apron.strap.left",
+     "apron.bow.left.loop",
+     "apron.bow.left.tail",
+     "apron.bow.knot"
+    ]
+   },
+   {
+    "part": "arm.left",
+    "sharedGeometry": "crumb/arm",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 6666,
+    "triangles": 2222,
+    "bounds": {
+     "min": [
+      0.25046,
+      0.40642,
+      -0.13441
+     ],
+     "max": [
+      0.55474,
+      1.0492,
+      0.3779
+     ],
+     "center": [
+      0.4026,
+      0.72781,
+      0.12174
+     ],
+     "width": 0.30428,
+     "height": 0.64278,
+     "depth": 0.51231,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "arm.left",
+     "parent": "body",
+     "pivot": [
+      0.33,
+      0.84,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0.4026,
+      1.0248,
+      0
+     ],
+     "scaleWorld": [
+      1.22,
+      1.22,
+      1.22
+     ],
+     "matrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0.4026,
+      1.0248,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "sleeve",
+     "mitt.palm",
+     "mitt.thumb"
+    ]
+   },
+   {
+    "part": "arm.right",
+    "sharedGeometry": "crumb/arm",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 6666,
+    "triangles": 2222,
+    "bounds": {
+     "min": [
+      -0.55474,
+      0.40642,
+      -0.13441
+     ],
+     "max": [
+      -0.25046,
+      1.0492,
+      0.3779
+     ],
+     "center": [
+      -0.4026,
+      0.72781,
+      0.12174
+     ],
+     "width": 0.30428,
+     "height": 0.64278,
+     "depth": 0.51231,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "arm.right",
+     "parent": "body",
+     "pivot": [
+      -0.33,
+      0.84,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      -0.4026,
+      1.0248,
+      0
+     ],
+     "scaleWorld": [
+      1.22,
+      1.22,
+      1.22
+     ],
+     "matrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      -0.4026,
+      1.0248,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "sleeve",
+     "mitt.palm",
+     "mitt.thumb"
+    ]
+   },
+   {
+    "part": "leg.left",
+    "sharedGeometry": "crumb/leg",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 2184,
+    "triangles": 728,
+    "bounds": {
+     "min": [
+      -0.0095,
+      0.00488,
+      -0.24255
+     ],
+     "max": [
+      0.3755,
+      0.4636,
+      0.22896
+     ],
+     "center": [
+      0.183,
+      0.23424,
+      -0.0068
+     ],
+     "width": 0.385,
+     "height": 0.45872,
+     "depth": 0.47151,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "leg.left",
+     "parent": "body",
+     "pivot": [
+      0.15,
+      0.4,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0.183,
+      0.488,
+      0
+     ],
+     "scaleWorld": [
+      1.22,
+      1.22,
+      1.22
+     ],
+     "matrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0.183,
+      0.488,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "trouser",
+     "shoe"
+    ]
+   },
+   {
+    "part": "leg.right",
+    "sharedGeometry": "crumb/leg",
+    "visible": true,
+    "states": [
+     "normal",
+     "powered"
+    ],
+    "vertices": 2184,
+    "triangles": 728,
+    "bounds": {
+     "min": [
+      -0.3755,
+      0.00488,
+      -0.24255
+     ],
+     "max": [
+      0.0095,
+      0.4636,
+      0.22896
+     ],
+     "center": [
+      -0.183,
+      0.23424,
+      -0.0068
+     ],
+     "width": 0.385,
+     "height": 0.45872,
+     "depth": 0.47151,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "leg.right",
+     "parent": "body",
+     "pivot": [
+      -0.15,
+      0.4,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      -0.183,
+      0.488,
+      0
+     ],
+     "scaleWorld": [
+      1.22,
+      1.22,
+      1.22
+     ],
+     "matrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      -0.183,
+      0.488,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "trouser",
+     "shoe"
+    ]
+   },
+   {
+    "part": "armour",
+    "sharedGeometry": "crumb/armour",
+    "visible": true,
+    "states": [
+     "powered"
+    ],
+    "vertices": 14280,
+    "triangles": 4760,
+    "bounds": {
+     "min": [
+      -1.16231,
+      0.6588,
+      -1.08232
+     ],
+     "max": [
+      1.16231,
+      1.96803,
+      0.54383
+     ],
+     "center": [
+      0,
+      1.31342,
+      -0.26924
+     ],
+     "width": 2.32463,
+     "height": 1.30923,
+     "depth": 1.62615,
+     "measured": "visible primitives"
+    },
+    "joint": {
+     "name": "armour",
+     "parent": "body",
+     "pivot": [
+      0,
+      0.36,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "pivotWorld": [
+      0,
+      0.4392,
+      0
+     ],
+     "scaleWorld": [
+      1.22,
+      1.22,
+      1.22
+     ],
+     "matrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0.4392,
+      0,
+      1
+     ],
+     "parentMatrixWorld": [
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1.22,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "primitives": [
+     "pauldron.right.plate",
+     "pauldron.right.rim",
+     "flame.right.outer",
+     "flame.right.inner",
+     "pauldron.left.plate",
+     "pauldron.left.rim",
+     "flame.left.outer",
+     "flame.left.inner",
+     "chestplate.plate",
+     "chestplate.loaf",
+     "chestplate.score.right",
+     "chestplate.score.middle",
+     "chestplate.score.left"
+    ]
+   }
+  ]
+ }
+}

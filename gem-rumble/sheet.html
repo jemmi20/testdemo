@@ -61,10 +61,12 @@ const POSES = {
   Carry: { aL: -3, aR: -3, zL: 0.1, zR: -0.1, crate: true },
   Special: { aL: -1.2, aR: -1.2, tilt: 0.35, lL: -0.4, lR: 0.5, power: true, shots: true },
 };
+// Crumb shows his rolling pin on the normal turnaround only. It is not part of the fighter, and the game never uses it.
+const HOLD = { aL: 0, aR: 0, zL: 0, zR: -0.2, pin: [[-0.408, 0.462, 0.222], [0.42, 0.728, 0.48]] }; // the points where the pin passes his right hand and his left
 const DATA = {
-  crumb: { name: 'Crumb', line: 'Baker. Chef’s hat, red neckerchief, apron and orange oven mitts.',
-    normal: [['#fffaf0', 'Hat'], ['#8a4a22', 'Hair and brows'], ['#2f8f9d', 'Shirt'], ['#d9583b', 'Neckerchief'], ['#f3a24b', 'Oven mitts'], ['#3a4a63', 'Trousers']],
-    power: [['#ffcf40', 'Gold armour', 'Shoulder and chest plates'], ['#ff7a1a', 'Flame spikes', 'Two, on the back'], ['#ff8a1e', 'Glow and shots']] },
+  crumb: { name: 'Crumb', line: 'Chef. Tall white hat, curled mustache, apron and golden oven mitts.',
+    normal: [['#eaf1fd', 'Hat'], ['#70432c', 'Hair and brows'], ['#2a86ae', 'Shirt'], ['#e2e8f2', 'Apron'], ['#f0a631', 'Oven mitts'], ['#286d96', 'Trousers']],
+    power: [['#ffcf40', 'Gold armour', 'Shoulder and chest plates'], ['#ff7a1a', 'Flame spikes', 'Four, on the back'], ['#ff8a1e', 'Glow and shots']] },
   morel: { name: 'Morel', line: 'Mushroom ranger. Spotted cap, leaf collar and green tunic.',
     normal: [['#7a35b8', 'Cap'], ['#fffaf0', 'Spots and gills'], ['#8fc05a', 'Leaf collar'], ['#4f7d3a', 'Tunic'], ['#e6c25c', 'Belt'], ['#3c5e2c', 'Boots']],
     power: [['#55f0b0', 'Crystal spikes and wings', 'Shoulders and back'], ['#b8ffd8', 'Chest crystal'], ['#35e0a0', 'Glow and shots']] },
@@ -77,14 +79,18 @@ function shoot(rig, { w, h, unit, yaw = 0, pose = stand, power = false, base = 0
   rig.body.rotation.x = p.tilt; rig.head.rotation.x = -p.tilt * 0.45; rig.torso.rotation.y = p.twist; rig.body.position.y = p.y;
   rig.root.position.y = p.air; rig.root.rotation.y = yaw; rig.root.scale.setScalar(power ? 1.22 : 1);
   rig.armour.visible = power; rig.material.emissive.copy(rig.glow); rig.material.emissiveIntensity = power ? 0.2 : 0;
-  const extra = [];
+  const extra = []; let after = () => {};
   if (p.crate) { const c = Art.prop('crate'); c.position.y = 1.95; c.rotation.y = yaw; extra.push(c); }
+  if (p.pin) { // the pin and the arm under it stand with the body, so they turn with him
+    const [a, b] = p.pin.map(v => new T.Vector3(...v)), pin = Art.prop('pin'), arm = Art.prop('holding'), d = b.clone().sub(a).normalize(); pin.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); pin.position.copy(a).add(b).multiplyScalar(0.5).addScaledVector(d, 0.03);
+    arm.position.copy(rig.armL.position); rig.body.add(pin, arm); rig.armL.visible = false; after = () => { rig.body.remove(pin, arm); rig.armL.visible = true; };
+  }
   if (p.shots) for (const a of [-0.32, 0, 0.32]) { const m = new T.Mesh(shotGeo, new T.MeshBasicMaterial({ color: rig.glow })); m.position.set(Math.sin(yaw + a) * 4, 0.9, Math.cos(yaw + a) * 4); m.rotation.set(a, 1, a); extra.push(m); }
   extra.forEach(o => scene.add(o)); ground.visible = floor; ground.scale.setScalar(power ? 1.22 : 1);
   const W = w / unit, H = h / unit, cam = new T.OrthographicCamera(cx - W / 2, cx + W / 2, H - base, -base, 0.1, 40);
   cam.position.set(0, Math.sin(up) * 12, Math.cos(up) * 12); cam.lookAt(0, 0, 0);
   renderer.setPixelRatio(DPR); renderer.setSize(w, h, false); renderer.render(scene, cam);
-  extra.forEach(o => scene.remove(o));
+  extra.forEach(o => scene.remove(o)); after();
   const c = el('canvas'); c.width = w * DPR; c.height = h * DPR; c.style.cssText = `width:${w}px;height:${h}px`;
   c.getContext('2d').drawImage(renderer.domElement, 0, 0); return c;
 }
@@ -97,7 +103,7 @@ for (const kind of ['crumb', 'morel']) {
   const VIEWS = [['Front', 0], ['Three-quarter', 0.7], ['Side', Math.PI / 2], ['Back', Math.PI]];
   for (const power of [false, true]) {
     const row = el('div', 'row turn ' + (power ? 'power' : 'base')); row.append(el('h2', '', power ? 'Powered up' : 'Normal'));
-    for (const [n, yaw] of VIEWS) row.append(figure(shoot(rig, { w: 316, h: power ? 340 : 300, unit: 112, yaw, power }), n));
+    for (const [n, yaw] of VIEWS) row.append(figure(shoot(rig, { w: 316, h: power ? 340 : 300, unit: 112, yaw, power, pose: kind === 'crumb' && !power ? HOLD : stand }), n));
     const side = el('div', 'side ' + (power ? 'power' : 'base'));
     side.append(el('h2', '', power ? 'Power-up colours' : 'Colours'), shoot(rig, { w: 270, h: 240, unit: power ? 124 : 150, yaw: 0.35, power, base: power ? -0.98 : -0.8, up: 0.05, floor: false }), swatches(power ? d.power : d.normal));
     sheet.append(row, side);

@@ -78,6 +78,41 @@ const Art = (() => {
     };
     return q;
   }
+  // Skin over a list of outlines. Every outline is a closed loop of the same number of points, listed the same way
+  // round; one single point makes a rounded tip. Tier 0 draws exactly these points as flat facets. Tiers 1 to 3
+  // curve through the same points, tier + 1 steps for each facet, and corners sharper than 65 degrees stay corners.
+  function loft(c, rings, finest = 4) {
+    const made = {}, p = as('loft', { outlines: rings.length, around: Math.max(...rings.map(r => r.length)), finest }, part(skin(rings, 1), c, [0, 0, 0], [1, 1, 1]));
+    p.fine = t => { const s = Math.min(finest, t + 1); return made[s] || (made[s] = skin(rings, s)); }; return p;
+  }
+  function skin(rings, s) {
+    const A = new T.Vector3(), B = new T.Vector3(), sharp = Math.cos(65 * Math.PI / 180), n = Math.max(...rings.map(r => r.length)), m = n * s, last = rings.length - 1;
+    // direction of the curve at b, between its neighbours a and c, for a span of the given length
+    const lean = (a, b, c, o, len) => { A.subVectors(b, a); B.subVectors(c, b); if (A.lengthSq() < 1e-12 || B.lengthSq() < 1e-12 || A.normalize().dot(B.normalize()) < sharp) return o; return A.subVectors(c, a).normalize().multiplyScalar(len).clone(); };
+    const bend = (P, loop, head, tail) => { // points along a curve through P
+      const out = [], N = P.length; for (let i = 0; i < (loop ? N : N - 1); i++) {
+        const a = P[i], b = P[(i + 1) % N], pre = loop || i ? P[(i + N - 1) % N] : head, post = loop || i < N - 2 ? P[(i + 2) % N] : tail, d = b.clone().sub(a), len = d.length(), u = pre ? lean(pre, a, b, d, len) : d, v = post ? lean(a, b, post, d, len) : d;
+        for (let k = 0; k < s; k++) { const t = k / s, t2 = t * t, t3 = t2 * t; out.push(a.clone().multiplyScalar(2 * t3 - 3 * t2 + 1).addScaledVector(u, t3 - 2 * t2 + t).addScaledVector(b, 3 * t2 - 2 * t3).addScaledVector(v, t3 - t2)); }
+      } if (!loop) out.push(P[N - 1]); return out;
+    };
+    let grid = rings.map(r => { const P = r.map(q => new T.Vector3(...q)); return P.length === 1 ? Array(m).fill(P[0]) : s > 1 ? bend(P, true) : P; });
+    if (s > 1) { const far = (r, j) => grid[r][(j + m / 2) % m | 0], cols = grid[0].map((_, j) => bend(grid.map(r => r[j]), false, rings[0].length === 1 && far(1, j), rings[last].length === 1 && far(last - 1, j))); grid = cols[0].map((_, r) => cols.map(l => l[r])); }
+    const tris = [], end = grid.length - 1, put = (...t) => tris.push(t), near = (a, b) => a.distanceToSquared(b);
+    for (let r = 0; r < end; r++) for (let j = 0; j < m; j++) {
+      const k = (j + 1) % m, a = grid[r][j], b = grid[r][k], d = grid[r + 1][j], e = grid[r + 1][k];
+      if (!r && rings[0].length === 1) put(a, e, d); else if (r === end - 1 && rings[last].length === 1) put(a, b, d); else if (near(a, e) <= near(b, d) + 1e-9) put(a, b, e), put(a, e, d); else put(a, b, d), put(b, e, d);
+    }
+    const lid = (P, turn) => { for (let i = 0, j = m - 1; j - i > 1;) { const t = (i + j) % 2 === (m - 1) % 2 ? [P[i], P[j], P[++i]] : [P[i], P[j], P[--j]]; put(...turn ? t.reverse() : t); } }; // closes a flat end with a zigzag
+    if (rings[0].length > 1) lid(grid[0], false); if (rings[last].length > 1) lid(grid[end], true);
+    let size = 0; for (const [a, b, c] of tris) size += a.dot(A.crossVectors(b, c)); if (size < 0) tris.forEach(t => t.reverse()); // faces point outwards whichever way the outlines run
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(tris.flatMap(t => t.flatMap(v => [v.x, v.y, v.z])), 3));
+    if (s > 1) { // smooth shading, except across corners of more than 40 degrees
+      const face = tris.map(([a, b, c]) => new T.Vector3().crossVectors(B.subVectors(b, a), A.subVectors(c, a))), at = new Map(), key = v => `${Math.round(v.x * 1e5)},${Math.round(v.y * 1e5)},${Math.round(v.z * 1e5)}`, N = [];
+      tris.forEach((t, i) => t.forEach(v => { const k = key(v); at.has(k) ? at.get(k).push(face[i]) : at.set(k, [face[i]]); })); const unit = face.map(f => f.clone().normalize());
+      tris.forEach((t, i) => t.forEach(v => { A.set(0, 0, 0); for (const f of at.get(key(v))) if (f.dot(unit[i]) > 0.766 * f.length()) A.add(f); if (!A.lengthSq()) A.copy(unit[i]); A.normalize(); N.push(A.x, A.y, A.z); })); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
+    } else g.computeVertexNormals();
+    return g;
+  }
   const mat = new T.MeshLambertMaterial({ vertexColors: true });
 
   function merge(parts, jitter = 0.05, ao = false, tier = 0, trace) { // ao darkens walls towards the ground; trace, if given, is told where each part ends up
@@ -140,16 +175,70 @@ const Art = (() => {
     named('mouth', box('#7a2b2b', 0, 0.21, jaw, 0.15, 0.05, 0.045, [0.42, 0, 0])),
     named('nose', ball(skin, 0, 0.31, 0.52 - back, 0.055, 0.05, 0.05, 0)),
   ];
+  // One outline for loft(): an oval with blunt corners round c, reaching u to the sides and v up. u and v are directions with a length.
+  const loop = (c, u, v, n = 8) => { const blunt = x => Math.sign(x) * Math.abs(x) ** 0.8; return Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * 2 * Math.PI, p = blunt(Math.sin(a)), q = blunt(Math.cos(a)); return c.map((x, k) => x + u[k] * p + v[k] * q); }); };
   const looks = {
-    crumb: {
+    crumb: { // drawn from "reference/crumb new design.webp". Sizes measured there are listed in review/GR-3/REFERENCE-ANALYSIS.md
       glow: '#ff8a1e',
-      head: () => { const s = '#f3bf94', h = '#8a4a22', w = '#fffaf0'; return [
-        named('skin', ball(s, 0, 0.4, 0, 0.52, 0.48, 0.5, 2)), ...face(s, '#3b2314', 0.457),
-        named('hair', ball(h, 0, 0.5, -0.1, 0.54, 0.44, 0.46)), named('eyebrow.right', box(h, -0.17, 0.57, 0.437, 0.18, 0.045, 0.05, [-0.4, -0.32, -0.33])), named('eyebrow.left', box(h, 0.17, 0.57, 0.437, 0.18, 0.045, 0.05, [-0.4, 0.32, 0.33])),
-        named('hat.band', cyl(w, 0, 0.8, 0, 0.42, 0.4, 0.24, 10)), named('hat.crown.main', ball(w, 0, 1.06, 0, 0.5, 0.26, 0.5, 2)), named('hat.crown.puff.left', ball(w, 0.26, 1.13, 0.12, 0.27, 0.22, 0.27)), named('hat.crown.puff.right', ball(w, -0.27, 1.14, -0.02, 0.27, 0.22, 0.27))]; },
-      torso: () => [named('shirt', lo(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.31, 0.56, 8))), named('shirt', hi(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.275, 0.56, 8))), named('apron.bib', box('#fff4dc', 0, 0.24, 0.24, 0.38, 0.46, 0.12)), named('neckerchief', box('#d9583b', 0, 0.55, 0.05, 0.44, 0.12, 0.42)), named('apron.pocket', box('#e8b45a', 0, 0.2, 0.31, 0.2, 0.13, 0.04))],
-      arm: () => [named('sleeve', cyl('#2f8f9d', 0, -0.12, 0, 0.1, 0.12, 0.26, 6)), named('mitt', ball('#f3a24b', 0, -0.36, 0, 0.17, 0.18, 0.18, 0))],
-      leg: () => [named('trouser', cyl('#3a4a63', 0, -0.13, 0, 0.13, 0.12, 0.28, 6)), named('shoe', box('#6b3f24', 0, -0.32, 0.05, 0.23, 0.14, 0.34))],
+      head: () => { const s = '#edcabc', h = '#70432c', m = '#784c35', w = '#eaf1fd', { PI } = Math, turn = v => v * PI / 180;
+        // The head as [height, half width, front, back]. Hair and face are placed on this surface.
+        const H = [[0.005, 0.18, 0.21, 0.12], [0.047, 0.265, 0.29, 0.19], [0.113, 0.35, 0.365, 0.29], [0.225, 0.43, 0.42, 0.39], [0.34, 0.465, 0.442, 0.435], [0.48, 0.468, 0.446, 0.45], [0.62, 0.45, 0.432, 0.445], [0.76, 0.39, 0.385, 0.4], [0.86, 0.31, 0.3, 0.33]];
+        const size = y => { const i = Math.max(1, Math.min(H.length - 1, H.findIndex(r => r[0] >= y))), a = H[i - 1], b = H[i], u = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))); return [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * u); };
+        const on = (deg, y, out = 0) => { const [W, F, B] = size(y), a = turn(deg), f = v => Math.sign(v) * Math.abs(v) ** (Math.cos(a) > 0 ? 0.76 : 0.87); return [(W + out) * f(Math.sin(a)), y, (Math.cos(a) > 0 ? F + out : B + out) * f(Math.cos(a))]; };
+        const front = (x, y, out = 0) => { const [W, F] = size(y); return [x, y, F * (1 - Math.min(1, Math.abs(x) / W) ** 2.63) ** (1 / 2.63) + out]; };
+        const oval = (x, y, rx, ry, steps, n) => steps.map(([k, out]) => k ? Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * 2 * PI; return front(x + rx * k * Math.sin(a), y + ry * k * Math.cos(a), out); }) : [front(x, y, out)]);
+        const strand = [[70, 0.63], [79, 0.44], [90, 0.43], [94, 0.52], [110, 0.31], [128, 0.19], [152, 0.13], [180, 0.113]], hair = [...strand, ...strand.slice(0, -1).reverse().map(([a, y]) => [360 - a, y])];
+        // hat: how far out and how high the crown is at 16 points round it, so that seven lobes meet in folds
+        const fold = [[0.82, 1], [1, 0], [1.03, 0], [0.86, 0.8], [1, 0.1], [1, 0.1], [0.85, 0.8], [1.02, 0.15], [1.04, 0], [0.99, 0.15], [0.82, 1], [1.01, 0.1], [1, 0], [0.86, 0.8], [1.03, 0], [1, 0]];
+        const crown = (y, r, dip, lift, tilt = 0.12) => fold.map(([k, f], i) => { const a = i / 8 * PI, q = r * (1 - (1 - k) * (y < 0.94 ? 0.2 : 1)), z = Math.cos(a) * q, Y = y - f * dip + f * lift; return [Math.sin(a) * q, Y + (z + 0.05) * tilt, z - 0.06 - (Y - 0.9) * 0.14]; });
+        return [
+          named('skin', loft(s, H.map(([y]) => [0, 24, 48, 74, 104, 142, 180, 218, 256, 286, 312, 336].map(a => on(a, y, a > 90 && a < 270 && y > 0.45 ? -0.035 : 0))))),
+          named('hair', loft(h, hair.map(([a, low]) => { const top = 0.8, q = t => top + (low - top) * t; return [on(a, top, 0), on(a, q(0.36), 0.022), on(a, q(0.7), 0.034), on(a, low, 0.024), on(a, low + 0.01, -0.03), on(a, top - 0.02, -0.04)]; }), 3)),
+          ...[-1, 1].flatMap(a => { const n = side(a), ear = (x, k) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const t = (i + 0.5) / 4 * PI; return [a * (x - 0.035 * Math.max(0, Math.sin(t)) * 0.4 - 0.03 * Math.max(0, -Math.cos(t))), 0.39 + Math.cos(t) * 0.118 * k, -0.09 + Math.sin(t) * 0.075 * k - Math.cos(t) * 0.016]; });
+            const lobe = [[-0.012, 0.274, 0.034, 0.04], [0.062, 0.268, 0.073, 0.064], [0.15, 0.24, 0.09, 0.07], [0.24, 0.222, 0.064, 0.058], [0.302, 0.252, 0.042, 0.04]], brow = [[0.096, 0.57, 0.03, 0.022], [0.118, 0.574, 0.043, 0.036], [0.2, 0.596, 0.04, 0.038], [0.286, 0.587, 0.031, 0.034], [0.316, 0.572, 0.014, 0.018]];
+            const bar = (l, z, turnBy) => l.map(([x, y, r, d]) => { const c = front(x, y); return [0, 1, 2, 3, 4, 5].map(i => { const t = turn(i * 60 + turnBy); return [a * x, y + Math.sin(t) * r, c[2] + z + Math.cos(t) * d]; }); });
+            return [
+              named(`ear.${n}`, loft(s, [ear(0.42, 0.75), ear(0.525, 1), ear(0.555, 0.8), ear(0.545, 0.5), [[a * 0.52, 0.385, -0.085]]], 2)),
+              named(`eye.${n}.iris`, loft('#2d1b16', oval(a * 0.2, 0.433, 0.042, 0.075, [[1, -0.025], [0.96, 0.01], [0, 0.02]], 10), 2)),
+              named(`eyebrow.${n}`, loft(h, bar(brow, 0.004, 30), 2)),
+              named(`mustache.${n}`, loft(m, [...bar(lobe, 0.02, 10), [front(a * 0.336, 0.336, 0.016)]])),
+            ]; }),
+          named('nose', loft(s, oval(0, 0.34, 0.078, 0.056, [[1, -0.02], [0.76, 0.022], [0, 0.034]], 8), 2)),
+          named('hat.band', cyl(w, 0, 0.84, -0.025, 0.4, 0.45, 0.27, 16, [-0.12, 0, 0])),
+          named('hat.crown', loft(w, [crown(0.95, 0.37, 0, 0), crown(0.878, 0.45, 0, 0.045), crown(0.965, 0.53, 0, 0.025), crown(1.13, 0.515, 0.02, 0, 0.12), crown(1.302, 0.335, 0.065, 0, 0.12), [[0, 1.345, -0.1]]])),
+        ]; },
+      torso: () => { const b = '#2a86ae', w = '#e2e8f2', n = 10, { PI } = Math, back = '#edf1f8';
+        const S = [[-0.012, 0.334, 0.228, 0.25], [0.155, 0.327, 0.232, 0.235], [0.28, 0.302, 0.22, 0.225, 0.9], [0.37, 0.348, 0.2, 0.212, 0.85], [0.455, 0.378, 0.17, 0.188, 0.8], [0.52, 0.315, 0.138, 0.152, 0.75], [0.56, 0.16, 0.115, 0.135]], square = (v, p) => Math.sign(v) * Math.abs(v) ** p, round = ([y, W, F, B, p = 1]) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * PI, c = Math.abs(Math.cos(a)) < 1e-9 ? 0 : Math.cos(a); return [square(Math.sin(a), p) * W, y, square(c, p) * (c > 0 ? F : B)]; }); // the shoulders are squarer, to hold the tops of the sleeves
+        const cloth = (y, W, mid, edge, cols = [-1, -0.55, 0, 0.55, 1]) => { const z = u => mid - (mid - edge) * u * u; return [...cols.map(u => [u * W, y, z(u)]), ...[...cols].reverse().filter((_, i) => i % 2 === 0).map(u => [u * W * 0.985, y, z(u) - 0.02])]; }; // a panel hanging in front: outside face, then inside
+        const ribbon = (l, t) => l.map(([p, q, d]) => [p, q, q.map((v, i) => v + d[i] * t), p.map((v, i) => v + d[i] * t)]); // a flat band through pairs of edge points, t thick in direction d
+        return [
+          named('shirt', loft(b, S.map(r => round(r)))), named('neck', cyl('#e2ad92', 0, 0.535, 0.01, 0.12, 0.135, 0.09, 8)), named('collar.opening', loft('#e2b29e', [0.008, -0.03].map(o => [[-0.055, 0.56, 0.125 + o], [0.055, 0.56, 0.125 + o], [0, 0.455, 0.178 + o]]), 1)),
+          named('apron.panel', loft(w, [cloth(-0.163, 0.31, 0.288, 0.145), cloth(-0.02, 0.314, 0.282, 0.13), cloth(0.17, 0.303, 0.266, 0.115), cloth(0.285, 0.215, 0.254, 0.175), cloth(0.41, 0.15, 0.226, 0.192)])),
+          named('apron.pocket', loft('#dfe2e8', [[0.15, 1, 0.276], [0.13, 1.02, 0.278], [0.03, 0.86, 0.286], [-0.03, 0.45, 0.291]].map(([y, k, z]) => cloth(y, 0.15 * k, z, z - 0.041 * k * k, [-1, 0, 1])), 2)),
+          named('apron.waist', Object.assign(cyl(back, 0, 0.158, -0.008, 0.338, 0.338, 0.066, n), { s: [0.338, 0.066, 0.246] })),
+          ...[-1, 1].flatMap(a => { const m = side(a), R = l => l.map(p => [a * p[0], p[1], p[2]]), f = l => l.map(R); return [
+            named(`apron.strap.${m}`, loft(w, ribbon(f([[[0.108, 0.395, 0.196], [0.152, 0.395, 0.176], [0, 0.3, 1]], [[0.142, 0.5, 0.15], [0.19, 0.496, 0.142], [0.02, 0.6, 0.8]], [[0.15, 0.558, 0.04], [0.2, 0.55, 0.04], [0.15, 1, 0]], [[0.115, 0.56, -0.1], [0.15, 0.535, -0.135], [0.2, 0.9, -0.4]], [[-0.004, 0.562, -0.14], [-0.004, 0.53, -0.175], [0, 0.8, -0.6]]]), 0.017), 2)),
+            named(`apron.bow.${m}.loop`, loft(back, ribbon(f([[[0.015, 0.175, -0.25], [0.015, 0.14, -0.25], [0, 0, -1]], [[0.085, 0.165, -0.262], [0.07, 0.085, -0.262], [0, 0, -1]], [[0.142, 0.115, -0.256], [0.112, 0.06, -0.256], [0, 0, -1]]]), 0.034), 2)),
+            named(`apron.bow.${m}.tail`, loft(back, ribbon(f([[[0.028, 0.16, -0.252], [-0.004, 0.15, -0.252], [0, 0, -1]], [[0.075, 0.045, -0.262], [0.032, 0.035, -0.262], [0, 0, -1]], [[0.098, -0.04, -0.262], [0.05, -0.058, -0.262], [0, 0, -1]]]), 0.02), 2)),
+          ]; }),
+          named('apron.bow.knot', loft(back, [[0.03, -0.235], [0.036, -0.28], [0.02, -0.298]].map(([r, z]) => [0, 1, 2, 3, 4, 5].map(i => [Math.sin(i * PI / 3) * r, 0.158 + Math.cos(i * PI / 3) * r * 1.15, z])), 2)),
+        ]; },
+      arm: () => { // hangs from the shoulder and bends forward at the elbow. The rig has no elbow, so the bend is part of the shape. Both arms share it, so it has no left or right
+        const g = '#f0a631', fold = (l, n = 8) => l.map(([top, under, w]) => loop([0, (top[0] + under[0]) / 2, (top[1] + under[1]) / 2], [w, 0, 0], [0, (top[0] - under[0]) / 2, (top[1] - under[1]) / 2], n)); // each outline runs from a point on the back of the arm to one on the inside, as [y, z], and is w to either side
+        return [
+          named('sleeve', loft('#2a86ae', [[[0, 0.02, 0]], ...fold([[[-0.02, 0.066], [-0.02, -0.066], 0.066], [[-0.09, 0.106], [-0.1, -0.106], 0.103], [[-0.12, 0.1], [-0.275, -0.085], 0.114], [[-0.202, 0.14], [-0.318, 0.024], 0.092]])])),
+          named('mitt.palm', loft(g, fold([[[-0.155, 0.13], [-0.32, -0.03], 0.12], [[-0.208, 0.186], [-0.357, 0.036], 0.108], [[-0.262, 0.258], [-0.408, 0.1], 0.12], [[-0.355, 0.308], [-0.452, 0.168], 0.121], [[-0.446, 0.293], [-0.494, 0.222], 0.098]]))),
+          named('mitt.thumb', loft(g, fold([[[-0.33, 0.08], [-0.388, 0.022], 0.036], [[-0.41, 0.14], [-0.465, 0.094], 0.044], [[-0.462, 0.212], [-0.506, 0.18], 0.034]], 6), 2)),
+        ]; },
+      holding: () => { const g = '#f0a631'; return [ // the left arm on the character sheet: palm up, under the rolling pin. The game never shows it
+        named('sleeve', loft('#2a86ae', [[[0, 0.02, 0]], loop([0, -0.02, 0], [0.066, 0, 0], [0, 0, 0.066]), loop([0.012, -0.095, 0], [0.103, 0, 0], [0, 0.01, 0.106]), loop([0.035, -0.19, 0.03], [0.112, 0, 0], [0, 0.085, 0.09]), loop([0.06, -0.215, 0.17], [0.092, 0, 0], [0, 0.092, 0.01])])),
+        named('mitt.palm', loft(g, [loop([0.058, -0.212, 0.13], [0.116, 0, 0], [0, 0.114, 0.012]), loop([0.078, -0.228, 0.23], [0.1, 0, 0], [0, 0.088, 0.02]), loop([0.08, -0.268, 0.33], [0.112, 0.012, 0], [-0.005, 0.068, 0.02]), loop([0.06, -0.285, 0.44], [0.116, 0.022, 0], [-0.008, 0.06, 0.006]), loop([0.042, -0.262, 0.53], [0.106, 0.024, 0], [-0.012, 0.055, -0.03]), loop([0.03, -0.225, 0.568], [0.074, 0.018, 0], [-0.008, 0.032, -0.03])])),
+        named('mitt.thumb', loft(g, [loop([0.13, -0.245, 0.34], [0.045, 0, 0], [0, 0, 0.05], 6), loop([0.172, -0.19, 0.41], [0.042, -0.01, 0], [0, 0.012, 0.046], 6), loop([0.168, -0.135, 0.455], [0.034, 0.006, 0], [0, -0.012, 0.036], 6), [[0.156, -0.108, 0.47]]], 2)),
+      ]; },
+      leg: () => { const loop = (y, x, f, b, cz = 0) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = (i + 0.5) / 4 * Math.PI, c = Math.cos(a); return [Math.sin(a) * x, y, cz + c * (c > 0 ? f : b)]; }); return [
+        named('trouser', loft('#286d96', [loop(-0.02, 0.158, 0.17, 0.2), loop(-0.14, 0.15, 0.155, 0.185), loop(-0.31, 0.098, 0.105, 0.115)])),
+        named('shoe', loft('#5d3829', [loop(-0.396, 0.1, 0.19, 0.115), loop(-0.355, 0.102, 0.185, 0.118), loop(-0.3, 0.086, 0.11, 0.1)], 2)),
+      ]; },
       armour: () => { const gold = '#ffcf40', flame = '#ff7a1a', crust = '#f3a24b', flour = '#fff4dc'; return [
         ...[-1, 1].flatMap(a => { const pad = `pauldron.${side(a)}.`, fire = `flame.${side(a)}.`, tilt = [0, 0, -a * 0.5], lick = most => u => 0.004 + 0.05 * (1 - u) ** 2 + most * Math.sin(Math.PI * u ** 0.75); return [
           named(pad + 'plate', lo(ball(gold, a * 0.38, 0.43, 0, 0.14, 0.13, 0.155, 0))), named(pad + 'plate', Object.assign(turned(gold, a * 0.38, 0.42, 0, [[0.145, 0], [0.145, 0.1], [0.09, 0.14], [0, 0.14]]), { r: tilt })),
@@ -214,9 +303,12 @@ const Art = (() => {
     }
     return P;
   };
+  const later = make => { let shape; return () => (shape = shape || make())(); }; // built when first asked for, so the game never builds what only the character sheet shows
   const propGeo = {
     crate: model(crateParts()),
     barrel: model([...keg('#ad7038', '#6d747a'), cyl('#c98d4c', 0, 1.0, 0, 0.34, 0.34, 0.02, 12)], 0.09),
+    pin: later(() => model([cyl('#e2c9a6', 0, 0, 0, 0.09, 0.09, 0.7, 10), ...[-1, 1].flatMap(a => { const r = a < 0 ? [Math.PI, 0, 0] : undefined; return [cyl('#d3b48a', 0, a * 0.385, 0, 0.03, 0.036, 0.09, 8, r), cyl('#e2c9a6', 0, a * 0.52, 0, 0.05, 0.03, 0.18, 8, r), cyl('#e2c9a6', 0, a * 0.635, 0, 0.032, 0.05, 0.05, 8, r)]; })])), // Crumb's rolling pin, for the character sheet. The game never drops one
+    holding: later(() => model(looks.crumb.holding(), grain)), // and the arm that holds it from below
     bomb: model([...keg('#d8281f', '#f7c62f'), cyl('#b51d18', 0, 1.0, 0, 0.34, 0.34, 0.02, 12), cyl('#f7c62f', 0, 1.08, 0, 0.06, 0.08, 0.16, 6)]),
   };
   const prop = kind => { const m = solid(propGeo[kind]); m.castShadow = m.receiveShadow = true; return m; };
@@ -458,7 +550,7 @@ const Art = (() => {
     }
     return { group: g, update, detail };
   }
-  const kit = { box, cyl, ball, part, leaf, turned, sweep, mesh, solid, model, prism, hi, lo };
+  const kit = { box, cyl, ball, part, leaf, turned, sweep, loft, mesh, solid, model, prism, hi, lo };
   // For tools/inspector.mjs only: builds a fresh mesh the way the game does, and says where each part went.
   const inspect = { kinds: Object.keys(looks), pieces, parts: (kind, piece) => looks[kind][piece](), build: (parts, tier, trace) => merge(parts, grain, false, tier, trace) };
   return { inspect, kit, setDetail, refresh, fighter, prop, gem, bun, arena, solids, gemColors, mat };

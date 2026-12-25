@@ -1,0 +1,221 @@
+{
+ "note": "Triangles as drawn, by group. Every group of one joint is one mesh and all share one material, so draw calls do not grow with the number of pieces. Old eyes, mouth and neckerchief count in the head and shirt groups.",
+ "tiers": [
+  {
+   "detail": 0,
+   "before": {
+    "groups": {
+     "head, ears, nose": 212,
+     "eyes and eyebrows": 72,
+     "hair": 80,
+     "hat": 380,
+     "shirt, collar, neck": 44,
+     "apron, straps, bow": 24,
+     "sleeves": 48,
+     "mitts": 40,
+     "legs and shoes": 72,
+     "armour": 240
+    },
+    "normal": {
+     "vertices": 2916,
+     "triangles": 972,
+     "meshes": 6
+    },
+    "powered": {
+     "vertices": 3636,
+     "triangles": 1212,
+     "meshes": 7
+    }
+   },
+   "after": {
+    "groups": {
+     "head, ears, nose": 366,
+     "hair": 176,
+     "eyes and eyebrows": 188,
+     "mustache": 116,
+     "hat": 222,
+     "shirt, collar, neck": 176,
+     "apron, straps, bow": 336,
+     "sleeves": 124,
+     "mitts": 216,
+     "legs and shoes": 176,
+     "armour": 240
+    },
+    "normal": {
+     "vertices": 6288,
+     "triangles": 2096,
+     "meshes": 6
+    },
+    "powered": {
+     "vertices": 7008,
+     "triangles": 2336,
+     "meshes": 7
+    }
+   },
+   "normalAdded": 1124,
+   "timesAsMany": 2.15638
+  },
+  {
+   "detail": 1,
+   "before": {
+    "groups": {
+     "head, ears, nose": 788,
+     "eyes and eyebrows": 1296,
+     "hair": 500,
+     "hat": 1560,
+     "shirt, collar, neck": 168,
+     "apron, straps, bow": 216,
+     "sleeves": 120,
+     "mitts": 360,
+     "legs and shoes": 336,
+     "armour": 1272
+    },
+    "normal": {
+     "vertices": 16032,
+     "triangles": 5344,
+     "meshes": 6
+    },
+    "powered": {
+     "vertices": 19848,
+     "triangles": 6616,
+     "meshes": 7
+    }
+   },
+   "after": {
+    "groups": {
+     "head, ears, nose": 1446,
+     "hair": 692,
+     "eyes and eyebrows": 740,
+     "mustache": 476,
+     "hat": 698,
+     "shirt, collar, neck": 584,
+     "apron, straps, bow": 1180,
+     "sleeves": 508,
+     "mitts": 800,
+     "legs and shoes": 624,
+     "armour": 1272
+    },
+    "normal": {
+     "vertices": 23244,
+     "triangles": 7748,
+     "meshes": 6
+    },
+    "powered": {
+     "vertices": 27060,
+     "triangles": 9020,
+     "meshes": 7
+    }
+   },
+   "normalAdded": 2404,
+   "timesAsMany": 1.44985
+  },
+  {
+   "detail": 2,
+   "before": {
+    "groups": {
+     "head, ears, nose": 1408,
+     "eyes and eyebrows": 2136,
+     "hair": 980,
+     "hat": 3036,
+     "shirt, collar, neck": 204,
+     "apron, straps, bow": 216,
+     "sleeves": 192,
+     "mitts": 640,
+     "legs and shoes": 408,
+     "armour": 2684
+    },
+    "normal": {
+     "vertices": 27660,
+     "triangles": 9220,
+     "meshes": 6
+    },
+    "powered": {
+     "vertices": 35712,
+     "triangles": 11904,
+     "meshes": 7
+    }
+   },
+   "after": {
+    "groups": {
+     "head, ears, nose": 2430,
+     "hair": 1544,
+     "eyes and eyebrows": 740,
+     "mustache": 1076,
+     "hat": 1534,
+     "shirt, collar, neck": 1240,
+     "apron, straps, bow": 1552,
+     "sleeves": 1148,
+     "mitts": 1472,
+     "legs and shoes": 976,
+     "armour": 2684
+    },
+    "normal": {
+     "vertices": 41136,
+     "triangles": 13712,
+     "meshes": 6
+    },
+    "powered": {
+     "vertices": 49188,
+     "triangles": 16396,
+     "meshes": 7
+    }
+   },
+   "normalAdded": 4492,
+   "timesAsMany": 1.4872
+  },
+  {
+   "detail": 3,
+   "before": {
+    "groups": {
+     "head, ears, nose": 2420,
+     "eyes and eyebrows": 3600,
+     "hair": 1620,
+     "hat": 4992,
+     "shirt, collar, neck": 432,
+     "apron, straps, bow": 600,
+     "sleeves": 264,
+     "mitts": 1000,
+     "legs and shoes": 864,
+     "armour": 4760
+    },
+    "normal": {
+     "vertices": 47376,
+     "triangles": 15792,
+     "meshes": 6
+    },
+    "powered": {
+     "vertices": 61656,
+     "triangles": 20552,
+     "meshes": 7
+    }
+   },
+   "after": {
+    "groups": {
+     "head, ears, nose": 3798,
+     "hair": 1544,
+     "eyes and eyebrows": 740,
+     "mustache": 1916,
+     "hat": 2690,
+     "shirt, collar, neck": 2136,
+     "apron, straps, bow": 2052,
+     "sleeves": 2044,
+     "mitts": 2400,
+     "legs and shoes": 1456,
+     "armour": 4760
+    },
+    "normal": {
+     "vertices": 62328,
+     "triangles": 20776,
+     "meshes": 6
+    },
+    "powered": {
+     "vertices": 76608,
+     "triangles": 25536,
+     "meshes": 7
+    }
+   },
+   "normalAdded": 4984,
+   "timesAsMany": 1.3156
+  }
+ ]
+}

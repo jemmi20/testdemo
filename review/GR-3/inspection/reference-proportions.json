@@ -1,0 +1,235 @@
+{
+ "note": "The reference column is read off a picture by eye, about 2 pixels (0.009 units) either way. The before and after columns are measured on the generated 3D shapes. The picture has perspective and soft light, so agreement here does not mean the 3D shape is known exactly.",
+ "scale": {
+  "unitsPerPixel": 0.00441,
+  "groundAtPixel": 650,
+  "views": [
+   {
+    "name": "Front",
+    "middle": 195,
+    "yaw": 0,
+    "how": "assumed square on"
+   },
+   {
+    "name": "Three-quarter",
+    "middle": 512,
+    "yaw": 0.62,
+    "how": "turn estimated by comparing renders"
+   },
+   {
+    "name": "Side",
+    "middle": 828,
+    "yaw": 1.5708,
+    "how": "assumed square on"
+   },
+   {
+    "name": "Back",
+    "middle": 1150,
+    "yaw": 3.14159,
+    "how": "assumed square on"
+   }
+  ]
+ },
+ "measures": [
+  {
+   "name": "total height",
+   "referencePixels": 512,
+   "referenceUnits": 2.26,
+   "before": 2.26,
+   "afterTier0": 2.24514,
+   "afterTier3": 2.26634,
+   "differenceTier0": -0.01486,
+   "percentTier0": -0.65752
+  },
+  {
+   "name": "hat crown, width",
+   "referencePixels": 243,
+   "referenceUnits": 1.07262,
+   "before": 1.07,
+   "afterTier0": 1.06,
+   "afterTier3": 1.08704,
+   "differenceTier0": -0.01262,
+   "percentTier0": -1.1763
+  },
+  {
+   "name": "hat crown, depth",
+   "referencePixels": 235,
+   "referenceUnits": 1.0373,
+   "before": 0.97943,
+   "afterTier0": 1.04836,
+   "afterTier3": 1.06293,
+   "differenceTier0": 0.01105,
+   "percentTier0": 1.0654
+  },
+  {
+   "name": "hat band, width at the brow",
+   "referencePixels": 191,
+   "referenceUnits": 0.84309,
+   "before": 0.79889,
+   "afterTier0": 0.9,
+   "afterTier3": 0.89898,
+   "differenceTier0": 0.05691,
+   "percentTier0": 6.75068
+  },
+  {
+   "name": "ear to ear",
+   "referencePixels": 250,
+   "referenceUnits": 1.10352,
+   "before": null,
+   "afterTier0": 1.11,
+   "afterTier3": 1.1113,
+   "differenceTier0": 0.00648,
+   "percentTier0": 0.58761
+  },
+  {
+   "name": "head without hat and ears, width",
+   "referencePixels": 222,
+   "referenceUnits": 0.97992,
+   "before": 1.08,
+   "afterTier0": 0.98831,
+   "afterTier3": 0.9928,
+   "differenceTier0": 0.00839,
+   "percentTier0": 0.85644
+  },
+  {
+   "name": "head without hat, depth",
+   "referencePixels": 209,
+   "referenceUnits": 0.92254,
+   "before": 1.04972,
+   "afterTier0": 0.9154,
+   "afterTier3": 0.92598,
+   "differenceTier0": -0.00713,
+   "percentTier0": -0.77338
+  },
+  {
+   "name": "chin above the ground",
+   "referencePixels": 206,
+   "referenceUnits": 0.9093,
+   "before": 0.82987,
+   "afterTier0": 0.905,
+   "afterTier3": 0.905,
+   "differenceTier0": -0.0043,
+   "percentTier0": -0.47255
+  },
+  {
+   "name": "eye, width",
+   "referencePixels": 21,
+   "referenceUnits": 0.0927,
+   "before": 0.15,
+   "afterTier0": 0.084,
+   "afterTier3": 0.08556,
+   "differenceTier0": -0.0087,
+   "percentTier0": -9.38054
+  },
+  {
+   "name": "eye, height",
+   "referencePixels": 34,
+   "referenceUnits": 0.15008,
+   "before": 0.2,
+   "afterTier0": 0.14266,
+   "afterTier3": 0.14922,
+   "differenceTier0": -0.00742,
+   "percentTier0": -4.94384
+  },
+  {
+   "name": "eyes, middle above the ground",
+   "referencePixels": 302,
+   "referenceUnits": 1.33305,
+   "before": 1.32,
+   "afterTier0": 1.333,
+   "afterTier3": 1.333,
+   "differenceTier0": -0.00005,
+   "percentTier0": -0.00352
+  },
+  {
+   "name": "eyebrow, width",
+   "referencePixels": 47,
+   "referenceUnits": 0.20746,
+   "before": 0.19121,
+   "afterTier0": 0.22,
+   "afterTier3": 0.22,
+   "differenceTier0": 0.01254,
+   "percentTier0": 6.04407
+  },
+  {
+   "name": "mustache, width",
+   "referencePixels": 151,
+   "referenceUnits": 0.66652,
+   "before": null,
+   "afterTier0": 0.672,
+   "afterTier3": 0.672,
+   "differenceTier0": 0.00548,
+   "percentTier0": 0.82166
+  },
+  {
+   "name": "mustache, height",
+   "referencePixels": 40,
+   "referenceUnits": 0.17656,
+   "before": null,
+   "afterTier0": 0.18117,
+   "afterTier3": 0.18556,
+   "differenceTier0": 0.00461,
+   "percentTier0": 2.6095
+  },
+  {
+   "name": "ear, height",
+   "referencePixels": 46,
+   "referenceUnits": 0.20305,
+   "before": null,
+   "afterTier0": 0.21804,
+   "afterTier3": 0.23374,
+   "differenceTier0": 0.01499,
+   "percentTier0": 7.38188
+  },
+  {
+   "name": "apron, width",
+   "referencePixels": 141,
+   "referenceUnits": 0.62238,
+   "before": null,
+   "afterTier0": 0.628,
+   "afterTier3": 0.63059,
+   "differenceTier0": 0.00562,
+   "percentTier0": 0.90253
+  },
+  {
+   "name": "apron hem above the ground",
+   "referencePixels": 43,
+   "referenceUnits": 0.1898,
+   "before": null,
+   "afterTier0": 0.197,
+   "afterTier3": 0.197,
+   "differenceTier0": 0.0072,
+   "percentTier0": 3.7909
+  },
+  {
+   "name": "waist strap, height",
+   "referencePixels": 15,
+   "referenceUnits": 0.06621,
+   "before": null,
+   "afterTier0": 0.066,
+   "afterTier3": 0.066,
+   "differenceTier0": -0.00021,
+   "percentTier0": -0.31858
+  },
+  {
+   "name": "rear bow, width",
+   "referencePixels": 59,
+   "referenceUnits": 0.26043,
+   "before": null,
+   "afterTier0": 0.284,
+   "afterTier3": 0.284,
+   "differenceTier0": 0.02357,
+   "percentTier0": 9.05055
+  },
+  {
+   "name": "shoes, outside to outside",
+   "referencePixels": 116,
+   "referenceUnits": 0.51203,
+   "before": 0.53,
+   "afterTier0": 0.48847,
+   "afterTier3": 0.50416,
+   "differenceTier0": -0.02356,
+   "percentTier0": -4.60125
+  }
+ ]
+}
