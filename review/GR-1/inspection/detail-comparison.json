@@ -1,0 +1,642 @@
+{
+ "crumb": {
+  "query": "detail",
+  "fighter": "crumb",
+  "pose": "bind",
+  "powered": false,
+  "tiers": [
+   {
+    "detail": 0,
+    "drawn": {
+     "vertices": 2916,
+     "triangles": 972
+    },
+    "drawnPowered": {
+     "vertices": 3192,
+     "triangles": 1064
+    },
+    "bounds": {
+     "min": [
+      -0.54,
+      0.01,
+      -0.56
+     ],
+     "max": [
+      0.54,
+      2.26,
+      0.562533
+     ],
+     "center": [
+      0,
+      1.135,
+      0.001266
+     ],
+     "width": 1.08,
+     "height": 2.25,
+     "depth": 1.122533,
+     "measured": "visible primitives"
+    },
+    "parts": {
+     "head": 744,
+     "torso": 68,
+     "arm.left": 44,
+     "arm.right": 44,
+     "leg.left": 36,
+     "leg.right": 36,
+     "armour": 92
+    },
+    "primitives": {
+     "head.skin": 180,
+     "head.eye.right.white": 12,
+     "head.eye.right.iris": 12,
+     "head.eye.left.white": 12,
+     "head.eye.left.iris": 12,
+     "head.mouth": 12,
+     "head.nose": 20,
+     "head.hair": 80,
+     "head.eyebrow.right": 12,
+     "head.eyebrow.left": 12,
+     "head.hat.band": 40,
+     "head.hat.crown.main": 180,
+     "head.hat.crown.puff.left": 80,
+     "head.hat.crown.puff.right": 80,
+     "torso.shirt": 32,
+     "torso.apron.bib": 12,
+     "torso.neckerchief": 12,
+     "torso.apron.pocket": 12,
+     "arm.left.sleeve": 24,
+     "arm.left.mitt": 20,
+     "arm.right.sleeve": 24,
+     "arm.right.mitt": 20,
+     "leg.left.trouser": 24,
+     "leg.left.shoe": 12,
+     "leg.right.trouser": 24,
+     "leg.right.shoe": 12,
+     "armour.pauldron.right": 20,
+     "armour.pauldron.left": 20,
+     "armour.chestplate": 12,
+     "armour.flame.right": 20,
+     "armour.flame.left": 20
+    }
+   },
+   {
+    "detail": 1,
+    "drawn": {
+     "vertices": 16032,
+     "triangles": 5344
+    },
+    "drawnPowered": {
+     "vertices": 19716,
+     "triangles": 6572
+    },
+    "bounds": {
+     "min": [
+      -0.537961,
+      0.01,
+      -0.556526
+     ],
+     "max": [
+      0.535921,
+      2.258338,
+      0.568972
+     ],
+     "center": [
+      -0.00102,
+      1.134169,
+      0.006223
+     ],
+     "width": 1.073882,
+     "height": 2.248338,
+     "depth": 1.125497,
+     "measured": "visible primitives"
+    },
+    "parts": {
+     "head": 4144,
+     "torso": 384,
+     "arm.left": 240,
+     "arm.right": 240,
+     "leg.left": 168,
+     "leg.right": 168,
+     "armour": 1228
+    },
+    "primitives": {
+     "head.skin": 500,
+     "head.eye.right.white": 180,
+     "head.eye.right.iris": 180,
+     "head.eye.right.highlight": 180,
+     "head.eye.left.white": 180,
+     "head.eye.left.iris": 180,
+     "head.eye.left.highlight": 180,
+     "head.mouth": 108,
+     "head.nose": 180,
+     "head.hair": 500,
+     "head.eyebrow.right": 108,
+     "head.eyebrow.left": 108,
+     "head.hat.band": 60,
+     "head.hat.crown.main": 500,
+     "head.hat.crown.puff.left": 500,
+     "head.hat.crown.puff.right": 500,
+     "torso.shirt": 60,
+     "torso.apron.bib": 108,
+     "torso.neckerchief": 108,
+     "torso.apron.pocket": 108,
+     "arm.left.sleeve": 60,
+     "arm.left.mitt": 180,
+     "arm.right.sleeve": 60,
+     "arm.right.mitt": 180,
+     "leg.left.trouser": 60,
+     "leg.left.shoe": 108,
+     "leg.right.trouser": 60,
+     "leg.right.shoe": 108,
+     "armour.pauldron.right": 500,
+     "armour.pauldron.left": 500,
+     "armour.chestplate": 108,
+     "armour.flame.right": 60,
+     "armour.flame.left": 60
+    }
+   },
+   {
+    "detail": 2,
+    "drawn": {
+     "vertices": 27660,
+     "triangles": 9220
+    },
+    "drawnPowered": {
+     "vertices": 34440,
+     "triangles": 11480
+    },
+    "bounds": {
+     "min": [
+      -0.538954,
+      0.01,
+      -0.558218
+     ],
+     "max": [
+      0.537908,
+      2.259148,
+      0.57
+     ],
+     "center": [
+      -0.000523,
+      1.134574,
+      0.005891
+     ],
+     "width": 1.076861,
+     "height": 2.249148,
+     "depth": 1.128218,
+     "measured": "visible primitives"
+    },
+    "parts": {
+     "head": 7560,
+     "torso": 420,
+     "arm.left": 416,
+     "arm.right": 416,
+     "leg.left": 204,
+     "leg.right": 204,
+     "armour": 2260
+    },
+    "primitives": {
+     "head.skin": 980,
+     "head.eye.right.white": 320,
+     "head.eye.right.iris": 320,
+     "head.eye.right.highlight": 320,
+     "head.eye.left.white": 320,
+     "head.eye.left.iris": 320,
+     "head.eye.left.highlight": 320,
+     "head.mouth": 108,
+     "head.nose": 320,
+     "head.hair": 980,
+     "head.eyebrow.right": 108,
+     "head.eyebrow.left": 108,
+     "head.hat.band": 96,
+     "head.hat.crown.main": 980,
+     "head.hat.crown.puff.left": 980,
+     "head.hat.crown.puff.right": 980,
+     "torso.shirt": 96,
+     "torso.apron.bib": 108,
+     "torso.neckerchief": 108,
+     "torso.apron.pocket": 108,
+     "arm.left.sleeve": 96,
+     "arm.left.mitt": 320,
+     "arm.right.sleeve": 96,
+     "arm.right.mitt": 320,
+     "leg.left.trouser": 96,
+     "leg.left.shoe": 108,
+     "leg.right.trouser": 96,
+     "leg.right.shoe": 108,
+     "armour.pauldron.right": 980,
+     "armour.pauldron.left": 980,
+     "armour.chestplate": 108,
+     "armour.flame.right": 96,
+     "armour.flame.left": 96
+    }
+   },
+   {
+    "detail": 3,
+    "drawn": {
+     "vertices": 47376,
+     "triangles": 15792
+    },
+    "drawnPowered": {
+     "vertices": 58788,
+     "triangles": 19596
+    },
+    "bounds": {
+     "min": [
+      -0.539366,
+      0.01,
+      -0.558919
+     ],
+     "max": [
+      0.538731,
+      2.259483,
+      0.569622
+     ],
+     "center": [
+      -0.000317,
+      1.134742,
+      0.005352
+     ],
+     "width": 1.078097,
+     "height": 2.249483,
+     "depth": 1.128542,
+     "measured": "visible primitives"
+    },
+    "parts": {
+     "head": 12632,
+     "torso": 1032,
+     "arm.left": 632,
+     "arm.right": 632,
+     "leg.left": 432,
+     "leg.right": 432,
+     "armour": 3804
+    },
+    "primitives": {
+     "head.skin": 1620,
+     "head.eye.right.white": 500,
+     "head.eye.right.iris": 500,
+     "head.eye.right.highlight": 500,
+     "head.eye.left.white": 500,
+     "head.eye.left.iris": 500,
+     "head.eye.left.highlight": 500,
+     "head.mouth": 300,
+     "head.nose": 500,
+     "head.hair": 1620,
+     "head.eyebrow.right": 300,
+     "head.eyebrow.left": 300,
+     "head.hat.band": 132,
+     "head.hat.crown.main": 1620,
+     "head.hat.crown.puff.left": 1620,
+     "head.hat.crown.puff.right": 1620,
+     "torso.shirt": 132,
+     "torso.apron.bib": 300,
+     "torso.neckerchief": 300,
+     "torso.apron.pocket": 300,
+     "arm.left.sleeve": 132,
+     "arm.left.mitt": 500,
+     "arm.right.sleeve": 132,
+     "arm.right.mitt": 500,
+     "leg.left.trouser": 132,
+     "leg.left.shoe": 300,
+     "leg.right.trouser": 132,
+     "leg.right.shoe": 300,
+     "armour.pauldron.right": 1620,
+     "armour.pauldron.left": 1620,
+     "armour.chestplate": 300,
+     "armour.flame.right": 132,
+     "armour.flame.left": 132
+    }
+   }
+  ],
+  "onlySomeTiers": {
+   "head.eye.right.highlight": [
+    1,
+    2,
+    3
+   ],
+   "head.eye.left.highlight": [
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "morel": {
+  "query": "detail",
+  "fighter": "morel",
+  "pose": "bind",
+  "powered": false,
+  "tiers": [
+   {
+    "detail": 0,
+    "drawn": {
+     "vertices": 3396,
+     "triangles": 1132
+    },
+    "drawnPowered": {
+     "vertices": 3648,
+     "triangles": 1216
+    },
+    "bounds": {
+     "min": [
+      -0.822723,
+      0.01,
+      -0.822723
+     ],
+     "max": [
+      0.822723,
+      2.18,
+      0.822723
+     ],
+     "center": [
+      0,
+      1.095,
+      0
+     ],
+     "width": 1.645446,
+     "height": 2.17,
+     "depth": 1.645446,
+     "measured": "visible primitives"
+    },
+    "parts": {
+     "head": 880,
+     "torso": 92,
+     "arm.left": 44,
+     "arm.right": 44,
+     "leg.left": 36,
+     "leg.right": 36,
+     "armour": 84
+    },
+    "primitives": {
+     "head.skin": 180,
+     "head.eye.right.white": 12,
+     "head.eye.right.iris": 12,
+     "head.eye.left.white": 12,
+     "head.eye.left.iris": 12,
+     "head.mouth": 12,
+     "head.nose": 20,
+     "head.cap.gills": 40,
+     "head.cap.dome": 180,
+     "head.cap.spot.front.left": 80,
+     "head.cap.spot.front.right": 80,
+     "head.cap.spot.top": 80,
+     "head.cap.spot.back.left": 80,
+     "head.cap.spot.back.right": 80,
+     "torso.tunic": 32,
+     "torso.belt": 32,
+     "torso.collar": 28,
+     "arm.left.sleeve": 24,
+     "arm.left.hand": 20,
+     "arm.right.sleeve": 24,
+     "arm.right.hand": 20,
+     "leg.left.trouser": 24,
+     "leg.left.boot": 12,
+     "leg.right.trouser": 24,
+     "leg.right.boot": 12,
+     "armour.spike.right": 20,
+     "armour.spike.left": 20,
+     "armour.crystal": 20,
+     "armour.wing.right": 12,
+     "armour.wing.left": 12
+    }
+   },
+   {
+    "detail": 1,
+    "drawn": {
+     "vertices": 14112,
+     "triangles": 4704
+    },
+    "drawnPowered": {
+     "vertices": 16620,
+     "triangles": 5540
+    },
+    "bounds": {
+     "min": [
+      -0.84,
+      0.01,
+      -0.84
+     ],
+     "max": [
+      0.84,
+      2.179396,
+      0.84
+     ],
+     "center": [
+      0,
+      1.094698,
+      0
+     ],
+     "width": 1.68,
+     "height": 2.169396,
+     "depth": 1.68,
+     "measured": "visible primitives"
+    },
+    "parts": {
+     "head": 3708,
+     "torso": 180,
+     "arm.left": 240,
+     "arm.right": 240,
+     "leg.left": 168,
+     "leg.right": 168,
+     "armour": 836
+    },
+    "primitives": {
+     "head.skin": 500,
+     "head.eye.right.white": 180,
+     "head.eye.right.iris": 180,
+     "head.eye.right.highlight": 180,
+     "head.eye.left.white": 180,
+     "head.eye.left.iris": 180,
+     "head.eye.left.highlight": 180,
+     "head.mouth": 108,
+     "head.nose": 180,
+     "head.cap.gills": 60,
+     "head.cap.dome": 240,
+     "head.cap.spot.front.left": 180,
+     "head.cap.spot.front.right": 500,
+     "head.cap.spot.top": 500,
+     "head.cap.spot.back.left": 180,
+     "head.cap.spot.back.right": 180,
+     "torso.tunic": 60,
+     "torso.belt": 60,
+     "torso.collar": 60,
+     "arm.left.sleeve": 60,
+     "arm.left.hand": 180,
+     "arm.right.sleeve": 60,
+     "arm.right.hand": 180,
+     "leg.left.trouser": 60,
+     "leg.left.boot": 108,
+     "leg.right.trouser": 60,
+     "leg.right.boot": 108,
+     "armour.spike.right": 60,
+     "armour.spike.left": 60,
+     "armour.crystal": 500,
+     "armour.wing.right": 108,
+     "armour.wing.left": 108
+    }
+   },
+   {
+    "detail": 2,
+    "drawn": {
+     "vertices": 25344,
+     "triangles": 8448
+    },
+    "drawnPowered": {
+     "vertices": 29508,
+     "triangles": 9836
+    },
+    "bounds": {
+     "min": [
+      -0.84,
+      0.01,
+      -0.84
+     ],
+     "max": [
+      0.84,
+      2.17969,
+      0.84
+     ],
+     "center": [
+      0,
+      1.094845,
+      0
+     ],
+     "width": 1.68,
+     "height": 2.16969,
+     "depth": 1.68,
+     "measured": "visible primitives"
+    },
+    "parts": {
+     "head": 6920,
+     "torso": 288,
+     "arm.left": 416,
+     "arm.right": 416,
+     "leg.left": 204,
+     "leg.right": 204,
+     "armour": 1388
+    },
+    "primitives": {
+     "head.skin": 980,
+     "head.eye.right.white": 320,
+     "head.eye.right.iris": 320,
+     "head.eye.right.highlight": 320,
+     "head.eye.left.white": 320,
+     "head.eye.left.iris": 320,
+     "head.eye.left.highlight": 320,
+     "head.mouth": 108,
+     "head.nose": 320,
+     "head.cap.gills": 96,
+     "head.cap.dome": 576,
+     "head.cap.spot.front.left": 320,
+     "head.cap.spot.front.right": 980,
+     "head.cap.spot.top": 980,
+     "head.cap.spot.back.left": 320,
+     "head.cap.spot.back.right": 320,
+     "torso.tunic": 96,
+     "torso.belt": 96,
+     "torso.collar": 96,
+     "arm.left.sleeve": 96,
+     "arm.left.hand": 320,
+     "arm.right.sleeve": 96,
+     "arm.right.hand": 320,
+     "leg.left.trouser": 96,
+     "leg.left.boot": 108,
+     "leg.right.trouser": 96,
+     "leg.right.boot": 108,
+     "armour.spike.right": 96,
+     "armour.spike.left": 96,
+     "armour.crystal": 980,
+     "armour.wing.right": 108,
+     "armour.wing.left": 108
+    }
+   },
+   {
+    "detail": 3,
+    "drawn": {
+     "vertices": 41616,
+     "triangles": 13872
+    },
+    "drawnPowered": {
+     "vertices": 49068,
+     "triangles": 16356
+    },
+    "bounds": {
+     "min": [
+      -0.84,
+      0.01,
+      -0.84
+     ],
+     "max": [
+      0.84,
+      2.179812,
+      0.84
+     ],
+     "center": [
+      0,
+      1.094906,
+      0
+     ],
+     "width": 1.68,
+     "height": 2.169812,
+     "depth": 1.68,
+     "measured": "visible primitives"
+    },
+    "parts": {
+     "head": 11348,
+     "torso": 396,
+     "arm.left": 632,
+     "arm.right": 632,
+     "leg.left": 432,
+     "leg.right": 432,
+     "armour": 2484
+    },
+    "primitives": {
+     "head.skin": 1620,
+     "head.eye.right.white": 500,
+     "head.eye.right.iris": 500,
+     "head.eye.right.highlight": 500,
+     "head.eye.left.white": 500,
+     "head.eye.left.iris": 500,
+     "head.eye.left.highlight": 500,
+     "head.mouth": 300,
+     "head.nose": 500,
+     "head.cap.gills": 132,
+     "head.cap.dome": 1056,
+     "head.cap.spot.front.left": 500,
+     "head.cap.spot.front.right": 1620,
+     "head.cap.spot.top": 1620,
+     "head.cap.spot.back.left": 500,
+     "head.cap.spot.back.right": 500,
+     "torso.tunic": 132,
+     "torso.belt": 132,
+     "torso.collar": 132,
+     "arm.left.sleeve": 132,
+     "arm.left.hand": 500,
+     "arm.right.sleeve": 132,
+     "arm.right.hand": 500,
+     "leg.left.trouser": 132,
+     "leg.left.boot": 300,
+     "leg.right.trouser": 132,
+     "leg.right.boot": 300,
+     "armour.spike.right": 132,
+     "armour.spike.left": 132,
+     "armour.crystal": 1620,
+     "armour.wing.right": 300,
+     "armour.wing.left": 300
+    }
+   }
+  ],
+  "onlySomeTiers": {
+   "head.eye.right.highlight": [
+    1,
+    2,
+    3
+   ],
+   "head.eye.left.highlight": [
+    1,
+    2,
+    3
+   ]
+  }
+ }
+}

@@ -1,0 +1,1662 @@
+{
+ "fighterDetail": 3,
+ "note": "Every value comes from an inspector query on generated geometry. Gaps marked sampled are upper limits.",
+ "answers": [
+  {
+   "question": "What are Crumb's actual head dimensions?",
+   "skull": {
+    "width": 1.037557,
+    "height": 0.957744,
+    "depth": 0.997651
+   },
+   "headWithoutHat": [
+    1.077463,
+    1.017838,
+    1.128542
+   ],
+   "wholeHeadPart": [
+    1.078097,
+    1.438355,
+    1.128542
+   ]
+  },
+  {
+   "question": "How far does his chef's hat extend beyond his head?",
+   "beyondSkull": {
+    "left": 0.010587,
+    "right": 0.020587,
+    "up": 0.480611,
+    "down": -0.758872,
+    "front": 0,
+    "back": 0
+   },
+   "beyondHair": {
+    "left": -0.009366,
+    "right": 0.000634,
+    "up": 0.420517,
+    "down": -0.618966,
+    "front": 0.139906,
+    "back": -0.060094
+   },
+   "bandAndSkull": {
+    "a": "hat.band",
+    "b": "head.skin",
+    "verdict": "surfaces cross",
+    "gap": 0,
+    "gapMethod": "exact: measured on the generated triangles, to floating-point precision (the surfaces cross)",
+    "crossing": {
+     "min": [
+      -0.401445,
+      1.585831,
+      -0.398839
+     ],
+     "max": [
+      0.401445,
+      1.604834,
+      0.400486
+     ],
+     "center": [
+      0,
+      1.595333,
+      0.000823
+     ],
+     "width": 0.80289,
+     "height": 0.019003,
+     "depth": 0.799325
+    },
+    "containment": {
+     "aInsideB": {
+      "tested": 68,
+      "inside": 34,
+      "fraction": 0.5,
+      "deepest": 0.198744,
+      "openPrimitivesSkipped": 0
+     },
+     "bInsideA": {
+      "tested": 300,
+      "inside": 59,
+      "fraction": 0.196667,
+      "deepest": 0.117578,
+      "openPrimitivesSkipped": 0
+     },
+     "method": "sampled: an approximation from a limited set of points. Only closed primitives have an inside"
+    },
+    "relative": {
+     "centerOfAFromB": [
+      0,
+      0.4,
+      0.000951
+     ],
+     "distanceBetweenCenters": 0.400001,
+     "sizeRatio": [
+      0.808677,
+      0.250589,
+      0.840072
+     ],
+     "aExtendsBeyondB": {
+      "left": -0.099254,
+      "right": -0.099254,
+      "up": 0.041128,
+      "down": -0.758872,
+      "front": -0.078825,
+      "back": -0.080727
+     },
+     "method": "exact: measured on the generated triangles, to floating-point precision"
+    }
+   }
+  },
+  {
+   "question": "Are his eyes symmetrically positioned?",
+   "symmetric": false,
+   "tolerance": 0.0005,
+   "pairs": [
+    {
+     "a": "head.eye.left.white",
+     "b": "head.eye.right.white",
+     "symmetric": true,
+     "sameColor": true,
+     "centerError": [
+      0,
+      0,
+      0
+     ],
+     "sizeError": [
+      0,
+      0,
+      0
+     ],
+     "surfaceError": {
+      "largest": 0,
+      "average": 0
+     }
+    },
+    {
+     "a": "head.eye.left.iris",
+     "b": "head.eye.right.iris",
+     "symmetric": true,
+     "sameColor": true,
+     "centerError": [
+      0,
+      0,
+      0
+     ],
+     "sizeError": [
+      0,
+      0,
+      0
+     ],
+     "surfaceError": {
+      "largest": 0,
+      "average": 0
+     }
+    },
+    {
+     "a": "head.eye.left.highlight",
+     "b": "head.eye.right.highlight",
+     "symmetric": false,
+     "sameColor": true,
+     "centerError": [
+      0.036,
+      0,
+      0
+     ],
+     "sizeError": [
+      0,
+      0,
+      0
+     ],
+     "surfaceError": {
+      "largest": 0.036,
+      "average": 0.02223
+     }
+    }
+   ],
+   "tier0": true
+  },
+  {
+   "question": "How are his mitts positioned relative to his sleeves?",
+   "left": {
+    "a": "arm.left.mitt",
+    "b": "arm.left.sleeve",
+    "verdict": "surfaces cross",
+    "gap": 0,
+    "gapMethod": "exact: measured on the generated triangles, to floating-point precision (the surfaces cross)",
+    "crossing": {
+     "min": [
+      0.211427,
+      0.606797,
+      -0.117627
+     ],
+     "max": [
+      0.448573,
+      0.61495,
+      0.118126
+     ],
+     "center": [
+      0.33,
+      0.610873,
+      0.00025
+     ],
+     "width": 0.237147,
+     "height": 0.008152,
+     "depth": 0.235753
+    },
+    "containment": {
+     "aInsideB": {
+      "tested": 252,
+      "inside": 38,
+      "fraction": 0.150794,
+      "deepest": 0.06864,
+      "openPrimitivesSkipped": 0
+     },
+     "bInsideA": {
+      "tested": 68,
+      "inside": 34,
+      "fraction": 0.5,
+      "deepest": 0.068466,
+      "openPrimitivesSkipped": 0
+     },
+     "method": "sampled: an approximation from a limited set of points. Only closed primitives have an inside"
+    },
+    "relative": {
+     "centerOfAFromB": [
+      0,
+      -0.24,
+      -0.000272
+     ],
+     "distanceBetweenCenters": 0.24,
+     "sizeRatio": [
+      1.407561,
+      1.374158,
+      1.492049
+     ],
+     "aExtendsBeyondB": {
+      "left": 0.048852,
+      "right": 0.048852,
+      "up": -0.19136,
+      "down": 0.28864,
+      "front": 0.05864,
+      "back": 0.059184
+     },
+     "method": "exact: measured on the generated triangles, to floating-point precision"
+    }
+   },
+   "right": {
+    "a": "arm.right.mitt",
+    "b": "arm.right.sleeve",
+    "verdict": "surfaces cross",
+    "gap": 0,
+    "gapMethod": "exact: measured on the generated triangles, to floating-point precision (the surfaces cross)",
+    "crossing": {
+     "min": [
+      -0.448573,
+      0.606797,
+      -0.117627
+     ],
+     "max": [
+      -0.211427,
+      0.61495,
+      0.118126
+     ],
+     "center": [
+      -0.33,
+      0.610873,
+      0.00025
+     ],
+     "width": 0.237147,
+     "height": 0.008152,
+     "depth": 0.235753
+    },
+    "containment": {
+     "aInsideB": {
+      "tested": 252,
+      "inside": 38,
+      "fraction": 0.150794,
+      "deepest": 0.06864,
+      "openPrimitivesSkipped": 0
+     },
+     "bInsideA": {
+      "tested": 68,
+      "inside": 34,
+      "fraction": 0.5,
+      "deepest": 0.068466,
+      "openPrimitivesSkipped": 0
+     },
+     "method": "sampled: an approximation from a limited set of points. Only closed primitives have an inside"
+    },
+    "relative": {
+     "centerOfAFromB": [
+      0,
+      -0.24,
+      -0.000272
+     ],
+     "distanceBetweenCenters": 0.24,
+     "sizeRatio": [
+      1.407561,
+      1.374158,
+      1.492049
+     ],
+     "aExtendsBeyondB": {
+      "left": 0.048852,
+      "right": 0.048852,
+      "up": -0.19136,
+      "down": 0.28864,
+      "front": 0.05864,
+      "back": 0.059184
+     },
+     "method": "exact: measured on the generated triangles, to floating-point precision"
+    }
+   }
+  },
+  {
+   "question": "Where are Morel's powered-up wings attached?",
+   "joint": {
+    "name": "armour",
+    "parent": "body",
+    "pivot": [
+     0,
+     0.36,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "pivotWorld": [
+     0,
+     0.4392,
+     0
+    ],
+    "scaleWorld": [
+     1.22,
+     1.22,
+     1.22
+    ],
+    "matrixWorld": [
+     1.22,
+     0,
+     0,
+     0,
+     0,
+     1.22,
+     0,
+     0,
+     0,
+     0,
+     1.22,
+     0,
+     0,
+     0.4392,
+     0,
+     1
+    ],
+    "parentMatrixWorld": [
+     1.22,
+     0,
+     0,
+     0,
+     0,
+     1.22,
+     0,
+     0,
+     0,
+     0,
+     1.22,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "centers": [
+    [
+     "armour.wing.right",
+     [
+      -0.5124,
+      0.9882,
+      -0.3904
+     ]
+    ],
+    [
+     "armour.wing.left",
+     [
+      0.5124,
+      0.9882,
+      -0.3904
+     ]
+    ]
+   ],
+   "againstEveryOtherPart": [
+    {
+     "wing": "left",
+     "detail": [
+      {
+       "detail": 0,
+       "parts": [
+        {
+         "part": "torso",
+         "cross": false,
+         "gap": 0.126499
+        },
+        {
+         "part": "head",
+         "cross": false,
+         "gap": 0.002004
+        },
+        {
+         "part": "arm.left",
+         "cross": false,
+         "gap": 0.217411
+        },
+        {
+         "part": "leg.left",
+         "cross": false,
+         "gap": 0.338007
+        },
+        {
+         "part": "spike.left",
+         "cross": false,
+         "gap": 0.188145
+        },
+        {
+         "part": "crystal",
+         "cross": false,
+         "gap": 0.681186
+        }
+       ]
+      },
+      {
+       "detail": 1,
+       "parts": [
+        {
+         "part": "torso",
+         "cross": false,
+         "gap": 0.124754
+        },
+        {
+         "part": "head",
+         "cross": false,
+         "gap": 0.003037
+        },
+        {
+         "part": "arm.left",
+         "cross": false,
+         "gap": 0.178456
+        },
+        {
+         "part": "leg.left",
+         "cross": false,
+         "gap": 0.323017
+        },
+        {
+         "part": "spike.left",
+         "cross": false,
+         "gap": 0.177741
+        },
+        {
+         "part": "crystal",
+         "cross": false,
+         "gap": 0.664764
+        }
+       ]
+      },
+      {
+       "detail": 2,
+       "parts": [
+        {
+         "part": "torso",
+         "cross": false,
+         "gap": 0.120058
+        },
+        {
+         "part": "head",
+         "cross": false,
+         "gap": 0.001373
+        },
+        {
+         "part": "arm.left",
+         "cross": false,
+         "gap": 0.181435
+        },
+        {
+         "part": "leg.left",
+         "cross": false,
+         "gap": 0.322119
+        },
+        {
+         "part": "spike.left",
+         "cross": false,
+         "gap": 0.176788
+        },
+        {
+         "part": "crystal",
+         "cross": false,
+         "gap": 0.663943
+        }
+       ]
+      },
+      {
+       "detail": 3,
+       "parts": [
+        {
+         "part": "torso",
+         "cross": false,
+         "gap": 0.120148
+        },
+        {
+         "part": "head",
+         "cross": true,
+         "gap": 0
+        },
+        {
+         "part": "arm.left",
+         "cross": false,
+         "gap": 0.180492
+        },
+        {
+         "part": "leg.left",
+         "cross": false,
+         "gap": 0.32197
+        },
+        {
+         "part": "spike.left",
+         "cross": false,
+         "gap": 0.176569
+        },
+        {
+         "part": "crystal",
+         "cross": false,
+         "gap": 0.664037
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "wing": "right",
+     "detail": [
+      {
+       "detail": 0,
+       "parts": [
+        {
+         "part": "torso",
+         "cross": false,
+         "gap": 0.126499
+        },
+        {
+         "part": "head",
+         "cross": false,
+         "gap": 0.002004
+        },
+        {
+         "part": "arm.right",
+         "cross": false,
+         "gap": 0.217411
+        },
+        {
+         "part": "leg.right",
+         "cross": false,
+         "gap": 0.338007
+        },
+        {
+         "part": "spike.right",
+         "cross": false,
+         "gap": 0.188145
+        },
+        {
+         "part": "crystal",
+         "cross": false,
+         "gap": 0.681186
+        }
+       ]
+      },
+      {
+       "detail": 1,
+       "parts": [
+        {
+         "part": "torso",
+         "cross": false,
+         "gap": 0.124754
+        },
+        {
+         "part": "head",
+         "cross": false,
+         "gap": 0.003037
+        },
+        {
+         "part": "arm.right",
+         "cross": false,
+         "gap": 0.178456
+        },
+        {
+         "part": "leg.right",
+         "cross": false,
+         "gap": 0.323017
+        },
+        {
+         "part": "spike.right",
+         "cross": false,
+         "gap": 0.177741
+        },
+        {
+         "part": "crystal",
+         "cross": false,
+         "gap": 0.664764
+        }
+       ]
+      },
+      {
+       "detail": 2,
+       "parts": [
+        {
+         "part": "torso",
+         "cross": false,
+         "gap": 0.120058
+        },
+        {
+         "part": "head",
+         "cross": false,
+         "gap": 0.001373
+        },
+        {
+         "part": "arm.right",
+         "cross": false,
+         "gap": 0.181435
+        },
+        {
+         "part": "leg.right",
+         "cross": false,
+         "gap": 0.322119
+        },
+        {
+         "part": "spike.right",
+         "cross": false,
+         "gap": 0.176788
+        },
+        {
+         "part": "crystal",
+         "cross": false,
+         "gap": 0.663943
+        }
+       ]
+      },
+      {
+       "detail": 3,
+       "parts": [
+        {
+         "part": "torso",
+         "cross": false,
+         "gap": 0.120148
+        },
+        {
+         "part": "head",
+         "cross": true,
+         "gap": 0
+        },
+        {
+         "part": "arm.right",
+         "cross": false,
+         "gap": 0.180492
+        },
+        {
+         "part": "leg.right",
+         "cross": false,
+         "gap": 0.32197
+        },
+        {
+         "part": "spike.right",
+         "cross": false,
+         "gap": 0.176569
+        },
+        {
+         "part": "crystal",
+         "cross": false,
+         "gap": 0.664037
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "nearestTorso": {
+    "distance": 0.120148,
+    "pointOnA": [
+     0.2489,
+     0.661435,
+     -0.469902
+    ],
+    "pointOnB": [
+     0.190072,
+     0.6344,
+     -0.368689
+    ],
+    "method": "sampled: an approximation from a limited set of points. Corners against triangles; the true gap can only be equal or smaller"
+   },
+   "touchesOnHead": [
+    [
+     [
+      "left",
+      "head.skin",
+      true,
+      {
+       "min": [
+        0.429514,
+        1.463545,
+        -0.393539
+       ],
+       "max": [
+        0.444588,
+        1.493121,
+        -0.386969
+       ],
+       "center": [
+        0.437051,
+        1.478333,
+        -0.390254
+       ],
+       "width": 0.015073,
+       "height": 0.029576,
+       "depth": 0.006571
+      }
+     ],
+     [
+      "left",
+      "cap.gills",
+      false,
+      null
+     ],
+     [
+      "left",
+      "cap.dome",
+      false,
+      null
+     ]
+    ],
+    [
+     [
+      "right",
+      "head.skin",
+      true,
+      {
+       "min": [
+        -0.444588,
+        1.463545,
+        -0.393539
+       ],
+       "max": [
+        -0.429514,
+        1.493121,
+        -0.386969
+       ],
+       "center": [
+        -0.437051,
+        1.478333,
+        -0.390254
+       ],
+       "width": 0.015073,
+       "height": 0.029576,
+       "depth": 0.006571
+      }
+     ],
+     [
+      "right",
+      "cap.gills",
+      false,
+      null
+     ],
+     [
+      "right",
+      "cap.dome",
+      false,
+      null
+     ]
+    ]
+   ]
+  },
+  {
+   "question": "How thick are Morel's wings?",
+   "authoredScale": {
+    "width": 0.5,
+    "height": 0.7,
+    "depth": 0.05
+   },
+   "asDrawnPoweredUp": {
+    "width": 0.61,
+    "height": 0.854,
+    "depth": 0.061
+   },
+   "boundingBoxDepth": 0.336433
+  },
+  {
+   "question": "How do the fighter's world-space bounds change during a punch?",
+   "fighter": "crumb",
+   "punch": [
+    {
+     "powered": false,
+     "at": 0.1,
+     "idle": {
+      "min": [
+       -0.589474,
+       0.01,
+       -0.558919
+      ],
+      "max": [
+       0.589474,
+       2.259483,
+       0.569622
+      ],
+      "size": [
+       1.178948,
+       2.249483,
+       1.128542
+      ]
+     },
+     "atHit": {
+      "min": [
+       -0.589474,
+       -0.019033,
+       -0.32639
+      ],
+      "max": [
+       0.589474,
+       2.24324,
+       0.791421
+      ],
+      "center": [
+       0,
+       1.112103,
+       0.232515
+      ],
+      "width": 1.178948,
+      "height": 2.262273,
+      "depth": 1.11781,
+      "measured": "visible primitives"
+     },
+     "change": {
+      "min": [
+       0,
+       -0.029033,
+       0.23253
+      ],
+      "max": [
+       0,
+       -0.016243,
+       0.221798
+      ],
+      "size": [
+       0,
+       0.01279,
+       -0.010732
+      ]
+     },
+     "swept": {
+      "min": [
+       -0.589474,
+       -0.037294,
+       -0.435925
+      ],
+      "max": [
+       0.589474,
+       2.254205,
+       0.792932
+      ],
+      "center": [
+       0,
+       1.108456,
+       0.178504
+      ],
+      "width": 1.178948,
+      "height": 2.291499,
+      "depth": 1.228858
+     },
+     "frontByFrame": [
+      [
+       0,
+       0.681799
+      ],
+      [
+       0.016667,
+       0.733801
+      ],
+      [
+       0.033333,
+       0.762475
+      ],
+      [
+       0.05,
+       0.778565
+      ],
+      [
+       0.066667,
+       0.786151
+      ],
+      [
+       0.083333,
+       0.78973
+      ],
+      [
+       0.1,
+       0.791421
+      ],
+      [
+       0.116667,
+       0.792219
+      ],
+      [
+       0.133333,
+       0.792596
+      ],
+      [
+       0.15,
+       0.792774
+      ],
+      [
+       0.166667,
+       0.792858
+      ],
+      [
+       0.183333,
+       0.792898
+      ],
+      [
+       0.2,
+       0.792916
+      ],
+      [
+       0.216667,
+       0.792925
+      ],
+      [
+       0.233333,
+       0.792929
+      ],
+      [
+       0.25,
+       0.792931
+      ],
+      [
+       0.266667,
+       0.792932
+      ]
+     ],
+     "furthestForward": [
+      [
+       "head",
+       0.791421
+      ],
+      [
+       "torso",
+       0.495922
+      ],
+      [
+       "arm.left",
+       0.662541
+      ],
+      [
+       "arm.right",
+       0.481075
+      ],
+      [
+       "leg.left",
+       0.395456
+      ],
+      [
+       "leg.right",
+       0.177163
+      ]
+     ],
+     "headAndLeftArmFrontByFrame": [
+      [
+       0,
+       0.681799,
+       0.185882
+      ],
+      [
+       0.016667,
+       0.733801,
+       0.212026
+      ],
+      [
+       0.033333,
+       0.762475,
+       0.220045
+      ],
+      [
+       0.05,
+       0.778565,
+       0.223332
+      ],
+      [
+       0.066667,
+       0.786151,
+       0.430207
+      ],
+      [
+       0.083333,
+       0.78973,
+       0.608244
+      ],
+      [
+       0.1,
+       0.791421,
+       0.662541
+      ],
+      [
+       0.116667,
+       0.792219,
+       0.679326
+      ],
+      [
+       0.133333,
+       0.792596,
+       0.68583
+      ],
+      [
+       0.15,
+       0.792774,
+       0.688174
+      ],
+      [
+       0.166667,
+       0.792858,
+       0.689118
+      ],
+      [
+       0.183333,
+       0.792898,
+       0.689528
+      ],
+      [
+       0.2,
+       0.792916,
+       0.689713
+      ],
+      [
+       0.216667,
+       0.792925,
+       0.689798
+      ],
+      [
+       0.233333,
+       0.792929,
+       0.689838
+      ],
+      [
+       0.25,
+       0.792931,
+       0.689857
+      ],
+      [
+       0.266667,
+       0.792932,
+       0.689866
+      ]
+     ]
+    },
+    {
+     "powered": true,
+     "at": 0.1,
+     "idle": {
+      "min": [
+       -0.719159,
+       0.0122,
+       -0.681881
+      ],
+      "max": [
+       0.719159,
+       2.756569,
+       0.694939
+      ],
+      "size": [
+       1.438317,
+       2.744369,
+       1.376821
+      ]
+     },
+     "atHit": {
+      "min": [
+       -0.719159,
+       -0.023221,
+       -0.398195
+      ],
+      "max": [
+       0.719159,
+       2.736752,
+       0.965533
+      ],
+      "center": [
+       0,
+       1.356766,
+       0.283669
+      ],
+      "width": 1.438317,
+      "height": 2.759973,
+      "depth": 1.363728,
+      "measured": "visible primitives"
+     },
+     "change": {
+      "min": [
+       0,
+       -0.035421,
+       0.283686
+      ],
+      "max": [
+       0,
+       -0.019817,
+       0.270594
+      ],
+      "size": [
+       0,
+       0.015604,
+       -0.013092
+      ]
+     },
+     "swept": {
+      "min": [
+       -0.719159,
+       -0.045498,
+       -0.531829
+      ],
+      "max": [
+       0.719159,
+       2.75013,
+       0.967377
+      ],
+      "center": [
+       0,
+       1.352316,
+       0.217774
+      ],
+      "width": 1.438317,
+      "height": 2.795628,
+      "depth": 1.499206
+     },
+     "frontByFrame": [
+      [
+       0,
+       0.831795
+      ],
+      [
+       0.016667,
+       0.895237
+      ],
+      [
+       0.033333,
+       0.930219
+      ],
+      [
+       0.05,
+       0.949849
+      ],
+      [
+       0.066667,
+       0.959104
+      ],
+      [
+       0.083333,
+       0.963471
+      ],
+      [
+       0.1,
+       0.965533
+      ],
+      [
+       0.116667,
+       0.966507
+      ],
+      [
+       0.133333,
+       0.966967
+      ],
+      [
+       0.15,
+       0.967184
+      ],
+      [
+       0.166667,
+       0.967287
+      ],
+      [
+       0.183333,
+       0.967335
+      ],
+      [
+       0.2,
+       0.967358
+      ],
+      [
+       0.216667,
+       0.967369
+      ],
+      [
+       0.233333,
+       0.967374
+      ],
+      [
+       0.25,
+       0.967376
+      ],
+      [
+       0.266667,
+       0.967377
+      ]
+     ],
+     "furthestForward": [
+      [
+       "head",
+       0.965533
+      ],
+      [
+       "torso",
+       0.605025
+      ],
+      [
+       "arm.left",
+       0.8083
+      ],
+      [
+       "arm.right",
+       0.586911
+      ],
+      [
+       "leg.left",
+       0.482456
+      ],
+      [
+       "leg.right",
+       0.216139
+      ],
+      [
+       "armour",
+       0.602251
+      ]
+     ],
+     "headAndLeftArmFrontByFrame": [
+      [
+       0,
+       0.831795,
+       0.226776
+      ],
+      [
+       0.016667,
+       0.895237,
+       0.258671
+      ],
+      [
+       0.033333,
+       0.930219,
+       0.268455
+      ],
+      [
+       0.05,
+       0.949849,
+       0.272465
+      ],
+      [
+       0.066667,
+       0.959104,
+       0.524852
+      ],
+      [
+       0.083333,
+       0.963471,
+       0.742058
+      ],
+      [
+       0.1,
+       0.965533,
+       0.8083
+      ],
+      [
+       0.116667,
+       0.966507,
+       0.828777
+      ],
+      [
+       0.133333,
+       0.966967,
+       0.836713
+      ],
+      [
+       0.15,
+       0.967184,
+       0.839573
+      ],
+      [
+       0.166667,
+       0.967287,
+       0.840724
+      ],
+      [
+       0.183333,
+       0.967335,
+       0.841224
+      ],
+      [
+       0.2,
+       0.967358,
+       0.84145
+      ],
+      [
+       0.216667,
+       0.967369,
+       0.841554
+      ],
+      [
+       0.233333,
+       0.967374,
+       0.841603
+      ],
+      [
+       0.25,
+       0.967376,
+       0.841626
+      ],
+      [
+       0.266667,
+       0.967377,
+       0.841637
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "question": "How does geometry complexity change between detail tiers?",
+   "triangles": {
+    "crumb": [
+     {
+      "detail": 0,
+      "normal": 972,
+      "powered": 1064
+     },
+     {
+      "detail": 1,
+      "normal": 5344,
+      "powered": 6572
+     },
+     {
+      "detail": 2,
+      "normal": 9220,
+      "powered": 11480
+     },
+     {
+      "detail": 3,
+      "normal": 15792,
+      "powered": 19596
+     }
+    ],
+    "morel": [
+     {
+      "detail": 0,
+      "normal": 1132,
+      "powered": 1216
+     },
+     {
+      "detail": 1,
+      "normal": 4704,
+      "powered": 5540
+     },
+     {
+      "detail": 2,
+      "normal": 8448,
+      "powered": 9836
+     },
+     {
+      "detail": 3,
+      "normal": 13872,
+      "powered": 16356
+     }
+    ]
+   }
+  },
+  {
+   "question": "Which primitives become visible when powered up?",
+   "crumb": {
+    "appears": [
+     "armour.pauldron.right",
+     "armour.pauldron.left",
+     "armour.chestplate",
+     "armour.flame.right",
+     "armour.flame.left"
+    ],
+    "normal": {
+     "size": [
+      1.078097,
+      2.249483,
+      1.128542
+     ],
+     "vertices": 47376,
+     "triangles": 15792,
+     "meshes": 6
+    },
+    "powered": {
+     "size": [
+      1.365253,
+      2.744369,
+      1.376821
+     ],
+     "vertices": 58788,
+     "triangles": 19596,
+     "meshes": 7
+    }
+   },
+   "morel": {
+    "appears": [
+     "armour.spike.right",
+     "armour.spike.left",
+     "armour.crystal",
+     "armour.wing.right",
+     "armour.wing.left"
+    ],
+    "normal": {
+     "size": [
+      1.68,
+      2.169812,
+      1.68
+     ],
+     "vertices": 41616,
+     "triangles": 13872,
+     "meshes": 6
+    },
+    "powered": {
+     "size": [
+      2.0496,
+      2.647171,
+      2.0496
+     ],
+     "vertices": 49068,
+     "triangles": 16356,
+     "meshes": 7
+    }
+   }
+  },
+  {
+   "question": "What surfaces does a ray directed toward Crumb's face encounter?",
+   "rays": {
+    "center": {
+     "from": [
+      0,
+      1.3,
+      3
+     ],
+     "order": [
+      "head.skin",
+      "head.hair"
+     ],
+     "hits": [
+      {
+       "id": "head.skin",
+       "visible": true,
+       "distance": 2.501175,
+       "point": [
+        0,
+        1.3,
+        0.498825
+       ],
+       "normal": [
+        -0.035977,
+        0,
+        0.999353
+       ],
+       "facing": "front"
+      },
+      {
+       "id": "head.hair",
+       "visible": true,
+       "distance": 2.652669,
+       "point": [
+        0,
+        1.3,
+        0.347331
+       ],
+       "normal": [
+        -0.032199,
+        -0.274755,
+        0.960975
+       ],
+       "facing": "front"
+      },
+      {
+       "id": "head.skin",
+       "visible": true,
+       "distance": 3.498825,
+       "point": [
+        0,
+        1.3,
+        -0.498825
+       ],
+       "normal": [
+        -0.035977,
+        0,
+        -0.999353
+       ],
+       "facing": "back"
+      },
+      {
+       "id": "head.hair",
+       "visible": true,
+       "distance": 3.547331,
+       "point": [
+        0,
+        1.3,
+        -0.547331
+       ],
+       "normal": [
+        -0.032199,
+        -0.274756,
+        -0.960975
+       ],
+       "facing": "back"
+      }
+     ]
+    },
+    "left eye": {
+     "from": [
+      0.17,
+      1.32,
+      3
+     ],
+     "order": [
+      "head.eye.left.iris",
+      "head.eye.left.white",
+      "head.skin",
+      "head.hair"
+     ],
+     "hits": [
+      {
+       "id": "head.eye.left.iris",
+       "visible": true,
+       "distance": 2.481341,
+       "point": [
+        0.17,
+        1.32,
+        0.518659
+       ],
+       "normal": [
+        0.169919,
+        0.048205,
+        0.984278
+       ],
+       "facing": "front"
+      },
+      {
+       "id": "head.eye.left.white",
+       "visible": true,
+       "distance": 2.49334,
+       "point": [
+        0.17,
+        1.32,
+        0.50666
+       ],
+       "normal": [
+        -0.037742,
+        0,
+        0.999288
+       ],
+       "facing": "front"
+      },
+      {
+       "id": "head.skin",
+       "visible": true,
+       "distance": 2.52952,
+       "point": [
+        0.17,
+        1.32,
+        0.47048
+       ],
+       "normal": [
+        0.305182,
+        0.076163,
+        0.949243
+       ],
+       "facing": "front"
+      },
+      {
+       "id": "head.eye.left.iris",
+       "visible": true,
+       "distance": 2.538659,
+       "point": [
+        0.17,
+        1.32,
+        0.461341
+       ],
+       "normal": [
+        0.169919,
+        0.048205,
+        -0.984278
+       ],
+       "facing": "back"
+      },
+      {
+       "id": "head.eye.left.white",
+       "visible": true,
+       "distance": 2.58266,
+       "point": [
+        0.17,
+        1.32,
+        0.41734
+       ],
+       "normal": [
+        -0.037742,
+        0,
+        -0.999288
+       ],
+       "facing": "back"
+      },
+      {
+       "id": "head.hair",
+       "visible": true,
+       "distance": 2.672855,
+       "point": [
+        0.17,
+        1.32,
+        0.327145
+       ],
+       "normal": [
+        0.266109,
+        -0.226338,
+        0.936994
+       ],
+       "facing": "front"
+      },
+      {
+       "id": "head.skin",
+       "visible": true,
+       "distance": 3.47048,
+       "point": [
+        0.17,
+        1.32,
+        -0.47048
+       ],
+       "normal": [
+        0.305182,
+        0.076163,
+        -0.949243
+       ],
+       "facing": "back"
+      },
+      {
+       "id": "head.hair",
+       "visible": true,
+       "distance": 3.527145,
+       "point": [
+        0.17,
+        1.32,
+        -0.527145
+       ],
+       "normal": [
+        0.266108,
+        -0.226338,
+        -0.936994
+       ],
+       "facing": "back"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

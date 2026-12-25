@@ -1,0 +1,726 @@
+{
+ "task": "GR-1",
+ "baseline": "1c38df920ea70834d00c08986b8270ae5e4b7736",
+ "baselineWorkingTree": "clean",
+ "node": "24.14.1",
+ "passed": 89,
+ "failed": 0,
+ "baselineTriangles": {
+  "note": "counted in Chrome on the untouched baseline before any edit; order: head, torso, left arm, right arm, left leg, right leg, armour",
+  "matchAfter": true,
+  "crumb": [
+   [
+    744,
+    68,
+    44,
+    44,
+    36,
+    36,
+    92
+   ],
+   [
+    4144,
+    384,
+    240,
+    240,
+    168,
+    168,
+    1228
+   ],
+   [
+    7560,
+    420,
+    416,
+    416,
+    204,
+    204,
+    2260
+   ],
+   [
+    12632,
+    1032,
+    632,
+    632,
+    432,
+    432,
+    3804
+   ]
+  ],
+  "morel": [
+   [
+    880,
+    92,
+    44,
+    44,
+    36,
+    36,
+    84
+   ],
+   [
+    3708,
+    180,
+    240,
+    240,
+    168,
+    168,
+    836
+   ],
+   [
+    6920,
+    288,
+    416,
+    416,
+    204,
+    204,
+    1388
+   ],
+   [
+    11348,
+    396,
+    632,
+    632,
+    432,
+    432,
+    2484
+   ]
+  ]
+ },
+ "seconds": {
+  "known": 1.32,
+  "shared": 1.535,
+  "ids": 2.216,
+  "measure": 10.707,
+  "untouched": 19.239,
+  "baseline": 7.355,
+  "repeat": 43.214,
+  "play": 27.4,
+  "sheet": 31.098,
+  "draw": 18.536,
+  "real": 21.699
+ },
+ "checks": [
+  {
+   "part": "known",
+   "name": "two cubes 2 apart: gap 2",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "overlapping cubes: crossing found in the right place",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "a cube inside a cube: inside, gap 0.4, no crossing",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "slanted rods: boxes overlap, but no contact is claimed",
+   "pass": true,
+   "note": "gap 0.9"
+  },
+  {
+   "part": "known",
+   "name": "mirrored, rotated boxes are symmetrical",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "a 0.1 offset is measured and fails",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "the mirror plane can be moved",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "the wrong mirror axis fails",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "a ray meets nested cubes in order, at the right distances",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "a ray that misses says so",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "section of a cube: one square, area 1",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "section of a rod at 45 degrees: 0.1 by 0.1414",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "section of a 12-sided drum: the polygon's exact area",
+   "pass": true,
+   "note": "0.75"
+  },
+  {
+   "part": "known",
+   "name": "section of a ball: just under a circle",
+   "pass": true,
+   "note": "3.12931 of 3.1416"
+  },
+  {
+   "part": "known",
+   "name": "off-centre section of a ball: smaller circle",
+   "pass": true,
+   "note": "1.995617 of 2.0106"
+  },
+  {
+   "part": "known",
+   "name": "section of an open bowl: two open lines, no area",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "a plane beyond the shape gives nothing",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "inside and outside of a ball",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "closed and open shapes are told apart",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "a ray through an edge or corner counts once",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "a ball poking through a cube crosses it",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "outline points lie on the surface",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "surface samples lie on the surface, spread over all faces",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "known",
+   "name": "vertices come in pages, never all by default",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "shared",
+   "name": "crumb: the game still shares one arm and one leg mesh",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "shared",
+   "name": "crumb: left and right are separate instances of one geometry",
+   "pass": true,
+   "note": "x 0.33 and -0.33"
+  },
+  {
+   "part": "shared",
+   "name": "crumb: shared meshes are stored once and drawn twice",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "shared",
+   "name": "morel: the game still shares one arm and one leg mesh",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "shared",
+   "name": "morel: left and right are separate instances of one geometry",
+   "pass": true,
+   "note": "x 0.33 and -0.33"
+  },
+  {
+   "part": "shared",
+   "name": "morel: shared meshes are stored once and drawn twice",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "crumb: IDs match the frozen list on every tier",
+   "pass": true,
+   "note": "31 on tier 0, 33 on 1 to 3"
+  },
+  {
+   "part": "ids",
+   "name": "crumb: no ID repeats within a tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "morel: IDs match the frozen list on every tier",
+   "pass": true,
+   "note": "30 on tier 0, 32 on 1 to 3"
+  },
+  {
+   "part": "ids",
+   "name": "morel: no ID repeats within a tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "replaced shapes keep their ID across tiers",
+   "pass": true,
+   "note": "shirt 0.31 to 0.275; cap dome sphere to lathe"
+  },
+  {
+   "part": "ids",
+   "name": "groups gather their primitives",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "unclear and unknown names are refused with help",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "bad input is refused",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "crumb: inspected vertices are the game's, bit for bit, on all four tiers",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "crumb: vertex and triangle counts match",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "crumb: joint matrices match Three.js",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "crumb: local and world bounds match a separate count over the vertices",
+   "pass": true,
+   "note": "largest difference 5.0e-7"
+  },
+  {
+   "part": "measure",
+   "name": "crumb: armour is hidden, everything else shows",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "crumb, powered up: inspected vertices are the game's, bit for bit, on all four tiers",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "crumb, powered up: vertex and triangle counts match",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "crumb, powered up: joint matrices match Three.js",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "crumb, powered up: local and world bounds match a separate count over the vertices",
+   "pass": true,
+   "note": "largest difference 5.0e-7"
+  },
+  {
+   "part": "measure",
+   "name": "crumb, powered up: armour shows, everything else shows",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "morel: inspected vertices are the game's, bit for bit, on all four tiers",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "morel: vertex and triangle counts match",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "morel: joint matrices match Three.js",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "morel: local and world bounds match a separate count over the vertices",
+   "pass": true,
+   "note": "largest difference 5.0e-7"
+  },
+  {
+   "part": "measure",
+   "name": "morel: armour is hidden, everything else shows",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "morel, powered up: inspected vertices are the game's, bit for bit, on all four tiers",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "morel, powered up: vertex and triangle counts match",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "morel, powered up: joint matrices match Three.js",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "morel, powered up: local and world bounds match a separate count over the vertices",
+   "pass": true,
+   "note": "largest difference 5.0e-7"
+  },
+  {
+   "part": "measure",
+   "name": "morel, powered up: armour shows, everything else shows",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "measure",
+   "name": "size is taken along the shape's own axes",
+   "pass": true,
+   "note": "wing 0.05 thick; its box is 0.336433 deep"
+  },
+  {
+   "part": "measure",
+   "name": "300 random rays agree with Three.js's own ray caster",
+   "pass": true,
+   "note": "1181 hits, 0 rays differ"
+  },
+  {
+   "part": "untouched",
+   "name": "the game's live meshes, poses and visibility are unchanged by every query",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "untouched",
+   "name": "Math.random is put back",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "untouched",
+   "name": "queries take nothing from the game's random numbers, even when they fail",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "baseline",
+   "name": "fighters, props and harbour are bit-identical to the baseline on all tiers",
+   "pass": true,
+   "note": "32 models"
+  },
+  {
+   "part": "baseline",
+   "name": "the same number of random numbers is used",
+   "pass": true,
+   "note": "287757"
+  },
+  {
+   "part": "repeat",
+   "name": "asking twice gives identical answers",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "repeat",
+   "name": "a fresh inspector asked in reverse order agrees",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "repeat",
+   "name": "every reported time can be asked for again and gives that frame",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "repeat",
+   "name": "a separate process agrees, colours included",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "play",
+   "name": "quay: 90 seconds of computer fights match the baseline on every frame",
+   "pass": true,
+   "note": "2 knockouts, 1923 powered-up frames"
+  },
+  {
+   "part": "play",
+   "name": "city: 90 seconds of computer fights match the baseline on every frame",
+   "pass": true,
+   "note": "2 knockouts, 2106 powered-up frames"
+  },
+  {
+   "part": "play",
+   "name": "a scripted player match matches on every frame",
+   "pass": true,
+   "note": "air, attack0, attack3, carry, down, hurt, move, power, shot, throw"
+  },
+  {
+   "part": "play",
+   "name": "winning still ends the match with the menu",
+   "pass": true,
+   "note": "You win!"
+  },
+  {
+   "part": "sheet",
+   "name": "crumb, tier 0: every view on the character sheet is pixel-identical to the baseline",
+   "pass": true,
+   "note": "17 views"
+  },
+  {
+   "part": "sheet",
+   "name": "morel, tier 0: every view on the character sheet is pixel-identical to the baseline",
+   "pass": true,
+   "note": "17 views"
+  },
+  {
+   "part": "sheet",
+   "name": "crumb, tier 1: every view on the character sheet is pixel-identical to the baseline",
+   "pass": true,
+   "note": "17 views"
+  },
+  {
+   "part": "sheet",
+   "name": "morel, tier 1: every view on the character sheet is pixel-identical to the baseline",
+   "pass": true,
+   "note": "17 views"
+  },
+  {
+   "part": "sheet",
+   "name": "crumb, tier 2: every view on the character sheet is pixel-identical to the baseline",
+   "pass": true,
+   "note": "17 views"
+  },
+  {
+   "part": "sheet",
+   "name": "morel, tier 2: every view on the character sheet is pixel-identical to the baseline",
+   "pass": true,
+   "note": "17 views"
+  },
+  {
+   "part": "sheet",
+   "name": "crumb, tier 3: every view on the character sheet is pixel-identical to the baseline",
+   "pass": true,
+   "note": "17 views"
+  },
+  {
+   "part": "sheet",
+   "name": "morel, tier 3: every view on the character sheet is pixel-identical to the baseline",
+   "pass": true,
+   "note": "17 views"
+  },
+  {
+   "part": "sheet",
+   "name": "the comparison can fail: tiers 0 and 3 differ in every view",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "sheet",
+   "name": "the sheet page itself is unchanged",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "real",
+   "name": "joint angles match the running game on every frame of all three punches",
+   "pass": true,
+   "note": "236 frames, largest difference 5.0e-7"
+  },
+  {
+   "part": "real",
+   "name": "world bounds match the running game on those frames",
+   "pass": true,
+   "note": "largest difference 5.0e-7"
+  },
+  {
+   "part": "draw",
+   "name": "draw calls and triangles per frame match the baseline on every preset",
+   "pass": true,
+   "note": "low 35, low powered 37, medium 35, medium powered 37, high 44, high powered 46, ultra 44, ultra powered 46"
+  },
+  {
+   "part": "draw",
+   "name": "the game does not load the inspector",
+   "pass": true,
+   "note": "three.min.js,art.js,audio.js,city.js,traffic.js,post.js,game.js"
+  },
+  {
+   "part": "real",
+   "name": "Chrome and Node give the same answers",
+   "pass": true,
+   "note": "largest difference 0.0e+0"
+  },
+  {
+   "part": "real",
+   "name": "inspecting inside a running game leaves its meshes alone",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "drawCallsAndTriangles": {
+  "before": {
+   "low": [
+    35,
+    151702
+   ],
+   "low powered": [
+    37,
+    151878
+   ],
+   "medium": [
+    35,
+    379524
+   ],
+   "medium powered": [
+    37,
+    381588
+   ],
+   "high": [
+    44,
+    492332
+   ],
+   "high powered": [
+    46,
+    495980
+   ],
+   "ultra": [
+    44,
+    964110
+   ],
+   "ultra powered": [
+    46,
+    970398
+   ],
+   "loaded": "three.min.js,art.js,audio.js,city.js,traffic.js,post.js,game.js"
+  },
+  "after": {
+   "low": [
+    35,
+    151702
+   ],
+   "low powered": [
+    37,
+    151878
+   ],
+   "medium": [
+    35,
+    379524
+   ],
+   "medium powered": [
+    37,
+    381588
+   ],
+   "high": [
+    44,
+    492332
+   ],
+   "high powered": [
+    46,
+    495980
+   ],
+   "ultra": [
+    44,
+    964110
+   ],
+   "ultra powered": [
+    46,
+    970398
+   ],
+   "loaded": "three.min.js,art.js,audio.js,city.js,traffic.js,post.js,game.js"
+  }
+ },
+ "speed": {
+  "rebuild both fighters on tiers 1 to 3": {
+   "beforeMs": 647.5,
+   "afterMs": 560,
+   "rounds": 9
+  },
+  "build the harbour": {
+   "beforeMs": 322.8,
+   "afterMs": 319.7,
+   "rounds": 9
+  },
+  "one frame, updated and drawn": {
+   "beforeMs": 56.75,
+   "afterMs": 56,
+   "rounds": 9
+  }
+ }
+}

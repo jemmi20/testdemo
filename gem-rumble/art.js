@@ -7,12 +7,14 @@ const Art = (() => {
   const cached = (k, f) => geo[k] || (geo[k] = f());
   const part = (g, color, p, s, r) => ({ g, color, p, s, r: r || [0, 0, 0] });
   const fine = (g, f) => { g.fine = f; return g; }; // f(tier, part) gives the detailed version of a shape
-  const box = (c, x, y, z, w, h, d, r) => part(cached('b', () => fine(new T.BoxGeometry(1, 1, 1), t => rounded(t > 2 ? 2 : 1))), c, [x, y, z], [w, h, d], r);
-  const cyl = (c, x, y, z, rt, rb, h, n = 8, r) => part(cached(`c${(rt / rb).toFixed(2)},${n}`, () => fine(new T.CylinderGeometry(rt / rb, 1, 1, n), (t, p) => {
+  // type and authored record what was asked for, and named gives a part an ID. Only tools/inspector.mjs reads them.
+  const as = (type, authored, p) => { p.type = type; p.authored = authored; return p; }, named = (id, p) => { p.id = id; return p; };
+  const box = (c, x, y, z, w, h, d, r) => as('box', { size: [w, h, d] }, part(cached('b', () => fine(new T.BoxGeometry(1, 1, 1), t => rounded(t > 2 ? 2 : 1))), c, [x, y, z], [w, h, d], r));
+  const cyl = (c, x, y, z, rt, rb, h, n = 8, r) => as('cylinder', { radiusTop: rt, radiusBottom: rb, height: h, segments: n }, part(cached(`c${(rt / rb).toFixed(2)},${n}`, () => fine(new T.CylinderGeometry(rt / rb, 1, 1, n), (t, p) => {
     const m = p.s[0] * Math.max(1, rt / rb) < 0.1 ? 4 + t * 3 : 6 + t * 9;
     return cached(`c${(rt / rb).toFixed(2)},${m}s`, () => new T.CylinderGeometry(rt / rb, 1, 1, m).toNonIndexed());
-  })), c, [x, y, z], [rb, h, rb], r);
-  const ball = (c, x, y, z, w, h, d, det = 1, r) => part(cached('i' + det, () => fine(new T.IcosahedronGeometry(1, det), (t, p) => bumpy(Math.max(...p.s) < 0.2 ? 1 + t : 2 + t * 2, 0))), c, [x, y, z], [w, h, d], r);
+  })), c, [x, y, z], [rb, h, rb], r));
+  const ball = (c, x, y, z, w, h, d, det = 1, r) => as('sphere', { radii: [w, h, d], subdivisions: det }, part(cached('i' + det, () => fine(new T.IcosahedronGeometry(1, det), (t, p) => bumpy(Math.max(...p.s) < 0.2 ? 1 + t : 2 + t * 2, 0))), c, [x, y, z], [w, h, d], r));
   const lo = p => { p.lo = true; return p; }, hi = p => { p.hi = true; return p; }; // only on tier 0, only on tiers 1 to 3
   const leaf = p => { p.fine = t => bumpy(3 + t * 3, 0.09); p.speckle = true; return p; };
   const rock = p => { p.fine = t => bumpy(1 + t * 2, 0.1, true); p.speckle = true; p.shrink = 0.92; return p; };
@@ -47,7 +49,7 @@ const Art = (() => {
   // Tube along a Bezier curve (3 or 4 points), with a radius that can change along it.
   function sweep(c, pts, radius, steps = 4, sides = 3, paint) {
     const curve = pts.length === 3 ? new T.QuadraticBezierCurve3(...pts.map(vec)) : new T.CubicBezierCurve3(...pts.map(vec));
-    const p = hi(part({}, c, [0, 0, 0], [1, 1, 1])); p.paint = paint;
+    const p = hi(as('sweep', { points: pts, radius, steps, sides }, part({}, c, [0, 0, 0], [1, 1, 1]))); p.paint = paint;
     p.fine = t => {
       const n = steps * t, m = sides + t, g = new T.TubeGeometry(curve, n, 1, m), a = g.attributes.position, v = new T.Vector3();
       for (let i = 0; i <= n; i++) {
@@ -60,13 +62,13 @@ const Art = (() => {
   }
   // Round shape turned on a lathe. pts is a cubic Bezier profile of [radius, height], lowest first.
   function turned(c, x, y, z, pts, paint, from = 0, to = 1) {
-    const curve = new T.CubicBezierCurve(...pts.map(q => new T.Vector2(...q))), p = hi(part({}, c, [x, y, z], [1, 1, 1])); p.paint = paint;
+    const curve = new T.CubicBezierCurve(...pts.map(q => new T.Vector2(...q))), p = hi(as('lathe', { profile: pts, from, to }, part({}, c, [x, y, z], [1, 1, 1]))); p.paint = paint;
     p.fine = t => { const n = 2 + t * 3; return new T.LatheGeometry(Array.from({ length: n + 1 }, (_, i) => curve.getPoint(from + (to - from) * i / n)), 12 + t * 12).toNonIndexed(); };
     return p;
   }
   // Sail: a three-sided Bezier patch that bellies out in the wind, with both faces drawn.
   function sail(c, p, s, belly) {
-    const q = hi(part({}, c, p, s)), A = vec([-0.5, 0, 0]), B = vec([0.5, 0, 0]), C = vec([0, 1, 0]), AB = vec([0, -0.05, belly]), BC = vec([0.32, 0.5, belly]), CA = vec([-0.27, 0.5, belly]);
+    const q = hi(as('sail', { size: s, belly }, part({}, c, p, s))), A = vec([-0.5, 0, 0]), B = vec([0.5, 0, 0]), C = vec([0, 1, 0]), AB = vec([0, -0.05, belly]), BC = vec([0.32, 0.5, belly]), CA = vec([-0.27, 0.5, belly]);
     const at = (u, v) => { const w = 1 - u - v, o = new T.Vector3(); for (const [k, f] of [[A, u * u], [B, v * v], [C, w * w], [AB, 2 * u * v], [BC, 2 * v * w], [CA, 2 * w * u]]) o.addScaledVector(k, f); return o; };
     q.fine = t => {
       const n = 3 + t * 3, P = [], N = [];
@@ -78,7 +80,7 @@ const Art = (() => {
   }
   const mat = new T.MeshLambertMaterial({ vertexColors: true });
 
-  function merge(parts, jitter = 0.05, ao = false, tier = 0) { // ao darkens walls towards the ground
+  function merge(parts, jitter = 0.05, ao = false, tier = 0, trace) { // ao darkens walls towards the ground; trace, if given, is told where each part ends up
     const c = new T.Color(), v = new T.Vector3(), n = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3(), one = new T.Vector3(1, 1, 1), nm = new T.Matrix3();
     const list = []; let total = 0;
     for (const p of parts) {
@@ -93,6 +95,7 @@ const Art = (() => {
       const a = g.attributes.position, N = g.attributes.normal, uv = g.attributes.uv, k3 = g.corner, r = k3 ? Math.min(0.06, Math.min(...p.s) * 0.24) : 0;
       m4.compose(vec(p.p), q.setFromEuler(e.set(...p.r)), k3 ? one : vec(p.s).multiplyScalar(tier && p.shrink || 1));
       if (p.pre) m4.premultiply(p.pre);
+      if (trace) trace.push({ part: p, start: o / 3, count: a.count, matrix: m4.toArray(), rounding: r });
       nm.getNormalMatrix(m4); c.set(p.color);
       const wobble = () => 1 + (Math.random() - 0.5) * 2 * jitter, shade = wobble(); let k = shade;
       for (let i = 0; i < a.count; i++, o += 3) {
@@ -126,43 +129,46 @@ const Art = (() => {
   }
 
   // ---------- fighters ----------
+  // IDs are unique within a body part and tier. The faceted and detailed versions
+  // of a piece share one, dots make groups, and left is the fighter's own left (+x).
+  const side = a => a < 0 ? 'right' : 'left';
   const face = (skin, iris) => [
-    ...[-1, 1].flatMap(a => [
-      lo(box('#ffffff', a * 0.17, 0.42, 0.485, 0.15, 0.2, 0.04)), lo(box(iris, a * 0.155, 0.41, 0.51, 0.09, 0.15, 0.03)),
-      hi(ball('#ffffff', a * 0.17, 0.42, 0.462, 0.085, 0.112, 0.045)), hi(ball(iris, a * 0.158, 0.41, 0.49, 0.052, 0.082, 0.03)), hi(ball('#ffffff', a * 0.158 + 0.018, 0.445, 0.515, 0.016, 0.02, 0.01)),
-    ]),
-    box('#7a2b2b', 0, 0.21, 0.495, 0.15, 0.05, 0.03),
-    ball(skin, 0, 0.31, 0.52, 0.055, 0.05, 0.05, 0),
+    ...[-1, 1].flatMap(a => { const eye = `eye.${side(a)}.`; return [
+      named(eye + 'white', lo(box('#ffffff', a * 0.17, 0.42, 0.485, 0.15, 0.2, 0.04))), named(eye + 'iris', lo(box(iris, a * 0.155, 0.41, 0.51, 0.09, 0.15, 0.03))),
+      named(eye + 'white', hi(ball('#ffffff', a * 0.17, 0.42, 0.462, 0.085, 0.112, 0.045))), named(eye + 'iris', hi(ball(iris, a * 0.158, 0.41, 0.49, 0.052, 0.082, 0.03))), named(eye + 'highlight', hi(ball('#ffffff', a * 0.158 + 0.018, 0.445, 0.515, 0.016, 0.02, 0.01))),
+    ]; }),
+    named('mouth', box('#7a2b2b', 0, 0.21, 0.495, 0.15, 0.05, 0.03)),
+    named('nose', ball(skin, 0, 0.31, 0.52, 0.055, 0.05, 0.05, 0)),
   ];
   const looks = {
     crumb: {
       glow: '#ff8a1e',
       head: () => { const s = '#f3bf94', h = '#8a4a22', w = '#fffaf0'; return [
-        ball(s, 0, 0.4, 0, 0.52, 0.48, 0.5, 2), ...face(s, '#3b2314'),
-        ball(h, 0, 0.5, -0.1, 0.54, 0.44, 0.46), box(h, -0.17, 0.57, 0.5, 0.18, 0.045, 0.05, [0, 0, -0.2]), box(h, 0.17, 0.57, 0.5, 0.18, 0.045, 0.05, [0, 0, 0.2]),
-        cyl(w, 0, 0.8, 0, 0.42, 0.4, 0.24, 10), ball(w, 0, 1.06, 0, 0.5, 0.26, 0.5, 2), ball(w, 0.26, 1.13, 0.12, 0.27, 0.22, 0.27), ball(w, -0.27, 1.14, -0.02, 0.27, 0.22, 0.27)]; },
-      torso: () => [lo(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.31, 0.56, 8)), hi(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.275, 0.56, 8)), box('#fff4dc', 0, 0.24, 0.24, 0.38, 0.46, 0.12), box('#d9583b', 0, 0.55, 0.05, 0.44, 0.12, 0.42), box('#e8b45a', 0, 0.2, 0.31, 0.2, 0.13, 0.04)],
-      arm: () => [cyl('#2f8f9d', 0, -0.12, 0, 0.1, 0.12, 0.26, 6), ball('#f3a24b', 0, -0.36, 0, 0.17, 0.18, 0.18, 0)],
-      leg: () => [cyl('#3a4a63', 0, -0.13, 0, 0.13, 0.12, 0.28, 6), box('#6b3f24', 0, -0.32, 0.05, 0.23, 0.14, 0.34)],
-      armour: () => [ball('#ffcf40', -0.36, 0.5, 0, 0.2, 0.17, 0.22, 0), ball('#ffcf40', 0.36, 0.5, 0, 0.2, 0.17, 0.22, 0), box('#ffcf40', 0, 0.33, 0.28, 0.44, 0.3, 0.12),
-        cyl('#ff7a1a', -0.2, 0.62, -0.34, 0.01, 0.12, 0.6, 5, [-0.6, 0, 0.35]), cyl('#ff7a1a', 0.2, 0.62, -0.34, 0.01, 0.12, 0.6, 5, [-0.6, 0, -0.35])],
+        named('skin', ball(s, 0, 0.4, 0, 0.52, 0.48, 0.5, 2)), ...face(s, '#3b2314'),
+        named('hair', ball(h, 0, 0.5, -0.1, 0.54, 0.44, 0.46)), named('eyebrow.right', box(h, -0.17, 0.57, 0.5, 0.18, 0.045, 0.05, [0, 0, -0.2])), named('eyebrow.left', box(h, 0.17, 0.57, 0.5, 0.18, 0.045, 0.05, [0, 0, 0.2])),
+        named('hat.band', cyl(w, 0, 0.8, 0, 0.42, 0.4, 0.24, 10)), named('hat.crown.main', ball(w, 0, 1.06, 0, 0.5, 0.26, 0.5, 2)), named('hat.crown.puff.left', ball(w, 0.26, 1.13, 0.12, 0.27, 0.22, 0.27)), named('hat.crown.puff.right', ball(w, -0.27, 1.14, -0.02, 0.27, 0.22, 0.27))]; },
+      torso: () => [named('shirt', lo(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.31, 0.56, 8))), named('shirt', hi(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.275, 0.56, 8))), named('apron.bib', box('#fff4dc', 0, 0.24, 0.24, 0.38, 0.46, 0.12)), named('neckerchief', box('#d9583b', 0, 0.55, 0.05, 0.44, 0.12, 0.42)), named('apron.pocket', box('#e8b45a', 0, 0.2, 0.31, 0.2, 0.13, 0.04))],
+      arm: () => [named('sleeve', cyl('#2f8f9d', 0, -0.12, 0, 0.1, 0.12, 0.26, 6)), named('mitt', ball('#f3a24b', 0, -0.36, 0, 0.17, 0.18, 0.18, 0))],
+      leg: () => [named('trouser', cyl('#3a4a63', 0, -0.13, 0, 0.13, 0.12, 0.28, 6)), named('shoe', box('#6b3f24', 0, -0.32, 0.05, 0.23, 0.14, 0.34))],
+      armour: () => [named('pauldron.right', ball('#ffcf40', -0.36, 0.5, 0, 0.2, 0.17, 0.22, 0)), named('pauldron.left', ball('#ffcf40', 0.36, 0.5, 0, 0.2, 0.17, 0.22, 0)), named('chestplate', box('#ffcf40', 0, 0.33, 0.28, 0.44, 0.3, 0.12)),
+        named('flame.right', cyl('#ff7a1a', -0.2, 0.62, -0.34, 0.01, 0.12, 0.6, 5, [-0.6, 0, 0.35])), named('flame.left', cyl('#ff7a1a', 0.2, 0.62, -0.34, 0.01, 0.12, 0.6, 5, [-0.6, 0, -0.35]))],
     },
     morel: {
       glow: '#35e0a0',
       head: () => { const s = '#d9a177', cap = '#7a35b8', d = '#fffaf0'; return [
-        ball(s, 0, 0.4, 0, 0.5, 0.46, 0.48, 2), ...face(s, '#1d5a3c'),
-        cyl(d, 0, 0.66, 0, 0.8, 0.52, 0.12, 10), lo(ball(cap, 0, 0.74, 0, 0.84, 0.5, 0.84, 2)), turned(cap, 0, 0.74, 0, [[0.84, -0.04], [0.84, 0.25], [0.35, 0.5], [0, 0.5]]),
-        ball(d, 0.36, 1.02, 0.42, 0.16, 0.1, 0.16, 1), ball(d, -0.4, 1.04, 0.32, 0.2, 0.12, 0.18, 1), ball(d, 0.02, 1.2, 0.08, 0.2, 0.08, 0.18, 1), ball(d, 0.4, 1.06, -0.32, 0.18, 0.1, 0.18, 1), ball(d, -0.3, 1.08, -0.42, 0.16, 0.1, 0.16, 1)]; },
-      torso: () => [cyl('#4f7d3a', 0, 0.26, 0, 0.2, 0.36, 0.6, 8), cyl('#e6c25c', 0, 0.2, 0, 0.33, 0.34, 0.08, 8), cyl('#8fc05a', 0, 0.55, 0, 0.18, 0.33, 0.16, 7)],
-      arm: () => [cyl('#4f7d3a', 0, -0.12, 0, 0.09, 0.13, 0.26, 6), ball('#c98f68', 0, -0.35, 0, 0.15, 0.16, 0.16, 0)],
-      leg: () => [cyl('#5c4632', 0, -0.13, 0, 0.12, 0.12, 0.28, 6), box('#3c5e2c', 0, -0.32, 0.05, 0.22, 0.14, 0.34)],
-      armour: () => [cyl('#55f0b0', -0.36, 0.56, 0, 0.02, 0.2, 0.36, 5, [0, 0, 0.7]), cyl('#55f0b0', 0.36, 0.56, 0, 0.02, 0.2, 0.36, 5, [0, 0, -0.7]), ball('#b8ffd8', 0, 0.36, 0.26, 0.17, 0.2, 0.12, 0),
-        box('#55f0b0', -0.42, 0.45, -0.32, 0.5, 0.7, 0.05, [0, 0.4, 0.5]), box('#55f0b0', 0.42, 0.45, -0.32, 0.5, 0.7, 0.05, [0, -0.4, -0.5])],
+        named('skin', ball(s, 0, 0.4, 0, 0.5, 0.46, 0.48, 2)), ...face(s, '#1d5a3c'),
+        named('cap.gills', cyl(d, 0, 0.66, 0, 0.8, 0.52, 0.12, 10)), named('cap.dome', lo(ball(cap, 0, 0.74, 0, 0.84, 0.5, 0.84, 2))), named('cap.dome', turned(cap, 0, 0.74, 0, [[0.84, -0.04], [0.84, 0.25], [0.35, 0.5], [0, 0.5]])),
+        named('cap.spot.front.left', ball(d, 0.36, 1.02, 0.42, 0.16, 0.1, 0.16, 1)), named('cap.spot.front.right', ball(d, -0.4, 1.04, 0.32, 0.2, 0.12, 0.18, 1)), named('cap.spot.top', ball(d, 0.02, 1.2, 0.08, 0.2, 0.08, 0.18, 1)), named('cap.spot.back.left', ball(d, 0.4, 1.06, -0.32, 0.18, 0.1, 0.18, 1)), named('cap.spot.back.right', ball(d, -0.3, 1.08, -0.42, 0.16, 0.1, 0.16, 1))]; },
+      torso: () => [named('tunic', cyl('#4f7d3a', 0, 0.26, 0, 0.2, 0.36, 0.6, 8)), named('belt', cyl('#e6c25c', 0, 0.2, 0, 0.33, 0.34, 0.08, 8)), named('collar', cyl('#8fc05a', 0, 0.55, 0, 0.18, 0.33, 0.16, 7))],
+      arm: () => [named('sleeve', cyl('#4f7d3a', 0, -0.12, 0, 0.09, 0.13, 0.26, 6)), named('hand', ball('#c98f68', 0, -0.35, 0, 0.15, 0.16, 0.16, 0))],
+      leg: () => [named('trouser', cyl('#5c4632', 0, -0.13, 0, 0.12, 0.12, 0.28, 6)), named('boot', box('#3c5e2c', 0, -0.32, 0.05, 0.22, 0.14, 0.34))],
+      armour: () => [named('spike.right', cyl('#55f0b0', -0.36, 0.56, 0, 0.02, 0.2, 0.36, 5, [0, 0, 0.7])), named('spike.left', cyl('#55f0b0', 0.36, 0.56, 0, 0.02, 0.2, 0.36, 5, [0, 0, -0.7])), named('crystal', ball('#b8ffd8', 0, 0.36, 0.26, 0.17, 0.2, 0.12, 0)),
+        named('wing.right', box('#55f0b0', -0.42, 0.45, -0.32, 0.5, 0.7, 0.05, [0, 0.4, 0.5])), named('wing.left', box('#55f0b0', 0.42, 0.45, -0.32, 0.5, 0.7, 0.05, [0, -0.4, -0.5]))],
     },
   };
-  const rigs = {};
-  function fighter(kind) {
-    const look = looks[kind], L = rigs[kind] || (rigs[kind] = Object.fromEntries(['head', 'torso', 'arm', 'leg', 'armour'].map(k => [k, model(look[k](), 0.03)]))), material = new T.MeshLambertMaterial({ vertexColors: true });
+  const rigs = {}, pieces = ['head', 'torso', 'arm', 'leg', 'armour'], grain = 0.03;
+  function fighter(kind, shapes) { // shapes swaps in other meshes on the same joints, for inspection
+    const look = looks[kind], L = shapes || rigs[kind] || (rigs[kind] = Object.fromEntries(pieces.map(k => [k, model(look[k](), grain)]))), material = new T.MeshLambertMaterial({ vertexColors: true });
     const root = new T.Group(), body = new T.Group(); root.add(body);
     const add = (shape, x, y, z) => { const m = solid(shape, material); m.castShadow = m.receiveShadow = true; m.position.set(x, y, z); body.add(m); return m; };
     return {
@@ -437,5 +443,7 @@ const Art = (() => {
     return { group: g, update, detail };
   }
   const kit = { box, cyl, ball, part, leaf, turned, sweep, mesh, solid, model, prism, hi, lo };
-  return { kit, setDetail, refresh, fighter, prop, gem, bun, arena, solids, gemColors, mat };
+  // For tools/inspector.mjs only: builds a fresh mesh the way the game does, and says where each part went.
+  const inspect = { kinds: Object.keys(looks), pieces, parts: (kind, piece) => looks[kind][piece](), build: (parts, tier, trace) => merge(parts, grain, false, tier, trace) };
+  return { inspect, kit, setDetail, refresh, fighter, prop, gem, bun, arena, solids, gemColors, mat };
 })();
