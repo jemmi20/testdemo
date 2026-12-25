@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gem Rumble character sheets</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#2b3138;font-family:"Trebuchet MS","Segoe UI",sans-serif}
+.sheet{width:1920px;height:1330px;margin:0 auto 40px;padding:40px 48px;background:var(--bg);color:var(--ink);display:grid;grid-template:76px 366px 414px 1fr/1290px 1fr;gap:18px 34px;overflow:hidden}
+#crumb{--bg:#d9e8e8;--ink:#4a2812;--deep:#54290f;--glow:#ff8a1e;--on:#ffe3b8}
+#morel{--bg:#e6def0;--ink:#2c1c44;--deep:#12403c;--glow:#35e0a0;--on:#c9ffe6}
+header{grid-column:1/-1;display:flex;align-items:baseline;gap:26px}
+h1{font-size:76px;line-height:1}header p{font-size:26px}
+h2{font-size:22px;position:absolute;left:18px;top:12px;z-index:1}
+.row{position:relative;display:grid;border-radius:10px}
+.turn{grid-template-columns:repeat(4,1fr)}
+.base{background:#ffffff70}
+.power{background:var(--deep);color:var(--on)}
+.poses{grid-column:1/-1;grid-template-columns:repeat(6,1fr) 384px;background:#ffffff70}
+figure{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px}
+figure canvas{display:block;position:relative}
+figcaption{font-size:18px;height:24px}
+.power figure:before,.hot:before{content:"";position:absolute;inset:8% 0 12%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 55%,transparent),transparent)}
+.poses .hot{background:var(--deep);color:var(--on);border-radius:0 10px 10px 0}
+.side{position:relative;border-radius:10px;overflow:hidden}
+.side.base,.side.power{display:grid;grid-template-columns:270px 1fr;align-items:center;gap:14px;padding:40px 16px 8px 8px}
+.side canvas{display:block}
+ul{list-style:none;padding:0;font-size:17px;line-height:1.3;display:grid;gap:9px}
+li{display:flex;align-items:center;gap:10px}
+li i{flex:none;width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 1px #0003}
+li small{display:block;font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<script src="lib/three.min.js"></script>
+<script src="art.js"></script>
+<script>
+// Renders the real in-game models, so the sheets follow any change to art.js.
+// Add ?detail=0 to 3 to pick the detail tier (0 is the faceted look).
+const T = THREE, asked = new URLSearchParams(location.search).get('detail'), detail = asked === null ? 3 : Math.max(0, Math.min(3, asked | 0));
+const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+const scene = new T.Scene(), DPR = 2;
+Art.setDetail(detail, scene);
+scene.add(new T.HemisphereLight('#e4f2ff', '#c7a67c', 2.0)); // same light colours as the game
+const sun = new T.DirectionalLight('#ffe2b0', 2.7); sun.position.set(-4, 6, 9); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 25 }); scene.add(sun);
+const ground = new T.Mesh(new T.CircleGeometry(0.62, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.2 })); scene.add(ground);
+const shotGeo = new T.IcosahedronGeometry(0.4, 0);
+
+// Joint angles copied from animate() in game.js.
+const stand = { aL: -0.12, aR: -0.12, zL: 0.3, zR: -0.3 };
+const POSES = {
+  Run: { aL: 0.85, aR: -0.85, lL: -1, lR: 1, tilt: 0.16, y: 0.05 },
+  Jump: { zL: 1.5, zR: -1.5, lL: -0.7, lR: 0.4, air: 0.45, aL: -0.5, aR: -0.5 },
+  Punch: { aL: -1.6, aR: -0.6, twist: -0.5, tilt: 0.2, lL: -0.5, lR: 0.6 },
+  'Combo finisher': { aL: -2.5, aR: 0.8, twist: -0.5, tilt: 0.2, lL: -0.5, lR: 0.6, y: 0.2 },
+  'Air kick': { lL: -1.6, lR: 0.6, tilt: -0.25, aL: 0.6, aR: 0.6, air: 0.4 },
+  Carry: { aL: -3, aR: -3, zL: 0.1, zR: -0.1, crate: true },
+  Special: { aL: -1.2, aR: -1.2, tilt: 0.35, lL: -0.4, lR: 0.5, power: true, shots: true },
+};
+const DATA = {
+  crumb: { name: 'Crumb', line: 'Baker. Chef’s hat, red neckerchief, apron and orange oven mitts.',
+    normal: [['#fffaf0', 'Hat'], ['#8a4a22', 'Hair and brows'], ['#2f8f9d', 'Shirt'], ['#d9583b', 'Neckerchief'], ['#f3a24b', 'Oven mitts'], ['#3a4a63', 'Trousers']],
+    power: [['#ffcf40', 'Gold armour', 'Shoulder and chest plates'], ['#ff7a1a', 'Flame spikes', 'Two, on the back'], ['#ff8a1e', 'Glow and shots']] },
+  morel: { name: 'Morel', line: 'Mushroom ranger. Spotted cap, leaf collar and green tunic.',
+    normal: [['#7a35b8', 'Cap'], ['#fffaf0', 'Spots and gills'], ['#8fc05a', 'Leaf collar'], ['#4f7d3a', 'Tunic'], ['#e6c25c', 'Belt'], ['#3c5e2c', 'Boots']],
+    power: [['#55f0b0', 'Crystal spikes and wings', 'Shoulders and back'], ['#b8ffd8', 'Chest crystal'], ['#35e0a0', 'Glow and shots']] },
+};
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+
+function shoot(rig, { w, h, unit, yaw = 0, pose = stand, power = false, base = 0.12, up = 0.1, cx = 0, floor = true }) {
+  const p = { aL: 0, aR: 0, zL: 0.25, zR: -0.25, lL: 0, lR: 0, tilt: 0, twist: 0, y: 0, air: 0, ...pose };
+  rig.armL.rotation.set(p.aL, 0, p.zL); rig.armR.rotation.set(p.aR, 0, p.zR); rig.legL.rotation.x = p.lL; rig.legR.rotation.x = p.lR;
+  rig.body.rotation.x = p.tilt; rig.head.rotation.x = -p.tilt * 0.45; rig.torso.rotation.y = p.twist; rig.body.position.y = p.y;
+  rig.root.position.y = p.air; rig.root.rotation.y = yaw; rig.root.scale.setScalar(power ? 1.22 : 1);
+  rig.armour.visible = power; rig.material.emissive.copy(rig.glow); rig.material.emissiveIntensity = power ? 0.2 : 0;
+  const extra = [];
+  if (p.crate) { const c = Art.prop('crate'); c.position.y = 1.95; c.rotation.y = yaw; extra.push(c); }
+  if (p.shots) for (const a of [-0.32, 0, 0.32]) { const m = new T.Mesh(shotGeo, new T.MeshBasicMaterial({ color: rig.glow })); m.position.set(Math.sin(yaw + a) * 4, 0.9, Math.cos(yaw + a) * 4); m.rotation.set(a, 1, a); extra.push(m); }
+  extra.forEach(o => scene.add(o)); ground.visible = floor; ground.scale.setScalar(power ? 1.22 : 1);
+  const W = w / unit, H = h / unit, cam = new T.OrthographicCamera(cx - W / 2, cx + W / 2, H - base, -base, 0.1, 40);
+  cam.position.set(0, Math.sin(up) * 12, Math.cos(up) * 12); cam.lookAt(0, 0, 0);
+  renderer.setPixelRatio(DPR); renderer.setSize(w, h, false); renderer.render(scene, cam);
+  extra.forEach(o => scene.remove(o));
+  const c = el('canvas'); c.width = w * DPR; c.height = h * DPR; c.style.cssText = `width:${w}px;height:${h}px`;
+  c.getContext('2d').drawImage(renderer.domElement, 0, 0); return c;
+}
+const figure = (canvas, text, cls) => { const f = el('figure', cls); f.append(canvas, el('figcaption', '', text)); return f; };
+const swatches = list => el('ul', '', list.map(([c, n, s]) => `<li><i style="background:${c}"></i><span>${n}<small>${s ? s + ', ' : ''}${c}</small></span></li>`).join(''));
+
+for (const kind of ['crumb', 'morel']) {
+  const d = DATA[kind], rig = Art.fighter(kind), sheet = el('section', 'sheet'); sheet.id = kind; scene.add(rig.root);
+  sheet.append(el('header', '', `<h1>${d.name}</h1><p>${d.line}</p>`));
+  const VIEWS = [['Front', 0], ['Three-quarter', 0.7], ['Side', Math.PI / 2], ['Back', Math.PI]];
+  for (const power of [false, true]) {
+    const row = el('div', 'row turn ' + (power ? 'power' : 'base')); row.append(el('h2', '', power ? 'Powered up' : 'Normal'));
+    for (const [n, yaw] of VIEWS) row.append(figure(shoot(rig, { w: 316, h: power ? 340 : 300, unit: 112, yaw, power }), n));
+    const side = el('div', 'side ' + (power ? 'power' : 'base'));
+    side.append(el('h2', '', power ? 'Power-up colours' : 'Colours'), shoot(rig, { w: 270, h: 240, unit: power ? 124 : 150, yaw: 0.35, power, base: power ? -0.98 : -0.8, up: 0.05, floor: false }), swatches(power ? d.power : d.normal));
+    sheet.append(row, side);
+  }
+  const strip = el('div', 'row poses');
+  for (const [n, pose] of Object.entries(POSES)) strip.append(figure(shoot(rig, pose.shots ? { w: 380, h: 300, unit: 66, yaw: Math.PI / 2, pose, power: true, base: 1.3, up: 0.75, cx: 1.6 } : { w: 238, h: 300, unit: 92, yaw: 0.95, pose, base: 0.3, up: 0.2 }), pose.power ? n + ' (powered up)' : n, pose.power ? 'hot' : ''));
+  sheet.append(strip); scene.remove(rig.root); document.body.append(sheet);
+}
+const fit = () => { document.body.style.zoom = Math.min(1, document.documentElement.clientWidth / 1920); }; addEventListener('resize', fit); fit();
+document.body.dataset.ready = 1;
+</script>
+</body>
+</html>
