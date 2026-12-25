@@ -11,6 +11,8 @@ A test repo for trying out different kinds of games as small, playable demos. Ea
 
 More games will be added over time.
 
+The [project ledger](docs/LEDGER.md) records what has been done, what was decided and what is still open.
+
 ## Gem Rumble
 
 ![Two chibi fighters in a low-poly harbour square with crates, barrels and a glowing gem](docs/gem-rumble.png)
