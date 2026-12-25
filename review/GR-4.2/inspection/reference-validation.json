@@ -1,0 +1,46 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "sourceHashNow": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "dataMadeFrom": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "same": true,
+ "area": 1.468941,
+ "volume": 0.085898,
+ "volumeByGrid": 0.086049,
+ "topology": {
+  "vertices": 174,
+  "edges": 516,
+  "triangles": 344,
+  "pieces": 1,
+  "openEdges": 0,
+  "nonManifoldEdges": 0,
+  "pinchedVertices": 0,
+  "inconsistentWinding": 0,
+  "degenerateTriangles": 0,
+  "duplicateTriangles": 0,
+  "coincidentVertices": 0,
+  "eulerCharacteristic": 2,
+  "signedVolume": 0.085898,
+  "outward": true,
+  "finite": true
+ },
+ "againstItself": {
+  "bothWays": {
+   "samples": 16384,
+   "mean": 0,
+   "rms": 0,
+   "median": 0,
+   "p95": 0,
+   "p99": 0,
+   "max": 0
+  },
+  "silhouettes": {
+   "front": 1,
+   "side": 1,
+   "top": 1,
+   "three-quarter palm": 1,
+   "three-quarter thumb": 1
+  },
+  "largestLandmarkShift": 0
+ }
+}

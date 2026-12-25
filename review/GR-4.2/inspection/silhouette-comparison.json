@@ -1,0 +1,91 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "Shared area divided by combined area, on a 640 by 640 grid over 1.5 hand lengths, in a fixed frame. Opposite views have the same outline.",
+ "surfaces": {
+  "A0": {
+   "front": 0.977648,
+   "side": 0.968309,
+   "top": 0.981419,
+   "three-quarter palm": 0.984634,
+   "three-quarter thumb": 0.982363
+  },
+  "A1": {
+   "front": 0.956949,
+   "side": 0.955385,
+   "top": 0.982001,
+   "three-quarter palm": 0.983475,
+   "three-quarter thumb": 0.981222
+  },
+  "A2": {
+   "front": 0.952075,
+   "side": 0.953052,
+   "top": 0.982193,
+   "three-quarter palm": 0.981463,
+   "three-quarter thumb": 0.980246
+  },
+  "A3": {
+   "front": 0.950149,
+   "side": 0.951796,
+   "top": 0.981886,
+   "three-quarter palm": 0.979949,
+   "three-quarter thumb": 0.980238
+  },
+  "B0": {
+   "front": 0.980702,
+   "side": 0.979274,
+   "top": 0.983398,
+   "three-quarter palm": 0.986561,
+   "three-quarter thumb": 0.982397
+  },
+  "B1": {
+   "front": 0.975458,
+   "side": 0.974141,
+   "top": 0.983762,
+   "three-quarter palm": 0.986777,
+   "three-quarter thumb": 0.981936
+  },
+  "B2": {
+   "front": 0.974291,
+   "side": 0.974483,
+   "top": 0.983993,
+   "three-quarter palm": 0.987036,
+   "three-quarter thumb": 0.982247
+  },
+  "B3": {
+   "front": 0.973717,
+   "side": 0.97302,
+   "top": 0.984125,
+   "three-quarter palm": 0.986748,
+   "three-quarter thumb": 0.982204
+  },
+  "C0": {
+   "front": 0.976832,
+   "side": 0.970458,
+   "top": 0.981952,
+   "three-quarter palm": 0.984634,
+   "three-quarter thumb": 0.982363
+  },
+  "C1": {
+   "front": 0.955414,
+   "side": 0.957132,
+   "top": 0.982411,
+   "three-quarter palm": 0.983695,
+   "three-quarter thumb": 0.981866
+  },
+  "C2": {
+   "front": 0.950748,
+   "side": 0.953843,
+   "top": 0.982457,
+   "three-quarter palm": 0.98132,
+   "three-quarter thumb": 0.980814
+  },
+  "C3": {
+   "front": 0.949083,
+   "side": 0.952639,
+   "top": 0.982312,
+   "three-quarter palm": 0.979911,
+   "three-quarter thumb": 0.980686
+  }
+ }
+}

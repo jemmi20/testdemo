@@ -1,0 +1,110 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "The same cage, refined in two ways. Both share the joint made by stitching.",
+ "curves through the points (chosen)": [
+  {
+   "triangles": 340,
+   "mean": 0.001901,
+   "max": 0.017713,
+   "transition": 0.00461,
+   "volumeDifference": 0.000533,
+   "sound": true,
+   "selfCrossings": 0
+  },
+  {
+   "triangles": 1360,
+   "mean": 0.003176,
+   "max": 0.017766,
+   "transition": 0.004877,
+   "volumeDifference": 0.038227,
+   "sound": true,
+   "selfCrossings": 0
+  },
+  {
+   "triangles": 3060,
+   "mean": 0.003543,
+   "max": 0.017893,
+   "transition": 0.005163,
+   "volumeDifference": 0.045476,
+   "sound": true,
+   "selfCrossings": 0
+  },
+  {
+   "triangles": 5440,
+   "mean": 0.003684,
+   "max": 0.0177,
+   "transition": 0.00559,
+   "volumeDifference": 0.048023,
+   "sound": true,
+   "selfCrossings": 0
+  }
+ ],
+ "Catmull-Clark subdivision": [
+  {
+   "triangles": 340,
+   "mean": 0.002115,
+   "max": 0.020402,
+   "transition": 0.004295,
+   "volumeDifference": 0.001412,
+   "sound": true,
+   "selfCrossings": 0
+  },
+  {
+   "triangles": 1368,
+   "mean": 0.003027,
+   "max": 0.028208,
+   "transition": 0.00419,
+   "volumeDifference": -0.033497,
+   "sound": true,
+   "selfCrossings": 0
+  },
+  {
+   "triangles": 5472,
+   "mean": 0.003407,
+   "max": 0.030526,
+   "transition": 0.004404,
+   "volumeDifference": -0.041589,
+   "sound": true,
+   "selfCrossings": 0
+  }
+ ],
+ "sharp joint": [
+  {
+   "triangles": 340,
+   "mean": 0.001901,
+   "max": 0.017713,
+   "transition": 0.00461,
+   "volumeDifference": 0.000533,
+   "sound": true,
+   "selfCrossings": 0
+  },
+  {
+   "triangles": 1360,
+   "mean": 0.003103,
+   "max": 0.016521,
+   "transition": 0.004489,
+   "volumeDifference": 0.038211,
+   "sound": true,
+   "selfCrossings": 0
+  },
+  {
+   "triangles": 3060,
+   "mean": 0.003441,
+   "max": 0.0165,
+   "transition": 0.004385,
+   "volumeDifference": 0.045479,
+   "sound": true,
+   "selfCrossings": 0
+  },
+  {
+   "triangles": 5440,
+   "mean": 0.00356,
+   "max": 0.015871,
+   "transition": 0.00455,
+   "volumeDifference": 0.048026,
+   "sound": true,
+   "selfCrossings": 0
+  }
+ ]
+}

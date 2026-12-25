@@ -1,0 +1,97 @@
+{
+ "blender": "5.0.1",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "surfaces": {
+  "A0": {
+   "triangles": 344,
+   "pieces": 2,
+   "brokenEdges": 0,
+   "brokenVertices": 0,
+   "unevenWinding": 0,
+   "volume": 0.08677685631282389,
+   "crossingPairsThatShareNoCorner": 31,
+   "referenceToCandidate": {
+    "mean": 0.0019401050963211916,
+    "rms": 0.002975303502095967,
+    "max": 0.022309361025691032
+   },
+   "cornersToReferenceMax": 0.07474150508642197
+  },
+  "B0": {
+   "triangles": 956,
+   "pieces": 1,
+   "brokenEdges": 0,
+   "brokenVertices": 0,
+   "unevenWinding": 0,
+   "volume": 0.08566265006543078,
+   "crossingPairsThatShareNoCorner": 0,
+   "referenceToCandidate": {
+    "mean": 0.00145109838354898,
+    "rms": 0.0023277236607656807,
+    "max": 0.01586959697306156
+   },
+   "cornersToReferenceMax": 0.014414898119866848
+  },
+  "C0": {
+   "triangles": 340,
+   "pieces": 1,
+   "brokenEdges": 0,
+   "brokenVertices": 0,
+   "unevenWinding": 0,
+   "volume": 0.08594358466948852,
+   "crossingPairsThatShareNoCorner": 0,
+   "referenceToCandidate": {
+    "mean": 0.0018943556583407468,
+    "rms": 0.002824141216062691,
+    "max": 0.01771353930234909
+   },
+   "cornersToReferenceMax": 0.015578757040202618
+  },
+  "C1": {
+   "triangles": 1360,
+   "pieces": 1,
+   "brokenEdges": 0,
+   "brokenVertices": 0,
+   "unevenWinding": 0,
+   "volume": 0.08918144674424416,
+   "crossingPairsThatShareNoCorner": 0,
+   "referenceToCandidate": {
+    "mean": 0.003154817847268416,
+    "rms": 0.0042255113459326275,
+    "max": 0.017765654250979424
+   },
+   "cornersToReferenceMax": 0.015578757040202618
+  },
+  "C2": {
+   "triangles": 3060,
+   "pieces": 1,
+   "brokenEdges": 0,
+   "brokenVertices": 0,
+   "unevenWinding": 0,
+   "volume": 0.0898041407217684,
+   "crossingPairsThatShareNoCorner": 0,
+   "referenceToCandidate": {
+    "mean": 0.0035115749351200785,
+    "rms": 0.004676123413710315,
+    "max": 0.01789289526641369
+   },
+   "cornersToReferenceMax": 0.017527330666780472
+  },
+  "C3": {
+   "triangles": 5440,
+   "pieces": 1,
+   "brokenEdges": 0,
+   "brokenVertices": 0,
+   "unevenWinding": 0,
+   "volume": 0.0900228746649671,
+   "crossingPairsThatShareNoCorner": 0,
+   "referenceToCandidate": {
+    "mean": 0.003641341340347763,
+    "rms": 0.004842091393622816,
+    "max": 0.017717955633997917
+   },
+   "cornersToReferenceMax": 0.018692491576075554
+  }
+ },
+ "sourceUnchanged": true
+}

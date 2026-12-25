@@ -1,0 +1,585 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "drift: distance from the same candidate on tier 0, for 4096 points. A keeps tier 0 points exactly, and so do B and C.",
+ "surfaces": {
+  "A": {
+   "0": {
+    "triangles": 344,
+    "bothWays": {
+     "samples": 16007,
+     "mean": 0.001965,
+     "rms": 0.003011,
+     "median": 0.001253,
+     "p95": 0.006385,
+     "p99": 0.011131,
+     "max": 0.024672
+    },
+    "thumbTransition": {
+     "samples": 479,
+     "mean": 0.00636,
+     "rms": 0.007694,
+     "median": 0.005859,
+     "p95": 0.014008,
+     "p99": 0.018138,
+     "max": 0.020059
+    },
+    "driftFromTier0": {
+     "samples": 3907,
+     "mean": 0,
+     "rms": 0,
+     "median": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    },
+    "volumeDifference": -0.003317,
+    "pieces": 2,
+    "parts": [
+     "body",
+     "thumb"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.32377,
+     0.707743,
+     0.181955
+    ],
+    "thumbJoint": {
+     "seamLength": 0.672786,
+     "seamShadingJump": 82.044489,
+     "hardEdgeLength": 0
+    },
+    "hand": "as the reference"
+   },
+   "1": {
+    "triangles": 1320,
+    "bothWays": {
+     "samples": 15978,
+     "mean": 0.003161,
+     "rms": 0.00429,
+     "median": 0.002375,
+     "p95": 0.008713,
+     "p99": 0.011796,
+     "max": 0.026303
+    },
+    "thumbTransition": {
+     "samples": 492,
+     "mean": 0.006213,
+     "rms": 0.007778,
+     "median": 0.00516,
+     "p95": 0.014347,
+     "p99": 0.016509,
+     "max": 0.021585
+    },
+    "driftFromTier0": {
+     "samples": 3897,
+     "mean": 0.002378,
+     "rms": 0.0033,
+     "median": 0.001714,
+     "p95": 0.006846,
+     "p99": 0.009274,
+     "max": 0.013636
+    },
+    "volumeDifference": 0.034219,
+    "pieces": 2,
+    "parts": [
+     "body",
+     "thumb"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.32377,
+     0.707743,
+     0.181955
+    ],
+    "thumbJoint": {
+     "seamLength": 0.674361,
+     "seamShadingJump": 84.834188,
+     "hardEdgeLength": 2.188906
+    },
+    "hand": "as the reference"
+   },
+   "2": {
+    "triangles": 2920,
+    "bothWays": {
+     "samples": 15990,
+     "mean": 0.003486,
+     "rms": 0.004693,
+     "median": 0.002658,
+     "p95": 0.009411,
+     "p99": 0.012558,
+     "max": 0.026642
+    },
+    "thumbTransition": {
+     "samples": 490,
+     "mean": 0.006409,
+     "rms": 0.008017,
+     "median": 0.005462,
+     "p95": 0.015144,
+     "p99": 0.017593,
+     "max": 0.023414
+    },
+    "driftFromTier0": {
+     "samples": 3897,
+     "mean": 0.002813,
+     "rms": 0.003844,
+     "median": 0.00213,
+     "p95": 0.007599,
+     "p99": 0.010271,
+     "max": 0.013931
+    },
+    "volumeDifference": 0.041383,
+    "pieces": 2,
+    "parts": [
+     "body",
+     "thumb"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.322667,
+     0.70319,
+     0.186659
+    ],
+    "thumbJoint": {
+     "seamLength": 0.675908,
+     "seamShadingJump": 85.682443,
+     "hardEdgeLength": 1.240495
+    },
+    "hand": "as the reference"
+   },
+   "3": {
+    "triangles": 5144,
+    "bothWays": {
+     "samples": 15986,
+     "mean": 0.003612,
+     "rms": 0.004848,
+     "median": 0.00275,
+     "p95": 0.009682,
+     "p99": 0.01273,
+     "max": 0.026582
+    },
+    "thumbTransition": {
+     "samples": 493,
+     "mean": 0.006092,
+     "rms": 0.007651,
+     "median": 0.004727,
+     "p95": 0.014898,
+     "p99": 0.016638,
+     "max": 0.0174
+    },
+    "driftFromTier0": {
+     "samples": 3894,
+     "mean": 0.002972,
+     "rms": 0.004038,
+     "median": 0.002254,
+     "p95": 0.007922,
+     "p99": 0.010611,
+     "max": 0.014658
+    },
+    "volumeDifference": 0.043856,
+    "pieces": 2,
+    "parts": [
+     "body",
+     "thumb"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.32284,
+     0.704505,
+     0.185605
+    ],
+    "thumbJoint": {
+     "seamLength": 0.677443,
+     "seamShadingJump": 86.189528,
+     "hardEdgeLength": 1.226379
+    },
+    "hand": "as the reference"
+   }
+  },
+  "B": {
+   "0": {
+    "triangles": 956,
+    "bothWays": {
+     "samples": 16384,
+     "mean": 0.001525,
+     "rms": 0.00273,
+     "median": 0.000792,
+     "p95": 0.004982,
+     "p99": 0.009817,
+     "max": 0.038573
+    },
+    "thumbTransition": {
+     "samples": 496,
+     "mean": 0.003515,
+     "rms": 0.006818,
+     "median": 0.001516,
+     "p95": 0.016989,
+     "p99": 0.032774,
+     "max": 0.038573
+    },
+    "driftFromTier0": {
+     "samples": 4096,
+     "mean": 0,
+     "rms": 0,
+     "median": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    },
+    "volumeDifference": -0.002738,
+    "pieces": 1,
+    "parts": [
+     "body"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.315252,
+     0.7095,
+     0.18848
+    ],
+    "thumbJoint": {
+     "seamLength": 0,
+     "seamShadingJump": null,
+     "hardEdgeLength": 0
+    },
+    "hand": "as the reference"
+   },
+   "1": {
+    "triangles": 3740,
+    "bothWays": {
+     "samples": 16384,
+     "mean": 0.001691,
+     "rms": 0.002862,
+     "median": 0.000947,
+     "p95": 0.00532,
+     "p99": 0.00935,
+     "max": 0.039106
+    },
+    "thumbTransition": {
+     "samples": 502,
+     "mean": 0.003419,
+     "rms": 0.006331,
+     "median": 0.001499,
+     "p95": 0.012943,
+     "p99": 0.027777,
+     "max": 0.039106
+    },
+    "driftFromTier0": {
+     "samples": 4096,
+     "mean": 0.000849,
+     "rms": 0.001345,
+     "median": 0.000446,
+     "p95": 0.002996,
+     "p99": 0.004277,
+     "max": 0.009177
+    },
+    "volumeDifference": 0.006309,
+    "pieces": 1,
+    "parts": [
+     "body"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.315252,
+     0.7095,
+     0.18848
+    ],
+    "thumbJoint": {
+     "seamLength": 0,
+     "seamShadingJump": null,
+     "hardEdgeLength": 4.567593
+    },
+    "hand": "as the reference"
+   },
+   "2": {
+    "triangles": 8348,
+    "bothWays": {
+     "samples": 16384,
+     "mean": 0.001758,
+     "rms": 0.002942,
+     "median": 0.000983,
+     "p95": 0.005456,
+     "p99": 0.009695,
+     "max": 0.037263
+    },
+    "thumbTransition": {
+     "samples": 503,
+     "mean": 0.003299,
+     "rms": 0.006212,
+     "median": 0.001361,
+     "p95": 0.013544,
+     "p99": 0.028588,
+     "max": 0.036949
+    },
+    "driftFromTier0": {
+     "samples": 4096,
+     "mean": 0.000993,
+     "rms": 0.001555,
+     "median": 0.000536,
+     "p95": 0.003503,
+     "p99": 0.005076,
+     "max": 0.009849
+    },
+    "volumeDifference": 0.008037,
+    "pieces": 1,
+    "parts": [
+     "body"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.315252,
+     0.7095,
+     0.18848
+    ],
+    "thumbJoint": {
+     "seamLength": 0,
+     "seamShadingJump": null,
+     "hardEdgeLength": 4.900754
+    },
+    "hand": "as the reference"
+   },
+   "3": {
+    "triangles": 14780,
+    "bothWays": {
+     "samples": 16384,
+     "mean": 0.001793,
+     "rms": 0.00298,
+     "median": 0.001014,
+     "p95": 0.005515,
+     "p99": 0.010113,
+     "max": 0.039624
+    },
+    "thumbTransition": {
+     "samples": 508,
+     "mean": 0.003392,
+     "rms": 0.006398,
+     "median": 0.00138,
+     "p95": 0.015138,
+     "p99": 0.027697,
+     "max": 0.039624
+    },
+    "driftFromTier0": {
+     "samples": 4096,
+     "mean": 0.001046,
+     "rms": 0.001625,
+     "median": 0.000568,
+     "p95": 0.003706,
+     "p99": 0.005131,
+     "max": 0.011165
+    },
+    "volumeDifference": 0.00861,
+    "pieces": 1,
+    "parts": [
+     "body"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.315252,
+     0.7095,
+     0.18848
+    ],
+    "thumbJoint": {
+     "seamLength": 0,
+     "seamShadingJump": null,
+     "hardEdgeLength": 4.297463
+    },
+    "hand": "as the reference"
+   }
+  },
+  "C": {
+   "0": {
+    "triangles": 340,
+    "bothWays": {
+     "samples": 16384,
+     "mean": 0.001893,
+     "rms": 0.002803,
+     "median": 0.001242,
+     "p95": 0.006084,
+     "p99": 0.009702,
+     "max": 0.017713
+    },
+    "thumbTransition": {
+     "samples": 472,
+     "mean": 0.004554,
+     "rms": 0.005678,
+     "median": 0.003804,
+     "p95": 0.01103,
+     "p99": 0.013487,
+     "max": 0.014024
+    },
+    "driftFromTier0": {
+     "samples": 4096,
+     "mean": 0,
+     "rms": 0,
+     "median": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    },
+    "volumeDifference": 0.000533,
+    "pieces": 1,
+    "parts": [
+     "body",
+     "thumb"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.32377,
+     0.707743,
+     0.181955
+    ],
+    "thumbJoint": {
+     "seamLength": 0,
+     "seamShadingJump": null,
+     "hardEdgeLength": 0
+    },
+    "hand": "as the reference"
+   },
+   "1": {
+    "triangles": 1360,
+    "bothWays": {
+     "samples": 16384,
+     "mean": 0.003179,
+     "rms": 0.00425,
+     "median": 0.002458,
+     "p95": 0.008553,
+     "p99": 0.011189,
+     "max": 0.017766
+    },
+    "thumbTransition": {
+     "samples": 486,
+     "mean": 0.004818,
+     "rms": 0.005902,
+     "median": 0.004016,
+     "p95": 0.011406,
+     "p99": 0.013762,
+     "max": 0.015772
+    },
+    "driftFromTier0": {
+     "samples": 4096,
+     "mean": 0.002441,
+     "rms": 0.003341,
+     "median": 0.001862,
+     "p95": 0.006777,
+     "p99": 0.009359,
+     "max": 0.013182
+    },
+    "volumeDifference": 0.038227,
+    "pieces": 1,
+    "parts": [
+     "body",
+     "thumb"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.32377,
+     0.707743,
+     0.181955
+    ],
+    "thumbJoint": {
+     "seamLength": 0,
+     "seamShadingJump": null,
+     "hardEdgeLength": 0.067495
+    },
+    "hand": "as the reference"
+   },
+   "2": {
+    "triangles": 3060,
+    "bothWays": {
+     "samples": 16384,
+     "mean": 0.003535,
+     "rms": 0.004698,
+     "median": 0.002778,
+     "p95": 0.009379,
+     "p99": 0.012019,
+     "max": 0.017893
+    },
+    "thumbTransition": {
+     "samples": 478,
+     "mean": 0.004989,
+     "rms": 0.006195,
+     "median": 0.004258,
+     "p95": 0.012107,
+     "p99": 0.015461,
+     "max": 0.017893
+    },
+    "driftFromTier0": {
+     "samples": 4096,
+     "mean": 0.002881,
+     "rms": 0.003863,
+     "median": 0.002286,
+     "p95": 0.007556,
+     "p99": 0.010099,
+     "max": 0.014029
+    },
+    "volumeDifference": 0.045476,
+    "pieces": 1,
+    "parts": [
+     "body",
+     "thumb"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.32377,
+     0.707743,
+     0.181955
+    ],
+    "thumbJoint": {
+     "seamLength": 0,
+     "seamShadingJump": null,
+     "hardEdgeLength": 0.067514
+    },
+    "hand": "as the reference"
+   },
+   "3": {
+    "triangles": 5440,
+    "bothWays": {
+     "samples": 16384,
+     "mean": 0.003676,
+     "rms": 0.004875,
+     "median": 0.002894,
+     "p95": 0.009742,
+     "p99": 0.012399,
+     "max": 0.017718
+    },
+    "thumbTransition": {
+     "samples": 485,
+     "mean": 0.005327,
+     "rms": 0.006647,
+     "median": 0.004522,
+     "p95": 0.012711,
+     "p99": 0.016466,
+     "max": 0.017718
+    },
+    "driftFromTier0": {
+     "samples": 4096,
+     "mean": 0.003039,
+     "rms": 0.004065,
+     "median": 0.00249,
+     "p95": 0.00801,
+     "p99": 0.010572,
+     "max": 0.015612
+    },
+    "volumeDifference": 0.048023,
+    "pieces": 1,
+    "parts": [
+     "body",
+     "thumb"
+    ],
+    "tier0PointsMissing": 0,
+    "thumbTip": [
+     0.323787,
+     0.703836,
+     0.185113
+    ],
+    "thumbJoint": {
+     "seamLength": 0,
+     "seamShadingJump": null,
+     "hardEdgeLength": 0.067521
+    },
+    "hand": "as the reference"
+   }
+  }
+ }
+}

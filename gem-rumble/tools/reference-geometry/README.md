@@ -77,6 +77,10 @@ An unclear choice of mesh stops with exit code 2 and a list of the meshes. Nothi
 2. If its parts need names, copy `profiles/glove.py` and change it. A profile has five functions: `frame`, `regions`, `landmarks`, `sections` and `measurements`. It can also have a `VIEWS` table with picture captions.
 3. Run `verify_reference.py` with that profile.
 
+## Rebuild a model in code
+
+[reconstruction/](reconstruction/README.md) holds the GR-4.2 research that rebuilds the glove and compares it with these files.
+
 ## Limits
 
 - One mesh object at a time.

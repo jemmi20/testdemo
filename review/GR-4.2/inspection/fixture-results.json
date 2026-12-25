@@ -1,0 +1,528 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "valid": {
+  "perpendicular branch": {
+   "branches": [
+    {
+     "name": "arm",
+     "rim": 14,
+     "firstOutline": 8,
+     "join": "smooth"
+    }
+   ],
+   "tiers": [
+    {
+     "tier": 0,
+     "triangles": 224,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": null
+    },
+    {
+     "tier": 1,
+     "triangles": 896,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000001
+    },
+    {
+     "tier": 2,
+     "triangles": 2016,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 3,
+     "triangles": 3584,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    }
+   ]
+  },
+  "angled branch": {
+   "branches": [
+    {
+     "name": "arm",
+     "rim": 14,
+     "firstOutline": 8,
+     "join": "smooth"
+    }
+   ],
+   "tiers": [
+    {
+     "tier": 0,
+     "triangles": 224,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": null
+    },
+    {
+     "tier": 1,
+     "triangles": 896,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 2,
+     "triangles": 2016,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 3,
+     "triangles": 3584,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    }
+   ]
+  },
+  "tapered branch": {
+   "branches": [
+    {
+     "name": "arm",
+     "rim": 14,
+     "firstOutline": 8,
+     "join": "smooth"
+    }
+   ],
+   "tiers": [
+    {
+     "tier": 0,
+     "triangles": 226,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": null
+    },
+    {
+     "tier": 1,
+     "triangles": 904,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000001
+    },
+    {
+     "tier": 2,
+     "triangles": 2034,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 3,
+     "triangles": 3616,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    }
+   ]
+  },
+  "nonplanar attachment": {
+   "branches": [
+    {
+     "name": "arm",
+     "rim": 14,
+     "firstOutline": 10,
+     "join": "smooth"
+    }
+   ],
+   "tiers": [
+    {
+     "tier": 0,
+     "triangles": 236,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": null
+    },
+    {
+     "tier": 1,
+     "triangles": 944,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 2,
+     "triangles": 2124,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 3,
+     "triangles": 3776,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    }
+   ]
+  },
+  "unequal counts, 14 to 5": {
+   "branches": [
+    {
+     "name": "arm",
+     "rim": 14,
+     "firstOutline": 5,
+     "join": "smooth"
+    }
+   ],
+   "tiers": [
+    {
+     "tier": 0,
+     "triangles": 206,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": null
+    },
+    {
+     "tier": 1,
+     "triangles": 824,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 2,
+     "triangles": 1854,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 3,
+     "triangles": 3296,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    }
+   ]
+  },
+  "unequal counts, 14 to 20": {
+   "branches": [
+    {
+     "name": "arm",
+     "rim": 14,
+     "firstOutline": 20,
+     "join": "smooth"
+    }
+   ],
+   "tiers": [
+    {
+     "tier": 0,
+     "triangles": 296,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": null
+    },
+    {
+     "tier": 1,
+     "triangles": 1184,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000001
+    },
+    {
+     "tier": 2,
+     "triangles": 2664,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 3,
+     "triangles": 4736,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    }
+   ]
+  },
+  "two branches": {
+   "branches": [
+    {
+     "name": "right",
+     "rim": 14,
+     "firstOutline": 8,
+     "join": "smooth"
+    },
+    {
+     "name": "left",
+     "rim": 14,
+     "firstOutline": 6,
+     "join": "smooth"
+    }
+   ],
+   "tiers": [
+    {
+     "tier": 0,
+     "triangles": 248,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": null
+    },
+    {
+     "tier": 1,
+     "triangles": 992,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 2,
+     "triangles": 2232,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    },
+    {
+     "tier": 3,
+     "triangles": 3968,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 0.000002
+    }
+   ]
+  },
+  "sharp joint": {
+   "branches": [
+    {
+     "name": "arm",
+     "rim": 14,
+     "firstOutline": 8,
+     "join": "sharp"
+    }
+   ],
+   "tiers": [
+    {
+     "tier": 0,
+     "triangles": 224,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": null
+    },
+    {
+     "tier": 1,
+     "triangles": 896,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 68.329004
+    },
+    {
+     "tier": 2,
+     "triangles": 2016,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 68.489869
+    },
+    {
+     "tier": 3,
+     "triangles": 3584,
+     "sound": true,
+     "pieces": 1,
+     "eulerCharacteristic": 2,
+     "selfCrossings": 0,
+     "largestShadingJumpAtJoint": 68.434765
+    }
+   ]
+  }
+ },
+ "invalid": {
+  "reversed winding": {
+   "refused": true,
+   "message": "branch: arm: its outlines run the wrong way round for this side of body"
+  },
+  "one outline reversed": {
+   "refused": true,
+   "message": "branch: arm: outline 1 runs the opposite way to the one before it"
+  },
+  "duplicate points": {
+   "refused": true,
+   "message": "branch: arm: outline 0 has the same point twice (2 and 3)"
+  },
+  "flat attachment loop": {
+   "refused": true,
+   "message": "branch: arm: outline 0 encloses no area"
+  },
+  "loop shrunk to a point": {
+   "refused": true,
+   "message": "branch: arm: outline 0 has the same point twice (0 and 1)"
+  },
+  "overlapping regions": {
+   "refused": true,
+   "message": "branch: the attachment region overlaps another branch"
+  },
+  "different point counts within a branch": {
+   "refused": true,
+   "message": "branch: arm: outline 1 has 7 points and the others 8, so they do not correspond"
+  },
+  "outline turned against the one before": {
+   "refused": true,
+   "message": "branch: arm: outline 1 is turned by 3 points against the one before it"
+  },
+  "outline that crosses itself": {
+   "refused": true,
+   "message": "branch: arm: outline 0 crosses itself"
+  },
+  "region all the way round": {
+   "refused": true,
+   "message": "branch: the attachment region goes all the way round, which would cut the parent in two"
+  },
+  "region off the parent": {
+   "refused": true,
+   "message": "branch: the attachment region is not on body"
+  },
+  "branch that cuts through its parent": {
+   "refused": true,
+   "message": "branch: arm: the surface would cut through itself in 22 places"
+  },
+  "coordinate that is not a number": {
+   "refused": true,
+   "message": "branch: arm: outline 1, point 1 is not three finite numbers"
+  }
+ },
+ "plainTubeAgainstLoft": {
+  "made-up tube": [
+   {
+    "tier": 0,
+    "triangles": [
+     188,
+     188
+    ],
+    "largestDistance": 0,
+    "sizeOfShape": 7
+   },
+   {
+    "tier": 1,
+    "triangles": [
+     716,
+     752
+    ],
+    "largestDistance": 0.000656,
+    "sizeOfShape": 7
+   },
+   {
+    "tier": 2,
+    "triangles": [
+     1580,
+     1692
+    ],
+    "largestDistance": 0.000595,
+    "sizeOfShape": 7
+   },
+   {
+    "tier": 3,
+    "triangles": [
+     2780,
+     3008
+    ],
+    "largestDistance": 0.000662,
+    "sizeOfShape": 7
+   }
+  ],
+  "the hand without a thumb": [
+   {
+    "tier": 0,
+    "triangles": [
+     284,
+     284
+    ],
+    "largestDistance": 0,
+    "sizeOfShape": 0.9968
+   },
+   {
+    "tier": 1,
+    "triangles": [
+     1100,
+     1136
+    ],
+    "largestDistance": 0.004173,
+    "sizeOfShape": 0.9968
+   },
+   {
+    "tier": 2,
+    "triangles": [
+     2444,
+     2556
+    ],
+    "largestDistance": 0.004446,
+    "sizeOfShape": 0.9968
+   },
+   {
+    "tier": 3,
+    "triangles": [
+     4316,
+     4544
+    ],
+    "largestDistance": 0.004769,
+    "sizeOfShape": 0.9968
+   }
+  ]
+ }
+}

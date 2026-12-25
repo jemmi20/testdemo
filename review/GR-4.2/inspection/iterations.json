@@ -1,0 +1,455 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "Every attempt built again and measured the same way, on tier 0 and tier 3.",
+ "attempts": [
+  {
+   "id": "A1",
+   "method": "A",
+   "change": "Hand typed in from the reference points, thumb guessed from overall sizes",
+   "aim": "A first shape to measure",
+   "tier0": {
+    "mean": 0.003107,
+    "p95": 0.011559,
+    "max": 0.062949,
+    "thumb": 0.014062,
+    "transition": 0.006978,
+    "transitionMax": 0.027922,
+    "triangles": 344,
+    "sound": true,
+    "selfCrossings": null
+   },
+   "tier3": {
+    "mean": 0.004959,
+    "p95": 0.012723,
+    "max": 0.063572,
+    "thumb": 0.015125,
+    "transition": 0.00578,
+    "transitionMax": 0.023316,
+    "triangles": 5144,
+    "sound": true,
+    "selfCrossings": null
+   }
+  },
+  {
+   "id": "A2",
+   "method": "A",
+   "change": "Thumb outlines read from the reference and tilted",
+   "aim": "Halve the thumb error",
+   "tier0": {
+    "mean": 0.002598,
+    "p95": 0.0095,
+    "max": 0.029971,
+    "thumb": 0.006604,
+    "transition": 0.006639,
+    "transitionMax": 0.027922,
+    "triangles": 344,
+    "sound": true,
+    "selfCrossings": null
+   },
+   "tier3": {
+    "mean": 0.00436,
+    "p95": 0.011082,
+    "max": 0.027084,
+    "thumb": 0.006004,
+    "transition": 0.005466,
+    "transitionMax": 0.026745,
+    "triangles": 5144,
+    "sound": true,
+    "selfCrossings": null
+   }
+  },
+  {
+   "id": "A3",
+   "method": "A",
+   "change": "Hand refined numerically, and C's thumb used",
+   "aim": "See whether one thumb suits both methods. This is the A that is compared",
+   "tier0": {
+    "mean": 0.001959,
+    "p95": 0.0064,
+    "max": 0.02485,
+    "thumb": 0.004624,
+    "transition": 0.006486,
+    "transitionMax": 0.019427,
+    "triangles": 344,
+    "sound": true,
+    "selfCrossings": null
+   },
+   "tier3": {
+    "mean": 0.003615,
+    "p95": 0.009674,
+    "max": 0.027021,
+    "thumb": 0.00579,
+    "transition": 0.006046,
+    "transitionMax": 0.018535,
+    "triangles": 5144,
+    "sound": true,
+    "selfCrossings": null
+   }
+  },
+  {
+   "id": "A4",
+   "method": "A",
+   "change": "Thumb refined for A alone",
+   "aim": "Give A the same treatment as C",
+   "tier0": {
+    "mean": 0.00199,
+    "p95": 0.006621,
+    "max": 0.019877,
+    "thumb": 0.005114,
+    "transition": 0.006147,
+    "transitionMax": 0.018227,
+    "triangles": 344,
+    "sound": true,
+    "selfCrossings": null
+   },
+   "tier3": {
+    "mean": 0.003662,
+    "p95": 0.009998,
+    "max": 0.019759,
+    "thumb": 0.006643,
+    "transition": 0.00612,
+    "transitionMax": 0.019443,
+    "triangles": 5144,
+    "sound": true,
+    "selfCrossings": null
+   }
+  },
+  {
+   "id": "A5",
+   "method": "A",
+   "change": "As A3, thumb no longer sunk into the hand",
+   "aim": "Find how deep the thumb must start",
+   "tier0": {
+    "mean": 0.002156,
+    "p95": 0.006997,
+    "max": 0.055215,
+    "thumb": 0.007118,
+    "transition": 0.007596,
+    "transitionMax": 0.023063,
+    "triangles": 344,
+    "sound": true,
+    "selfCrossings": null
+   },
+   "tier3": {
+    "mean": 0.003824,
+    "p95": 0.010251,
+    "max": 0.054077,
+    "thumb": 0.007983,
+    "transition": 0.007879,
+    "transitionMax": 0.022229,
+    "triangles": 5144,
+    "sound": true,
+    "selfCrossings": null
+   }
+  },
+  {
+   "id": "A6",
+   "method": "A",
+   "change": "As A3, thumb sunk deeper",
+   "aim": "The same, other way",
+   "tier0": {
+    "mean": 0.002015,
+    "p95": 0.006634,
+    "max": 0.024681,
+    "thumb": 0.00527,
+    "transition": 0.00707,
+    "transitionMax": 0.019421,
+    "triangles": 344,
+    "sound": true,
+    "selfCrossings": null
+   },
+   "tier3": {
+    "mean": 0.003636,
+    "p95": 0.00978,
+    "max": 0.020116,
+    "thumb": 0.005699,
+    "transition": 0.006845,
+    "transitionMax": 0.017846,
+    "triangles": 5144,
+    "sound": true,
+    "selfCrossings": null
+   }
+  },
+  {
+   "id": "B1",
+   "method": "B",
+   "change": "12 points, evenly spaced along each outline",
+   "aim": "The simplest matching of points",
+   "tier0": {
+    "mean": 0.004062,
+    "p95": 0.017613,
+    "max": 0.044321,
+    "thumb": 0.008686,
+    "transition": 0.005227,
+    "transitionMax": 0.022211,
+    "triangles": 476,
+    "sound": true,
+    "selfCrossings": 0
+   },
+   "tier3": {
+    "mean": 0.003904,
+    "p95": 0.013022,
+    "max": 0.04642,
+    "thumb": 0.009391,
+    "transition": 0.00527,
+    "transitionMax": 0.033725,
+    "triangles": 7388,
+    "sound": true,
+    "selfCrossings": 0
+   }
+  },
+  {
+   "id": "B2",
+   "method": "B",
+   "change": "12 points on the corners of each outline",
+   "aim": "Keep the thumb sharp",
+   "tier0": {
+    "mean": 0.001942,
+    "p95": 0.006643,
+    "max": 0.037233,
+    "thumb": 0.003341,
+    "transition": 0.003702,
+    "transitionMax": 0.037233,
+    "triangles": 476,
+    "sound": true,
+    "selfCrossings": 0
+   },
+   "tier3": {
+    "mean": 0.003154,
+    "p95": 0.009427,
+    "max": 0.040592,
+    "thumb": 0.004923,
+    "transition": 0.005027,
+    "transitionMax": 0.039341,
+    "triangles": 7388,
+    "sound": true,
+    "selfCrossings": 20
+   }
+  },
+  {
+   "id": "B3",
+   "method": "B",
+   "change": "24 points on corners",
+   "aim": "See whether more points help",
+   "tier0": {
+    "mean": 0.001553,
+    "p95": 0.005279,
+    "max": 0.036278,
+    "thumb": 0.002171,
+    "transition": 0.003163,
+    "transitionMax": 0.036278,
+    "triangles": 956,
+    "sound": true,
+    "selfCrossings": 17
+   },
+   "tier3": {
+    "mean": 0.001982,
+    "p95": 0.00624,
+    "max": 0.040579,
+    "thumb": 0.00243,
+    "transition": 0.003473,
+    "transitionMax": 0.040579,
+    "triangles": 14780,
+    "sound": true,
+    "selfCrossings": 105
+   }
+  },
+  {
+   "id": "B4",
+   "method": "B",
+   "change": "12 points on corners, but discouraged from sliding between rows. Rows start at the thumb",
+   "aim": "Remove the wrinkles and the folded end cap",
+   "tier0": {
+    "mean": 0.00188,
+    "p95": 0.00636,
+    "max": 0.030845,
+    "thumb": 0.003502,
+    "transition": 0.003872,
+    "transitionMax": 0.029784,
+    "triangles": 476,
+    "sound": true,
+    "selfCrossings": 0
+   },
+   "tier3": {
+    "mean": 0.002999,
+    "p95": 0.00897,
+    "max": 0.035953,
+    "thumb": 0.004577,
+    "transition": 0.004931,
+    "transitionMax": 0.035953,
+    "triangles": 7388,
+    "sound": true,
+    "selfCrossings": 0
+   }
+  },
+  {
+   "id": "B5",
+   "method": "B",
+   "change": "The same with 24 points and a stronger hold",
+   "aim": "The best single loft",
+   "tier0": {
+    "mean": 0.001517,
+    "p95": 0.00496,
+    "max": 0.034088,
+    "thumb": 0.002333,
+    "transition": 0.003292,
+    "transitionMax": 0.030532,
+    "triangles": 956,
+    "sound": true,
+    "selfCrossings": 0
+   },
+   "tier3": {
+    "mean": 0.001798,
+    "p95": 0.005473,
+    "max": 0.039377,
+    "thumb": 0.002189,
+    "transition": 0.003487,
+    "transitionMax": 0.039377,
+    "triangles": 14780,
+    "sound": true,
+    "selfCrossings": 0
+   }
+  },
+  {
+   "id": "B6",
+   "method": "B",
+   "change": "36 points",
+   "aim": "See whether still more points help",
+   "tier0": {
+    "mean": 0.001459,
+    "p95": 0.004994,
+    "max": 0.04075,
+    "thumb": 0.002138,
+    "transition": 0.003086,
+    "transitionMax": 0.031936,
+    "triangles": 1436,
+    "sound": false,
+    "selfCrossings": 0
+   },
+   "tier3": {
+    "mean": 0.001593,
+    "p95": 0.005354,
+    "max": 0.036832,
+    "thumb": 0.001874,
+    "transition": 0.003385,
+    "transitionMax": 0.036413,
+    "triangles": 22172,
+    "sound": true,
+    "selfCrossings": 17
+   }
+  },
+  {
+   "id": "C1",
+   "method": "C",
+   "change": "Same description as A1, joined by a branch",
+   "aim": "Prove the joint",
+   "tier0": {
+    "mean": 0.003104,
+    "p95": 0.011545,
+    "max": 0.062782,
+    "thumb": 0.01405,
+    "transition": 0.006228,
+    "transitionMax": 0.026377,
+    "triangles": 340,
+    "sound": true,
+    "selfCrossings": 0
+   },
+   "tier3": {
+    "mean": 0.005092,
+    "p95": 0.013095,
+    "max": 0.064232,
+    "thumb": 0.015639,
+    "transition": 0.005894,
+    "transitionMax": 0.027219,
+    "triangles": 5440,
+    "sound": true,
+    "selfCrossings": 0
+   }
+  },
+  {
+   "id": "C2",
+   "method": "C",
+   "change": "Same thumb as A2",
+   "aim": "Halve the thumb error",
+   "tier0": {
+    "mean": 0.002558,
+    "p95": 0.009118,
+    "max": 0.030086,
+    "thumb": 0.006446,
+    "transition": 0.005248,
+    "transitionMax": 0.022347,
+    "triangles": 340,
+    "sound": true,
+    "selfCrossings": 0
+   },
+   "tier3": {
+    "mean": 0.004422,
+    "p95": 0.011302,
+    "max": 0.028608,
+    "thumb": 0.006207,
+    "transition": 0.005115,
+    "transitionMax": 0.021871,
+    "triangles": 5440,
+    "sound": true,
+    "selfCrossings": 0
+   }
+  },
+  {
+   "id": "C3",
+   "method": "C",
+   "change": "Hand and thumb refined numerically, the thumb base included",
+   "aim": "Lower every error",
+   "tier0": {
+    "mean": 0.001895,
+    "p95": 0.005999,
+    "max": 0.018463,
+    "thumb": 0.00426,
+    "transition": 0.004544,
+    "transitionMax": 0.013869,
+    "triangles": 340,
+    "sound": true,
+    "selfCrossings": 0
+   },
+   "tier3": {
+    "mean": 0.003639,
+    "p95": 0.009788,
+    "max": 0.018042,
+    "thumb": 0.005062,
+    "transition": 0.004874,
+    "transitionMax": 0.01431,
+    "triangles": 5440,
+    "sound": true,
+    "selfCrossings": 0
+   }
+  },
+  {
+   "id": "C4",
+   "method": "C",
+   "change": "Thumb base set back from the edge of its opening by hand, the rest refined again",
+   "aim": "Remove the pinch above the thumb",
+   "tier0": {
+    "mean": 0.001901,
+    "p95": 0.006103,
+    "max": 0.017713,
+    "thumb": 0.004288,
+    "transition": 0.00461,
+    "transitionMax": 0.014024,
+    "triangles": 340,
+    "sound": true,
+    "selfCrossings": 0
+   },
+   "tier3": {
+    "mean": 0.003684,
+    "p95": 0.009762,
+    "max": 0.0177,
+    "thumb": 0.005432,
+    "transition": 0.00559,
+    "transitionMax": 0.017647,
+    "triangles": 5440,
+    "sound": true,
+    "selfCrossings": 0
+   }
+  }
+ ]
+}

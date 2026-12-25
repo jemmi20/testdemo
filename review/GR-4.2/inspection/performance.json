@@ -1,0 +1,80 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "Time to make one glove from its numbers, in Node on this PC: 25 runs after 8 to warm up. Not a frame rate: the game makes a shape once for each detail tier. C is timed with and without its self-crossing test. B leaves out reading the reference.",
+ "node": "v22.14.0",
+ "candidates": {
+  "A": [
+   {
+    "medianMs": 0.5115,
+    "p90Ms": 0.9206
+   },
+   {
+    "medianMs": 4.4973,
+    "p90Ms": 6.0002
+   },
+   {
+    "medianMs": 9.2038,
+    "p90Ms": 11.6992
+   },
+   {
+    "medianMs": 16.1656,
+    "p90Ms": 22.5671
+   }
+  ],
+  "B": [
+   {
+    "medianMs": 1.4101,
+    "p90Ms": 2.4403
+   },
+   {
+    "medianMs": 12.7761,
+    "p90Ms": 16.1467
+   },
+   {
+    "medianMs": 26.0161,
+    "p90Ms": 33.0394
+   },
+   {
+    "medianMs": 47.9854,
+    "p90Ms": 66.7092
+   }
+  ],
+  "C": [
+   {
+    "medianMs": 4.2319,
+    "p90Ms": 5.1858
+   },
+   {
+    "medianMs": 7.5537,
+    "p90Ms": 10.1776
+   },
+   {
+    "medianMs": 10.7872,
+    "p90Ms": 15.5662
+   },
+   {
+    "medianMs": 14.9958,
+    "p90Ms": 16.7885
+   }
+  ],
+  "C without the test": [
+   {
+    "medianMs": 1.2458,
+    "p90Ms": 1.9269
+   },
+   {
+    "medianMs": 4.2459,
+    "p90Ms": 5.9126
+   },
+   {
+    "medianMs": 7.2542,
+    "p90Ms": 7.8954
+   },
+   {
+    "medianMs": 12.6714,
+    "p90Ms": 15.0299
+   }
+  ]
+ }
+}

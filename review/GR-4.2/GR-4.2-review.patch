@@ -1,0 +1,975 @@
+diff --git a/.gitignore b/.gitignore
+index f80c2ea..c05ab29 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,3 +1,6 @@
+ # Backups that Blender makes when it saves
+ *.blend[0-9]
+ *.blend[0-9][0-9]
++
++# Made by `reconstruct.mjs viewer`
++gem-rumble/tools/reference-geometry/reconstruction/viewer-data.js
+diff --git a/gem-rumble/tools/reference-geometry/README.md b/gem-rumble/tools/reference-geometry/README.md
+index 7cdd0af..dc82550 100644
+--- a/gem-rumble/tools/reference-geometry/README.md
++++ b/gem-rumble/tools/reference-geometry/README.md
+@@ -77,6 +77,10 @@ An unclear choice of mesh stops with exit code 2 and a list of the meshes. Nothi
+ 2. If its parts need names, copy `profiles/glove.py` and change it. A profile has five functions: `frame`, `regions`, `landmarks`, `sections` and `measurements`. It can also have a `VIEWS` table with picture captions.
+ 3. Run `verify_reference.py` with that profile.
+ 
++## Rebuild a model in code
++
++[reconstruction/](reconstruction/README.md) holds the GR-4.2 research that rebuilds the glove and compares it with these files.
++
+ ## Limits
+ 
+ - One mesh object at a time.
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/README.md b/gem-rumble/tools/reference-geometry/reconstruction/README.md
+new file mode 100644
+index 0000000..c949cc4
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/README.md
+@@ -0,0 +1,58 @@
++# Glove reconstruction research
++
++For coding agents. This folder rebuilds Crumb's glove in code in three ways and measures each against the owner's Blender model. **The game loads none of it.** Results are in [review/GR-4.2](../../../../review/GR-4.2/REVIEW.md).
++
++## Run it
++
++From the project's main folder. Needs Node 22 or later. Pictures also need Chrome.
++
++```powershell
++$glove = "gem-rumble\tools\reference-geometry\reconstruction"
++
++node $glove\reconstruct.mjs check                                  # 75 checks, about 30 seconds
++node $glove\reconstruct.mjs measure                                # writes review\GR-4.2\inspection
++node $glove\reconstruct.mjs pictures                               # writes gem-rumble\docs\evidence\gr-4.2
++node $glove\reconstruct.mjs build C 0 glove.obj thumbLength=1.2    # one shape: A, B or C, on tier 0 to 3
++node $glove\reconstruct.mjs viewer                                 # then open viewer.html in this folder
++```
++
++Run `measure` with nothing else running, because it also takes timings.
++
++To check the results again in Blender, which shares none of this code:
++
++```powershell
++$blender = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
++New-Item -ItemType Directory -Force check | Out-Null
++foreach ($s in "A0","B0","C0","C1","C2","C3") { node $glove\reconstruct.mjs build $s[0] $s[1] "check\$s.obj" }
++& $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python $glove\crosscheck.py -- check check\result.json
++```
++
++## Files
++
++| File | What it does |
++|---|---|
++| `glove.mjs` | The glove's numbers, and the three candidates |
++| `branch.mjs` | The branching method: `tube`, `attach`, `drape`, `refine`. Knows nothing about gloves |
++| `surface.mjs` | Distances, sections, outlines, soundness and self-crossing tests |
++| `compare.mjs` | The one comparison used for every candidate |
++| `fixtures.mjs` | Made-up shapes and wrong input |
++| `fit.mjs` | Refines the glove's numbers against the model. Prints them and changes no file |
++| `iterations.mjs` | The numbers behind every attempt |
++| `subdivide.mjs` | The rejected way to smooth the surface |
++| `evidence.mjs`, `viewer.html` | Pictures and the viewer |
++| `crosscheck.py` | The same measurements in Blender |
++
++## Change the glove
++
++These can be added to `build`. 1 means as designed, and angles are degrees added.
++
++| Edit | Works from | to |
++|---|---|---|
++| `thumbLength` | 0.2 | 2.5 |
++| `thumbTurn`, away from the fingers | −30 | 60 |
++| `thumbRise`, out of the palm | −45 | 55 |
++| `palmWidth` | 0.8 | 1.2 |
++| `wristTaper` | 0.2 | 1.9 |
++| `cuffSize` | 0.4 | 1.3 |
++
++This is where the surface stays sound with one edit at a time, not where it looks good. Some ends are only where testing stopped. Two edits together were not tested. Past the range, `build` may stop with a reason or give a surface that crosses itself, so run a soundness check.
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/branch.mjs b/gem-rumble/tools/reference-geometry/reconstruction/branch.mjs
+new file mode 100644
+index 0000000..c32872b
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/branch.mjs
+@@ -0,0 +1,139 @@
++// Research only: a continuous surface with branches. The game does not load this.
++//
++//   const hand = tube(outlines)                          a closed tube, from the same outlines loft() takes
++//   attach(hand, { rings: [5, 8], columns: [3, 6] }, thumbOutlines, { name: 'thumb' })
++//   const surface = refine(hand, tier)                   tier 0 to 3
++//
++// A cage is { points, faces: [{ v, part, ring, column }], soft, joints }. Tier 0 draws the cage as flat facets.
++// Higher tiers pass through the same points, with tier + 1 steps along every edge, as loft() does. An edge's curve
++// depends on that edge alone, so the faces on both sides of it always meet, whatever their shape.
++import { sub, add, mul, dot, cross, len, unit, mix, dist, angle, newell, tree, selfCrossings } from './surface.mjs';
++
++const fail = m => { throw Error('branch: ' + m); }, SHARP = 65, key = (a, b) => a < b ? a + '_' + b : b + '_' + a;
++const middle = l => mul(l.reduce(add, [0, 0, 0]), 1 / l.length);
++
++function checkOutlines(rings, what) {
++  if (!Array.isArray(rings) || !rings.length) fail(`${what} needs at least one outline`);
++  const n = Math.max(...rings.map(r => r.length)); if (n < 3) fail(`${what}: an outline needs at least 3 points`);
++  rings.forEach((r, i) => {
++    if (r.length === 1 && i === rings.length - 1) return; if (r.length !== n) fail(`${what}: outline ${i} has ${r.length} points and the others ${n}, so they do not correspond`);
++    r.forEach((p, k) => { if (p.length !== 3 || !p.every(Number.isFinite)) fail(`${what}: outline ${i}, point ${k} is not three finite numbers`); });
++    const size = Math.max(...r.map(p => dist(p, r[0]))); for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) if (dist(r[a], r[b]) < 1e-5 * Math.max(size, 1e-3)) fail(`${what}: outline ${i} has the same point twice (${a} and ${b})`);
++    const N = newell(r); if (len(N) < 1e-4 * size * size) fail(`${what}: outline ${i} encloses no area`);
++    crossed(r, N) && fail(`${what}: outline ${i} crosses itself`);
++  });
++  return n;
++}
++function crossed(loop, normal) { // seen along its own normal, do two sides of the loop cross?
++  const z = unit(normal), x = unit(cross(Math.abs(z[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], z)), y = cross(z, x), q = loop.map(p => [dot(p, x), dot(p, y)]), n = q.length, turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
++  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (!i && j === n - 1) continue; const [a, b, c, d] = [q[i], q[(i + 1) % n], q[j], q[(j + 1) % n]]; if (turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0) return true; } return false;
++}
++// Outlines must keep their starting point and direction from one to the next, or the skin between them twists.
++function checkOrder(rings, what) {
++  for (let i = 1; i < rings.length; i++) { const a = rings[i - 1], b = rings[i], n = a.length; if (b.length === 1) continue; const A = middle(a), B = middle(b), cost = f => a.reduce((s, p, k) => s + dist(sub(p, A), sub(b[f(k)], B)) ** 2, 0), now = cost(k => k);
++    if (dot(newell(a), newell(b)) <= 0) fail(`${what}: outline ${i} runs the opposite way to the one before it`);
++    for (let s = 1; s < n; s++) if (cost(k => (k + s) % n) < 0.8 * now) fail(`${what}: outline ${i} is turned by ${s} points against the one before it`); }
++}
++
++const lid = v => { const out = []; let i = 0, j = v.length - 1; for (; j - i > 2; i++, j--) out.push([v[i], v[i + 1], v[j - 1], v[j]]); if (j - i === 2) out.push([v[i], v[i + 1], v[j]]); return out; }; // closes an end with a ladder of quads, split the way loft() splits them
++export function tube(rings, { name = 'body' } = {}) {
++  const n = checkOutlines(rings, name); checkOrder(rings, name); if (rings.length < 2) fail(`${name}: a tube needs at least two outlines`);
++  const points = [], rows = rings.map(r => r.map(p => points.push([...p]) - 1)), faces = [];
++  for (let r = 0; r + 1 < rows.length; r++) for (let j = 0; j < n; j++) { const k = (j + 1) % n, a = rows[r], b = rows[r + 1]; faces.push({ v: b.length === 1 ? [a[j], a[k], b[0]] : [a[j], a[k], b[k], b[j]], part: name, ring: r, column: j }); }
++  for (const v of lid([...rows[0]].reverse())) faces.push({ v, part: name, ring: -1, column: -1, lid: true }); if (rows.at(-1).length > 1) for (const v of lid(rows.at(-1))) faces.push({ v, part: name, ring: rows.length - 1, column: -1, lid: true });
++  const ringAxis = sub(middle(rings[1]), middle(rings[0])); if (dot(newell(rings[0]), ringAxis) < 0) faces.forEach(f => { f.v = [f.v[0], ...f.v.slice(1).reverse()]; }); // faces point outwards whichever way the outlines run
++  return { points, faces, soft: new Map(), joints: [], around: { [name]: n }, along: { [name]: rows.length } };
++}
++
++// Faces between two rings and two columns of a part. Columns may run past the last one, as in [10, 13] of 12.
++function select(cage, part, { rings: [r0, r1], columns: [c0, c1] }) {
++  const n = cage.around[part], last = cage.along[part]; if (!n) fail(`there is no part called ${part}`);
++  if (![r0, r1, c0, c1].every(Number.isInteger) || r0 < 0 || r1 >= last || r0 >= r1 || c0 >= c1 || c0 < 0 || c0 >= n) fail(`the attachment region is not on ${part}`); if (c1 - c0 >= n) fail('the attachment region goes all the way round, which would cut the parent in two');
++  const want = new Set(); for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) want.add(r + '_' + c % n);
++  const found = cage.faces.filter(f => f.part === part && want.has(f.ring + '_' + f.column)); if (found.length !== want.size) fail('the attachment region overlaps another branch'); return found;
++}
++function rimOf(faces) { // the loop round the removed faces, in the direction the parent's neighbours do not use
++  const next = new Map(), all = new Set(faces.flatMap(f => f.v.map((a, i) => a + '>' + f.v[(i + 1) % f.v.length]))); for (const e of all) { const [a, b] = e.split('>').map(Number); if (!all.has(b + '>' + a)) { if (next.has(a)) fail('the attachment region is not one simple patch'); next.set(a, b); } }
++  const start = Math.min(...next.keys()), out = [start]; for (let v = next.get(start); v !== start; v = next.get(v)) { out.push(v); if (out.length > next.size) fail('the attachment region has a broken rim'); } if (out.length !== next.size) fail('the attachment region has more than one rim'); return out;
++}
++// Joins two loops with different numbers of points. Of all ways to walk round both at once, takes the one with the
++// shortest cross edges, then pairs triangles into four-sided faces where both loops moved on.
++export function stitch(points, A, B) {
++  const n = A.length, m = B.length, P = i => points[A[i % n]], Q = (j, s) => points[B[(j + s) % m]]; let best = null;
++  const size = dist(middle(A.map(i => points[i])), P(0)) || 1;
++  for (let s = 0; s < m; s++) {
++    const cost = Array.from({ length: n + 1 }, () => Array(m + 1).fill(Infinity)), from = cost.map(r => r.map(() => 0)); cost[0][0] = 0;
++    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { if (!i && !j) continue; const e = dist(P(i), Q(j, s)) ** 2 + 1e-3 * size * size * Math.abs(i / n - j / m), a = i ? cost[i - 1][j] : Infinity, b = j ? cost[i][j - 1] : Infinity; cost[i][j] = e + Math.min(a, b); from[i][j] = a <= b ? 1 : 2; }
++    if (!best || cost[n][m] < best.cost - 1e-12) { const path = []; for (let i = n, j = m; i || j;) { path.push(from[i][j]); from[i][j] === 1 ? i-- : j--; } best = { cost: cost[n][m], s, path: path.reverse() }; }
++  }
++  const out = []; let i = 0, j = 0; const a = k => A[k % n], b = k => B[(k + best.s) % m], { path } = best;
++  for (let k = 0; k < path.length; k++) if (k + 1 < path.length && path[k] !== path[k + 1]) { out.push([a(i), a(i + 1), b(j + 1), b(j)]); i++; j++; k++; } else if (path[k] === 1) { out.push([a(i), a(i + 1), b(j)]); i++; } else { out.push([a(i), b(j + 1), b(j)]); j++; }
++  return out;
++}
++// Grows a branch out of a parent. outlines run from the parent outwards and may have any number of points; the
++// first may be bent to follow the parent. join 'smooth' curves and shades across the joint, 'sharp' keeps a crease.
++export function attach(cage, region, outlines, { part = 'body', name = 'branch', join = 'smooth', check = true } = {}) {
++  if (cage.around[name]) fail(`there is already a part called ${name}`); if (!['smooth', 'sharp'].includes(join)) fail(`join is smooth or sharp, not ${join}`);
++  const gone = select(cage, part, region), n = checkOutlines(outlines, name); checkOrder(outlines, name); const rim = rimOf(gone), loop = rim.map(i => cage.points[i]), out = newell(loop);
++  if (dot(newell(outlines[0]), out) <= 0) fail(`${name}: its outlines run the wrong way round for this side of ${part}`);
++  const points = [...cage.points], rows = outlines.map(r => r.map(p => points.push([...p]) - 1)), dead = new Set(gone), faces = cage.faces.filter(f => !dead.has(f)), first = faces.length;
++  stitch(points, rim, rows[0]).forEach((v, i) => faces.push({ v, part: name, ring: -1, column: i, joint: true }));
++  for (let r = 0; r + 1 < rows.length; r++) for (let j = 0; j < n; j++) { const k = (j + 1) % n, a = rows[r], b = rows[r + 1]; faces.push({ v: b.length === 1 ? [a[j], a[k], b[0]] : [a[j], a[k], b[k], b[j]], part: name, ring: r, column: j }); }
++  if (rows.at(-1).length > 1) for (const v of lid(rows.at(-1))) faces.push({ v, part: name, ring: rows.length - 1, column: -1, lid: true });
++  const used = new Set(faces.flatMap(f => f.v)), inner = new Set(gone.flatMap(f => f.v).filter(v => !used.has(v))), soft = new Map(cage.soft);
++  for (const l of [rim, rows[0]]) l.forEach((a, i) => soft.set(key(a, l[(i + 1) % l.length]), join)); for (const f of faces.slice(first)) if (f.joint) f.v.forEach((a, i) => { const e = key(a, f.v[(i + 1) % f.v.length]); if (!soft.has(e)) soft.set(e, 'smooth'); });
++  if (inner.size) { const move = points.map((_, i) => i - [...inner].filter(x => x < i).length), r = v => move[v]; for (const f of faces) f.v = f.v.map(r); for (const l of rows) l.forEach((v, i) => { l[i] = r(v); }); rim.forEach((v, i) => { rim[i] = r(v); });
++    const old = [...soft]; soft.clear(); for (const [e, k] of old) { const [a, b] = e.split('_').map(Number); if (!inner.has(a) && !inner.has(b)) soft.set(key(r(a), r(b)), k); } cage.joints.forEach(j => { j.rim = j.rim.map(r); j.first = j.first.map(r); }); for (const i of [...inner].sort((a, b) => b - a)) points.splice(i, 1); }
++  const made = { points, faces, soft, joints: [...cage.joints, { name, part, rim, first: rows[0], join }], around: { ...cage.around, [name]: n }, along: { ...cage.along, [name]: rows.length } };
++  if (check) { const S = refine(made, 0), bad = selfCrossings(S, { between: (i, j) => S.part[i] === name || S.part[j] === name }); if (bad.total) fail(`${name}: the surface would cut through itself in ${bad.total} places`); }
++  return Object.assign(cage, made);
++}
++
++// ---------- detail tiers ----------
++// steps is how many pieces each edge is cut into. finest stops a small shape from being cut further, as in loft().
++export function refine(cage, tier, { finest = 4 } = {}) {
++  const s = Math.min(finest, tier + 1), { points: C, faces } = cage, P = C.map(p => [...p]), T = [], part = [], joint = [], lines = [], hard = new Set(), edges = new Map(), normals = faces.map(f => unit(newell(f.v.map(i => C[i])))), at = C.map(() => []);
++  faces.forEach((f, i) => f.v.forEach((a, k) => { const b = f.v[(k + 1) % f.v.length], e = key(a, b); edges.has(e) ? edges.get(e).push(i) : edges.set(e, [i]); at[a].push([i, b, f.v[(k + f.v.length - 1) % f.v.length]]); }));
++  const sharp = new Set(); for (const [e, l] of edges) { if (l.length !== 2) fail('the cage is not closed'); const how = cage.soft.get(e); if (how === 'sharp' || how !== 'smooth' && angle(normals[l[0]], normals[l[1]]) > SHARP) sharp.add(e); lines.push(e.split('_').map(Number)); }
++  // The direction in which each edge leaves its two corners, with the length of the edge.
++  const tangent = new Map(); C.forEach((p, v) => {
++    const ring = [], turn = new Map(at[v].map(([f, next, prev]) => [next, [prev, f]])); let w = at[v][0][1]; do { ring.push(w); w = turn.get(w)[0]; } while (w !== at[v][0][1] && ring.length <= at[v].length); if (ring.length !== at[v].length) fail('the cage is pinched at a corner');
++    const n = ring.length, through = (a, b) => { const x = sub(p, C[a]), y = sub(C[b], p); return angle(x, y) > SHARP ? null : unit(sub(C[b], C[a])); }, set = (to, d) => tangent.set(v + '>' + to, mul(d, dist(p, C[to]))), plain = to => tangent.set(v + '>' + to, sub(C[to], p)), crease = ring.filter(b => sharp.has(key(v, b)));
++    const normal = () => unit(at[v].reduce((sum, [f, a, b]) => add(sum, mul(normals[f], angle(sub(C[a], p), sub(C[b], p)))), [0, 0, 0])), lay = (to, N) => { const d = sub(C[to], p), q = sub(d, mul(N, dot(d, N))); len(q) < 0.2 * len(d) ? plain(to) : set(to, unit(q)); };
++    if (n === 4 && !ring.some(b => cage.soft.has(key(v, b)))) for (const i of [0, 1]) { const a = ring[i], b = ring[i + 2], d = through(a, b); if (d) { set(b, d); set(a, mul(d, -1)); } else { plain(a); plain(b); } }
++    else if (crease.length === 2) { const [a, b] = crease, d = through(a, b); for (const w of ring) plain(w); if (d) { set(b, d); set(a, mul(d, -1)); } }
++    else if (crease.length) ring.forEach(plain); else { const N = normal(); ring.forEach(w => lay(w, N)); }
++  });
++  const curve = (a, b, t) => { const p = C[a], q = C[b], u = tangent.get(a + '>' + b), v = tangent.get(b + '>' + a), t2 = t * t, t3 = t2 * t; return [0, 1, 2].map(k => p[k] * (2 * t3 - 3 * t2 + 1) + u[k] * (t3 - 2 * t2 + t) + q[k] * (3 * t2 - 2 * t3) - v[k] * (t3 - t2)); };
++  const onEdge = new Map(), edge = (a, b, k) => { if (!k) return a; if (k === s) return b; const [i, j, m] = a < b ? [a, b, k] : [b, a, s - k], e = i + '_' + j; if (!onEdge.has(e)) onEdge.set(e, Array.from({ length: s - 1 }, (_, x) => P.push(curve(i, j, (x + 1) / s)) - 1)); return onEdge.get(e)[m - 1]; };
++  for (const e of sharp) { const [a, b] = e.split('_').map(Number); for (let k = 0; k < s; k++) hard.add(key(edge(a, b, k), edge(a, b, k + 1))); }
++  faces.forEach((f, id) => {
++    const put = (a, b, c) => { T.push([a, b, c]); part.push(f.part); joint.push(!!f.joint); }, [a, b, c, d] = f.v;
++    if (f.v.length === 4) { // tensor patch from the four edge curves, without twist
++      const h = t => { const t2 = t * t, t3 = t2 * t; return [2 * t3 - 3 * t2 + 1, t3 - 2 * t2 + t, 3 * t2 - 2 * t3, t3 - t2]; }, t = (x, y) => tangent.get(x + '>' + y);
++      const inner = (u, v) => { const U = h(u), V = h(v); return [0, 1, 2].map(k => U[0] * V[0] * C[a][k] + U[2] * V[0] * C[b][k] + U[2] * V[2] * C[c][k] + U[0] * V[2] * C[d][k] + V[0] * (U[1] * t(a, b)[k] - U[3] * t(b, a)[k]) + V[2] * (U[1] * t(d, c)[k] - U[3] * t(c, d)[k]) + U[0] * (V[1] * t(a, d)[k] - V[3] * t(d, a)[k]) + U[2] * (V[1] * t(b, c)[k] - V[3] * t(c, b)[k])); };
++      const g = Array.from({ length: s + 1 }, (_, j) => Array.from({ length: s + 1 }, (_, i) => !j ? edge(a, b, i) : j === s ? edge(d, c, i) : !i ? edge(a, d, j) : i === s ? edge(b, c, j) : P.push(inner(i / s, j / s)) - 1));
++      for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const [w, x, y, z] = [g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]]; !f.lid && dist(P[w], P[y]) <= dist(P[x], P[z]) + 1e-6 ? (put(w, x, y), put(w, y, z)) : (put(w, x, z), put(x, y, z)); }
++    } else { // cubic triangle with the same edge curves (Vlachos and others, Curved PN Triangles, 2001)
++      const t = (x, y) => add(C[x], mul(tangent.get(x + '>' + y), 1 / 3)), E = mul([t(a, b), t(b, a), t(b, c), t(c, b), t(c, a), t(a, c)].reduce(add), 1 / 6), V = mul(add(add(C[a], C[b]), C[c]), 1 / 3), M = add(E, mul(sub(E, V), 0.5));
++      const inner = (u, v, w) => [[C[a], u ** 3], [C[b], v ** 3], [C[c], w ** 3], [t(a, b), 3 * u * u * v], [t(b, a), 3 * u * v * v], [t(b, c), 3 * v * v * w], [t(c, b), 3 * v * w * w], [t(c, a), 3 * w * w * u], [t(a, c), 3 * w * u * u], [M, 6 * u * v * w]].reduce((q, [p, k]) => add(q, mul(p, k)), [0, 0, 0]);
++      const g = Array.from({ length: s + 1 }, (_, j) => Array.from({ length: s + 1 - j }, (_, i) => !j ? edge(a, b, i) : !i ? edge(a, c, j) : i + j === s ? edge(b, c, j) : P.push(inner(1 - (i + j) / s, i / s, j / s)) - 1));
++      for (let j = 0; j < s; j++) for (let i = 0; i + j < s; i++) { put(g[j][i], g[j][i + 1], g[j + 1][i]); if (i + j < s - 1) put(g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]); }
++    }
++  });
++  return { P, T, N: shade(P, T, s > 1 ? hard : null), part, joint, lines: lines.map(([a, b]) => Array.from({ length: s + 1 }, (_, k) => P[edge(a, b, k)])), hard };
++}
++// Tier 0 is flat. Above it, a corner's shading averages every facet that can be reached without crossing a sharp edge.
++export function shade(P, T, hard) {
++  const face = T.map(([a, b, c]) => cross(sub(P[b], P[a]), sub(P[c], P[a]))); if (!hard) return face.map(n => [unit(n), unit(n), unit(n)]);
++  const by = new Map(); T.forEach((t, i) => { for (let k = 0; k < 3; k++) { const e = key(t[k], t[(k + 1) % 3]); by.has(e) ? by.get(e).push(i) : by.set(e, [i]); } });
++  const N = T.map(() => [null, null, null]); T.forEach((t, i) => t.forEach((v, k) => { if (N[i][k]) return; const seen = new Set([i]), stack = [i]; while (stack.length) { const f = stack.pop(); for (const w of T[f]) if (w !== v) { const e = key(v, w); if (!hard.has(e)) for (const o of by.get(e) || []) if (!seen.has(o)) { seen.add(o); stack.push(o); } } } const n = unit([...seen].reduce((s, f) => add(s, face[f]), [0, 0, 0])); for (const f of seen) N[f][T[f].indexOf(v)] = n; }));
++  return N;
++}
++
++// Where straight lines from a flat outline, along a direction, meet the faces of a region. Gives the bent first
++// outline of a branch: its shape comes from the outline, its bend from the parent.
++export function drape(cage, region, outline, direction, { part = 'body', lift = 0 } = {}) {
++  const S = { P: cage.points, T: [] }; for (const f of select(cage, part, region)) for (let i = 1; i + 1 < f.v.length; i++) S.T.push([f.v[0], f.v[i], f.v[i + 1]]); const T = tree(S), d = unit(direction);
++  return outline.map((p, i) => { const h = T.hits(p, d).find(x => x.turn > 0); if (!h) fail(`point ${i} of the outline falls outside the attachment region`); return add(p, mul(d, h.t + (Array.isArray(lift) ? lift[i] : lift))); });
++}
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/compare.mjs b/gem-rumble/tools/reference-geometry/reconstruction/compare.mjs
+new file mode 100644
+index 0000000..d8de373
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/compare.mjs
+@@ -0,0 +1,53 @@
++// The one way every candidate is measured against the reference. Nothing is moved, stretched or aligned first.
++import { readFileSync } from 'node:fs';
++import { createHash } from 'node:crypto';
++import { join as path, resolve } from 'node:path';
++import * as M from './surface.mjs';
++
++export const ROOT = resolve(import.meta.dirname, '../../../..'), DATA = path(ROOT, 'review/GR-4.1/inspection'), SOURCE = path(ROOT, 'reference/crumb gloves.blend');
++const read = f => JSON.parse(readFileSync(path(DATA, f), 'utf8'));
++export const AREAS = { cuff: ['cuff-lip', 'cuff'], wrist: ['wrist'], palm: ['palm'], fingers: ['fingers'], fingertip: ['fingertip'], thumb: ['thumb'], 'thumb-transition': ['thumb-transition'] }, areaOf = Object.fromEntries(Object.entries(AREAS).flatMap(([a, l]) => l.map(r => [r, a])));
++export const sourceHash = () => createHash('sha256').update(readFileSync(SOURCE)).digest('hex');
++
++export function loadReference() {
++  const n = read('glove-normalized.json'), t = read('glove-topology.json'), T = t.triangulation.triangles, by = t.triangulation.trianglePolygons, hash = sourceHash();
++  for (const f of [n, t]) if (f.sourceSha256 !== hash) throw Error('the reference data was not made from this .blend file');
++  const S = { P: n.vertices, T, part: by.map(p => areaOf[n.polygonRegions[p]]), polygon: by, lines: t.edges.map(e => e.map(i => n.vertices[i])) }; S.N = T.map((_, i) => { const q = M.unit(M.triNormal(S, i)); return [q, q, q]; });
++  return prepare(S, { hash, polygons: t.polygons, regions: n.polygonRegions });
++}
++// Everything about the reference that comparisons need, worked out once.
++export function prepare(S, more = {}) {
++  const s = read('glove-surface-8192.json'), tree = M.tree(S), sections = read('glove-cross-sections.json').sections.filter(x => !x.group.startsWith('longitudinal')).map(x => ({ id: x.id, group: x.group, ...x.plane }));
++  const R = { ...more, S, tree, samples: s.samples.map(([p, , , , region]) => ({ p, area: areaOf[region] })), area: M.surfaceArea(S), volume: M.signedVolume(S), grid: M.solidVolume(S), sections: sections.map(x => { const seg = M.section(S, x.origin, x.normal); return { ...x, seg, points: M.alongSegments(seg) }; }), outline: Object.fromEntries(Object.keys(M.VIEWS).map(v => [v, M.silhouette(S, v)])) };
++  R.landmarks = landmarks(S, tree); return R;
++}
++
++// The same rules find each point on every surface, so names cannot hide a shift. Some are farthest points, some are where a fixed line first meets the surface.
++export function landmarks(S, T = M.tree(S)) {
++  const far = (d, keep = () => true) => S.P.reduce((m, p) => keep(p) && (!m || M.dot(p, d) > M.dot(m, d) + 1e-9) ? p : m, null), used = new Set(S.T.flat()), hit = (o, d) => { const h = T.hits(o, M.unit(d)).find(x => x.t > 0); return h ? M.add(o, M.mul(M.unit(d), h.t)) : null; };
++  void used; const middle = y => { const l = M.alongSegments(M.section(S, [0, y, 0], [0, 1, 0]), 0.001); return M.mul(l.reduce((s, x) => M.add(s, x.p), [0, 0, 0]), 1 / l.length); }, wide = (y, s) => { const l = M.alongSegments(M.section(S, [0, y, 0], [0, 1, 0]), 0.001); return Math.max(...l.map(x => x.p[0] * s)) * s; };
++  return {
++    'cuff centre': middle(0.024), 'cuff, thumb side': [wide(0.024, 1), 0.024, 0], 'cuff, little finger side': [wide(0.024, -1), 0.024, 0], 'cuff lip step': hit([0.012, 0.2, 0.151], [0, -1, 0]),
++    'wrist, thumb side': [wide(0.315, 1), 0.315, 0], 'wrist, little finger side': [wide(0.315, -1), 0.315, 0], 'palm centre': hit([-0.05, 0.6, 1], [0, 0, -1]), 'back of the hand': hit([0, 0.6, -1], [0, 0, 1]), 'palm, little finger side': [wide(0.62, -1), 0.62, 0],
++    'finger bend': middle(0.79), fingertip: hit([0.012, 2, 0.075], [0, -1, 0]), 'thumb tip': far([0.598, 0.499, 0.627], p => p[0] > 0.2 && p[1] < 0.8), 'thumb, outermost': far([1, 0, 0], p => p[1] > 0.5 && p[2] > 0.04), 'thumb root, cuff side': hit([0.262, 0.3, 0.1], [0, 1, 0]), 'gap between thumb and hand': hit([0.255, 0.95, 0.092], [0.05, -1, 0]),
++  };
++}
++
++const round = (x, d = 6) => typeof x === 'number' ? +x.toFixed(d) : Array.isArray(x) ? x.map(v => round(v, d)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, round(v, d)])) : x; export { round };
++// Which points of a surface made of several overlapping pieces lie hidden inside another piece.
++export function hiddenTest(S) { const parts = [...new Set(S.part)], twoPieces = M.topology(S).pieces > 1 && parts.length > 1; if (!twoPieces) return () => false; const T = Object.fromEntries(parts.map(p => [p, M.tree(S, S.T.map((_, i) => i).filter(i => S.part[i] === p))])); return (p, tri) => parts.some(q => q !== S.part[tri] && T[q].inside(p)); }
++
++export function compare(S, R, { count = 8192, full = true } = {}) {
++  const T = M.tree(S), hidden = hiddenTest(S), there = R.samples.filter((_, i) => i % Math.ceil(R.samples.length / count) === 0).map(x => ({ d: T.nearest(x.p).d, area: x.area })), all = M.samples(S, count), shown = all.filter(x => !hidden(x.p, x.tri)), back = shown.map(x => { const h = R.tree.nearest(x.p); return { d: h.d, area: R.S.part[h.tri] }; });
++  const both = [...there, ...back].map(x => x.d), out = { referenceToCandidate: M.stats(there.map(x => x.d)), candidateToReference: M.stats(back.map(x => x.d)), bothWays: M.stats(both), sampledHausdorff: Math.max(...both) };
++  out.regions = Object.fromEntries(Object.keys(AREAS).map(a => { const x = there.filter(s => s.area === a).map(s => s.d), y = back.filter(s => s.area === a).map(s => s.d); return [a, { referenceToCandidate: M.stats(x), candidateToReference: M.stats(y), bothWays: M.stats([...x, ...y]) }]; }));
++  if (!full) return out;
++  const area = M.surfaceArea(S), share = shown.length / all.length, vol = M.solidVolume(S), closed = M.topology(S).pieces === 1; out.area = { reference: R.area, candidate: area, visible: area * share, visibleDifference: area * share / R.area - 1, hiddenShare: 1 - share };
++  out.volume = { reference: R.volume, candidate: closed ? M.signedVolume(S) : vol, difference: (closed ? M.signedVolume(S) / R.volume : vol / R.grid) - 1, method: closed ? 'exact, from the triangles' : 'overlapping pieces counted once, on a grid of lines 0.004 apart' };
++  const mine = landmarks(S, T); out.landmarks = Object.fromEntries(Object.entries(R.landmarks).map(([k, p]) => [k, { reference: p, candidate: mine[k], moved: p && mine[k] ? M.dist(p, mine[k]) : null }]));
++  out.sections = R.sections.map(s => { const seg = M.section(S, s.origin, s.normal), pts = M.alongSegments(seg).filter(x => !hidden(x.p, x.tri)); if (!pts.length) return { id: s.id, group: s.group, missing: true }; const a = s.points.map(x => M.toSegments(x.p, seg)), b = pts.map(x => M.toSegments(x.p, s.seg)); return { id: s.id, group: s.group, mean: M.mean([...a, ...b]), max: Math.max(...a, ...b) }; });
++  out.silhouettes = Object.fromEntries(Object.keys(M.VIEWS).map(v => [v, M.overlap(R.outline[v], M.silhouette(S, v))]));
++  out.counts = { triangles: S.T.length, vertices: new Set(S.T.flat()).size, drawnVertices: S.T.length * 3 }; return out;
++}
++// Fast score used while refining parameters: mean square distance both ways.
++export function score(S, R, count = 1024) { const c = compare(S, R, { count, full: false }); return c.referenceToCandidate.rms ** 2 + c.candidateToReference.rms ** 2; }
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/crosscheck.py b/gem-rumble/tools/reference-geometry/reconstruction/crosscheck.py
+new file mode 100644
+index 0000000..e4623f3
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/crosscheck.py
+@@ -0,0 +1,51 @@
++"""Checks the results again in Blender, which shares no code with the JavaScript that made them.
++
++blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python crosscheck.py -- FOLDER OUT.json
++FOLDER holds A0.obj, B0.obj, C0.obj to C3.obj, from `reconstruct.mjs build`. The .blend file is only read.
++"""
++import hashlib, json, math, os, sys
++sys.dont_write_bytecode = True
++import bmesh, bpy
++from mathutils import Vector
++from mathutils.bvhtree import BVHTree
++
++folder, out = sys.argv[sys.argv.index("--") + 1:][:2]
++root = os.path.abspath(os.path.join(os.path.dirname(__file__), *[".."] * 4))
++blend, data = os.path.join(root, "reference", "crumb gloves.blend"), os.path.join(root, "review", "GR-4.1", "inspection")
++digest = lambda: hashlib.sha256(open(blend, "rb").read()).hexdigest()
++before = digest()
++bpy.ops.wm.open_mainfile(filepath=blend, load_ui=False)
++glove = next(o for o in bpy.data.objects if o.type == "MESH")
++if glove.mode != "OBJECT": bpy.context.view_layer.objects.active = glove; bpy.ops.object.mode_set(mode="OBJECT")
++matrix = json.load(open(os.path.join(data, "glove-normalized.json")))["matrices"]["worldToNormalized"]
++to = lambda p: Vector([sum(matrix[r][c] * p[c] for c in range(3)) + matrix[r][3] for r in range(3)])
++glove.data.calc_loop_triangles()
++reference = BVHTree.FromPolygons([to(glove.matrix_world @ v.co) for v in glove.data.vertices], [tuple(t.vertices) for t in glove.data.loop_triangles])
++samples = [Vector(s[0]) for s in json.load(open(os.path.join(data, "glove-surface-8192.json")))["samples"]]
++result = {"blender": bpy.app.version_string, "sourceSha256": before, "surfaces": {}}
++for name in ("A0", "B0", "C0", "C1", "C2", "C3"):
++    points, tris = [], []
++    for line in open(os.path.join(folder, name + ".obj")):
++        w = line.split()
++        if w and w[0] == "v": points.append(Vector(map(float, w[1:])))
++        elif w and w[0] == "f": tris.append(tuple(int(i) - 1 for i in w[1:]))
++    bm = bmesh.new()
++    vs = [bm.verts.new(p) for p in points]
++    for t in tris: bm.faces.new([vs[i] for i in t])
++    bm.normal_update()
++    tree = BVHTree.FromPolygons(points, tris, epsilon=0.0)
++    crossing = sum(1 for a, b in tree.overlap(tree) if a < b and not set(tris[a]) & set(tris[b]))
++    d = [tree.find_nearest(p)[3] for p in samples]
++    island, left = 0, set(bm.verts)
++    while left:
++        island += 1; stack = [left.pop()]
++        while stack:
++            for e in stack.pop().link_edges:
++                for v in e.verts:
++                    if v in left: left.remove(v); stack.append(v)
++    result["surfaces"][name] = {"triangles": len(tris), "pieces": island, "brokenEdges": sum(not e.is_manifold for e in bm.edges), "brokenVertices": sum(not v.is_manifold for v in bm.verts), "unevenWinding": sum(not e.is_contiguous for e in bm.edges), "volume": bm.calc_volume(signed=True), "crossingPairsThatShareNoCorner": crossing,
++                                "referenceToCandidate": {"mean": sum(d) / len(d), "rms": math.sqrt(sum(x * x for x in d) / len(d)), "max": max(d)}, "cornersToReferenceMax": max(reference.find_nearest(p)[3] for p in points)}
++    bm.free()
++result["sourceUnchanged"] = digest() == before
++json.dump(result, open(out, "w", newline="\n"), indent=1)
++print(json.dumps(result, indent=1))
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/evidence.mjs b/gem-rumble/tools/reference-geometry/reconstruction/evidence.mjs
+new file mode 100644
+index 0000000..413701d
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/evidence.mjs
+@@ -0,0 +1,70 @@
++// Draws the generated surfaces in Chrome and saves the pictures. Every picture uses the same camera, light and scale for all shapes.
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { join as path } from 'node:path';
++import { pathToFileURL } from 'node:url';
++import { open } from '../../../../medieval-village/tools/browser.mjs';
++import { EMPTY } from '../../inspect-geometry.mjs';
++import * as M from './surface.mjs';
++
++export const HEAT = 0.02; // the top of the heatmap's scale, in hand lengths
++const stops = [[0.93, 0.95, 0.97], [0.99, 0.86, 0.55], [0.93, 0.47, 0.2], [0.6, 0.06, 0.15]], ramp = v => { const x = Math.min(1, v / HEAT) * 3, i = Math.min(2, Math.floor(x)); return M.mix(stops[i], stops[i + 1], x - i); };
++const flat = l => l.flat(2).map(x => +x.toFixed(5));
++export function forPage(S, { heat = null } = {}) { // heat: the tree of the surface to measure distance to
++  let P = S.T.map(t => t.map(i => S.P[i])), N = S.N; if (heat) { // cut large facets so that the colours are drawn finely
++    const o = [], n = []; const cut = (p, q, k) => { if (k < 6 && Math.max(M.dist(p[0], p[1]), M.dist(p[1], p[2]), M.dist(p[2], p[0])) > 0.022) { const m = [0, 1, 2].map(i => M.mix(p[i], p[(i + 1) % 3], 0.5)), r = [0, 1, 2].map(i => M.unit(M.mix(q[i], q[(i + 1) % 3], 0.5))); cut([p[0], m[0], m[2]], [q[0], r[0], r[2]], k + 1); cut([m[0], p[1], m[1]], [r[0], q[1], r[1]], k + 1); cut([m[2], m[1], p[2]], [r[2], r[1], q[2]], k + 1); cut(m, r, k + 1); } else { o.push(p); n.push(q); } }; P.forEach((p, i) => cut(p, N[i], 0)); P = o; N = n; }
++  return { position: flat(P), normal: flat(N), lines: (S.lines || []).flatMap(l => l.slice(1).flatMap((p, i) => [...l[i], ...p])).map(x => +x.toFixed(5)), color: heat ? P.flat().flatMap(p => ramp(heat.nearest(p).d)).map(x => +(x ** 2.2).toFixed(3)) : null, triangles: S.T.length };
++}
++export async function studio(folder) {
++  mkdirSync(folder, { recursive: true }); const b = await open({ url: EMPTY, width: 800, height: 600, flags: ['--use-angle=d3d11', '--allow-file-access-from-files'] });
++  await b.send('Page.navigate', { url: pathToFileURL(path(import.meta.dirname, 'viewer.html')).href + '#draw' }); for (let i = 0; i < 100 && !await b.run('return document.body?.dataset.ready == 1').catch(() => 0); i++) await b.sleep(100);
++  await b.run('window.M = {}; return 1'); const known = new Set();
++  return {
++    async add(name, S, o) { if (known.has(name)) return name; known.add(name); await b.run(`M[${JSON.stringify(name)}] = ${JSON.stringify(forPage(S, o))}; return 1`); return name; },
++    // rows: [{ title, cells: [{ m, view, mode, ... } or { svg }] }]
++    async sheet(file, { rows, columns = [], w = 280, h = 280, note = '', legend = false, side = 130 }) {
++      const url = await b.run(`const R = ${JSON.stringify({ rows, columns, w, h, note, legend, side })}, n = Math.max(...R.rows.map(r => r.cells.length)), top = R.columns.length ? 34 : 8, foot = R.note || R.legend ? 44 : 8, c = document.createElement('canvas'), x = c.getContext('2d');
++        c.width = R.side + n * (R.w + 6) + 6; c.height = top + R.rows.length * (R.h + 6) + foot; x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#1d2430'; x.textBaseline = 'middle'; x.font = '15px system-ui'; x.textAlign = 'center'; R.columns.forEach((t, i) => x.fillText(t, R.side + i * (R.w + 6) + R.w / 2, 18));
++        for (const [r, row] of R.rows.entries()) { const y = top + r * (R.h + 6); x.textAlign = 'left'; x.fillStyle = '#1d2430'; x.font = '600 15px system-ui'; row.title.split('\\n').forEach((t, i) => { x.fillText(t, 10, y + R.h / 2 - 12 + i * 21); x.font = '14px system-ui'; });
++          for (const [k, q] of row.cells.entries()) { if (!q) continue; const X = R.side + k * (R.w + 6); if (q.svg) { const im = new Image(); im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(q.svg); await im.decode(); x.drawImage(im, X, y, R.w, R.h); } else { const z = q.pixels || 0, a = shoot(M[q.m], { ...q, w: z || R.w * 2, h: z || R.h * 2 }); x.imageSmoothingQuality = 'high'; if (z) { x.fillStyle = '#eef0f2'; x.fillRect(X, y, R.w, R.h); x.drawImage(a, X + (R.w - z) / 2, y + (R.h - z) / 2); } else x.drawImage(a, X, y, R.w, R.h); } if (q.text) { x.fillStyle = '#1d2430'; x.font = '13px system-ui'; x.fillText(q.text, X + 8, y + 14); } } }
++        const Y = c.height - 22; x.fillStyle = '#1d2430'; x.font = '14px system-ui'; let X = 10; if (R.legend) { const g = x.createLinearGradient(10, 0, 250, 0); ${JSON.stringify(stops)}.forEach((s, i) => g.addColorStop(i / 3, 'rgb(' + s.map(v => Math.round(v * 255)) + ')')); x.fillStyle = g; x.fillRect(40, Y - 8, 240, 16); x.fillStyle = '#1d2430'; x.fillText('0', 24, Y); x.fillText('${HEAT} hand lengths or more', 290, Y); X = 500; } x.fillText(R.note, X, Y); return c.toDataURL('image/png');`);
++      if (b.errors.length) throw Error(b.errors[0]); writeFileSync(path(folder, file), Buffer.from(url.split(',')[1], 'base64')); console.log('wrote', file);
++    },
++    close: () => b.close(),
++  };
++}
++
++const NAMES = { ref: 'Your model', A: 'A: two lofts', B: 'B: one loft', C: 'C: branched' }, SIX = [['front', 'Front: fingertips'], ['back', 'Back: cuff end'], ['left', 'Left: little finger'], ['right', 'Right: thumb'], ['top', 'Top: back of hand'], ['bottom', 'Bottom: palm'], ['three-quarter', 'Three-quarter']], CLOSE = { span: 0.5, at: [0.22, 0.58, 0.08] };
++const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#eef0f2"/>${body}</svg>`;
++function overlay(R, S, plane, w, h) { // reference dark, candidate orange, both in the plane's own axes
++  const span = plane.group === 'thumb' ? 0.5 : 0.72, mid = plane.group === 'thumb' ? [0, 0] : [M.dot(M.sub([0.04, 0, 0.02], plane.origin), plane.u), M.dot(M.sub([0.04, plane.origin[1], 0.02], plane.origin), plane.v)], at = p => { const d = M.sub(p, plane.origin); return [(M.dot(d, plane.u) - mid[0]) / span * w + w / 2, h / 2 - (M.dot(d, plane.v) - mid[1]) / span * w].map(x => x.toFixed(1)).join(' '); };
++  const lines = (S, c, k) => `<path d="${M.section(S, plane.origin, plane.normal).map(s => `M${at(s.a)}L${at(s.b)}`).join('')}" stroke="${c}" stroke-width="${k}" stroke-linecap="round" fill="none"/>`; return svg(w, h, lines(R.S, '#1b2838', 3) + lines(S, '#e0701a', 1.4));
++}
++function shadow(R, S, view, w) { // shared outline grey, only in the reference blue, only in the candidate orange
++  const n = 640, a = R.outline[view], b = M.silhouette(S, view), runs = { '#c3c8cf': [], '#1f5fbf': [], '#e0701a': [] }; for (let y = 0; y < n; y++) { let from = 0, was = null; for (let x = 0; x <= n; x++) { const i = y * n + x, c = x === n ? null : a[i] && b[i] ? '#c3c8cf' : a[i] ? '#1f5fbf' : b[i] ? '#e0701a' : null; if (c !== was) { if (was) runs[was].push(`M${from} ${n - y}h${x - from}`); from = x; was = c; } } }
++  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${w * 2}" viewBox="64 64 512 512"><rect x="64" y="64" width="512" height="512" fill="#eef0f2"/>${Object.entries(runs).map(([c, l]) => `<path d="${l.join('')}" stroke="${c}" stroke-width="1.15"/>`).join('')}</svg>`;
++}
++export async function pictures(folder) {
++  const { make, EDITS } = await import('./reconstruct.mjs'), { loadReference, compare } = await import('./compare.mjs'), G = await import('./glove.mjs'), BR = await import('./branch.mjs'), { VALID } = await import('./fixtures.mjs'), { ITERATIONS } = await import('./iterations.mjs'), { subdivide } = await import('./subdivide.mjs');
++  const R = loadReference(), K = ['A', 'B', 'C'], TIERS = [0, 1, 2, 3], L = { ref: R.S }; for (const k of K) for (const t of TIERS) L[k + t] = make(k, t, R); const mm = x => (x * 100).toFixed(2) + '%';
++  const shop = await studio(folder); try {
++    for (const k in L) { await shop.add(k, L[k]); if (k !== 'ref' && /[03]/.test(k)) await shop.add(k + 'heat', L[k], { heat: R.tree }); }
++    const four = f => [['ref', 'ref'], ...K.map(k => [k, k + 0])].map(([k, m]) => ({ title: NAMES[k].replace(': ', ':\n'), cells: f(m) }));
++    await shop.sheet('matched-views.png', { rows: four(m => SIX.map(([view]) => ({ m, view }))), columns: SIX.map(x => x[1]), w: 220, h: 220, note: 'Tier 0, the shape as designed. Every picture has the same frame, light and scale.' });
++    await shop.sheet('wireframe.png', { rows: four(m => [{ m, view: 'bottom', mode: 'wire' }, { m, view: 'right', mode: 'wire' }, { m, view: 'three-quarter', mode: 'wire' }, { m, view: 'junction side', mode: 'wire', ...CLOSE }]), columns: ['Palm', 'Thumb side', 'Three-quarter', 'Thumb joint'], w: 330, h: 330, note: 'Edges of the design on tier 0. In A, the lines that stop short are where one shape disappears into the other.' });
++    await shop.sheet('thumb-junction.png', { rows: [{ title: 'Your model', cells: [{ m: 'ref', view: 'junction side', ...CLOSE }, { m: 'ref', view: 'junction', ...CLOSE }] }, ...K.map(k => ({ title: NAMES[k].replace(': ', ':\n'), cells: [...TIERS.map(t => ({ m: k + t, view: 'junction side', ...CLOSE })), { m: k + 3, view: 'junction', ...CLOSE }] }))], columns: ['Tier 0', 'Tier 1', 'Tier 2', 'Tier 3', 'Tier 3, from the palm'], w: 290, h: 290, note: 'The second picture of your model is seen from the palm.' });
++    await shop.sheet('detail-tiers.png', { rows: K.map(k => ({ title: NAMES[k].replace(': ', ':\n'), cells: TIERS.map(t => ({ m: k + t, view: 'three-quarter', text: `${L[k + t].T.length} triangles` })) })), columns: TIERS.map(t => 'Tier ' + t), w: 300, h: 300 });
++    await shop.sheet('small-sizes.png', { rows: [0, 3].flatMap(t => ['A', 'C'].map(k => ({ title: `${k}, tier ${t}`, cells: [32, 64, 128, 256].flatMap(z => [{ m: k + t, view: 'three-quarter', pixels: z }]) }))), columns: ['32 pixels', '64 pixels', '128 pixels', '256 pixels'], w: 270, h: 264, side: 90, note: 'Drawn at these sizes and not enlarged.' });
++    const heatViews = [['bottom', 'Palm'], ['top', 'Back of hand'], ['right', 'Thumb side'], ['left', 'Little finger side'], ['three-quarter', 'Three-quarter']]; await shop.sheet('deviation-heatmaps.png', { rows: [0, 3].flatMap(t => K.map(k => ({ title: `${k}, tier ${t}`, cells: [...heatViews.map(([view]) => ({ m: k + t + 'heat', view, mode: 'heat' })), { m: k + t + 'heat', view: 'junction side', mode: 'heat', ...CLOSE }] }))), columns: [...heatViews.map(x => x[1]), 'Thumb joint'], w: 230, h: 230, side: 90, legend: true, note: 'Distance from each point to your model. One scale for all.' });
++    const planes = ['cuff-161', 'wrist-315', 'transition-509', 'transition-574', 'transition-640', 'transition-706', 'fingers-845', 'thumb-at-60'].map(id => R.sections.find(s => s.id === id)); await shop.sheet('cross-sections.png', { rows: K.map(k => ({ title: NAMES[k].replace(': ', ':\n'), cells: planes.map(p => ({ svg: overlay(R, L[k + 0], p, 230, 170) })) })), columns: planes.map(p => p.id.startsWith('thumb') ? 'Across the thumb' : 'y ' + p.origin[1].toFixed(3)), w: 230, h: 170, note: 'Dark: your model. Orange: the candidate, tier 0. The first seven cuts go straight across the hand.' });
++    const v = Object.keys(M.VIEWS); await shop.sheet('silhouettes.png', { rows: K.map(k => { const c = compare(L[k + 0], R).silhouettes; return { title: NAMES[k].replace(': ', ':\n'), cells: v.map(x => ({ svg: shadow(R, L[k + 0], x, 250), text: `${(c[x] * 100).toFixed(1)}% shared` })) }; }), columns: ['Front and back', 'Left and right', 'Top and bottom', 'Three-quarter, palm', 'Three-quarter, thumb'], w: 250, h: 250, note: 'Grey: shared. Blue: only in your model. Orange: only in the candidate. Tier 0.' });
++    const label = { thumbLength: 'Thumb length', thumbTurn: 'Thumb turned', thumbRise: 'Thumb raised', palmWidth: 'Palm width', wristTaper: 'Wrist taper', cuffSize: 'Cuff size' }, rows = []; for (const [k, l] of Object.entries(EDITS)) { const cells = []; for (const x of [l[0], null, l[1]]) for (const t of [0, 3]) { const n = x === null ? 'C' + t : `${k}${x}${t}`; if (x !== null) await shop.add(n, G.candidateC(t, { [k]: x })); cells.push({ m: n, view: k === 'thumbRise' ? 'front' : k === 'thumbLength' ? 'three-quarter back' : 'bottom', text: x === null ? 'as designed' : k.startsWith('thumbT') || k.startsWith('thumbR') ? `${x > 0 ? '+' : ''}${x} degrees` : `× ${x}` }); } rows.push({ title: label[k], cells }); } await shop.sheet('parameter-variations.png', { rows, columns: ['Tier 0', 'Tier 3', 'Tier 0', 'Tier 3', 'Tier 0', 'Tier 3'], w: 215, h: 215, note: 'Candidate C. Each picture changes one number.' });
++    const it = []; for (const i of ITERATIONS) { const S = i.build(0, R), T = i.build(3, R), c = compare(S, R, { count: 4096, full: false }); await shop.add(i.id + 'x', S); await shop.add(i.id + 'y', T); it.push({ id: i.id, cells: [{ m: i.id + 'x', view: 'three-quarter' }, { m: i.id + 'x', view: 'junction side', ...CLOSE }, { m: i.id + 'y', view: 'junction side', ...CLOSE, text: `mean ${mm(c.bothWays.mean)}, thumb ${mm(c.regions.thumb.bothWays.mean)}` }] }); }
++    await shop.sheet('iterations.png', { rows: Array.from({ length: 6 }, (_, r) => ({ title: '', cells: K.flatMap(k => { const x = it.filter(i => i.id[0] === k)[r]; return x ? x.cells.map((c, j) => j ? c : { ...c, text: x.id }) : [null, null, null]; }) })), columns: K.flatMap(k => [`${k}, tier 0`, 'Joint, tier 0', 'Joint, tier 3']), w: 190, h: 190, side: 8, note: 'Every attempt, built again from its recorded numbers. Percentages are of the hand length, on tier 0.' });
++    const cage = G.cageC(); await shop.add('cc1', subdivide(cage, 1)); await shop.add('cc2', subdivide(cage, 2)); await shop.add('sharp', G.candidateC(3, {}, { joint: 'sharp' })); const shapes = [['C3', 'Chosen: curves through the points'], ['cc2', 'Rejected: Catmull-Clark subdivision'], ['sharp', 'Option: sharp joint'], ['B5y', 'Rejected: one loft, 24 points'], ['B2y', 'Rejected: one loft, points on corners'], ['A5y', 'Rejected: thumb not sunk in']]; await shop.sheet('rejected.png', { rows: [{ title: '', cells: shapes.map(([m]) => ({ m, view: 'three-quarter' })) }, { title: '', cells: shapes.map(([m]) => ({ m, view: 'junction side', ...CLOSE })) }], columns: shapes.map(x => x[1]), w: 270, h: 270, side: 8 });
++    const f = []; for (const [n, g] of Object.entries(VALID)) { const c = g(); for (const t of [0, 3]) await shop.add(n + t, BR.refine(c, t)); const o = { span: 8.4, at: [n === 'two branches' ? 0 : 0.8, 3.5, 0], view: 'three-quarter' }; f.push({ n, cells: [{ m: n + 0, ...o, mode: 'wire' }, { m: n + 3, ...o }] }); } await shop.sheet('fixtures.png', { rows: [0, 1].map(r => ({ title: '', cells: f.slice(r * 4, r * 4 + 4).flatMap(x => x.cells.map((c, i) => i ? c : { ...c, text: x.n })) })), columns: [0, 1, 2, 3].flatMap(() => ['Tier 0', 'Tier 3']), w: 225, h: 225, side: 8, note: 'Made-up shapes that test the branching method away from the glove.' });
++  } finally { await shop.close(); }
++}
++export async function viewerData() {
++  const { make } = await import('./reconstruct.mjs'), { loadReference } = await import('./compare.mjs'), R = loadReference(), D = { surfaces: { reference: { ...forPage(R.S), color: null } } }; const pack = S => { const heat = S.P.map(p => ramp(R.tree.nearest(p).d).map(x => +(x ** 2.2).toFixed(2))); return { ...forPage(S), color: S.T.flat().flatMap(i => heat[i]) }; };
++  for (const k of ['A', 'B', 'C']) for (const t of [0, 1, 2, 3]) D.surfaces[k + t] = pack(make(k, t, R)); D.surfaces.reference.color = D.surfaces.reference.position.map(() => 0.85); const f = path(import.meta.dirname, 'viewer-data.js'); writeFileSync(f, 'window.DATA = ' + JSON.stringify(D) + ';\n'); console.log('wrote viewer-data.js. Now open', path(import.meta.dirname, 'viewer.html'));
++}
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/fit.mjs b/gem-rumble/tools/reference-geometry/reconstruction/fit.mjs
+new file mode 100644
+index 0000000..c860fef
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/fit.mjs
+@@ -0,0 +1,28 @@
++// Refines the glove's numbers against the reference, on tier 0. Prints the new tables; it does not change any file.
++//   node fit.mjs hand            the hand's outlines, measured away from the thumb
++//   node fit.mjs thumb A|C       the thumb, for one candidate
++// The base's length and place along the hand are left alone: fitting them pushed it against the edge of its opening.
++// Tries each number a little up and down and keeps what lowers the mean square distance. Steps shrink from 0.012 to 0.001.
++import { loadReference, score } from './compare.mjs';
++import * as G from './glove.mjs';
++import * as M from './surface.mjs';
++
++export function descend(start, paths, cost, { steps = [1, 0.5, 0.25, 0.1], seconds = 50, rounds = 3 } = {}) {
++  const get = (o, p) => p.path.reduce((x, k) => x[k], o), v = structuredClone(start), set = (p, x) => { const last = p.path.at(-1); p.path.slice(0, -1).reduce((o, k) => o[k], v)[last] = +x.toFixed(p.digits ?? 3); }; let best = cost(v), tries = 1; const from = best, until = Date.now() + seconds * 1000;
++  for (const s of steps) for (let r = 0; r < rounds; r++) { let better = false; for (const p of paths) for (const way of [1, -1]) { if (Date.now() > until) return { value: v, from, to: best, tries, ranOut: true }; const old = get(v, p); set(p, old + way * p.step * s); const c = cost(v); tries++; if (c < best * 0.9999) { best = c; better = true; break; } set(p, old); } if (!better) break; }
++  return { value: v, from, to: best, tries, ranOut: false };
++}
++export const handPaths = G.HAND.flatMap((r, i) => Object.keys(r).filter(k => !['is'].includes(k) && !(k === 'y' && i === 0)).map(k => ({ path: [i, k], step: k === 'lean' ? 0.1 : k === 'boxy' ? 0.05 : 0.012 })));
++export const thumbPaths = t => [...[0, 1, 2].map(k => ({ path: ['root', k], step: 0.012 })), ...['turn', 'rise', 'roll'].map(k => ({ path: [k], step: 6, digits: 1 })), ...t.outlines.flatMap((o, i) => o.map((_, k) => ({ path: ['outlines', i, k], step: k > 4 ? 0.12 : 0.012 }))), { path: ['base', 'across'], step: 0.012 }, { path: ['base', 'shift', 1], step: 0.012 }];
++
++if (process.argv[1]?.endsWith('fit.mjs')) {
++  const R = loadReference(), [what, which] = process.argv.slice(2), show = r => console.log(JSON.stringify(r, null, 0).replaceAll('},{', '},\n{').replaceAll('],[', '],\n['));
++  if (what === 'hand') { // thumb left out on both sides
++    const away = { thumb: 1, 'thumb-transition': 1 }, there = R.samples.filter((x, i) => i % 5 === 0 && !away[x.area]);
++    show(descend(G.HAND, handPaths, h => { try { const S = M.join([G.candidateA(0, { hand: h })]), body = S.T.map((_, i) => i).filter(i => S.part[i] === 'body'), T = M.tree(S, body); let a = 0; for (const x of there) a += T.nearest(x.p).d ** 2; let b = 0, n = 0; for (const x of M.samples(S, 2600)) if (S.part[x.tri] === 'body') { const q = R.tree.nearest(x.p); if (!away[R.S.part[q.tri]] && !(x.p[0] > 0.15 && x.p[1] > 0.42 && x.p[1] < 0.74 && x.p[2] > -0.02)) { b += q.d ** 2; n++; } } return a / there.length + b / n; } catch { return Infinity; } }));
++  } else {
++    const start = structuredClone(G.THUMB), paths = [...thumbPaths(start), ...(which === 'A' ? [{ path: ['sink'], step: 0.012 }] : [{ path: ['base', 'lift'], step: 0.008 }, { path: ['base', 'tilt'], step: 0.06 }])], make = which === 'A' ? G.candidateA : (t, e) => G.candidateC(t, e, { check: false });
++    const near = R.samples.filter(x => x.p[0] > 0.1 && x.p[1] > 0.38 && x.p[1] < 0.8 && x.p[2] > -0.03).filter((_, i) => i % 2 === 0);
++    show(descend(start, paths, t => { try { const S = make(0, { thumb: t }), T = M.tree(S), hidden = which === 'A' ? (() => { const B = M.tree(S, S.T.map((_, i) => i).filter(i => S.part[i] === 'body')); return (p, k) => S.part[k] === 'thumb' && B.inside(p); })() : () => false; let a = 0; for (const x of near) a += T.nearest(x.p).d ** 2; let b = 0, n = 0; for (const x of M.samples(S, 3000)) if (x.p[0] > 0.1 && x.p[1] > 0.38 && x.p[1] < 0.8 && x.p[2] > -0.03 && !hidden(x.p, x.tri)) { b += R.tree.nearest(x.p).d ** 2; n++; } return a / near.length + b / n; } catch { return Infinity; } }));
++  }
++}
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/fixtures.mjs b/gem-rumble/tools/reference-geometry/reconstruction/fixtures.mjs
+new file mode 100644
+index 0000000..1f49301
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/fixtures.mjs
+@@ -0,0 +1,37 @@
++// Small made-up shapes that have nothing to do with the glove. They show whether the branching method is reusable,
++// and that wrong input stops with a reason.
++import { tube, attach, drape } from './branch.mjs';
++import { add, mul, cross, unit } from './surface.mjs';
++
++const T = 2 * Math.PI, pipe = (n = 12, r = () => 1, rows = 8) => Array.from({ length: rows }, (_, y) => Array.from({ length: n }, (_, i) => [r(y) * Math.cos(i / n * T), y, r(y) * Math.sin(i / n * T)]));
++// An outline of n points round c, seen from outside along d: along is its reach towards the parent's length.
++export function ring(c, d, along, across = along, n = 8) { const z = unit(d), v = unit(cross(z, [0, 1, 0])), u = cross(v, z); return Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * T; return add(c, add(mul(u, along * Math.cos(a)), mul(v, across * Math.sin(a)))); }); }
++const RIGHT = { rings: [2, 5], columns: [10, 14] }, LEFT = { rings: [2, 5], columns: [4, 8] }, arm = (d, sizes, n, from = 1.25, step = 0.6) => sizes.map((s, i) => ring(add([0, 3.5, 0], mul(unit(d), from + i * step)), d, s, s, n));
++
++export const VALID = {
++  'perpendicular branch': () => attach(tube(pipe()), RIGHT, arm([1, 0, 0], [0.6, 0.55, 0.55], 8), { name: 'arm' }),
++  'angled branch': () => attach(tube(pipe()), RIGHT, [ring([1.12, 3.65, 0], [1, 0.45, 0], 0.62, 0.6), ring([1.7, 4.05, 0], [1, 0.8, 0], 0.5), ring([2.2, 4.5, 0], [1, 0.9, 0], 0.5)], { name: 'arm' }),
++  'tapered branch': () => attach(tube(pipe()), RIGHT, [...arm([1, 0, 0], [0.8, 0.5, 0.25], 8), [[3.1, 3.5, 0]]], { name: 'arm' }),
++  'nonplanar attachment': () => { const c = tube(pipe(12, y => 1 + 0.18 * Math.sin(y * 1.7))), flat = ring([3, 3.5, 0], [1, 0, 0], 0.85, 0.6, 10); return attach(c, RIGHT, [drape(c, RIGHT, flat, [-1, 0, 0], { lift: -0.06 }), ring([1.8, 3.5, 0], [1, 0, 0], 0.5, 0.4, 10), ring([2.4, 3.5, 0], [1, 0, 0], 0.45, 0.35, 10)], { name: 'arm' }); },
++  'unequal counts, 14 to 5': () => attach(tube(pipe()), RIGHT, arm([1, 0, 0], [0.6, 0.5, 0.45], 5), { name: 'arm' }),
++  'unequal counts, 14 to 20': () => attach(tube(pipe()), RIGHT, arm([1, 0, 0], [0.6, 0.5, 0.45], 20), { name: 'arm' }),
++  'two branches': () => attach(attach(tube(pipe()), RIGHT, arm([1, 0, 0], [0.6, 0.55, 0.5], 8), { name: 'right' }), LEFT, arm([-1, 0, 0], [0.55, 0.4, 0.3], 6), { name: 'left' }),
++  'sharp joint': () => attach(tube(pipe()), RIGHT, arm([1, 0, 0], [0.6, 0.55, 0.55], 8), { name: 'arm', join: 'sharp' }),
++};
++const good = () => arm([1, 0, 0], [0.6, 0.55, 0.55], 8), on = (o, region = RIGHT, c = tube(pipe())) => attach(c, region, o, { name: 'arm' });
++export const INVALID = {
++  'reversed winding': [() => on(good().map(r => [...r].reverse())), /wrong way round/],
++  'one outline reversed': [() => { const o = good(); o[1].reverse(); return on(o); }, /opposite way/],
++  'duplicate points': [() => { const o = good(); o[0][3] = [...o[0][2]]; return on(o); }, /same point twice/],
++  'flat attachment loop': [() => { const o = good(); o[0] = o[0].map((_, i) => [1.25, 3.5, i * 0.1 - 0.35]); return on(o); }, /encloses no area/],
++  'loop shrunk to a point': [() => { const o = good(); o[0] = o[0].map(() => [1.2, 3.5, 0]); return on(o); }, /same point twice/],
++  'overlapping regions': [() => on(arm([1, 0, 0.3], [0.5, 0.4], 8), { rings: [4, 6], columns: [11, 14] }, attach(tube(pipe()), RIGHT, good(), { name: 'first' })), /overlaps another branch/],
++  'different point counts within a branch': [() => { const o = good(); o[1] = o[1].slice(1); return on(o); }, /do not correspond/],
++  'outline turned against the one before': [() => { const o = good(); o[1] = [...o[1].slice(3), ...o[1].slice(0, 3)]; return on(o); }, /is turned by 3 points/],
++  'outline that crosses itself': [() => { const o = good(); [o[0][2], o[0][5]] = [o[0][5], o[0][2]]; return on(o); }, /crosses itself|opposite way|turned by/],
++  'region all the way round': [() => on(good(), { rings: [2, 5], columns: [0, 12] }), /all the way round/],
++  'region off the parent': [() => on(good(), { rings: [5, 9], columns: [10, 14] }), /not on body/],
++  'branch that cuts through its parent': [() => on([...good().slice(0, 2), ring([-1.6, 3.5, 0], [1, 0, 0], 0.3)]), /cut through itself/],
++  'coordinate that is not a number': [() => { const o = good(); o[1][1][1] = NaN; return on(o); }, /not three finite numbers/],
++};
++export const plainTube = () => pipe(12, y => 1 + 0.2 * Math.sin(y));
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/glove.mjs b/gem-rumble/tools/reference-geometry/reconstruction/glove.mjs
+new file mode 100644
+index 0000000..4bf2321
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/glove.mjs
+@@ -0,0 +1,92 @@
++// Research only: Crumb's glove in code, built three ways from one description. The game does not load this.
++// Frame, from GR-4.1: x across the palm towards the thumb, y from cuff to fingertips, z out of the palm. 1 is the hand's length.
++import { loadArt } from '../../inspect-geometry.mjs';
++import { add, sub, mul, dot, cross, unit, mix, dist, section, weld, join } from './surface.mjs';
++import { tube, attach, refine, drape } from './branch.mjs';
++
++// The hand, one outline per row. left and right: reach to the little finger and the thumb side. back and palm: depth on
++// each side. boxy: how square the corners are. side: height of the hand's edge, and half its thickness. lean: how far
++// the outline tips forward per unit of depth. bow: how far its ends fall back towards the cuff.
++export const HAND = [
++  { is: 'cuff lip', y: 0, left: 0.259, right: 0.256, back: -0.168, palm: 0.16, boxy: 0.69, side: 0.007, half: 0.038 },
++  { is: 'cuff lip', y: 0.047, left: 0.259, right: 0.256, back: -0.168, palm: 0.16, boxy: 0.69, side: 0.007, half: 0.038 },
++  { is: 'cuff', y: 0.047, left: 0.24, right: 0.238, back: -0.149, palm: 0.142, boxy: 0.665, side: 0.01, half: 0.026 },
++  { is: 'cuff', y: 0.201, left: 0.228, right: 0.226, back: -0.142, palm: 0.135, boxy: 0.7, side: 0.008, half: 0.026 },
++  { is: 'wrist', y: 0.325, left: 0.214, right: 0.231, back: -0.111, palm: 0.108, boxy: 0.77, side: 0.006, half: 0.022 },
++  { is: 'wrist', y: 0.426, left: 0.236, right: 0.254, back: -0.094, palm: 0.099, boxy: 0.965, side: 0.002, half: 0.013 },
++  { is: 'palm', y: 0.492, left: 0.25, right: 0.27, back: -0.094, palm: 0.099, boxy: 1, side: -0.002, half: 0.004 },
++  { is: 'palm', y: 0.625, left: 0.259, right: 0.281, back: -0.091, palm: 0.083, boxy: 1.063, side: 0.003, half: 0.017 },
++  { is: 'palm', y: 0.751, left: 0.26, right: 0.275, back: -0.064, palm: 0.066, boxy: 1.005, side: 0, half: 0.013 },
++  { is: 'fingers', y: 0.855, left: 0.245, right: 0.246, back: -0.029, palm: 0.097, boxy: 0.863, side: 0.02, half: 0.023 },
++  { is: 'fingertip', y: 0.96, left: 0.226, right: 0.238, back: 0.006, palm: 0.134, boxy: 0.9, side: 0.033, half: 0.012, bow: 0.063 },
++  { is: 'fingertip', y: 0.992, left: 0.191, right: 0.203, back: 0.069, palm: 0.097, boxy: 1.025, side: 0.083, half: 0.012, lean: -0.35, bow: 0.03 },
++];
++export const SHAPE = { backCorner: 0.8, palmCorner: 0.88, middle: 0.012, flat: 0.065 }; // where the corners sit, as a share of the reach, and the flat middle of the back and palm
++
++// The thumb. root: where its middle line meets the hand. turn: degrees away from the fingers, across the palm. rise: degrees
++// out of the palm. Each outline is [distance from the root, reach along the hand, reach across, shift along, shift across,
++// tilt along, tilt across]. A tilt moves one side of the outline further out than the other, per unit of reach.
++export const THUMB = {
++  root: [0.237, 0.595, 0.066], turn: 56.6, rise: 38.4, roll: 14.4,
++  outlines: [[0.073, 0.103, 0.055, -0.009, 0.001, 0.482, 0.008], [0.149, 0.06, 0.037, 0.017, 0.003, 0.168, 0.318], [0.166, 0.032, 0.024, 0.015, 0.003, 0.29, 0.26]],
++  base: { along: 0.122, across: 0.071, shift: [-0.017, 0.006], lift: 0.01, tilt: -0.165 }, // the bent first outline, laid on the hand
++  sink: 0.05, // candidate A only: how deep the thumb starts inside the hand
++};
++export const JOINT = { rings: [5, 8], columns: [5, 8] }; // the part of the hand the thumb grows from: wrist's end to palm's end, thumb edge to palm
++
++// Independent changes for authoring. 1 is the glove as designed; turn and rise are degrees added.
++export const EDITS = { thumbLength: 1, thumbTurn: 0, thumbRise: 0, palmWidth: 1, wristTaper: 1, cuffSize: 1 };
++const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
++export function describe({ hand = HAND, shape = SHAPE, thumb = THUMB, ...edits } = {}) {
++  for (const k of Object.keys(edits)) if (!(k in EDITS)) throw Error(`glove: unknown edit ${k}`); const e = { ...EDITS, ...edits };
++  const reach = (rows, y) => { const i = Math.max(1, rows.findIndex(r => r.y >= y)); const a = rows[i - 1], b = rows[i]; return a.right + (b.right - a.right) * (y - a.y) / (b.y - a.y); };
++  const rows = hand.map(r => { const cuff = 1 + (e.cuffSize - 1) * (1 - smooth(0.06, 0.3, r.y)), wrist = 1 - (e.wristTaper - 1) * 0.35 * smooth(0.05, 0.315, r.y) * (1 - smooth(0.315, 0.48, r.y)), wide = 1 + (e.palmWidth - 1) * smooth(0.315, 0.5, r.y), k = cuff * wrist; return { ...r, left: r.left * k * wide, right: r.right * k * wide, back: r.back * k, palm: r.palm * k }; });
++  const root = [thumb.root[0] + 0.94 * (reach(rows, thumb.root[1]) - reach(hand, thumb.root[1])), thumb.root[1], thumb.root[2]]; // the thumb follows the hand's edge. Found by trial: at 1 or 0.9 its base slips off the opening sooner
++  return { hand: rows, shape, thumb: { ...thumb, root, seat: { turn: thumb.turn, rise: thumb.rise }, turn: thumb.turn + e.thumbTurn, rise: thumb.rise + e.thumbRise, outlines: thumb.outlines.map(([t, ...r]) => [t * e.thumbLength, ...r]) } };
++}
++
++export function handOutlines({ hand, shape: s }) {
++  return hand.map(r => { const wide = (r.left + r.right) / 2, c = (r.right - r.left) / 2, slim = Math.min(1, wide / 0.24), corner = z => r.side + (z - r.side) * r.boxy, a = s.middle - s.flat * slim, b = s.middle + s.flat * slim;
++    return [[-r.left, r.side - r.half], [-r.left * s.backCorner, corner(r.back)], [a, r.back], [b, r.back], [r.right * s.backCorner, corner(r.back)], [r.right, r.side - r.half], [r.right, r.side + r.half], [r.right * s.palmCorner, corner(r.palm)], [b, r.palm], [a, r.palm], [-r.left * s.palmCorner, corner(r.palm)], [-r.left, r.side + r.half]]
++      .map(([x, z]) => [x, r.y + (r.lean || 0) * (z - r.side) - (r.bow || 0) * Math.abs((x - c) / wide) ** 4, z]); });
++}
++const POINTS = 8, blunt = x => Math.sign(x) * Math.abs(x) ** 0.85;
++export function thumbFrame({ thumb: t }) { const r = Math.PI / 180, d = [Math.sin(t.turn * r) * Math.cos(t.rise * r), Math.cos(t.turn * r) * Math.cos(t.rise * r), Math.sin(t.rise * r)], u = unit(sub([0, 1, 0], mul(d, d[1]))), v = cross(d, u), a = t.roll * r; return { d, u: add(mul(u, Math.cos(a)), mul(v, Math.sin(a))), v: sub(mul(v, Math.cos(a)), mul(u, Math.sin(a))) }; }
++function thumbOutline(g, [far, along, across, su, sv, tu = 0, tv = 0]) { const { d, u, v } = thumbFrame(g), c = add(g.thumb.root, add(mul(d, far), add(mul(u, su), mul(v, sv)))); return Array.from({ length: POINTS }, (_, i) => { const a = (i + 0.5) / POINTS * 2 * Math.PI, x = along * blunt(Math.cos(a)), y = across * blunt(Math.sin(a)); return add(c, add(add(mul(u, x), mul(v, y)), mul(d, tu * x + tv * y))); }); }
++export const thumbOutlines = g => g.thumb.outlines.map(o => thumbOutline(g, o));
++// The widest outline, moved down into the hand (A) or laid on its surface (C).
++const base = (g, far) => { const b = g.thumb.base; return thumbOutline(g, [far, b.along, b.across, ...b.shift]); };
++
++let kit; const fromLoft = (rings, tier, name) => { kit ||= loadArt().Art.kit; const p = kit.loft('#ffffff', rings), g = tier ? p.fine(tier) : p.g, S = weld(g.attributes.position.array, g.attributes.normal.array, name); S.lines = rings.flatMap((r, i) => r.flatMap((p, k) => [[p, r[(k + 1) % r.length]], ...(i ? [[rings[i - 1][k % rings[i - 1].length], p]] : [])])); return S; };
++
++// A: two of the game's own lofts that overlap.
++export function candidateA(tier, edits) { const g = describe(edits); return join([fromLoft(handOutlines(g), tier, 'body'), fromLoft([base(g, -g.thumb.sink), ...thumbOutlines(g)], tier, 'thumb')]); }
++// C: one surface. The thumb grows out of the hand.
++export function cageC(edits, { joint = 'smooth', check = true } = {}) {
++  const g = describe(edits), cage = tube(handOutlines(g)), seat = { thumb: { ...g.thumb, ...g.thumb.seat } }; // the opening stays put when the thumb is turned
++  const { d, u } = thumbFrame(seat), b = g.thumb.base, flat = base(seat, 0.3), lift = flat.map(p => b.lift + b.tilt * dot(sub(p, add(g.thumb.root, mul(d, 0.3))), u));
++  const first = drape(cage, JOINT, flat, mul(d, -1), { lift: lift.map(x => -x) }); return attach(cage, JOINT, [first, ...thumbOutlines(g)], { name: 'thumb', join: joint, check });
++}
++export const candidateC = (tier, edits, o) => refine(cageC(edits, o), tier);
++
++// B: one loft whose outlines take in the thumb. Near the thumb they follow the reference's own outlines, which is the
++// best a single loft could be given. count is the points per outline.
++export const RINGS_B = [0.44, 0.453, 0.47, 0.5, 0.535, 0.575, 0.615, 0.655, 0.69, 0.7095];
++export function candidateB(tier, reference, { count = 24, pick = 'guided', hold = 0.1, rows = RINGS_B, startAtThumb = true, edits } = {}) {
++  const hand = handOutlines(describe(edits)), first = hand.filter(r => r[2][1] < rows[0] - 0.005), last = hand.filter(r => r[2][1] > rows.at(-1)), T = count === 12 ? 6 : count * 0.58 | 0, rest = count - T;
++  // Every outline is split at the same two places, the middle of the back and of the palm, so that points correspond.
++  const split = loop => { const side = z => loop.reduce((m, p, i) => { const q = loop[(i + 1) % loop.length], x = SHAPE.middle + SHAPE.flat; if (p[0] > x !== q[0] > x) { const c = mix(p, q, (x - p[0]) / (q[0] - p[0])); if (!m || c[2] * z > m.p[2] * z) return { p: c, i }; } return m; }, null), a = side(-1), b = side(1), walk = (s, e) => { const o = [s.p]; for (let i = s.i; i !== e.i;) { i = (i + 1) % loop.length; o.push(loop[i]); } return [...o, e.p]; }; return [walk(a, b), walk(b, a)]; };
++  const even = (path, n) => { const L = [0]; path.forEach((p, i) => i && L.push(L[i - 1] + dist(p, path[i - 1]))); return Array.from({ length: n }, (_, k) => { const x = L.at(-1) * k / n; let i = 1; while (L[i] < x) i++; return mix(path[i - 1], path[i], (x - L[i - 1]) / (L[i] - L[i - 1] || 1)); }); };
++  const off = (p, a, b) => { const v = sub(b, a), l = dot(v, v), t = l ? Math.max(0, Math.min(1, dot(sub(p, a), v) / l)) : 0; return dist(p, add(a, mul(v, t))) ** 2; };
++  const corners = (path, n) => { const D = even(path, 72).concat([path.at(-1)]), m = D.length, c = Array.from({ length: n + 1 }, () => Array(m).fill(Infinity)), from = c.map(r => r.map(() => 0)), E = D.map((a, i) => D.map((b, j) => { if (j <= i) return 0; let s = 0; for (let k = i + 1; k < j; k++) s += off(D[k], a, b); return s + 1e-9 * (j - i) ** 2; })); c[0][0] = 0; for (let k = 1; k <= n; k++) for (let j = k; j < m; j++) for (let i = k - 1; i < j; i++) { const x = c[k - 1][i] + E[i][j]; if (x < c[k][j]) { c[k][j] = x; from[k][j] = i; } } const out = []; for (let k = n, j = m - 1; k; k--) { j = from[k][j]; out.unshift(D[j]); } return out; };
++  // 'guided' also picks corners, but charges for sliding along the outline compared with the row before. hold is the price.
++  const before = {}, guided = (path, n, side) => { const D = even(path, 72).concat([path.at(-1)]), m = D.length, prev = before[side], c = Array.from({ length: n + 1 }, () => Array(m).fill(Infinity)), from = c.map(r => r.map(() => 0)); c[0][0] = 0; for (let k = 1; k <= n; k++) for (let j = k; j < m; j++) for (let i = k - 1; i < j; i++) { let s = c[k - 1][i] + 1e-9 * (j - i) ** 2 + (prev && k < n ? hold * ((j - prev[k]) / 72) ** 2 : 0); for (let q = i + 1; q < j && s < c[k][j]; q++) s += off(D[q], D[i], D[j]); if (s < c[k][j]) { c[k][j] = s; from[k][j] = i; } } const out = [], ids = []; for (let k = n, j = m - 1; k; k--) { ids[k] = j; j = from[k][j]; out.unshift(D[j]); } before[side] = ids; return out; };
++  const take = { even, corners, guided }[pick], ring = loop => { const [x, y] = split(loop), l = [...take(x, T, 0), ...take(y, rest, 1)], turn = startAtThumb ? T >> 1 : 0; return [...l.slice(turn), ...l.slice(0, turn)]; }; // starts at the thumb side, so that loft's end cap runs across the short way
++  const rings = [...first.map(ring), ...rows.map(y => ring(contour(reference, y))), ...last.map(ring)]; const S = fromLoft(rings, tier, 'body'); S.rings = rings; return S;
++}
++// The outline of a surface at height y, as one ordered loop in the same direction as the hand's outlines.
++export function contour(S, y) {
++  const at = new Map(), k = p => p.map(x => Math.round(x * 1e7)).join(), seg = section(S, [0, y, 0], [0, 1, 0]).filter(s => dist(s.a, s.b) > 1e-7); for (const s of seg) for (const [p, q] of [[s.a, s.b], [s.b, s.a]]) (at.get(k(p)) || at.set(k(p), []).get(k(p))).push(q);
++  const start = seg[0].a, out = [start]; let last = null, p = start; for (;;) { const q = at.get(k(p)).find(q => k(q) !== last); last = k(p); if (!q || k(q) === k(start)) break; out.push(q); p = q; if (out.length > seg.length) break; }
++  if (out.length < seg.length) throw Error(`the reference has more than one outline at y ${y}`); let s = 0; out.forEach((a, i) => { const b = out[(i + 1) % out.length]; s += a[0] * b[2] - b[0] * a[2]; }); const o = handOutlines(describe())[0]; let h = 0; o.forEach((a, i) => { const b = o[(i + 1) % o.length]; h += a[0] * b[2] - b[0] * a[2]; }); return s * h < 0 ? out.reverse() : out;
++}
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/iterations.mjs b/gem-rumble/tools/reference-geometry/reconstruction/iterations.mjs
+new file mode 100644
+index 0000000..e515362
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/iterations.mjs
+@@ -0,0 +1,47 @@
++// The attempts made while rebuilding the glove, in order, with the numbers they used. Kept so that each can be built and measured again.
++import { candidateA, candidateB, candidateC, THUMB } from './glove.mjs';
++
++// First hand: typed in by reading the reference's points, ring by ring.
++const HAND_READ = [
++  { is: 'cuff lip', y: 0, left: 0.259, right: 0.256, back: -0.168, palm: 0.16, boxy: 0.69, side: 0.007, half: 0.038 },
++  { is: 'cuff lip', y: 0.047, left: 0.259, right: 0.256, back: -0.168, palm: 0.16, boxy: 0.69, side: 0.007, half: 0.038 },
++  { is: 'cuff', y: 0.047, left: 0.24, right: 0.238, back: -0.149, palm: 0.142, boxy: 0.69, side: 0.007, half: 0.035 },
++  { is: 'cuff', y: 0.213, left: 0.228, right: 0.226, back: -0.142, palm: 0.135, boxy: 0.7, side: 0.007, half: 0.032 },
++  { is: 'wrist', y: 0.315, left: 0.22, right: 0.234, back: -0.111, palm: 0.108, boxy: 0.77, side: 0.014, half: 0.024 },
++  { is: 'wrist', y: 0.429, left: 0.236, right: 0.254, back: -0.094, palm: 0.099, boxy: 0.99, side: 0.015, half: 0.025 },
++  { is: 'palm', y: 0.492, left: 0.25, right: 0.267, back: -0.094, palm: 0.099, boxy: 1, side: 0.015, half: 0.02 },
++  { is: 'palm', y: 0.621, left: 0.259, right: 0.269, back: -0.094, palm: 0.083, boxy: 1, side: 0.015, half: 0.02 },
++  { is: 'palm', y: 0.751, left: 0.26, right: 0.272, back: -0.064, palm: 0.065, boxy: 1, side: 0.014, half: 0.016 },
++  { is: 'fingers', y: 0.855, left: 0.242, right: 0.258, back: -0.029, palm: 0.097, boxy: 1, side: 0.038, half: 0.011 },
++  { is: 'fingertip', y: 0.96, left: 0.238, right: 0.238, back: 0.006, palm: 0.134, boxy: 1, side: 0.045, half: 0.012, bow: 0.075 },
++  { is: 'fingertip', y: 0.992, left: 0.197, right: 0.203, back: 0.069, palm: 0.109, boxy: 1, side: 0.089, half: 0.012, lean: -0.45, bow: 0.03 },
++];
++// First thumb: straight outlines guessed from the overall sizes in GR-4.1.
++const THUMB_GUESS = { root: [0.237, 0.594, 0.065], turn: 50, rise: 39, roll: 0, outlines: [[0.12, 0.09, 0.055, 0, 0], [0.17, 0.066, 0.05, 0, 0], [0.225, 0.035, 0.03, 0, 0]], base: { along: 0.12, across: 0.06, shift: [0, 0], lift: 0.01, tilt: 0 }, sink: 0.05 };
++// Second thumb: read from the reference's own thumb points, which showed that its outlines are tilted.
++const THUMB_READ = { ...THUMB_GUESS, outlines: [[0.07, 0.09, 0.055, -0.006, 0, 0.5, 0.35], [0.137, 0.057, 0.04, 0.001, 0.004, 0.3, 0.3], [0.166, 0.032, 0.024, -0.006, 0.003, 0.35, 0.35]], base: { along: 0.12, across: 0.065, shift: [-0.015, 0], lift: 0.01, tilt: 0 } };
++// Third thumb: every number refined by fit.mjs, the base included.
++const THUMB_PINCHED = {root: [0.237, 0.594, 0.066], turn: 56.6, rise: 38.4, roll: 10.8, outlines: [[0.07, 0.103, 0.055, -0.008, 0.001, 0.392, 0.008], [0.143, 0.06, 0.037, 0.016, 0.004, 0.15, 0.258], [0.166, 0.032, 0.024, 0.015, 0.003, 0.26, 0.44]], base: {along: 0.132, across: 0.071, shift: [-0.009, 0.006], lift: 0.01, tilt: -0.105}, sink: 0.05};
++// A's thumb refined on its own, starting from C's.
++const THUMB_A = { ...THUMB, root: [0.238, 0.591, 0.066], turn: 60.5, rise: 37.5, roll: 13.2,
++  outlines: [[0.082, 0.115, 0.055, -0.008, 0.001, 0.542, 0.008], [0.143, 0.06, 0.037, 0.016, 0.004, 0.27, 0.498], [0.166, 0.032, 0.012, 0.015, 0.003, 0.44, 0.41]] };
++
++const C = e => t => candidateC(t, e, { check: false }), A = e => t => candidateA(t, e), B = o => (t, R) => candidateB(t, R.S, o);
++export const ITERATIONS = [
++  { id: 'A1', method: 'A', build: A({ hand: HAND_READ, thumb: THUMB_GUESS }), change: 'Hand typed in from the reference points, thumb guessed from overall sizes', aim: 'A first shape to measure' },
++  { id: 'A2', method: 'A', build: A({ hand: HAND_READ, thumb: THUMB_READ }), change: 'Thumb outlines read from the reference and tilted', aim: 'Halve the thumb error' },
++  { id: 'A3', method: 'A', build: A({ thumb: THUMB }), change: "Hand refined numerically, and C's thumb used", aim: 'See whether one thumb suits both methods. This is the A that is compared' },
++  { id: 'A4', method: 'A', build: A({ thumb: THUMB_A }), change: 'Thumb refined for A alone', aim: "Give A the same treatment as C" },
++  { id: 'A5', method: 'A', build: A({ thumb: { ...THUMB, sink: 0 } }), change: 'As A3, thumb no longer sunk into the hand', aim: 'Find how deep the thumb must start' },
++  { id: 'A6', method: 'A', build: A({ thumb: { ...THUMB, sink: 0.12 } }), change: 'As A3, thumb sunk deeper', aim: 'The same, other way' },
++  { id: 'B1', method: 'B', build: B({ count: 12, pick: 'even' }), change: '12 points, evenly spaced along each outline', aim: 'The simplest matching of points' },
++  { id: 'B2', method: 'B', build: B({ count: 12, pick: 'corners', startAtThumb: false }), change: '12 points on the corners of each outline', aim: 'Keep the thumb sharp' },
++  { id: 'B3', method: 'B', build: B({ count: 24, pick: 'corners', startAtThumb: false }), change: '24 points on corners', aim: 'See whether more points help' },
++  { id: 'B4', method: 'B', build: B({ count: 12, hold: 0.01 }), change: '12 points on corners, but discouraged from sliding between rows. Rows start at the thumb', aim: 'Remove the wrinkles and the folded end cap' },
++  { id: 'B5', method: 'B', build: B({}), change: 'The same with 24 points and a stronger hold', aim: 'The best single loft' },
++  { id: 'B6', method: 'B', build: B({ count: 36 }), change: '36 points', aim: 'See whether still more points help' },
++  { id: 'C1', method: 'C', build: C({ hand: HAND_READ, thumb: THUMB_GUESS }), change: 'Same description as A1, joined by a branch', aim: 'Prove the joint' },
++  { id: 'C2', method: 'C', build: C({ hand: HAND_READ, thumb: THUMB_READ }), change: 'Same thumb as A2', aim: 'Halve the thumb error' },
++  { id: 'C3', method: 'C', build: C({ thumb: THUMB_PINCHED }), change: 'Hand and thumb refined numerically, the thumb base included', aim: 'Lower every error' },
++  { id: 'C4', method: 'C', build: C({}), change: 'Thumb base set back from the edge of its opening by hand, the rest refined again', aim: 'Remove the pinch above the thumb' },
++];
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/reconstruct.mjs b/gem-rumble/tools/reference-geometry/reconstruction/reconstruct.mjs
+new file mode 100644
+index 0000000..2483af9
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/reconstruct.mjs
+@@ -0,0 +1,115 @@
++// The command line for the glove research. Run from the project's main folder.
++//   node gem-rumble/tools/reference-geometry/reconstruction/reconstruct.mjs build C 0 out.obj [thumbLength=1.2 ...]
++//   ... measure [FOLDER]     compare every candidate and write the JSON reports
++//   ... check [--json FILE]  test the method, the measuring code and the results
++//   ... pictures [FOLDER]    draw the evidence (needs Chrome)
++//   ... viewer               write viewer-data.js, then open viewer.html
++// Edits: thumbLength, thumbTurn, thumbRise, palmWidth, wristTaper, cuffSize. See glove.mjs.
++import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
++import { join as path, resolve } from 'node:path';
++import { pathToFileURL } from 'node:url';
++import { loadReference, compare, round, hiddenTest, sourceHash, landmarks, ROOT } from './compare.mjs';
++import * as M from './surface.mjs';
++import * as G from './glove.mjs';
++import * as BR from './branch.mjs';
++import { subdivide } from './subdivide.mjs';
++import { VALID, INVALID, plainTube } from './fixtures.mjs';
++import { ITERATIONS } from './iterations.mjs';
++import { loadArt, loadInspector } from '../../inspect-geometry.mjs';
++
++export const OUT = path(ROOT, 'review/GR-4.2/inspection'), PICTURES = path(ROOT, 'gem-rumble/docs/evidence/gr-4.2'), TIERS = [0, 1, 2, 3], KINDS = ['A', 'B', 'C'];
++export const make = (kind, tier, R, edits) => kind === 'A' ? G.candidateA(tier, edits) : kind === 'B' ? G.candidateB(tier, R.S, { edits }) : G.candidateC(tier, edits);
++const inThumbZone = p => p[0] > 0.1 && p[1] > 0.4 && p[1] < 0.79 && p[2] > -0.05;
++
++// The visible joint: how much of it is a line where two pieces cut through each other, and how far the shading jumps there.
++export function jointReport(S, tier) {
++  const parts = new Set(S.part), out = { seamLength: 0, seamShadingJump: null, hardEdgeLength: 0 }, edges = new Map();
++  if (M.topology(S).pieces > 1) { const jumps = [], T = M.tree(S), seg = []; S.T.forEach((t, i) => { if (S.part[i] !== 'thumb') return; const p = t.map(v => S.P[v]); T.overlapping([0, 1, 2].map(k => Math.min(...p.map(q => q[k]))), [0, 1, 2].map(k => Math.max(...p.map(q => q[k]))), j => { if (S.part[j] === 'thumb') return; const o = S.T[j].map(v => S.P[v]), l = meet(p, o); if (l > 1e-9) { seg.push(l); jumps.push([l, M.angle(S.N[i].reduce(M.add), S.N[j].reduce(M.add))]); } }); }); out.seamLength = seg.reduce((a, b) => a + b, 0); out.seamShadingJump = jumps.reduce((s, [l, a]) => s + l * a, 0) / out.seamLength; }
++  if (tier) { S.T.forEach((t, i) => t.forEach((a, k) => { const b = t[(k + 1) % 3], e = a < b ? a + '_' + b : b + '_' + a; edges.has(e) ? edges.get(e).push([i, a, b]) : edges.set(e, [[i, a, b]]); })); const at = (i, v) => S.N[i][S.T[i].indexOf(v)]; for (const l of edges.values()) if (l.length === 2) { const [[i, a, b], [j]] = l; if (inThumbZone(S.P[a]) && inThumbZone(S.P[b]) && Math.max(M.angle(at(i, a), at(j, a)), M.angle(at(i, b), at(j, b))) > 1) out.hardEdgeLength += M.dist(S.P[a], S.P[b]); } }
++  void parts; return out;
++}
++function meet(A, B) { // length of the line in which two triangles cross
++  const n = t => M.cross(M.sub(t[1], t[0]), M.sub(t[2], t[0])), a = n(A), b = n(B), d = M.cross(a, b); if (M.len(d) < 1e-14) return 0; const u = M.unit(d);
++  const span = (t, o, m) => { const h = t.map(p => M.dot(M.sub(p, o), m)), x = []; for (let k = 0; k < 3; k++) { const j = (k + 1) % 3; if (h[k] > 0 !== h[j] > 0) x.push(M.dot(M.mix(t[k], t[j], h[k] / (h[k] - h[j])), u)); } return x.length === 2 ? [Math.min(...x), Math.max(...x)] : null; }, x = span(A, B[0], b), y = span(B, A[0], a); return x && y ? Math.max(0, Math.min(x[1], y[1]) - Math.max(x[0], y[0])) : 0;
++}
++
++export function measure(folder = OUT) {
++  mkdirSync(folder, { recursive: true }); const R = loadReference(), save = (n, v) => { writeFileSync(path(folder, n), JSON.stringify({ unit: 'hand lengths, 1 = cuff to fingertip = 7.711824 Blender units', sourceSha256: R.hash, ...round(v) }, null, 1) + '\n'); console.log('wrote', n); };
++  const all = {}; for (const k of KINDS) for (const t of TIERS) { const S = make(k, t, R), c = compare(S, R), top = M.topology(S), x = M.selfCrossings(S); all[k + t] = { S, c, top, x, joint: jointReport(S, t) }; }
++  const pick = (f, names = KINDS.flatMap(k => TIERS.map(t => k + t))) => Object.fromEntries(names.map(n => [n, f(all[n])]));
++  for (const k of KINDS) save(`candidate-${k.toLowerCase()}.json`, { candidate: k, description: { A: "Two of the game's own lofts that overlap", B: "One of the game's own lofts, 24 points an outline, following the reference's own outlines near the thumb", C: 'One surface: a tube with the thumb grown out of an opening in it' }[k], parameters: k === 'B' ? { hand: G.HAND, shape: G.SHAPE, rowsTakenFromTheReference: G.RINGS_B } : { hand: G.HAND, shape: G.SHAPE, thumb: G.THUMB, ...(k === 'C' ? { opening: G.JOINT } : {}) }, tiers: Object.fromEntries(TIERS.map(t => { const { c, top, joint } = all[k + t]; return [t, { bothWays: c.bothWays, sampledHausdorff: c.sampledHausdorff, area: c.area, volume: c.volume, landmarks: c.landmarks, counts: c.counts, topology: top, thumbJoint: joint }]; })) });
++  save('surface-deviation.json', { note: 'Sampled, not certified: 8192 points each way. True largest distances can be slightly larger. Hidden parts of A are left out.', surfaces: pick(a => ({ referenceToCandidate: a.c.referenceToCandidate, candidateToReference: a.c.candidateToReference, bothWays: a.c.bothWays, sampledHausdorff: a.c.sampledHausdorff, areaDifference: a.c.area.visibleDifference, volumeDifference: a.c.volume.difference, hiddenShareOfArea: a.c.area.hiddenShare })) });
++  save('regional-deviation.json', { note: 'Areas come from the reference. A candidate point belongs to the area of the nearest reference point.', surfaces: pick(a => a.c.regions) });
++  save('silhouette-comparison.json', { note: 'Shared area divided by combined area, on a 640 by 640 grid over 1.5 hand lengths, in a fixed frame. Opposite views have the same outline.', surfaces: pick(a => a.c.silhouettes) });
++  save('cross-section-comparison.json', { note: "The planes are GR-4.1's: straight across the hand and across the thumb. Distances between outlines, both ways.", planes: R.sections.map(({ id, group, origin, normal }) => ({ id, group, origin, normal })), surfaces: pick(a => ({ mean: M.mean(a.c.sections.filter(s => !s.missing).map(s => s.mean)), max: Math.max(...a.c.sections.filter(s => !s.missing).map(s => s.max)), sections: a.c.sections })) });
++  save('topology-validation.json', { reference: { ...M.topology(R.S), selfCrossings: M.selfCrossings(R.S).total }, surfaces: pick(a => ({ ...a.top, sound: M.sound(a.top), selfCrossings: { apart: a.x.apart.length, cornerNeighbours: a.x.cornerNeighbours.length, edgeNeighbours: a.x.edgeNeighbours.length, pairsTested: a.x.tested } })), junctionOfC: Object.fromEntries(TIERS.map(t => { const { S } = all['C' + t], x = M.selfCrossings(S, { between: (i, j) => S.joint[i] || S.joint[j] }), jump = t ? Math.max(...M.shadingJumps(S, (i, j) => S.joint[i] || S.joint[j])) : null; return [t, { triangles: S.joint.filter(Boolean).length, selfCrossings: x.total, largestShadingJump: jump }]; })) });
++  const zero = Object.fromEntries(KINDS.map(k => [k, M.tree(all[k + 0].S)]));
++  save('detail-tier-comparison.json', { note: 'drift: distance from the same candidate on tier 0, for 4096 points. A keeps tier 0 points exactly, and so do B and C.', surfaces: Object.fromEntries(KINDS.map(k => [k, Object.fromEntries(TIERS.map(t => { const { S, c, top, joint } = all[k + t], hid = hiddenTest(S); return [t, { triangles: top.triangles, bothWays: c.bothWays, thumbTransition: c.regions['thumb-transition'].bothWays, driftFromTier0: M.stats(M.samples(S, 4096).filter(x => !hid(x.p, x.tri)).map(x => zero[k].nearest(x.p).d)), volumeDifference: c.volume.difference, pieces: top.pieces, parts: [...new Set(S.part)], tier0PointsMissing: missing(all[k + 0].S, S), thumbTip: c.landmarks['thumb tip'].candidate, thumbJoint: joint, hand: handed(S) }]; }))])) });
++  save('parameter-variation.json', parameters(R)); save('fixture-results.json', fixtures()); save('geometry-budget.json', budget(all)); save('performance.json', performanceOf(R));
++  save('reference-validation.json', { sourceHashNow: sourceHash(), dataMadeFrom: R.hash, same: sourceHash() === R.hash, area: R.area, volume: R.volume, volumeByGrid: R.grid, topology: M.topology(R.S), againstItself: (({ bothWays, silhouettes, landmarks: l }) => ({ bothWays, silhouettes, largestLandmarkShift: Math.max(...Object.values(l).map(x => x.moved)) }))(compare(R.S, R)) });
++  save('iterations.json', { note: 'Every attempt built again and measured the same way, on tier 0 and tier 3.', attempts: ITERATIONS.map(i => ({ id: i.id, method: i.method, change: i.change, aim: i.aim, ...Object.fromEntries([0, 3].map(t => { const S = i.build(t, R), c = compare(S, R, { count: 4096, full: false }), x = M.selfCrossings(S), top = M.topology(S); return ['tier' + t, { mean: c.bothWays.mean, p95: c.bothWays.p95, max: c.bothWays.max, thumb: c.regions.thumb.bothWays.mean, transition: c.regions['thumb-transition'].bothWays.mean, transitionMax: c.regions['thumb-transition'].bothWays.max, triangles: S.T.length, sound: M.sound(top), selfCrossings: i.method === 'A' ? null : x.total }]; })) })) });
++  save('alternatives.json', alternatives(R)); return all;
++}
++const missing = (a, b) => { const k = p => p.map(x => Math.round(x * 1e5)).join(), s = new Set(b.P.map(k)); return a.P.filter(p => !s.has(k(p))).length; };
++const handed = S => { const tip = landmarks(S)['thumb tip']; return tip[0] > 0 && tip[2] > 0 ? 'as the reference' : 'mirrored'; };
++
++export const EDITS = { thumbLength: [0.7, 1.35], thumbTurn: [-20, 20], thumbRise: [-12, 18], palmWidth: [0.85, 1.2], wristTaper: [0.4, 1.7], cuffSize: [0.88, 1.2] };
++function parameters(R) {
++  const base = G.cageC(), of = (c, i) => { const f = c.faces.filter(f => f.v.includes(i)); return f.every(x => x.part === 'thumb') ? 'thumb' : f.some(x => x.joint) ? 'opening' : c.points[i][1] < 0.1 ? 'cuff' : c.points[i][1] < 0.45 ? 'wrist' : 'hand'; };
++  const variation = Object.fromEntries(Object.entries(EDITS).map(([k, list]) => [k, list.map(v => { const c = G.cageC({ [k]: v }), moved = {}; c.points.forEach((p, i) => { const a = of(base, i), d = M.dist(p, base.points[i]); moved[a] = Math.max(moved[a] || 0, d); }); return { value: v, largestMove: moved, tiers: TIERS.map(t => { const S = BR.refine(c, t), top = M.topology(S); return { tier: t, triangles: top.triangles, sound: M.sound(top) && top.pieces === 1, selfCrossings: M.selfCrossings(S).total }; }) }; })]));
++  // How far each number can go before the method refuses, or the surface stops being sound, on tiers 0 and 3.
++  const works = e => { try { const c = G.cageC(e); return [0, 3].every(t => { const S = BR.refine(c, t), top = M.topology(S); return M.sound(top) && top.pieces === 1 && !M.selfCrossings(S).total; }) ? null : 'the refined surface crosses itself'; } catch (e) { return e.message; } };
++  const range = Object.fromEntries(Object.keys(EDITS).map(k => { const turn = k.startsWith('thumbT') || k.startsWith('thumbR'), from = turn ? 0 : 1, step = turn ? 5 : 0.1, go = s => { let v = from; for (let i = 1; i <= (turn ? 12 : s < 0 ? 8 : 15); i++) { const x = +(from + s * i * step).toFixed(2), why = works({ [k]: x }); if (why) return { to: v, stoppedBy: why }; v = x; } return { to: v, stoppedBy: 'end of the test' }; }; return [k, { down: go(-1), up: go(1) }]; }));
++  void R; return { note: 'largestMove: how far any cage point of each area moved. Points are the same ones before and after, because edits never change the mesh by hand.', variation, workingRange: range, codeChangedPerEdit: 'one number' };
++}
++function fixtures() {
++  return { valid: Object.fromEntries(Object.entries(VALID).map(([n, f]) => { const c = f(); return [n, { branches: c.joints.map(j => ({ name: j.name, rim: j.rim.length, firstOutline: j.first.length, join: j.join })), tiers: TIERS.map(t => { const S = BR.refine(c, t), top = M.topology(S), joint = (i, j) => S.joint[i] || S.joint[j]; return { tier: t, triangles: top.triangles, sound: M.sound(top), pieces: top.pieces, eulerCharacteristic: top.eulerCharacteristic, selfCrossings: M.selfCrossings(S).total, largestShadingJumpAtJoint: t ? Math.max(...M.shadingJumps(S, joint)) : null }; }) }]; })),
++    invalid: Object.fromEntries(Object.entries(INVALID).map(([n, [f, want]]) => { try { f(); return [n, { refused: false }]; } catch (e) { return [n, { refused: want.test(e.message), message: e.message }]; } })), plainTubeAgainstLoft: againstLoft() };
++}
++// With no branch, the new method should give what the game's loft gives.
++function againstLoft() { const kit = loadArt().Art.kit, rings = plainTube(), hand = G.handOutlines(G.describe()); return Object.fromEntries([['made-up tube', rings], ['the hand without a thumb', hand]].map(([n, r]) => { const p = kit.loft('#ffffff', r), size = Math.max(...r.flat(2)); return [n, TIERS.map(t => { const g = t ? p.fine(t) : p.g, L = M.weld(g.attributes.position.array, g.attributes.normal.array, 'x'), S = BR.refine(BR.tube(r), t), TL = M.tree(L), TS = M.tree(S); return { tier: t, triangles: [L.T.length, S.T.length], largestDistance: Math.max(...M.samples(S, 4096).map(x => TL.nearest(x.p).d), ...M.samples(L, 4096).map(x => TS.nearest(x.p).d)), sizeOfShape: size }; })]; })); }
++function budget(all) {
++  const ins = loadInspector(), now = TIERS.map(t => { const items = ins.rig('crumb', { detail: t }).items, n = f => items.filter(f).reduce((s, i) => s + i.range.count / 3, 0); return { tier: t, oneMitt: n(i => i.path.startsWith('arm.left.mitt')), wholeCrumb: n(() => true) }; });
++  return { note: 'Triangles for one hand. Crumb wears two.', crumbToday: now, candidates: Object.fromEntries(KINDS.map(k => [k, TIERS.map(t => ({ tier: t, triangles: all[k + t].S.T.length, sharedVertices: all[k + t].top.vertices, drawnVertices: all[k + t].S.T.length * 3, timesTodaysMitt: all[k + t].S.T.length / now[t].oneMitt, crumbWithTwo: now[t].wholeCrumb + 2 * (all[k + t].S.T.length - now[t].oneMitt) }))])) };
++}
++function performanceOf(R) {
++  const time = f => { for (let i = 0; i < 8; i++) f(); const l = []; for (let i = 0; i < 25; i++) { const t = performance.now(); f(); l.push(performance.now() - t); } l.sort((a, b) => a - b); return { medianMs: l[12], p90Ms: l[22] }; };
++  return { note: 'Time to make one glove from its numbers, in Node on this PC: 25 runs after 8 to warm up. Not a frame rate: the game makes a shape once for each detail tier. C is timed with and without its self-crossing test. B leaves out reading the reference.', node: process.version, candidates: { A: TIERS.map(t => time(() => G.candidateA(t))), B: (() => { const { rings } = G.candidateB(0, R.S), kit = loadArt().Art.kit; return TIERS.map(t => time(() => { const p = kit.loft('#ffffff', rings), g = t ? p.fine(t) : p.g; M.weld(g.attributes.position.array, g.attributes.normal.array, 'x'); })); })(), C: TIERS.map(t => time(() => G.candidateC(t))), 'C without the test': TIERS.map(t => time(() => G.candidateC(t, {}, { check: false }))) } };
++}
++function alternatives(R) {
++  const row = S => { const c = compare(S, R, { count: 4096, full: false }), top = M.topology(S); return { triangles: top.triangles, mean: c.bothWays.mean, max: c.bothWays.max, transition: c.regions['thumb-transition'].bothWays.mean, volumeDifference: M.signedVolume(S) / R.volume - 1, sound: M.sound(top), selfCrossings: M.selfCrossings(S).total }; };
++  const cage = G.cageC(); return { note: 'The same cage, refined in two ways. Both share the joint made by stitching.', 'curves through the points (chosen)': TIERS.map(t => row(BR.refine(cage, t))), 'Catmull-Clark subdivision': [0, 1, 2].map(s => row(subdivide(cage, s))), 'sharp joint': TIERS.map(t => row(G.candidateC(t, {}, { joint: 'sharp' }))) };
++}
++
++export function check() {
++  const rows = [], ok = (part, name, pass, detail = '') => { rows.push({ part, name, pass: !!pass, detail: String(detail) }); console.log(`${pass ? 'pass' : 'FAIL'} [${part}] ${name}${detail !== '' ? ` (${detail})` : ''}`); }, R = loadReference(), near = (a, b, e) => Math.abs(a - b) <= e, f = x => x.toExponential(1);
++  ok('source', 'the .blend file is the one GR-4.1 read', R.hash === 'a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9');
++  const self = compare(R.S, R), move = (S, g) => ({ ...S, P: S.P.map(g) }); ok('measuring', 'the reference against itself: no distance, full overlap', self.bothWays.max < 2e-9 && Object.values(self.silhouettes).every(x => x === 1) && Object.values(self.landmarks).every(l => l.moved === 0));
++  ok('measuring', 'volume by grid agrees with the exact volume', near(R.grid / R.volume, 1, 0.003), R.grid / R.volume); const up = compare(move(R.S, p => M.add(p, [0, 0, 0.01])), R); ok('measuring', 'a planted shift of 0.01 is found by every landmark that can see it, and never hidden by alignment', near(up.landmarks['palm centre'].moved, 0.01, 1e-6) && near(up.landmarks['thumb tip'].moved, 0.01, 1e-6) && up.bothWays.max > 0.0095 && up.bothWays.max < 0.0101, up.bothWays.max.toFixed(5));
++  const big = compare(move(R.S, p => M.mul(p, 1.03)), R); ok('measuring', 'a planted 3% enlargement is found, not scaled away', big.volume.difference > 0.09 && big.bothWays.mean > 0.003, big.volume.difference.toFixed(4)); const flip = compare({ ...move(R.S, p => [-p[0], p[1], p[2]]), T: R.S.T.map(t => [...t].reverse()) }, R); ok('measuring', 'a mirrored glove scores badly', flip.silhouettes.top < 0.95 && flip.regions.thumb.bothWays.mean > 0.05, flip.silhouettes.top.toFixed(3));
++  const dent = compare(move(R.S, p => M.dist(p, R.landmarks['thumb tip']) < 0.03 ? M.add(p, [0.05, 0, 0]) : p), R); ok('measuring', 'damage to the thumb alone shows in the thumb, and hardly in the whole-model average', dent.regions.thumb.bothWays.max > 0.03 && dent.bothWays.mean < 0.001 && dent.regions.wrist.bothWays.max < 1e-9, `thumb ${dent.regions.thumb.bothWays.max.toFixed(3)}, average ${dent.bothWays.mean.toFixed(5)}`);
++  const cube = { P: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], T: [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]] }, bad = (T, P = cube.P) => M.topology({ P, T });
++  ok('soundness', 'a cube is sound, with volume 1 and area 6', M.sound(M.topology(cube)) && near(M.signedVolume(cube), 1, 1e-12) && near(M.surfaceArea(cube), 6, 1e-12) && !M.selfCrossings(cube).total); ok('soundness', 'planted faults are found: a missing, a reversed, a doubled and a zero-size triangle, and an inside-out cube', bad(cube.T.slice(1)).openEdges === 3 && bad([[1, 2, 0], ...cube.T.slice(1)]).inconsistentWinding === 3 && bad([...cube.T, cube.T[0]]).nonManifoldEdges === 3 && bad([...cube.T, [0, 0, 1]]).degenerateTriangles === 1 && !bad(cube.T.map(t => [...t].reverse())).outward);
++  const two = b => ({ P: [[0, 0, 0], [1, 0, 0], [0, 1, 0], ...b.p], T: [[0, 1, 2], b.t] }), hits = b => M.selfCrossings(two(b)).total; ok('soundness', 'crossing triangles are found: apart, sharing a corner, folded flat over a shared edge', hits({ p: [[0.2, 0.2, -1], [0.2, 0.2, 1], [0.3, 0.3, 1]], t: [3, 4, 5] }) === 1 && hits({ p: [[0.6, 0.2, 0.5], [0.6, 0.2, -0.5]], t: [0, 3, 4] }) === 1 && hits({ p: [[0.3, 0.3, 0]], t: [1, 0, 3] }) === 1); ok('soundness', 'and neighbours that only touch are not accused', hits({ p: [[0.6, 0.2, 0.5], [0.6, 0.2, 0.9]], t: [0, 3, 4] }) === 0 && hits({ p: [[0.3, 0.3, 0.5]], t: [1, 0, 3] }) === 0 && hits({ p: [[0.3, -0.5, 0]], t: [1, 0, 3] }) === 0);
++  const loft = againstLoft(); for (const [n, l] of Object.entries(loft)) { ok('loft', `${n}: tier 0 is the game's loft exactly`, l[0].largestDistance < 1e-6, f(l[0].largestDistance)); ok('loft', `${n}: tiers 1 to 3 stay within 1% of its size`, l.slice(1).every(x => x.largestDistance < 0.01 * x.sizeOfShape), l.slice(1).map(x => f(x.largestDistance)).join(', ')); }
++  const cage = G.cageC(); for (const t of TIERS) { const S = BR.refine(cage, t), top = M.topology(S), x = M.selfCrossings(S), c = compare(S, R, { count: 4096 }), A = compare(G.candidateA(t), R, { count: 4096 });
++    ok('candidate C', `tier ${t}: one closed surface, facing out, with no fault`, M.sound(top) && top.pieces === 1 && top.eulerCharacteristic === 2, `${top.triangles} triangles`); ok('candidate C', `tier ${t}: nothing crosses, neighbours included`, x.total === 0, `${x.tested} pairs`); ok('candidate C', `tier ${t}: mean distance under 0.005 and largest under 0.025`, c.bothWays.mean < 0.005 && c.bothWays.max < 0.025, `${c.bothWays.mean.toFixed(4)}, ${c.bothWays.max.toFixed(4)}`); ok('candidate C', `tier ${t}: closer than A where thumb meets palm`, c.regions['thumb-transition'].bothWays.mean < A.regions['thumb-transition'].bothWays.mean, `${c.regions['thumb-transition'].bothWays.mean.toFixed(4)} against ${A.regions['thumb-transition'].bothWays.mean.toFixed(4)}`);
++    ok('candidate C', `tier ${t}: same hand, and every tier 0 point is kept`, handed(S) === 'as the reference' && missing(BR.refine(cage, 0), S) === 0); if (t) { const j = M.shadingJumps(S, (i, k) => S.joint[i] || S.joint[k]); ok('candidate C', `tier ${t}: shading is continuous across the whole joint`, Math.max(...j) < 0.01, `${j.length} edges, largest jump ${f(Math.max(...j))} degrees`); } }
++  const text = S => JSON.stringify([S.P, S.T, S.N]); ok('repeat', 'every candidate is identical when made again', KINDS.every(k => TIERS.every(t => text(make(k, t, R)) === text(make(k, t, R)))));
++  ok('not a copy', 'no corner of C is a point of the reference', !cage.points.some(p => R.S.P.some(q => M.dist(p, q) < 1e-6)), `${cage.points.length} corners, nearest ${Math.min(...cage.points.map(p => Math.min(...R.S.P.map(q => M.dist(p, q))))).toFixed(5)}`); ok('not a copy', 'the files that build C never read the reference data', !/readFile|GR-4\.1\/inspection/.test(readFileSync(path(import.meta.dirname, 'branch.mjs'), 'utf8') + readFileSync(path(import.meta.dirname, 'glove.mjs'), 'utf8')));
++  const P = parameters(R); for (const [k, l] of Object.entries(P.variation)) { ok('edits', `${k} at ${l.map(x => x.value).join(' and ')}: sound on every tier`, l.every(v => v.tiers.every(t => t.sound && !t.selfCrossings))); const still = { thumbLength: ['cuff', 'wrist', 'hand'], thumbTurn: ['cuff', 'wrist', 'hand'], thumbRise: ['cuff', 'wrist', 'hand'], palmWidth: ['cuff'], wristTaper: ['cuff', 'hand'], cuffSize: ['hand', 'thumb'] }[k]; ok('edits', `${k} leaves alone: ${still.join(', ')}`, l.every(v => still.every(a => v.largestMove[a] < 0.002)), l.map(v => Object.entries(v.largestMove).map(([a, d]) => `${a} ${d.toFixed(3)}`).join(' ')).join(' | ')); }
++  const F = fixtures(); for (const [n, v] of Object.entries(F.valid)) ok('fixtures', `${n}: one sound surface on every tier`, v.tiers.every(t => t.sound && t.pieces === 1 && t.eulerCharacteristic === 2 && !t.selfCrossings), v.branches.map(b => `${b.rim} to ${b.firstOutline} points`).join(', ')); ok('fixtures', 'smooth joints shade without a jump, and the sharp one keeps its crease', Object.entries(F.valid).every(([n, v]) => v.tiers.slice(1).every(t => n === 'sharp joint' ? t.largestShadingJumpAtJoint > 30 : t.largestShadingJumpAtJoint < 0.01))); for (const [n, v] of Object.entries(F.invalid)) ok('wrong input', `${n} is refused`, v.refused, v.message);
++  return rows;
++}
++
++const obj = S => `# GR-4.2 research glove, in hand lengths\n${S.P.map(p => 'v ' + p.map(x => x.toFixed(6)).join(' ')).join('\n')}\n${S.T.map(t => 'f ' + t.map(i => i + 1).join(' ')).join('\n')}\n`;
++async function main() {
++  const [mode, ...a] = process.argv.slice(2);
++  if (mode === 'build') { const [k, t, file, ...e] = a, edits = Object.fromEntries(e.map(x => { const [n, v] = x.split('='); if (!Number.isFinite(+v)) throw Error(`${x}: write it as thumbLength=1.2`); return [n, +v]; })); if (!KINDS.includes(k) || !TIERS.includes(+t) || !file) throw Error('usage: build A|B|C 0..3 FILE.obj [edit=number ...]'); const S = make(k, +t, k === 'B' ? loadReference() : null, edits); writeFileSync(file, obj(S)); console.log(`wrote ${file}: ${S.T.length} triangles`); }
++  else if (mode === 'measure') measure(a[0] && resolve(a[0]));
++  else if (mode === 'check') { const t = Date.now(), rows = check(), bad = rows.filter(r => !r.pass); console.log(`${rows.length - bad.length} passed, ${bad.length} failed, ${Math.round((Date.now() - t) / 1000)} s`); const j = a.indexOf('--json'); if (j >= 0) writeFileSync(a[j + 1], JSON.stringify({ passed: rows.length - bad.length, failed: bad.length, checks: rows }, null, 1) + '\n'); process.exitCode = bad.length ? 1 : 0; }
++  else if (mode === 'pictures') await (await import('./evidence.mjs')).pictures(a[0] ? resolve(a[0]) : PICTURES);
++  else if (mode === 'viewer') await (await import('./evidence.mjs')).viewerData();
++  else throw Error('usage: reconstruct.mjs build | measure | check | pictures | viewer');
++}
++if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main().catch(e => { console.error(e.message); process.exitCode = 1; });
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/subdivide.mjs b/gem-rumble/tools/reference-geometry/reconstruction/subdivide.mjs
+new file mode 100644
+index 0000000..75ad8c4
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/subdivide.mjs
+@@ -0,0 +1,18 @@
++// The other way to refine a cage that was tried: Catmull-Clark subdivision with sharp creases. Kept to show the comparison.
++// It rounds towards the inside of the cage instead of passing through its points, and each step makes four times the faces.
++import { add, mul, angle, newell, mix } from './surface.mjs';
++import { shade } from './branch.mjs';
++const key = (a, b) => a < b ? a + '_' + b : b + '_' + a;
++export function subdivide(cage, steps) {
++  let P = cage.points, F = cage.faces.map(f => ({ v: f.v, part: f.part, joint: !!f.joint })), sharp = null;
++  for (let n = 0; n < steps; n++) {
++    const E = new Map(), at = P.map(() => ({ f: [], e: new Set() })), mid = F.map(f => mul(f.v.map(i => P[i]).reduce(add), 1 / f.v.length));
++    F.forEach((f, i) => f.v.forEach((a, k) => { const b = f.v[(k + 1) % f.v.length], e = key(a, b); E.has(e) ? E.get(e).push(i) : E.set(e, [i]); at[a].f.push(i); at[a].e.add(b); at[b].e.add(a); }));
++    if (!sharp) { sharp = new Set(); for (const [e, [x, y]] of E) if (cage.soft.get(e) !== 'smooth' && angle(newell(F[x].v.map(i => P[i])), newell(F[y].v.map(i => P[i]))) > 65) sharp.add(e); }
++    const Q = P.map((p, v) => { const near = [...at[v].e], hard = near.filter(b => sharp.has(key(v, b))), k = near.length; if (hard.length > 2) return p; if (hard.length === 2) return add(mul(p, 0.75), mul(add(P[hard[0]], P[hard[1]]), 0.125)); const f = mul(at[v].f.map(i => mid[i]).reduce(add), 1 / k), e = mul(near.map(b => mix(p, P[b], 0.5)).reduce(add), 1 / k); return mul(add(add(f, mul(e, 2)), mul(p, k - 3)), 1 / k); });
++    const edge = new Map(), next = new Set(); for (const [e, [x, y]] of E) { const [a, b] = e.split('_').map(Number), m = mix(P[a], P[b], 0.5); edge.set(e, Q.push(sharp.has(e) ? m : mix(m, mix(mid[x], mid[y], 0.5), 0.5)) - 1); if (sharp.has(e)) { next.add(key(a, edge.get(e))); next.add(key(b, edge.get(e))); } }
++    F = F.flatMap((f, i) => { const c = Q.push(mid[i]) - 1, l = f.v.length; return f.v.map((a, k) => ({ v: [a, edge.get(key(a, f.v[(k + 1) % l])), c, edge.get(key(f.v[(k + l - 1) % l], a))], part: f.part, joint: f.joint })); }); P = Q; sharp = next;
++  }
++  const T = [], part = [], joint = []; for (const f of F) for (let i = 1; i + 1 < f.v.length; i++) { T.push([f.v[0], f.v[i], f.v[i + 1]]); part.push(f.part); joint.push(f.joint); }
++  return { P, T, N: shade(P, T, steps ? sharp : null), part, joint, lines: F.map(f => f.v.map(i => P[i])) };
++}
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/surface.mjs b/gem-rumble/tools/reference-geometry/reconstruction/surface.mjs
+new file mode 100644
+index 0000000..22232da
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/surface.mjs
+@@ -0,0 +1,128 @@
++// Measuring code shared by every candidate and by the reference. Nothing here knows about gloves.
++//
++// A surface is { P: points, T: triangles as rows of P, N: a shading normal for each corner of each triangle,
++// part: a name for each triangle, lines: edges the author drew }. Lengths are in hand lengths.
++
++export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
++export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
++export const len = a => Math.hypot(a[0], a[1], a[2]), unit = a => { const l = len(a); return l ? mul(a, 1 / l) : [0, 0, 0]; }, mix = (a, b, t) => [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t), dist = (a, b) => len(sub(a, b));
++export const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(unit(a), unit(b))))) * 180 / Math.PI, mean = l => l.reduce((s, x) => s + x, 0) / l.length;
++export const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
++export const newell = loop => loop.reduce((n, a, i) => { const b = loop[(i + 1) % loop.length]; return [n[0] + (a[1] - b[1]) * (a[2] + b[2]), n[1] + (a[2] - b[2]) * (a[0] + b[0]), n[2] + (a[0] - b[0]) * (a[1] + b[1])]; }, [0, 0, 0]);
++export const triNormal = (S, t) => { const [a, b, c] = S.T[t].map(i => S.P[i]); return cross(sub(b, a), sub(c, a)); };
++export const surfaceArea = S => S.T.reduce((s, _, i) => s + len(triNormal(S, i)) / 2, 0);
++
++// Nearest point of triangle abc to p (Ericson, Real-Time Collision Detection, 5.1.5).
++function nearestOnTriangle(p, a, b, c) {
++  const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a), d1 = dot(ab, ap), d2 = dot(ac, ap); if (d1 <= 0 && d2 <= 0) return a;
++  const bp = sub(p, b), d3 = dot(ab, bp), d4 = dot(ac, bp); if (d3 >= 0 && d4 <= d3) return b;
++  const vc = d1 * d4 - d3 * d2; if (vc <= 0 && d1 >= 0 && d3 <= 0) return add(a, mul(ab, d1 / (d1 - d3)));
++  const cp = sub(p, c), d5 = dot(ab, cp), d6 = dot(ac, cp); if (d6 >= 0 && d5 <= d6) return c;
++  const vb = d5 * d2 - d1 * d6; if (vb <= 0 && d2 >= 0 && d6 <= 0) return add(a, mul(ac, d2 / (d2 - d6)));
++  const va = d3 * d6 - d5 * d4; if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) return add(b, mul(sub(c, b), (d4 - d3) / (d4 - d3 + d5 - d6)));
++  const k = 1 / (va + vb + vc); return add(a, add(mul(ab, vb * k), mul(ac, vc * k)));
++}
++// A tree of boxes, so that searches do not have to visit every triangle.
++export function tree(S, use = S.T.map((_, i) => i)) {
++  const box = use.map(i => { const q = S.T[i].map(v => S.P[v]); return [0, 1, 2].map(k => [Math.min(q[0][k], q[1][k], q[2][k]), Math.max(q[0][k], q[1][k], q[2][k])]); });
++  const make = ids => {
++    const b = [0, 1, 2].map(k => { let lo = Infinity, hi = -Infinity; for (const i of ids) { lo = Math.min(lo, box[i][k][0]); hi = Math.max(hi, box[i][k][1]); } return [lo, hi]; }); if (ids.length <= 4) return { b, ids };
++    const k = [0, 1, 2].reduce((m, i) => b[i][1] - b[i][0] > b[m][1] - b[m][0] ? i : m, 0); ids.sort((x, y) => box[x][k][0] + box[x][k][1] - box[y][k][0] - box[y][k][1] || x - y); const h = ids.length >> 1; return { b, l: make(ids.slice(0, h)), r: make(ids.slice(h)) };
++  };
++  const root = use.length ? make(use.map((_, i) => i)) : null, away = (b, p) => { let s = 0; for (let k = 0; k < 3; k++) { const d = Math.max(b[k][0] - p[k], 0, p[k] - b[k][1]); s += d * d; } return s; };
++  const nearest = p => { let best = Infinity, at = null, tri = -1; const go = n => { if (away(n.b, p) >= best) return; if (n.ids) { for (const i of n.ids) { const [a, b, c] = S.T[use[i]], q = nearestOnTriangle(p, S.P[a], S.P[b], S.P[c]), v = sub(p, q), d = dot(v, v); if (d < best) { best = d; at = q; tri = use[i]; } } } else { const x = away(n.l.b, p), y = away(n.r.b, p); if (x < y) { go(n.l); go(n.r); } else { go(n.r); go(n.l); } } }; if (root) go(root); return { d: Math.sqrt(best), at, tri }; };
++  const hits = (o, d) => { const out = []; const go = n => { let lo = -Infinity, hi = Infinity; for (let k = 0; k < 3; k++) { if (Math.abs(d[k]) < 1e-15) { if (o[k] < n.b[k][0] || o[k] > n.b[k][1]) return; } else { const x = (n.b[k][0] - o[k]) / d[k], y = (n.b[k][1] - o[k]) / d[k]; lo = Math.max(lo, Math.min(x, y)); hi = Math.min(hi, Math.max(x, y)); } } if (lo > hi + 1e-12) return;
++    if (!n.ids) { go(n.l); go(n.r); return; } for (const i of n.ids) { const [a, b, c] = S.T[use[i]].map(v => S.P[v]), e = sub(b, a), f = sub(c, a), h = cross(d, f), det = dot(e, h); if (Math.abs(det) < 1e-14) continue; const s = sub(o, a), u = dot(s, h) / det, q = cross(s, e), v = dot(d, q) / det; if (u < 0 || v < 0 || u + v > 1) continue; out.push({ t: dot(f, q) / det, tri: use[i], turn: Math.sign(det) }); } }; if (root) go(root); return out.sort((x, y) => x.t - y.t); };
++  const overlapping = (lo, hi, visit) => { const go = n => { for (let k = 0; k < 3; k++) if (n.b[k][0] > hi[k] || n.b[k][1] < lo[k]) return; if (n.ids) n.ids.forEach(i => visit(use[i])); else { go(n.l); go(n.r); } }; if (root) go(root); };
++  // How many times the closed surface wraps p, by majority of three slanted rays.
++  const wraps = p => { const w = [[0.8123, 0.4107, 0.4141], [-0.3011, 0.9021, -0.3089], [0.2017, -0.3511, 0.9143]].map(d => hits(p, d).reduce((s, h) => s + (h.t > 0 ? h.turn : 0), 0)); return w[0] === w[1] || w[0] === w[2] ? -w[0] : -w[1]; };
++  return { nearest, hits, overlapping, inside: p => Math.abs(wraps(p)) > 0 };
++}
++
++// Evenly spread random points: equal shares of area, one point in each. The same method as the reference samples.
++export function samples(S, count, seed = 42042) {
++  const rnd = random(seed), sum = []; let total = 0; S.T.forEach((_, i) => sum.push(total += len(triNormal(S, i)) / 2));
++  let t = 0; return Array.from({ length: count }, (_, i) => { const x = (i + rnd()) / count * total; while (sum[t] < x && t < sum.length - 1) t++; const u = Math.sqrt(rnd()), v = rnd(), [a, b, c] = S.T[t].map(k => S.P[k]); return { p: add(add(mul(a, 1 - u), mul(b, u * (1 - v))), mul(c, u * v)), tri: t, bary: [1 - u, u * (1 - v), u * v] }; });
++}
++export function stats(d) {
++  if (!d.length) return null; const s = [...d].sort((a, b) => a - b), at = q => s[Math.min(s.length - 1, Math.ceil(q * s.length) - 1)];
++  return { samples: s.length, mean: mean(s), rms: Math.sqrt(mean(s.map(x => x * x))), median: at(0.5), p95: at(0.95), p99: at(0.99), max: s.at(-1) };
++}
++
++// Where a plane cuts the surface, as loose segments.
++export function section(S, origin, normal) {
++  const h = S.P.map(p => { const d = dot(sub(p, origin), normal); return Math.abs(d) < 1e-9 ? 1e-9 : d; }), out = [];
++  S.T.forEach((t, i) => { const q = []; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3]; if (h[a] > 0 !== h[b] > 0) { const [i, j] = a < b ? [a, b] : [b, a]; q.push(mix(S.P[i], S.P[j], h[i] / (h[i] - h[j]))); } } if (q.length === 2) out.push({ a: q[0], b: q[1], tri: i }); });
++  return out;
++}
++export function alongSegments(list, step = 0.002) { const out = []; for (const s of list) { const n = Math.max(1, Math.ceil(dist(s.a, s.b) / step)); for (let i = 0; i < n; i++) out.push({ p: mix(s.a, s.b, (i + 0.5) / n), tri: s.tri }); } return out; }
++export function toSegments(p, list) { let best = Infinity; for (const { a, b } of list) { const v = sub(b, a), l = dot(v, v), t = l ? Math.max(0, Math.min(1, dot(sub(p, a), v) / l)) : 0, d = sub(p, add(a, mul(v, t))), q = dot(d, d); if (q < best) best = q; } return Math.sqrt(best); }
++
++// Volume inside at least one of the surface's closed pieces, from a grid of lines along z. Overlaps count once.
++export function solidVolume(S, step = 0.004) {
++  const T = tree(S), lo = [0, 1].map(k => Math.min(...S.P.map(p => p[k]))), hi = [0, 1].map(k => Math.max(...S.P.map(p => p[k]))); let sum = 0;
++  for (let x = lo[0] + step * 0.501; x < hi[0]; x += step) for (let y = lo[1] + step * 0.503; y < hi[1]; y += step) { let w = 0, from = 0; for (const h of T.hits([x, y, -9], [0, 0, 1])) { const next = w + h.turn; if (w === 0) from = h.t; else if (next === 0) sum += h.t - from; w = next; } }
++  return sum * step * step;
++}
++// Signed volume from the triangles. Exact for one closed surface; overlaps count twice.
++export const signedVolume = S => S.T.reduce((s, [a, b, c]) => s + dot(S.P[a], cross(S.P[b], S.P[c])) / 6, 0);
++
++export const VIEWS = { front: [[1, 0, 0], [0, 0, 1]], side: [[0, 0, 1], [0, 1, 0]], top: [[1, 0, 0], [0, 1, 0]], 'three-quarter palm': [unit([1, 0, -1]), unit([0.4, 1, 0.4])], 'three-quarter thumb': [unit([0.3, 1, 0]), unit([-0.5, 0.15, 1])] };
++// Filled outline seen along one direction, as a grid of yes and no. The frame is fixed, never fitted to the shape.
++export function silhouette(S, view, size = 640) {
++  const [u, v] = VIEWS[view], g = new Uint8Array(size * size), k = size / 1.5, off = [0.05, 0.5, 0], px = S.P.map(p => { const q = sub(p, off); return [dot(q, u) * k + size / 2, dot(q, v) * k + size / 2]; });
++  for (const [a, b, c] of S.T) { const A = px[a], B = px[b], C = px[c], d = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (Math.abs(d) < 1e-12) continue;
++    const x0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]))), x1 = Math.min(size - 1, Math.ceil(Math.max(A[0], B[0], C[0]))), y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]))), y1 = Math.min(size - 1, Math.ceil(Math.max(A[1], B[1], C[1])));
++    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + 0.5, Y = y + 0.5, s = ((B[0] - X) * (C[1] - Y) - (B[1] - Y) * (C[0] - X)) / d, t = ((C[0] - X) * (A[1] - Y) - (C[1] - Y) * (A[0] - X)) / d; if (s >= 0 && t >= 0 && s + t <= 1) g[y * size + x] = 1; } }
++  return g;
++}
++export function overlap(a, b) { let both = 0, any = 0; for (let i = 0; i < a.length; i++) { both += a[i] & b[i]; any += a[i] | b[i]; } return both / any; }
++
++// ---------- is it a sound surface? ----------
++const key = (a, b) => a < b ? a + '_' + b : b + '_' + a;
++export function topology(S) {
++  const edges = new Map(), doubled = new Map(), fans = new Map(); let degenerate = 0, reversed = 0; const faces = new Map(); let twin = 0;
++  S.T.forEach((t, i) => { if (new Set(t).size < 3 || len(triNormal(S, i)) / 2 < 1e-10) degenerate++; const f = [...t].sort((a, b) => a - b).join(); if (faces.has(f)) twin++; faces.set(f, i); for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], e = key(a, b); edges.has(e) ? edges.get(e).push([i, a]) : edges.set(e, [[i, a]]); (fans.get(a) || fans.set(a, []).get(a)).push(i); } });
++  let open = 0, crowded = 0; const root = S.T.map((_, i) => i), find = i => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; };
++  for (const l of edges.values()) { if (l.length === 1) open++; else if (l.length > 2) crowded++; else if (l[0][1] === l[1][1]) reversed++; for (const x of l) root[find(x[0])] = find(l[0][0]); }
++  let pinched = 0; for (const [v, l] of fans) { const seen = new Set([l[0]]), stack = [l[0]]; while (stack.length) { const t = stack.pop(); for (const w of S.T[t]) if (w !== v) for (const [o] of edges.get(key(v, w)) || []) if (!seen.has(o)) { seen.add(o); stack.push(o); } } if (seen.size < new Set(l).size) pinched++; }
++  const at = new Map(); let doubles = 0; for (const v of fans.keys()) { const k = S.P[v].map(x => Math.round(x * 1e7)).join(); if (at.has(k)) doubles++; at.set(k, v); }
++  const pieces = new Set(root.map((_, i) => find(i))).size, V = fans.size, bad = S.P.flat().some(x => !Number.isFinite(x)) || (S.N || []).some(n => n.some(q => !q.every(Number.isFinite) || Math.abs(len(q) - 1) > 1e-6));
++  const volume = signedVolume(S); return { vertices: V, edges: edges.size, triangles: S.T.length, pieces, openEdges: open, nonManifoldEdges: crowded, pinchedVertices: pinched, inconsistentWinding: reversed, degenerateTriangles: degenerate, duplicateTriangles: twin, coincidentVertices: doubles, eulerCharacteristic: V - edges.size + S.T.length, signedVolume: volume, outward: volume > 0, finite: !bad };
++}
++export const sound = t => !t.openEdges && !t.nonManifoldEdges && !t.pinchedVertices && !t.inconsistentWinding && !t.degenerateTriangles && !t.duplicateTriangles && !t.coincidentVertices && t.outward && t.finite;
++
++const flat2 = (n) => { const k = [0, 1, 2].reduce((m, i) => Math.abs(n[i]) > Math.abs(n[m]) ? i : m, 0); return [0, 1, 2].filter(i => i !== k); };
++const turn2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
++function flatOverlap(A, B, n) { // do two triangles in one plane share area? Looks for a line that separates them
++  const [i, j] = flat2(n), a = A.map(p => [p[i], p[j]]), b = B.map(p => [p[i], p[j]]), E = 1e-9;
++  for (const [X, Y] of [[a, b], [b, a]]) { const s = Math.sign(turn2(...X)); for (let k = 0; k < 3; k++) if (Y.every(q => s * turn2(X[k], X[(k + 1) % 3], q) <= E)) return false; } return true;
++}
++function pierce(p, q, [a, b, c], n) { // point where segment pq goes through triangle abc
++  const x = dot(sub(p, a), n), y = dot(sub(q, a), n); if (x > 0 === y > 0 || Math.abs(x - y) < 1e-18) return null; const o = mix(p, q, x / (x - y)), l = dot(n, n), E = -1e-7 * l;
++  return dot(cross(sub(b, a), sub(o, a)), n) >= E && dot(cross(sub(c, b), sub(o, b)), n) >= E && dot(cross(sub(a, c), sub(o, c)), n) >= E ? o : null;
++}
++// Pairs of triangles that cross. Neighbours are tested too: they may share their corner or edge and nothing else.
++export function selfCrossings(S, { between = null, near = 1e-7 } = {}) {
++  const T = tree(S), out = { apart: [], cornerNeighbours: [], edgeNeighbours: [] }, n = S.T.map((_, i) => triNormal(S, i)), pts = S.T.map(t => t.map(i => S.P[i])); let tested = 0;
++  S.T.forEach((t, i) => { const lo = [0, 1, 2].map(k => Math.min(...pts[i].map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...pts[i].map(p => p[k])));
++    T.overlapping(lo, hi, j => { if (j <= i || between && !between(i, j)) return; tested++; const shared = t.filter(v => S.T[j].includes(v)), level = len(cross(unit(n[i]), unit(n[j]))) < 1e-7 && Math.abs(dot(sub(pts[j][0], pts[i][0]), unit(n[i]))) < 1e-9;
++      if (shared.length === 3) { out.edgeNeighbours.push([i, j]); return; }
++      if (level) { if (flatOverlap(pts[i], pts[j], n[i])) out[['apart', 'cornerNeighbours', 'edgeNeighbours'][shared.length]].push([i, j]); return; }
++      if (shared.length === 2) return; // two triangles that are not level meet only in the line their planes share, which is the shared edge
++      const free = p => shared.every(v => dist(S.P[v], p) > near), hit = [[i, j], [j, i]].some(([x, y]) => [0, 1, 2].some(k => { const a = S.T[x][k], b = S.T[x][(k + 1) % 3]; if (shared.includes(a) || shared.includes(b)) return false; const o = pierce(S.P[a], S.P[b], pts[y], n[y]); return o && free(o); }));
++      if (hit) out[shared.length ? 'cornerNeighbours' : 'apart'].push([i, j]); }); });
++  return { ...out, total: out.apart.length + out.cornerNeighbours.length + out.edgeNeighbours.length, tested };
++}
++
++// How far shading jumps across the edges that `pick` chooses, in degrees.
++export function shadingJumps(S, pick) {
++  const at = new Map(), out = []; S.T.forEach((t, i) => { for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], e = key(a, b), m = { [a]: S.N[i][k], [b]: S.N[i][(k + 1) % 3] }; if (at.has(e)) { const [j, o] = at.get(e); if (pick(i, j, a, b)) out.push(Math.max(angle(m[a], o[a]), angle(m[b], o[b]))); } else at.set(e, [i, m]); } });
++  return out;
++}
++// Loose triangles to a surface with shared points.
++export function weld(position, normal, part, grid = 1e6) {
++  const P = [], at = new Map(), T = [], N = [], names = []; for (let i = 0; i < position.length / 9; i++) { const t = [], n = []; for (let k = 0; k < 3; k++) { const o = i * 9 + k * 3, p = [position[o], position[o + 1], position[o + 2]], q = p.map(x => Math.round(x * grid)).join(); if (!at.has(q)) { at.set(q, P.length); P.push(p); } t.push(at.get(q)); n.push([normal[o], normal[o + 1], normal[o + 2]]); } if (new Set(t).size < 3) continue; T.push(t); N.push(n); names.push(part); }
++  return { P, T, N, part: names };
++}
++export function join(list) { const o = { P: [], T: [], N: [], part: [], lines: [] }; for (const s of list) { const b = o.P.length; o.P.push(...s.P); o.T.push(...s.T.map(t => t.map(i => i + b))); o.N.push(...s.N); o.part.push(...s.part); o.lines.push(...(s.lines || [])); } return o; }
+diff --git a/gem-rumble/tools/reference-geometry/reconstruction/viewer.html b/gem-rumble/tools/reference-geometry/reconstruction/viewer.html
+new file mode 100644
+index 0000000..978c46f
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/reconstruction/viewer.html
+@@ -0,0 +1,35 @@
++<!doctype html><meta charset="utf-8"><title>GR-4.2 glove research</title>
++<!-- Research viewer. Open it after `node reconstruct.mjs viewer`, which writes viewer-data.js beside it. The game does not use this page. -->
++<style>
++  html, body { margin: 0; height: 100%; background: #e9ebee; color: #1d2430; font: 15px/1.4 system-ui, sans-serif; } body { display: flex; flex-direction: column; }
++  form { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid #cfd4db; } fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 10px; } legend { float: left; font-weight: 600; margin-right: 4px; }
++  #stage { flex: 1; min-height: 0; } #stage canvas { display: block; touch-action: none; cursor: grab; } output { margin-left: auto; color: #4a5462; }
++</style>
++<form id="ui"></form><div id="stage"></div>
++<script src="../../../lib/three.min.js"></script><script src="viewer-data.js"></script>
++<script>
++const T = THREE, renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), GLOVE = '#b9793f';
++// Directions are in the glove's own frame: y towards the fingertips, z out of the palm, x towards the thumb.
++const VIEWS = { front: [[0, 1, 0.0001], [0, 0, 1]], back: [[0, -1, 0.0001], [0, 0, 1]], left: [[-1, 0, 0], [0, 1, 0]], right: [[1, 0, 0], [0, 1, 0]], top: [[0, 0, -1], [0, 1, 0]], bottom: [[0, 0, 1], [0, 1, 0]], 'three-quarter': [[0.75, 0.25, 0.9], [0, 1, 0]], 'three-quarter back': [[0.8, 0.2, -0.75], [0, 1, 0]], junction: [[0.35, -0.1, 1], [0, 1, 0]], 'junction side': [[1, 0.45, 0.5], [0, 1, 0]] };
++function model(m, { mode = 'shaded', color = GLOVE } = {}) {
++  const group = new T.Group(), g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(m.position, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(m.normal, 3)); if (m.color) g.setAttribute('color', new T.Float32BufferAttribute(m.color, 3));
++  const heat = mode === 'heat'; group.add(new T.Mesh(g, heat ? new T.MeshBasicMaterial({ vertexColors: true }) : new T.MeshLambertMaterial({ color: mode === 'wire' ? '#a4abb5' : color, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
++  if (mode === 'wire') { const l = new T.BufferGeometry(); l.setAttribute('position', new T.Float32BufferAttribute(m.lines, 3)); group.add(new T.LineSegments(l, new T.LineBasicMaterial({ color: '#1b2838' }))); } return group;
++}
++function stage() { const s = new T.Scene(); s.background = new T.Color('#eef0f2'); s.add(new T.HemisphereLight('#ffffff', '#8d94a3', 1.5)); const sun = new T.DirectionalLight('#fff4e2', 2.2); s.add(sun); s.sun = sun; return s; }
++// One picture. The frame is the same for every surface: it never depends on the surface shown.
++function shoot(m, { view = 'three-quarter', w = 300, h = 300, span = 1.12, at = [0.04, 0.5, 0.02], ...o } = {}) {
++  const s = stage(), [d, up] = VIEWS[view], c = new T.OrthographicCamera(-span * w / h / 2, span * w / h / 2, span / 2, -span / 2, 0.1, 10), p = new T.Vector3(...at); c.position.copy(p).add(new T.Vector3(...d).normalize().multiplyScalar(4)); c.up.set(...up); c.lookAt(p); c.updateMatrixWorld();
++  s.sun.position.set(-1.2, 1.6, 2.2).applyQuaternion(c.quaternion); const g = model(m, o); s.add(g); renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.render(s, c); const k = document.createElement('canvas'); k.width = w; k.height = h; k.getContext('2d').drawImage(renderer.domElement, 0, 0); g.traverse(x => { x.geometry?.dispose(); x.material?.dispose(); }); return k;
++}
++function start() {
++  const D = window.DATA, ui = document.getElementById('ui'), box = document.getElementById('stage'); if (!D) { box.textContent = 'Run "node reconstruct.mjs viewer" first.'; return; }
++  const radio = (name, label, list, on) => `<fieldset><legend>${label}</legend>${list.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}" ${v == on ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`;
++  ui.innerHTML = radio('who', 'Shape', [['reference', 'Your model'], ['A', 'A: two lofts'], ['B', 'B: one loft'], ['C', 'C: branched']], 'C') + radio('tier', 'Detail', [0, 1, 2, 3].map(t => [t, t]), 0) + radio('mode', 'Show', [['shaded', 'Shaded'], ['wire', 'Edges'], ['heat', 'Distance from your model']], 'shaded') + '<output></output>';
++  const s = stage(), c = new T.PerspectiveCamera(30, 1, 0.05, 20), aim = new T.Vector3(0.04, 0.5, 0.02); let yaw = 0.6, pitch = 0.2, far = 2.5, shown; box.append(renderer.domElement); s.add(c); c.add(s.sun); s.sun.position.set(-1.2, 1.6, 2.2); s.sun.target = c;
++  const draw = () => { const w = box.clientWidth, h = box.clientHeight; renderer.setPixelRatio(devicePixelRatio); renderer.setSize(w, h); c.aspect = w / h; c.updateProjectionMatrix(); c.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(aim); c.lookAt(aim); renderer.render(s, c); };
++  const pick = () => { const f = new FormData(ui), who = f.get('who'), key = who === 'reference' ? who : who + f.get('tier'), m = D.surfaces[key]; if (shown) s.remove(shown); shown = model(m, { mode: f.get('mode') }); s.add(shown); ui.querySelector('output').textContent = `${m.triangles} triangles${m.note ? '. ' + m.note : ''}`; draw(); };
++  ui.onchange = pick; box.onpointerdown = e => { box.setPointerCapture(e.pointerId); box.onpointermove = m => { yaw -= m.movementX * 0.008; pitch = Math.max(-1.5, Math.min(1.5, pitch + m.movementY * 0.008)); draw(); }; }; box.onpointerup = () => { box.onpointermove = null; }; box.onwheel = e => { e.preventDefault(); far = Math.max(0.6, Math.min(6, far * Math.exp(e.deltaY * 0.001))); draw(); }; onresize = draw; pick();
++}
++if (!location.hash) start(); document.body.dataset.ready = 1;
++</script>

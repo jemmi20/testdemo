@@ -1,0 +1,131 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "Triangles for one hand. Crumb wears two.",
+ "crumbToday": [
+  {
+   "tier": 0,
+   "oneMitt": 108,
+   "wholeCrumb": 2336
+  },
+  {
+   "tier": 1,
+   "oneMitt": 400,
+   "wholeCrumb": 9020
+  },
+  {
+   "tier": 2,
+   "oneMitt": 736,
+   "wholeCrumb": 16396
+  },
+  {
+   "tier": 3,
+   "oneMitt": 1200,
+   "wholeCrumb": 25536
+  }
+ ],
+ "candidates": {
+  "A": [
+   {
+    "tier": 0,
+    "triangles": 344,
+    "sharedVertices": 176,
+    "drawnVertices": 1032,
+    "timesTodaysMitt": 3.185185,
+    "crumbWithTwo": 2808
+   },
+   {
+    "tier": 1,
+    "triangles": 1320,
+    "sharedVertices": 664,
+    "drawnVertices": 3960,
+    "timesTodaysMitt": 3.3,
+    "crumbWithTwo": 10860
+   },
+   {
+    "tier": 2,
+    "triangles": 2920,
+    "sharedVertices": 1464,
+    "drawnVertices": 8760,
+    "timesTodaysMitt": 3.967391,
+    "crumbWithTwo": 20764
+   },
+   {
+    "tier": 3,
+    "triangles": 5144,
+    "sharedVertices": 2576,
+    "drawnVertices": 15432,
+    "timesTodaysMitt": 4.286667,
+    "crumbWithTwo": 33424
+   }
+  ],
+  "B": [
+   {
+    "tier": 0,
+    "triangles": 956,
+    "sharedVertices": 480,
+    "drawnVertices": 2868,
+    "timesTodaysMitt": 8.851852,
+    "crumbWithTwo": 4032
+   },
+   {
+    "tier": 1,
+    "triangles": 3740,
+    "sharedVertices": 1872,
+    "drawnVertices": 11220,
+    "timesTodaysMitt": 9.35,
+    "crumbWithTwo": 15700
+   },
+   {
+    "tier": 2,
+    "triangles": 8348,
+    "sharedVertices": 4176,
+    "drawnVertices": 25044,
+    "timesTodaysMitt": 11.342391,
+    "crumbWithTwo": 31620
+   },
+   {
+    "tier": 3,
+    "triangles": 14780,
+    "sharedVertices": 7392,
+    "drawnVertices": 44340,
+    "timesTodaysMitt": 12.316667,
+    "crumbWithTwo": 52696
+   }
+  ],
+  "C": [
+   {
+    "tier": 0,
+    "triangles": 340,
+    "sharedVertices": 172,
+    "drawnVertices": 1020,
+    "timesTodaysMitt": 3.148148,
+    "crumbWithTwo": 2800
+   },
+   {
+    "tier": 1,
+    "triangles": 1360,
+    "sharedVertices": 682,
+    "drawnVertices": 4080,
+    "timesTodaysMitt": 3.4,
+    "crumbWithTwo": 10940
+   },
+   {
+    "tier": 2,
+    "triangles": 3060,
+    "sharedVertices": 1532,
+    "drawnVertices": 9180,
+    "timesTodaysMitt": 4.157609,
+    "crumbWithTwo": 21044
+   },
+   {
+    "tier": 3,
+    "triangles": 5440,
+    "sharedVertices": 2722,
+    "drawnVertices": 16320,
+    "timesTodaysMitt": 4.533333,
+    "crumbWithTwo": 34016
+   }
+  ]
+ }
+}

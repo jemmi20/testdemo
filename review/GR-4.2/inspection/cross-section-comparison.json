@@ -1,0 +1,3779 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "The planes are GR-4.1's: straight across the hand and across the thumb. Distances between outlines, both ways.",
+ "planes": [
+  {
+   "id": "cuff-024",
+   "group": "cuff",
+   "origin": [
+    0,
+    0.024,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cuff-044",
+   "group": "cuff",
+   "origin": [
+    0,
+    0.044,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cuff-053",
+   "group": "cuff",
+   "origin": [
+    0,
+    0.053,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cuff-161",
+   "group": "cuff",
+   "origin": [
+    0,
+    0.161,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "cuff-265",
+   "group": "cuff",
+   "origin": [
+    0,
+    0.265,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "wrist-275",
+   "group": "wrist",
+   "origin": [
+    0,
+    0.275,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "wrist-315",
+   "group": "wrist",
+   "origin": [
+    0,
+    0.315,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "wrist-360",
+   "group": "wrist",
+   "origin": [
+    0,
+    0.36,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "wrist-445",
+   "group": "wrist",
+   "origin": [
+    0,
+    0.445,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-443",
+   "group": "transition",
+   "origin": [
+    0,
+    0.443,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-476",
+   "group": "transition",
+   "origin": [
+    0,
+    0.476,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-509",
+   "group": "transition",
+   "origin": [
+    0,
+    0.509,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-542",
+   "group": "transition",
+   "origin": [
+    0,
+    0.542,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-574",
+   "group": "transition",
+   "origin": [
+    0,
+    0.574,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-607",
+   "group": "transition",
+   "origin": [
+    0,
+    0.607,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-640",
+   "group": "transition",
+   "origin": [
+    0,
+    0.64,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-673",
+   "group": "transition",
+   "origin": [
+    0,
+    0.673,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-706",
+   "group": "transition",
+   "origin": [
+    0,
+    0.706,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-712",
+   "group": "transition",
+   "origin": [
+    0,
+    0.712,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-716",
+   "group": "transition",
+   "origin": [
+    0,
+    0.716,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "transition-720",
+   "group": "transition",
+   "origin": [
+    0,
+    0.72,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "palm-726",
+   "group": "palm",
+   "origin": [
+    0,
+    0.726,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "palm-743",
+   "group": "palm",
+   "origin": [
+    0,
+    0.743,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "palm-760",
+   "group": "palm",
+   "origin": [
+    0,
+    0.76,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingers-790",
+   "group": "fingers",
+   "origin": [
+    0,
+    0.79,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingers-818",
+   "group": "fingers",
+   "origin": [
+    0,
+    0.818,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingers-845",
+   "group": "fingers",
+   "origin": [
+    0,
+    0.845,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingers-873",
+   "group": "fingers",
+   "origin": [
+    0,
+    0.873,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingers-900",
+   "group": "fingers",
+   "origin": [
+    0,
+    0.9,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingertip-920",
+   "group": "fingertip",
+   "origin": [
+    0,
+    0.92,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingertip-939",
+   "group": "fingertip",
+   "origin": [
+    0,
+    0.939,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingertip-958",
+   "group": "fingertip",
+   "origin": [
+    0,
+    0.958,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingertip-976",
+   "group": "fingertip",
+   "origin": [
+    0,
+    0.976,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "fingertip-995",
+   "group": "fingertip",
+   "origin": [
+    0,
+    0.995,
+    0
+   ],
+   "normal": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "thumb-in-30",
+   "group": "thumb-transition",
+   "origin": [
+    0.20359,
+    0.566466,
+    0.029999
+   ],
+   "normal": [
+    0.598383,
+    0.499273,
+    0.626629
+   ]
+  },
+  {
+   "id": "thumb-in-15",
+   "group": "thumb-transition",
+   "origin": [
+    0.220359,
+    0.580458,
+    0.04756
+   ],
+   "normal": [
+    0.598383,
+    0.499273,
+    0.626629
+   ]
+  },
+  {
+   "id": "thumb-at-00",
+   "group": "thumb",
+   "origin": [
+    0.237128,
+    0.594449,
+    0.065121
+   ],
+   "normal": [
+    0.598383,
+    0.499273,
+    0.626629
+   ]
+  },
+  {
+   "id": "thumb-at-15",
+   "group": "thumb",
+   "origin": [
+    0.253898,
+    0.608441,
+    0.082682
+   ],
+   "normal": [
+    0.598383,
+    0.499273,
+    0.626629
+   ]
+  },
+  {
+   "id": "thumb-at-30",
+   "group": "thumb",
+   "origin": [
+    0.270667,
+    0.622433,
+    0.100243
+   ],
+   "normal": [
+    0.598383,
+    0.499273,
+    0.626629
+   ]
+  },
+  {
+   "id": "thumb-at-45",
+   "group": "thumb",
+   "origin": [
+    0.287436,
+    0.636425,
+    0.117804
+   ],
+   "normal": [
+    0.598383,
+    0.499273,
+    0.626629
+   ]
+  },
+  {
+   "id": "thumb-at-60",
+   "group": "thumb",
+   "origin": [
+    0.304206,
+    0.650417,
+    0.135365
+   ],
+   "normal": [
+    0.598383,
+    0.499273,
+    0.626629
+   ]
+  },
+  {
+   "id": "thumb-at-75",
+   "group": "thumb",
+   "origin": [
+    0.320975,
+    0.664409,
+    0.152926
+   ],
+   "normal": [
+    0.598383,
+    0.499273,
+    0.626629
+   ]
+  },
+  {
+   "id": "thumb-at-90",
+   "group": "thumb",
+   "origin": [
+    0.337744,
+    0.6784,
+    0.170486
+   ],
+   "normal": [
+    0.598383,
+    0.499273,
+    0.626629
+   ]
+  }
+ ],
+ "surfaces": {
+  "A0": {
+   "mean": 0.003024,
+   "max": 0.120215,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.002063,
+     "max": 0.009746
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.002073,
+     "max": 0.009762
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.001393,
+     "max": 0.006088
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.001371,
+     "max": 0.006395
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.002305,
+     "max": 0.009057
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.002389,
+     "max": 0.009648
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.002561,
+     "max": 0.011738
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.002918,
+     "max": 0.009884
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.002406,
+     "max": 0.017545
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.002347,
+     "max": 0.016933
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.002868,
+     "max": 0.030951
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.001815,
+     "max": 0.02026
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.001709,
+     "max": 0.01221
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.002079,
+     "max": 0.010189
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.002924,
+     "max": 0.011378
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.003105,
+     "max": 0.014988
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.00339,
+     "max": 0.023799
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.003309,
+     "max": 0.019714
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.003521,
+     "max": 0.016975
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.003943,
+     "max": 0.03025
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.004383,
+     "max": 0.045903
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.007356,
+     "max": 0.120215
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.001949,
+     "max": 0.014122
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.001741,
+     "max": 0.012694
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.002024,
+     "max": 0.009979
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.002081,
+     "max": 0.011739
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.001993,
+     "max": 0.013849
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.002289,
+     "max": 0.015597
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.002453,
+     "max": 0.012802
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.002721,
+     "max": 0.014615
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.002568,
+     "max": 0.012749
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.003241,
+     "max": 0.010227
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.004767,
+     "max": 0.0208
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.006575,
+     "max": 0.020311
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.002934,
+     "max": 0.016746
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.003264,
+     "max": 0.028243
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.003195,
+     "max": 0.020923
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.003463,
+     "max": 0.016833
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.004132,
+     "max": 0.026196
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.003794,
+     "max": 0.024253
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.003329,
+     "max": 0.017087
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.003646,
+     "max": 0.011959
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.005649,
+     "max": 0.020592
+    }
+   ]
+  },
+  "A1": {
+   "mean": 0.004224,
+   "max": 0.124254,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.005072,
+     "max": 0.013494
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.005062,
+     "max": 0.013458
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.003458,
+     "max": 0.007905
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.003779,
+     "max": 0.00894
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.003697,
+     "max": 0.013105
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.003897,
+     "max": 0.012993
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.004702,
+     "max": 0.011653
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.002907,
+     "max": 0.013347
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.003344,
+     "max": 0.01742
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.003299,
+     "max": 0.016828
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.003783,
+     "max": 0.030675
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.002828,
+     "max": 0.012292
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.003307,
+     "max": 0.014339
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.003846,
+     "max": 0.012862
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.004188,
+     "max": 0.014231
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.004448,
+     "max": 0.015024
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.00464,
+     "max": 0.01677
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.004628,
+     "max": 0.019309
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.005148,
+     "max": 0.028817
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.005752,
+     "max": 0.041082
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.006218,
+     "max": 0.051852
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.009796,
+     "max": 0.124254
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.003409,
+     "max": 0.014301
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.003065,
+     "max": 0.012432
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.00323,
+     "max": 0.011005
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.003196,
+     "max": 0.012227
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.002676,
+     "max": 0.012606
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.003097,
+     "max": 0.010929
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.004171,
+     "max": 0.01257
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.003939,
+     "max": 0.015153
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.002681,
+     "max": 0.010057
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.003687,
+     "max": 0.011021
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.006018,
+     "max": 0.022276
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.004683,
+     "max": 0.01318
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.004287,
+     "max": 0.015345
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.004026,
+     "max": 0.022262
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.004128,
+     "max": 0.018755
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.004341,
+     "max": 0.023384
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.004682,
+     "max": 0.031348
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.004251,
+     "max": 0.025774
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.003948,
+     "max": 0.016807
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.004265,
+     "max": 0.01621
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.006053,
+     "max": 0.029734
+    }
+   ]
+  },
+  "A2": {
+   "mean": 0.004605,
+   "max": 0.126238,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.005705,
+     "max": 0.013833
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.005714,
+     "max": 0.013867
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.003988,
+     "max": 0.00904
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.004611,
+     "max": 0.010318
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.004061,
+     "max": 0.012103
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.004127,
+     "max": 0.011897
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.005059,
+     "max": 0.011803
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.003053,
+     "max": 0.01345
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.00359,
+     "max": 0.017365
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.003545,
+     "max": 0.016771
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.004052,
+     "max": 0.030424
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.00312,
+     "max": 0.012768
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.003743,
+     "max": 0.014922
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.00436,
+     "max": 0.013373
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.00461,
+     "max": 0.01446
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.004835,
+     "max": 0.015314
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.004966,
+     "max": 0.01763
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.005223,
+     "max": 0.02233
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.005811,
+     "max": 0.030168
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.006454,
+     "max": 0.040748
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.006933,
+     "max": 0.05132
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.010667,
+     "max": 0.126238
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.003677,
+     "max": 0.015687
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.00343,
+     "max": 0.014132
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.003777,
+     "max": 0.013031
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.003294,
+     "max": 0.013031
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.00282,
+     "max": 0.012543
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.003104,
+     "max": 0.010299
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.004422,
+     "max": 0.016257
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.004575,
+     "max": 0.016235
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.003207,
+     "max": 0.010726
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.004113,
+     "max": 0.013926
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.00656,
+     "max": 0.021766
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.004518,
+     "max": 0.010428
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.004636,
+     "max": 0.015345
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.004336,
+     "max": 0.021524
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.004219,
+     "max": 0.019404
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.004493,
+     "max": 0.02362
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.004938,
+     "max": 0.031405
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.004642,
+     "max": 0.029885
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.004251,
+     "max": 0.015064
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.004395,
+     "max": 0.017065
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.00639,
+     "max": 0.034019
+    }
+   ]
+  },
+  "A3": {
+   "mean": 0.004746,
+   "max": 0.127196,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.005957,
+     "max": 0.013554
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.00594,
+     "max": 0.013569
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.004174,
+     "max": 0.009328
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.004933,
+     "max": 0.010356
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.004258,
+     "max": 0.013157
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.004288,
+     "max": 0.012731
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.005141,
+     "max": 0.012703
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.00309,
+     "max": 0.013596
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.003668,
+     "max": 0.01728
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.003648,
+     "max": 0.016696
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.004222,
+     "max": 0.030326
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.003228,
+     "max": 0.012067
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.003808,
+     "max": 0.014932
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.004487,
+     "max": 0.013659
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.00479,
+     "max": 0.014765
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.004996,
+     "max": 0.015396
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.005057,
+     "max": 0.017572
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.00518,
+     "max": 0.022971
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.005852,
+     "max": 0.030923
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.006685,
+     "max": 0.041949
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.00732,
+     "max": 0.052226
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.01122,
+     "max": 0.127196
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.003801,
+     "max": 0.016338
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.0036,
+     "max": 0.014832
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.003798,
+     "max": 0.013531
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.003354,
+     "max": 0.012825
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.002882,
+     "max": 0.01256
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.003034,
+     "max": 0.010421
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.004621,
+     "max": 0.0181
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.00467,
+     "max": 0.017446
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.003484,
+     "max": 0.011109
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.004272,
+     "max": 0.015178
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.006728,
+     "max": 0.022261
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.004498,
+     "max": 0.009286
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.004775,
+     "max": 0.01533
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.004441,
+     "max": 0.021674
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.004284,
+     "max": 0.019278
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.004541,
+     "max": 0.023949
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.00504,
+     "max": 0.030986
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.004826,
+     "max": 0.031958
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.004363,
+     "max": 0.016169
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.004447,
+     "max": 0.017163
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.006697,
+     "max": 0.03479
+    }
+   ]
+  },
+  "B0": {
+   "mean": 0.002517,
+   "max": 0.088325,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.002046,
+     "max": 0.009362
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.002058,
+     "max": 0.009392
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.001423,
+     "max": 0.005928
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.001311,
+     "max": 0.005794
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.002238,
+     "max": 0.007325
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.002287,
+     "max": 0.007881
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.002492,
+     "max": 0.009884
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.002954,
+     "max": 0.010467
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.000316,
+     "max": 0.0043
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.000318,
+     "max": 0.004767
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.000638,
+     "max": 0.006711
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.000389,
+     "max": 0.006108
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.000453,
+     "max": 0.004574
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.000593,
+     "max": 0.004978
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.00046,
+     "max": 0.004655
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.000952,
+     "max": 0.006272
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.001093,
+     "max": 0.01199
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.001734,
+     "max": 0.013567
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.002652,
+     "max": 0.020184
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.004392,
+     "max": 0.040798
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.005076,
+     "max": 0.057092
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.006889,
+     "max": 0.088325
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.003512,
+     "max": 0.032609
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.00166,
+     "max": 0.015035
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.002029,
+     "max": 0.016943
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.002127,
+     "max": 0.016196
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.001985,
+     "max": 0.015056
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.002046,
+     "max": 0.014457
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.002488,
+     "max": 0.014624
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.002786,
+     "max": 0.015556
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.00281,
+     "max": 0.016502
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.003345,
+     "max": 0.014908
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.004564,
+     "max": 0.01729
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.009516,
+     "max": 0.0336
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.001169,
+     "max": 0.00661
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.001509,
+     "max": 0.008899
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.001913,
+     "max": 0.017319
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.002493,
+     "max": 0.027375
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.00241,
+     "max": 0.014799
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.004486,
+     "max": 0.049588
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.003933,
+     "max": 0.031979
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.003196,
+     "max": 0.010299
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.005477,
+     "max": 0.021302
+    }
+   ]
+  },
+  "B1": {
+   "mean": 0.002674,
+   "max": 0.088387,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.002738,
+     "max": 0.009507
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.002738,
+     "max": 0.009405
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.001894,
+     "max": 0.005918
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.001676,
+     "max": 0.005758
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.002441,
+     "max": 0.006813
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.002533,
+     "max": 0.007439
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.002822,
+     "max": 0.009602
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.002953,
+     "max": 0.010527
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.000357,
+     "max": 0.003513
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.000361,
+     "max": 0.003788
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.000551,
+     "max": 0.005866
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.00049,
+     "max": 0.00506
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.00048,
+     "max": 0.004439
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.000696,
+     "max": 0.005002
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.000786,
+     "max": 0.005287
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.000888,
+     "max": 0.006127
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.001074,
+     "max": 0.009705
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.001789,
+     "max": 0.020722
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.002711,
+     "max": 0.020079
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.004628,
+     "max": 0.042137
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.005364,
+     "max": 0.057526
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.007689,
+     "max": 0.088387
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.003969,
+     "max": 0.036701
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.001806,
+     "max": 0.012874
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.002356,
+     "max": 0.013802
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.002354,
+     "max": 0.013899
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.00202,
+     "max": 0.014244
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.00245,
+     "max": 0.011054
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.003558,
+     "max": 0.014325
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.00351,
+     "max": 0.014158
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.0026,
+     "max": 0.013056
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.003389,
+     "max": 0.01297
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.004848,
+     "max": 0.017815
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.008199,
+     "max": 0.029405
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.001822,
+     "max": 0.006428
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.002145,
+     "max": 0.00893
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.002052,
+     "max": 0.017481
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.002454,
+     "max": 0.03106
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.002034,
+     "max": 0.013578
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.004173,
+     "max": 0.05042
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.003949,
+     "max": 0.033794
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.002904,
+     "max": 0.010342
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.004738,
+     "max": 0.023281
+    }
+   ]
+  },
+  "B2": {
+   "mean": 0.002778,
+   "max": 0.090942,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.002852,
+     "max": 0.009433
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.002853,
+     "max": 0.009412
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.002004,
+     "max": 0.005932
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.00202,
+     "max": 0.005853
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.002431,
+     "max": 0.006725
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.002553,
+     "max": 0.007224
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.002779,
+     "max": 0.009385
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.003111,
+     "max": 0.010896
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.000404,
+     "max": 0.003459
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.000405,
+     "max": 0.00373
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.000572,
+     "max": 0.004656
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.000563,
+     "max": 0.004433
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.000515,
+     "max": 0.004458
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.000744,
+     "max": 0.00501
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.000902,
+     "max": 0.005928
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.000939,
+     "max": 0.006954
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.001073,
+     "max": 0.009442
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.001885,
+     "max": 0.02271
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.002686,
+     "max": 0.019926
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.004636,
+     "max": 0.041898
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.005417,
+     "max": 0.05841
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.008086,
+     "max": 0.090942
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.004244,
+     "max": 0.035202
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.001899,
+     "max": 0.013237
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.002565,
+     "max": 0.013562
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.002458,
+     "max": 0.013482
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.002074,
+     "max": 0.013796
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.002405,
+     "max": 0.011206
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.003624,
+     "max": 0.014334
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.003992,
+     "max": 0.014426
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.002865,
+     "max": 0.013736
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.003572,
+     "max": 0.013085
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.00543,
+     "max": 0.017988
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.007727,
+     "max": 0.025399
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.001941,
+     "max": 0.007176
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.002272,
+     "max": 0.008923
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.002125,
+     "max": 0.017594
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.002553,
+     "max": 0.031486
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.002044,
+     "max": 0.012987
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.004342,
+     "max": 0.051201
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.003993,
+     "max": 0.03355
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.002953,
+     "max": 0.011615
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.004949,
+     "max": 0.026892
+    }
+   ]
+  },
+  "B3": {
+   "mean": 0.002819,
+   "max": 0.089709,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.002903,
+     "max": 0.009513
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.002909,
+     "max": 0.009454
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.00204,
+     "max": 0.005942
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.002209,
+     "max": 0.005855
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.002464,
+     "max": 0.006765
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.002572,
+     "max": 0.007328
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.002766,
+     "max": 0.009341
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.00306,
+     "max": 0.010299
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.000409,
+     "max": 0.003365
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.000434,
+     "max": 0.003597
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.000596,
+     "max": 0.004581
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.000593,
+     "max": 0.004132
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.000532,
+     "max": 0.004544
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.000755,
+     "max": 0.005022
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.000968,
+     "max": 0.005881
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.000947,
+     "max": 0.007104
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.00113,
+     "max": 0.009307
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.001918,
+     "max": 0.023191
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.002686,
+     "max": 0.020459
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.004659,
+     "max": 0.04177
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.005565,
+     "max": 0.058572
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.008205,
+     "max": 0.089709
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.004355,
+     "max": 0.034384
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.001951,
+     "max": 0.012879
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.002585,
+     "max": 0.013588
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.002421,
+     "max": 0.013667
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.002072,
+     "max": 0.013822
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.002362,
+     "max": 0.011196
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.003772,
+     "max": 0.014309
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.004049,
+     "max": 0.014639
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.003096,
+     "max": 0.013317
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.003697,
+     "max": 0.013319
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.00542,
+     "max": 0.01808
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.007696,
+     "max": 0.025451
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.001997,
+     "max": 0.007336
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.002333,
+     "max": 0.008942
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.002193,
+     "max": 0.017985
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.002552,
+     "max": 0.032272
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.002053,
+     "max": 0.013017
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.004406,
+     "max": 0.051629
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.004073,
+     "max": 0.033627
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.002982,
+     "max": 0.01172
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.004827,
+     "max": 0.028068
+    }
+   ]
+  },
+  "C0": {
+   "mean": 0.002906,
+   "max": 0.120215,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.002063,
+     "max": 0.009746
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.002073,
+     "max": 0.009762
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.001393,
+     "max": 0.006088
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.001371,
+     "max": 0.006395
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.002305,
+     "max": 0.009057
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.002389,
+     "max": 0.009648
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.002561,
+     "max": 0.011738
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.002918,
+     "max": 0.009884
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.001734,
+     "max": 0.012752
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.001704,
+     "max": 0.012128
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.001928,
+     "max": 0.02212
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.001751,
+     "max": 0.017859
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.001757,
+     "max": 0.01221
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.002162,
+     "max": 0.012813
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.002868,
+     "max": 0.013056
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.002978,
+     "max": 0.013797
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.003109,
+     "max": 0.017771
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.003148,
+     "max": 0.020922
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.003497,
+     "max": 0.021558
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.003883,
+     "max": 0.037407
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.004246,
+     "max": 0.050285
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.00709,
+     "max": 0.120215
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.001759,
+     "max": 0.013413
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.001741,
+     "max": 0.012694
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.002024,
+     "max": 0.009979
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.002081,
+     "max": 0.011739
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.001993,
+     "max": 0.013849
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.002289,
+     "max": 0.015597
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.002453,
+     "max": 0.012802
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.002721,
+     "max": 0.014615
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.002568,
+     "max": 0.012749
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.003241,
+     "max": 0.010227
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.004767,
+     "max": 0.0208
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.006575,
+     "max": 0.020311
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.002398,
+     "max": 0.014855
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.003288,
+     "max": 0.022765
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.003135,
+     "max": 0.018719
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.003174,
+     "max": 0.014927
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.00332,
+     "max": 0.017349
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.003804,
+     "max": 0.024253
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.003388,
+     "max": 0.016793
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.003646,
+     "max": 0.011959
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.005649,
+     "max": 0.020592
+    }
+   ]
+  },
+  "C1": {
+   "mean": 0.004214,
+   "max": 0.124825,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.005072,
+     "max": 0.013494
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.005062,
+     "max": 0.013458
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.003457,
+     "max": 0.007901
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.003762,
+     "max": 0.008913
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.003629,
+     "max": 0.013148
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.003841,
+     "max": 0.013035
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.004695,
+     "max": 0.011642
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.002954,
+     "max": 0.013435
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.002955,
+     "max": 0.014567
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.002936,
+     "max": 0.013747
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.002658,
+     "max": 0.016463
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.002915,
+     "max": 0.010861
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.003553,
+     "max": 0.013768
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.003817,
+     "max": 0.012132
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.004101,
+     "max": 0.013215
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.0043,
+     "max": 0.012999
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.004924,
+     "max": 0.017102
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.004413,
+     "max": 0.017671
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.004927,
+     "max": 0.025396
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.005502,
+     "max": 0.037146
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.005908,
+     "max": 0.050245
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.009382,
+     "max": 0.124825
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.003315,
+     "max": 0.01065
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.003349,
+     "max": 0.012763
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.003602,
+     "max": 0.012534
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.003463,
+     "max": 0.012233
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.002711,
+     "max": 0.012543
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.003158,
+     "max": 0.010901
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.004242,
+     "max": 0.012182
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.004039,
+     "max": 0.015153
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.002803,
+     "max": 0.010148
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.003709,
+     "max": 0.012642
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.00715,
+     "max": 0.024918
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.003605,
+     "max": 0.01318
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.004296,
+     "max": 0.01548
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.004734,
+     "max": 0.0166
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.004437,
+     "max": 0.015535
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.004068,
+     "max": 0.016906
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.004477,
+     "max": 0.02137
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.00461,
+     "max": 0.026128
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.003991,
+     "max": 0.019757
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.004129,
+     "max": 0.015943
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.006531,
+     "max": 0.029733
+    }
+   ]
+  },
+  "C2": {
+   "mean": 0.004638,
+   "max": 0.12732,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.005705,
+     "max": 0.013833
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.005714,
+     "max": 0.013867
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.003987,
+     "max": 0.00904
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.004578,
+     "max": 0.010318
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.003973,
+     "max": 0.012154
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.00402,
+     "max": 0.012
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.005024,
+     "max": 0.011673
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.003195,
+     "max": 0.013561
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.003116,
+     "max": 0.012387
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.003122,
+     "max": 0.012092
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.00293,
+     "max": 0.015451
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.003252,
+     "max": 0.011638
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.004002,
+     "max": 0.013887
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.004286,
+     "max": 0.012705
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.004478,
+     "max": 0.014023
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.004774,
+     "max": 0.013557
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.005412,
+     "max": 0.019968
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.005006,
+     "max": 0.017594
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.005653,
+     "max": 0.025941
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.006178,
+     "max": 0.038326
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.006654,
+     "max": 0.050457
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.010457,
+     "max": 0.12732
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.003682,
+     "max": 0.011458
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.0038,
+     "max": 0.013348
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.004293,
+     "max": 0.01345
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.003537,
+     "max": 0.013032
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.002863,
+     "max": 0.012498
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.003222,
+     "max": 0.010296
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.00465,
+     "max": 0.016225
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.004797,
+     "max": 0.016257
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.003459,
+     "max": 0.01076
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.004157,
+     "max": 0.014003
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.007745,
+     "max": 0.025203
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.002872,
+     "max": 0.010428
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.004742,
+     "max": 0.014019
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.005131,
+     "max": 0.016124
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.00459,
+     "max": 0.016917
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.004428,
+     "max": 0.020448
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.004867,
+     "max": 0.019384
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.005138,
+     "max": 0.027493
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.004281,
+     "max": 0.019737
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.004319,
+     "max": 0.016588
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.007361,
+     "max": 0.033924
+    }
+   ]
+  },
+  "C3": {
+   "mean": 0.004801,
+   "max": 0.128367,
+   "sections": [
+    {
+     "id": "cuff-024",
+     "group": "cuff",
+     "mean": 0.005957,
+     "max": 0.013554
+    },
+    {
+     "id": "cuff-044",
+     "group": "cuff",
+     "mean": 0.00594,
+     "max": 0.013569
+    },
+    {
+     "id": "cuff-053",
+     "group": "cuff",
+     "mean": 0.004174,
+     "max": 0.009328
+    },
+    {
+     "id": "cuff-161",
+     "group": "cuff",
+     "mean": 0.004893,
+     "max": 0.010366
+    },
+    {
+     "id": "cuff-265",
+     "group": "cuff",
+     "mean": 0.004157,
+     "max": 0.013197
+    },
+    {
+     "id": "wrist-275",
+     "group": "wrist",
+     "mean": 0.004177,
+     "max": 0.012774
+    },
+    {
+     "id": "wrist-315",
+     "group": "wrist",
+     "mean": 0.005102,
+     "max": 0.012533
+    },
+    {
+     "id": "wrist-360",
+     "group": "wrist",
+     "mean": 0.003272,
+     "max": 0.013707
+    },
+    {
+     "id": "wrist-445",
+     "group": "wrist",
+     "mean": 0.003185,
+     "max": 0.012231
+    },
+    {
+     "id": "transition-443",
+     "group": "transition",
+     "mean": 0.003183,
+     "max": 0.012204
+    },
+    {
+     "id": "transition-476",
+     "group": "transition",
+     "mean": 0.003058,
+     "max": 0.015515
+    },
+    {
+     "id": "transition-509",
+     "group": "transition",
+     "mean": 0.003374,
+     "max": 0.011772
+    },
+    {
+     "id": "transition-542",
+     "group": "transition",
+     "mean": 0.004056,
+     "max": 0.014198
+    },
+    {
+     "id": "transition-574",
+     "group": "transition",
+     "mean": 0.004375,
+     "max": 0.01306
+    },
+    {
+     "id": "transition-607",
+     "group": "transition",
+     "mean": 0.004659,
+     "max": 0.014223
+    },
+    {
+     "id": "transition-640",
+     "group": "transition",
+     "mean": 0.004963,
+     "max": 0.01386
+    },
+    {
+     "id": "transition-673",
+     "group": "transition",
+     "mean": 0.005531,
+     "max": 0.021685
+    },
+    {
+     "id": "transition-706",
+     "group": "transition",
+     "mean": 0.004973,
+     "max": 0.017516
+    },
+    {
+     "id": "transition-712",
+     "group": "transition",
+     "mean": 0.005675,
+     "max": 0.02641
+    },
+    {
+     "id": "transition-716",
+     "group": "transition",
+     "mean": 0.00642,
+     "max": 0.038926
+    },
+    {
+     "id": "transition-720",
+     "group": "transition",
+     "mean": 0.007006,
+     "max": 0.051472
+    },
+    {
+     "id": "palm-726",
+     "group": "palm",
+     "mean": 0.011022,
+     "max": 0.128367
+    },
+    {
+     "id": "palm-743",
+     "group": "palm",
+     "mean": 0.003862,
+     "max": 0.012085
+    },
+    {
+     "id": "palm-760",
+     "group": "palm",
+     "mean": 0.004034,
+     "max": 0.013848
+    },
+    {
+     "id": "fingers-790",
+     "group": "fingers",
+     "mean": 0.004306,
+     "max": 0.013385
+    },
+    {
+     "id": "fingers-818",
+     "group": "fingers",
+     "mean": 0.003611,
+     "max": 0.012835
+    },
+    {
+     "id": "fingers-845",
+     "group": "fingers",
+     "mean": 0.002921,
+     "max": 0.012563
+    },
+    {
+     "id": "fingers-873",
+     "group": "fingers",
+     "mean": 0.003145,
+     "max": 0.010321
+    },
+    {
+     "id": "fingers-900",
+     "group": "fingers",
+     "mean": 0.004869,
+     "max": 0.01787
+    },
+    {
+     "id": "fingertip-920",
+     "group": "fingertip",
+     "mean": 0.004968,
+     "max": 0.017627
+    },
+    {
+     "id": "fingertip-939",
+     "group": "fingertip",
+     "mean": 0.003778,
+     "max": 0.011159
+    },
+    {
+     "id": "fingertip-958",
+     "group": "fingertip",
+     "mean": 0.004352,
+     "max": 0.015176
+    },
+    {
+     "id": "fingertip-976",
+     "group": "fingertip",
+     "mean": 0.007957,
+     "max": 0.025478
+    },
+    {
+     "id": "fingertip-995",
+     "group": "fingertip",
+     "mean": 0.00291,
+     "max": 0.009286
+    },
+    {
+     "id": "thumb-in-30",
+     "group": "thumb-transition",
+     "mean": 0.004905,
+     "max": 0.013411
+    },
+    {
+     "id": "thumb-in-15",
+     "group": "thumb-transition",
+     "mean": 0.005324,
+     "max": 0.016036
+    },
+    {
+     "id": "thumb-at-00",
+     "group": "thumb",
+     "mean": 0.00473,
+     "max": 0.017457
+    },
+    {
+     "id": "thumb-at-15",
+     "group": "thumb",
+     "mean": 0.004498,
+     "max": 0.020803
+    },
+    {
+     "id": "thumb-at-30",
+     "group": "thumb",
+     "mean": 0.005048,
+     "max": 0.020174
+    },
+    {
+     "id": "thumb-at-45",
+     "group": "thumb",
+     "mean": 0.005335,
+     "max": 0.02885
+    },
+    {
+     "id": "thumb-at-60",
+     "group": "thumb",
+     "mean": 0.004384,
+     "max": 0.01924
+    },
+    {
+     "id": "thumb-at-75",
+     "group": "thumb",
+     "mean": 0.004432,
+     "max": 0.0168
+    },
+    {
+     "id": "thumb-at-90",
+     "group": "thumb",
+     "mean": 0.007902,
+     "max": 0.034798
+    }
+   ]
+  }
+ }
+}

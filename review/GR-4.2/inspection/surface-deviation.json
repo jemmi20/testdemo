@@ -1,0 +1,403 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "Sampled, not certified: 8192 points each way. True largest distances can be slightly larger. Hidden parts of A are left out.",
+ "surfaces": {
+  "A0": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.00194,
+    "rms": 0.002975,
+    "median": 0.001235,
+    "p95": 0.006205,
+    "p99": 0.011218,
+    "max": 0.022309
+   },
+   "candidateToReference": {
+    "samples": 7815,
+    "mean": 0.001991,
+    "rms": 0.003047,
+    "median": 0.001274,
+    "p95": 0.006532,
+    "p99": 0.010876,
+    "max": 0.024672
+   },
+   "bothWays": {
+    "samples": 16007,
+    "mean": 0.001965,
+    "rms": 0.003011,
+    "median": 0.001253,
+    "p95": 0.006385,
+    "p99": 0.011131,
+    "max": 0.024672
+   },
+   "sampledHausdorff": 0.024672,
+   "areaDifference": 0.001913,
+   "volumeDifference": -0.003317,
+   "hiddenShareOfArea": 0.046021
+  },
+  "A1": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.003108,
+    "rms": 0.004209,
+    "median": 0.002312,
+    "p95": 0.008541,
+    "p99": 0.011292,
+    "max": 0.019054
+   },
+   "candidateToReference": {
+    "samples": 7786,
+    "mean": 0.003217,
+    "rms": 0.004373,
+    "median": 0.002422,
+    "p95": 0.008856,
+    "p99": 0.012122,
+    "max": 0.026303
+   },
+   "bothWays": {
+    "samples": 15978,
+    "mean": 0.003161,
+    "rms": 0.00429,
+    "median": 0.002375,
+    "p95": 0.008713,
+    "p99": 0.011796,
+    "max": 0.026303
+   },
+   "sampledHausdorff": 0.026303,
+   "areaDifference": 0.01276,
+   "volumeDifference": 0.034219,
+   "hiddenShareOfArea": 0.049561
+  },
+  "A2": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.003431,
+    "rms": 0.004613,
+    "median": 0.002603,
+    "p95": 0.009183,
+    "p99": 0.012198,
+    "max": 0.018158
+   },
+   "candidateToReference": {
+    "samples": 7798,
+    "mean": 0.003544,
+    "rms": 0.004775,
+    "median": 0.002714,
+    "p95": 0.009631,
+    "p99": 0.012827,
+    "max": 0.026642
+   },
+   "bothWays": {
+    "samples": 15990,
+    "mean": 0.003486,
+    "rms": 0.004693,
+    "median": 0.002658,
+    "p95": 0.009411,
+    "p99": 0.012558,
+    "max": 0.026642
+   },
+   "sampledHausdorff": 0.026642,
+   "areaDifference": 0.018023,
+   "volumeDifference": 0.041383,
+   "hiddenShareOfArea": 0.048096
+  },
+  "A3": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.00355,
+    "rms": 0.004764,
+    "median": 0.002694,
+    "p95": 0.009513,
+    "p99": 0.012619,
+    "max": 0.018595
+   },
+   "candidateToReference": {
+    "samples": 7794,
+    "mean": 0.003677,
+    "rms": 0.004935,
+    "median": 0.002812,
+    "p95": 0.009924,
+    "p99": 0.013209,
+    "max": 0.026582
+   },
+   "bothWays": {
+    "samples": 15986,
+    "mean": 0.003612,
+    "rms": 0.004848,
+    "median": 0.00275,
+    "p95": 0.009682,
+    "p99": 0.01273,
+    "max": 0.026582
+   },
+   "sampledHausdorff": 0.026582,
+   "areaDifference": 0.018868,
+   "volumeDifference": 0.043856,
+   "hiddenShareOfArea": 0.048584
+  },
+  "B0": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.001451,
+    "rms": 0.002328,
+    "median": 0.000792,
+    "p95": 0.004805,
+    "p99": 0.008644,
+    "max": 0.01587
+   },
+   "candidateToReference": {
+    "samples": 8192,
+    "mean": 0.001598,
+    "rms": 0.003081,
+    "median": 0.00079,
+    "p95": 0.005209,
+    "p99": 0.01119,
+    "max": 0.038573
+   },
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.001525,
+    "rms": 0.00273,
+    "median": 0.000792,
+    "p95": 0.004982,
+    "p99": 0.009817,
+    "max": 0.038573
+   },
+   "sampledHausdorff": 0.038573,
+   "areaDifference": 0.003466,
+   "volumeDifference": -0.002738,
+   "hiddenShareOfArea": 0
+  },
+  "B1": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.001616,
+    "rms": 0.002464,
+    "median": 0.000956,
+    "p95": 0.005135,
+    "p99": 0.008411,
+    "max": 0.017283
+   },
+   "candidateToReference": {
+    "samples": 8192,
+    "mean": 0.001765,
+    "rms": 0.003211,
+    "median": 0.000935,
+    "p95": 0.00557,
+    "p99": 0.010715,
+    "max": 0.039106
+   },
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.001691,
+    "rms": 0.002862,
+    "median": 0.000947,
+    "p95": 0.00532,
+    "p99": 0.00935,
+    "max": 0.039106
+   },
+   "sampledHausdorff": 0.039106,
+   "areaDifference": 0.006604,
+   "volumeDifference": 0.006309,
+   "hiddenShareOfArea": 0
+  },
+  "B2": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.00168,
+    "rms": 0.002552,
+    "median": 0.000986,
+    "p95": 0.005308,
+    "p99": 0.00857,
+    "max": 0.017368
+   },
+   "candidateToReference": {
+    "samples": 8192,
+    "mean": 0.001835,
+    "rms": 0.003285,
+    "median": 0.000979,
+    "p95": 0.005602,
+    "p99": 0.011045,
+    "max": 0.037263
+   },
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.001758,
+    "rms": 0.002942,
+    "median": 0.000983,
+    "p95": 0.005456,
+    "p99": 0.009695,
+    "max": 0.037263
+   },
+   "sampledHausdorff": 0.037263,
+   "areaDifference": 0.008001,
+   "volumeDifference": 0.008037,
+   "hiddenShareOfArea": 0
+  },
+  "B3": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.001705,
+    "rms": 0.00258,
+    "median": 0.001013,
+    "p95": 0.005329,
+    "p99": 0.008571,
+    "max": 0.017619
+   },
+   "candidateToReference": {
+    "samples": 8192,
+    "mean": 0.001881,
+    "rms": 0.003332,
+    "median": 0.001017,
+    "p95": 0.005691,
+    "p99": 0.012527,
+    "max": 0.039624
+   },
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.001793,
+    "rms": 0.00298,
+    "median": 0.001014,
+    "p95": 0.005515,
+    "p99": 0.010113,
+    "max": 0.039624
+   },
+   "sampledHausdorff": 0.039624,
+   "areaDifference": 0.008572,
+   "volumeDifference": 0.00861,
+   "hiddenShareOfArea": 0
+  },
+  "C0": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.001894,
+    "rms": 0.002824,
+    "median": 0.001243,
+    "p95": 0.006009,
+    "p99": 0.010192,
+    "max": 0.017713
+   },
+   "candidateToReference": {
+    "samples": 8192,
+    "mean": 0.001891,
+    "rms": 0.002782,
+    "median": 0.001239,
+    "p95": 0.006132,
+    "p99": 0.009389,
+    "max": 0.016734
+   },
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.001893,
+    "rms": 0.002803,
+    "median": 0.001242,
+    "p95": 0.006084,
+    "p99": 0.009702,
+    "max": 0.017713
+   },
+   "sampledHausdorff": 0.017713,
+   "areaDifference": -0.001143,
+   "volumeDifference": 0.000533,
+   "hiddenShareOfArea": 0
+  },
+  "C1": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.003155,
+    "rms": 0.004225,
+    "median": 0.002418,
+    "p95": 0.008514,
+    "p99": 0.011034,
+    "max": 0.017766
+   },
+   "candidateToReference": {
+    "samples": 8192,
+    "mean": 0.003203,
+    "rms": 0.004274,
+    "median": 0.002501,
+    "p95": 0.00859,
+    "p99": 0.011286,
+    "max": 0.015772
+   },
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.003179,
+    "rms": 0.00425,
+    "median": 0.002458,
+    "p95": 0.008553,
+    "p99": 0.011189,
+    "max": 0.017766
+   },
+   "sampledHausdorff": 0.017766,
+   "areaDifference": 0.011123,
+   "volumeDifference": 0.038227,
+   "hiddenShareOfArea": 0
+  },
+  "C2": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.003512,
+    "rms": 0.004676,
+    "median": 0.002744,
+    "p95": 0.009311,
+    "p99": 0.011972,
+    "max": 0.017893
+   },
+   "candidateToReference": {
+    "samples": 8192,
+    "mean": 0.003558,
+    "rms": 0.004719,
+    "median": 0.00282,
+    "p95": 0.009499,
+    "p99": 0.012062,
+    "max": 0.016917
+   },
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.003535,
+    "rms": 0.004698,
+    "median": 0.002778,
+    "p95": 0.009379,
+    "p99": 0.012019,
+    "max": 0.017893
+   },
+   "sampledHausdorff": 0.017893,
+   "areaDifference": 0.014587,
+   "volumeDifference": 0.045476,
+   "hiddenShareOfArea": 0
+  },
+  "C3": {
+   "referenceToCandidate": {
+    "samples": 8192,
+    "mean": 0.003641,
+    "rms": 0.004842,
+    "median": 0.002846,
+    "p95": 0.009627,
+    "p99": 0.012341,
+    "max": 0.017718
+   },
+   "candidateToReference": {
+    "samples": 8192,
+    "mean": 0.003711,
+    "rms": 0.004907,
+    "median": 0.002958,
+    "p95": 0.009826,
+    "p99": 0.01244,
+    "max": 0.017238
+   },
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.003676,
+    "rms": 0.004875,
+    "median": 0.002894,
+    "p95": 0.009742,
+    "p99": 0.012399,
+    "max": 0.017718
+   },
+   "sampledHausdorff": 0.017718,
+   "areaDifference": 0.0159,
+   "volumeDifference": 0.048023,
+   "hiddenShareOfArea": 0
+  }
+ }
+}

@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>GR-4.2 glove research</title>
+<!-- Research viewer. Open it after `node reconstruct.mjs viewer`, which writes viewer-data.js beside it. The game does not use this page. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #e9ebee; color: #1d2430; font: 15px/1.4 system-ui, sans-serif; } body { display: flex; flex-direction: column; }
+  form { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid #cfd4db; } fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 10px; } legend { float: left; font-weight: 600; margin-right: 4px; }
+  #stage { flex: 1; min-height: 0; } #stage canvas { display: block; touch-action: none; cursor: grab; } output { margin-left: auto; color: #4a5462; }
+</style>
+<form id="ui"></form><div id="stage"></div>
+<script src="../../../lib/three.min.js"></script><script src="viewer-data.js"></script>
+<script>
+const T = THREE, renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), GLOVE = '#b9793f';
+// Directions are in the glove's own frame: y towards the fingertips, z out of the palm, x towards the thumb.
+const VIEWS = { front: [[0, 1, 0.0001], [0, 0, 1]], back: [[0, -1, 0.0001], [0, 0, 1]], left: [[-1, 0, 0], [0, 1, 0]], right: [[1, 0, 0], [0, 1, 0]], top: [[0, 0, -1], [0, 1, 0]], bottom: [[0, 0, 1], [0, 1, 0]], 'three-quarter': [[0.75, 0.25, 0.9], [0, 1, 0]], 'three-quarter back': [[0.8, 0.2, -0.75], [0, 1, 0]], junction: [[0.35, -0.1, 1], [0, 1, 0]], 'junction side': [[1, 0.45, 0.5], [0, 1, 0]] };
+function model(m, { mode = 'shaded', color = GLOVE } = {}) {
+  const group = new T.Group(), g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(m.position, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(m.normal, 3)); if (m.color) g.setAttribute('color', new T.Float32BufferAttribute(m.color, 3));
+  const heat = mode === 'heat'; group.add(new T.Mesh(g, heat ? new T.MeshBasicMaterial({ vertexColors: true }) : new T.MeshLambertMaterial({ color: mode === 'wire' ? '#a4abb5' : color, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
+  if (mode === 'wire') { const l = new T.BufferGeometry(); l.setAttribute('position', new T.Float32BufferAttribute(m.lines, 3)); group.add(new T.LineSegments(l, new T.LineBasicMaterial({ color: '#1b2838' }))); } return group;
+}
+function stage() { const s = new T.Scene(); s.background = new T.Color('#eef0f2'); s.add(new T.HemisphereLight('#ffffff', '#8d94a3', 1.5)); const sun = new T.DirectionalLight('#fff4e2', 2.2); s.add(sun); s.sun = sun; return s; }
+// One picture. The frame is the same for every surface: it never depends on the surface shown.
+function shoot(m, { view = 'three-quarter', w = 300, h = 300, span = 1.12, at = [0.04, 0.5, 0.02], ...o } = {}) {
+  const s = stage(), [d, up] = VIEWS[view], c = new T.OrthographicCamera(-span * w / h / 2, span * w / h / 2, span / 2, -span / 2, 0.1, 10), p = new T.Vector3(...at); c.position.copy(p).add(new T.Vector3(...d).normalize().multiplyScalar(4)); c.up.set(...up); c.lookAt(p); c.updateMatrixWorld();
+  s.sun.position.set(-1.2, 1.6, 2.2).applyQuaternion(c.quaternion); const g = model(m, o); s.add(g); renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.render(s, c); const k = document.createElement('canvas'); k.width = w; k.height = h; k.getContext('2d').drawImage(renderer.domElement, 0, 0); g.traverse(x => { x.geometry?.dispose(); x.material?.dispose(); }); return k;
+}
+function start() {
+  const D = window.DATA, ui = document.getElementById('ui'), box = document.getElementById('stage'); if (!D) { box.textContent = 'Run "node reconstruct.mjs viewer" first.'; return; }
+  const radio = (name, label, list, on) => `<fieldset><legend>${label}</legend>${list.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}" ${v == on ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`;
+  ui.innerHTML = radio('who', 'Shape', [['reference', 'Your model'], ['A', 'A: two lofts'], ['B', 'B: one loft'], ['C', 'C: branched']], 'C') + radio('tier', 'Detail', [0, 1, 2, 3].map(t => [t, t]), 0) + radio('mode', 'Show', [['shaded', 'Shaded'], ['wire', 'Edges'], ['heat', 'Distance from your model']], 'shaded') + '<output></output>';
+  const s = stage(), c = new T.PerspectiveCamera(30, 1, 0.05, 20), aim = new T.Vector3(0.04, 0.5, 0.02); let yaw = 0.6, pitch = 0.2, far = 2.5, shown; box.append(renderer.domElement); s.add(c); c.add(s.sun); s.sun.position.set(-1.2, 1.6, 2.2); s.sun.target = c;
+  const draw = () => { const w = box.clientWidth, h = box.clientHeight; renderer.setPixelRatio(devicePixelRatio); renderer.setSize(w, h); c.aspect = w / h; c.updateProjectionMatrix(); c.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(aim); c.lookAt(aim); renderer.render(s, c); };
+  const pick = () => { const f = new FormData(ui), who = f.get('who'), key = who === 'reference' ? who : who + f.get('tier'), m = D.surfaces[key]; if (shown) s.remove(shown); shown = model(m, { mode: f.get('mode') }); s.add(shown); ui.querySelector('output').textContent = `${m.triangles} triangles${m.note ? '. ' + m.note : ''}`; draw(); };
+  ui.onchange = pick; box.onpointerdown = e => { box.setPointerCapture(e.pointerId); box.onpointermove = m => { yaw -= m.movementX * 0.008; pitch = Math.max(-1.5, Math.min(1.5, pitch + m.movementY * 0.008)); draw(); }; }; box.onpointerup = () => { box.onpointermove = null; }; box.onwheel = e => { e.preventDefault(); far = Math.max(0.6, Math.min(6, far * Math.exp(e.deltaY * 0.001))); draw(); }; onresize = draw; pick();
+}
+if (!location.hash) start(); document.body.dataset.ready = 1;
+</script>

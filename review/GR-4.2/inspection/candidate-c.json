@@ -1,0 +1,1209 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "candidate": "C",
+ "description": "One surface: a tube with the thumb grown out of an opening in it",
+ "parameters": {
+  "hand": [
+   {
+    "is": "cuff lip",
+    "y": 0,
+    "left": 0.259,
+    "right": 0.256,
+    "back": -0.168,
+    "palm": 0.16,
+    "boxy": 0.69,
+    "side": 0.007,
+    "half": 0.038
+   },
+   {
+    "is": "cuff lip",
+    "y": 0.047,
+    "left": 0.259,
+    "right": 0.256,
+    "back": -0.168,
+    "palm": 0.16,
+    "boxy": 0.69,
+    "side": 0.007,
+    "half": 0.038
+   },
+   {
+    "is": "cuff",
+    "y": 0.047,
+    "left": 0.24,
+    "right": 0.238,
+    "back": -0.149,
+    "palm": 0.142,
+    "boxy": 0.665,
+    "side": 0.01,
+    "half": 0.026
+   },
+   {
+    "is": "cuff",
+    "y": 0.201,
+    "left": 0.228,
+    "right": 0.226,
+    "back": -0.142,
+    "palm": 0.135,
+    "boxy": 0.7,
+    "side": 0.008,
+    "half": 0.026
+   },
+   {
+    "is": "wrist",
+    "y": 0.325,
+    "left": 0.214,
+    "right": 0.231,
+    "back": -0.111,
+    "palm": 0.108,
+    "boxy": 0.77,
+    "side": 0.006,
+    "half": 0.022
+   },
+   {
+    "is": "wrist",
+    "y": 0.426,
+    "left": 0.236,
+    "right": 0.254,
+    "back": -0.094,
+    "palm": 0.099,
+    "boxy": 0.965,
+    "side": 0.002,
+    "half": 0.013
+   },
+   {
+    "is": "palm",
+    "y": 0.492,
+    "left": 0.25,
+    "right": 0.27,
+    "back": -0.094,
+    "palm": 0.099,
+    "boxy": 1,
+    "side": -0.002,
+    "half": 0.004
+   },
+   {
+    "is": "palm",
+    "y": 0.625,
+    "left": 0.259,
+    "right": 0.281,
+    "back": -0.091,
+    "palm": 0.083,
+    "boxy": 1.063,
+    "side": 0.003,
+    "half": 0.017
+   },
+   {
+    "is": "palm",
+    "y": 0.751,
+    "left": 0.26,
+    "right": 0.275,
+    "back": -0.064,
+    "palm": 0.066,
+    "boxy": 1.005,
+    "side": 0,
+    "half": 0.013
+   },
+   {
+    "is": "fingers",
+    "y": 0.855,
+    "left": 0.245,
+    "right": 0.246,
+    "back": -0.029,
+    "palm": 0.097,
+    "boxy": 0.863,
+    "side": 0.02,
+    "half": 0.023
+   },
+   {
+    "is": "fingertip",
+    "y": 0.96,
+    "left": 0.226,
+    "right": 0.238,
+    "back": 0.006,
+    "palm": 0.134,
+    "boxy": 0.9,
+    "side": 0.033,
+    "half": 0.012,
+    "bow": 0.063
+   },
+   {
+    "is": "fingertip",
+    "y": 0.992,
+    "left": 0.191,
+    "right": 0.203,
+    "back": 0.069,
+    "palm": 0.097,
+    "boxy": 1.025,
+    "side": 0.083,
+    "half": 0.012,
+    "lean": -0.35,
+    "bow": 0.03
+   }
+  ],
+  "shape": {
+   "backCorner": 0.8,
+   "palmCorner": 0.88,
+   "middle": 0.012,
+   "flat": 0.065
+  },
+  "thumb": {
+   "root": [
+    0.237,
+    0.595,
+    0.066
+   ],
+   "turn": 56.6,
+   "rise": 38.4,
+   "roll": 14.4,
+   "outlines": [
+    [
+     0.073,
+     0.103,
+     0.055,
+     -0.009,
+     0.001,
+     0.482,
+     0.008
+    ],
+    [
+     0.149,
+     0.06,
+     0.037,
+     0.017,
+     0.003,
+     0.168,
+     0.318
+    ],
+    [
+     0.166,
+     0.032,
+     0.024,
+     0.015,
+     0.003,
+     0.29,
+     0.26
+    ]
+   ],
+   "base": {
+    "along": 0.122,
+    "across": 0.071,
+    "shift": [
+     -0.017,
+     0.006
+    ],
+    "lift": 0.01,
+    "tilt": -0.165
+   },
+   "sink": 0.05
+  },
+  "opening": {
+   "rings": [
+    5,
+    8
+   ],
+   "columns": [
+    5,
+    8
+   ]
+  }
+ },
+ "tiers": {
+  "0": {
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.001893,
+    "rms": 0.002803,
+    "median": 0.001242,
+    "p95": 0.006084,
+    "p99": 0.009702,
+    "max": 0.017713
+   },
+   "sampledHausdorff": 0.017713,
+   "area": {
+    "reference": 1.468941,
+    "candidate": 1.467263,
+    "visible": 1.467263,
+    "visibleDifference": -0.001143,
+    "hiddenShare": 0
+   },
+   "volume": {
+    "reference": 0.085898,
+    "candidate": 0.085944,
+    "difference": 0.000533,
+    "method": "exact, from the triangles"
+   },
+   "landmarks": {
+    "cuff centre": {
+     "reference": [
+      -0.000336,
+      0.024,
+      0.001005
+     ],
+     "candidate": [
+      -0.000843,
+      0.024,
+      0.000847
+     ],
+     "moved": 0.000532
+    },
+    "cuff, thumb side": {
+     "reference": [
+      0.255705,
+      0.024,
+      0
+     ],
+     "candidate": [
+      0.256,
+      0.024,
+      0
+     ],
+     "moved": 0.000295
+    },
+    "cuff, little finger side": {
+     "reference": [
+      -0.258785,
+      0.024,
+      0
+     ],
+     "candidate": [
+      -0.259,
+      0.024,
+      0
+     ],
+     "moved": 0.000215
+    },
+    "cuff lip step": {
+     "reference": [
+      0.012,
+      0.047383,
+      0.151
+     ],
+     "candidate": [
+      0.012,
+      0.047,
+      0.151
+     ],
+     "moved": 0.000383
+    },
+    "wrist, thumb side": {
+     "reference": [
+      0.235906,
+      0.315,
+      0
+     ],
+     "candidate": [
+      0.230597,
+      0.315,
+      0
+     ],
+     "moved": 0.005309
+    },
+    "wrist, little finger side": {
+     "reference": [
+      -0.223524,
+      0.315,
+      0
+     ],
+     "candidate": [
+      -0.215129,
+      0.315,
+      0
+     ],
+     "moved": 0.008395
+    },
+    "palm centre": {
+     "reference": [
+      -0.05,
+      0.6,
+      0.083797
+     ],
+     "candidate": [
+      -0.05,
+      0.6,
+      0.086008
+     ],
+     "moved": 0.00221
+    },
+    "back of the hand": {
+     "reference": [
+      0,
+      0.6,
+      -0.094049
+     ],
+     "candidate": [
+      0,
+      0.6,
+      -0.091564
+     ],
+     "moved": 0.002485
+    },
+    "palm, little finger side": {
+     "reference": [
+      -0.263297,
+      0.62,
+      0
+     ],
+     "candidate": [
+      -0.258662,
+      0.62,
+      0
+     ],
+     "moved": 0.004635
+    },
+    "finger bend": {
+     "reference": [
+      0.006152,
+      0.79,
+      0.013054
+     ],
+     "candidate": [
+      0.005134,
+      0.79,
+      0.013781
+     ],
+     "moved": 0.001251
+    },
+    "fingertip": {
+     "reference": [
+      0.012,
+      0.997207,
+      0.075
+     ],
+     "candidate": [
+      0.012,
+      0.994626,
+      0.075
+     ],
+     "moved": 0.00258
+    },
+    "thumb tip": {
+     "reference": [
+      0.320952,
+      0.707153,
+      0.193428
+     ],
+     "candidate": [
+      0.32377,
+      0.707743,
+      0.181955
+     ],
+     "moved": 0.011828
+    },
+    "thumb, outermost": {
+     "reference": [
+      0.35416,
+      0.630168,
+      0.151969
+     ],
+     "candidate": [
+      0.351325,
+      0.621805,
+      0.143297
+     ],
+     "moved": 0.012377
+    },
+    "thumb root, cuff side": {
+     "reference": [
+      0.262,
+      0.475405,
+      0.1
+     ],
+     "candidate": [
+      0.262,
+      0.479116,
+      0.1
+     ],
+     "moved": 0.003711
+    },
+    "gap between thumb and hand": {
+     "reference": [
+      0.266954,
+      0.710925,
+      0.092
+     ],
+     "candidate": [
+      0.266603,
+      0.71794,
+      0.092
+     ],
+     "moved": 0.007024
+    }
+   },
+   "counts": {
+    "triangles": 340,
+    "vertices": 172,
+    "drawnVertices": 1020
+   },
+   "topology": {
+    "vertices": 172,
+    "edges": 510,
+    "triangles": 340,
+    "pieces": 1,
+    "openEdges": 0,
+    "nonManifoldEdges": 0,
+    "pinchedVertices": 0,
+    "inconsistentWinding": 0,
+    "degenerateTriangles": 0,
+    "duplicateTriangles": 0,
+    "coincidentVertices": 0,
+    "eulerCharacteristic": 2,
+    "signedVolume": 0.085944,
+    "outward": true,
+    "finite": true
+   },
+   "thumbJoint": {
+    "seamLength": 0,
+    "seamShadingJump": null,
+    "hardEdgeLength": 0
+   }
+  },
+  "1": {
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.003179,
+    "rms": 0.00425,
+    "median": 0.002458,
+    "p95": 0.008553,
+    "p99": 0.011189,
+    "max": 0.017766
+   },
+   "sampledHausdorff": 0.017766,
+   "area": {
+    "reference": 1.468941,
+    "candidate": 1.485281,
+    "visible": 1.485281,
+    "visibleDifference": 0.011123,
+    "hiddenShare": 0
+   },
+   "volume": {
+    "reference": 0.085898,
+    "candidate": 0.089181,
+    "difference": 0.038227,
+    "method": "exact, from the triangles"
+   },
+   "landmarks": {
+    "cuff centre": {
+     "reference": [
+      -0.000336,
+      0.024,
+      0.001005
+     ],
+     "candidate": [
+      -0.000719,
+      0.024,
+      0.00051
+     ],
+     "moved": 0.000626
+    },
+    "cuff, thumb side": {
+     "reference": [
+      0.255705,
+      0.024,
+      0
+     ],
+     "candidate": [
+      0.260852,
+      0.024,
+      0
+     ],
+     "moved": 0.005146
+    },
+    "cuff, little finger side": {
+     "reference": [
+      -0.258785,
+      0.024,
+      0
+     ],
+     "candidate": [
+      -0.263904,
+      0.024,
+      0
+     ],
+     "moved": 0.005119
+    },
+    "cuff lip step": {
+     "reference": [
+      0.012,
+      0.047383,
+      0.151
+     ],
+     "candidate": [
+      0.012,
+      0.047,
+      0.151
+     ],
+     "moved": 0.000383
+    },
+    "wrist, thumb side": {
+     "reference": [
+      0.235906,
+      0.315,
+      0
+     ],
+     "candidate": [
+      0.233707,
+      0.315,
+      0
+     ],
+     "moved": 0.002198
+    },
+    "wrist, little finger side": {
+     "reference": [
+      -0.223524,
+      0.315,
+      0
+     ],
+     "candidate": [
+      -0.218084,
+      0.315,
+      0
+     ],
+     "moved": 0.00544
+    },
+    "palm centre": {
+     "reference": [
+      -0.05,
+      0.6,
+      0.083797
+     ],
+     "candidate": [
+      -0.05,
+      0.6,
+      0.086285
+     ],
+     "moved": 0.002488
+    },
+    "back of the hand": {
+     "reference": [
+      0,
+      0.6,
+      -0.094049
+     ],
+     "candidate": [
+      0,
+      0.6,
+      -0.091761
+     ],
+     "moved": 0.002288
+    },
+    "palm, little finger side": {
+     "reference": [
+      -0.263297,
+      0.62,
+      0
+     ],
+     "candidate": [
+      -0.261565,
+      0.62,
+      0
+     ],
+     "moved": 0.001731
+    },
+    "finger bend": {
+     "reference": [
+      0.006152,
+      0.79,
+      0.013054
+     ],
+     "candidate": [
+      0.005893,
+      0.79,
+      0.012574
+     ],
+     "moved": 0.000545
+    },
+    "fingertip": {
+     "reference": [
+      0.012,
+      0.997207,
+      0.075
+     ],
+     "candidate": [
+      0.012,
+      0.997524,
+      0.075
+     ],
+     "moved": 0.000317
+    },
+    "thumb tip": {
+     "reference": [
+      0.320952,
+      0.707153,
+      0.193428
+     ],
+     "candidate": [
+      0.32377,
+      0.707743,
+      0.181955
+     ],
+     "moved": 0.011828
+    },
+    "thumb, outermost": {
+     "reference": [
+      0.35416,
+      0.630168,
+      0.151969
+     ],
+     "candidate": [
+      0.35234,
+      0.647565,
+      0.141526
+     ],
+     "moved": 0.020373
+    },
+    "thumb root, cuff side": {
+     "reference": [
+      0.262,
+      0.475405,
+      0.1
+     ],
+     "candidate": [
+      0.262,
+      0.476483,
+      0.1
+     ],
+     "moved": 0.001078
+    },
+    "gap between thumb and hand": {
+     "reference": [
+      0.266954,
+      0.710925,
+      0.092
+     ],
+     "candidate": [
+      0.266524,
+      0.719528,
+      0.092
+     ],
+     "moved": 0.008614
+    }
+   },
+   "counts": {
+    "triangles": 1360,
+    "vertices": 682,
+    "drawnVertices": 4080
+   },
+   "topology": {
+    "vertices": 682,
+    "edges": 2040,
+    "triangles": 1360,
+    "pieces": 1,
+    "openEdges": 0,
+    "nonManifoldEdges": 0,
+    "pinchedVertices": 0,
+    "inconsistentWinding": 0,
+    "degenerateTriangles": 0,
+    "duplicateTriangles": 0,
+    "coincidentVertices": 0,
+    "eulerCharacteristic": 2,
+    "signedVolume": 0.089181,
+    "outward": true,
+    "finite": true
+   },
+   "thumbJoint": {
+    "seamLength": 0,
+    "seamShadingJump": null,
+    "hardEdgeLength": 0.067495
+   }
+  },
+  "2": {
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.003535,
+    "rms": 0.004698,
+    "median": 0.002778,
+    "p95": 0.009379,
+    "p99": 0.012019,
+    "max": 0.017893
+   },
+   "sampledHausdorff": 0.017893,
+   "area": {
+    "reference": 1.468941,
+    "candidate": 1.490369,
+    "visible": 1.490369,
+    "visibleDifference": 0.014587,
+    "hiddenShare": 0
+   },
+   "volume": {
+    "reference": 0.085898,
+    "candidate": 0.089804,
+    "difference": 0.045476,
+    "method": "exact, from the triangles"
+   },
+   "landmarks": {
+    "cuff centre": {
+     "reference": [
+      -0.000336,
+      0.024,
+      0.001005
+     ],
+     "candidate": [
+      -0.001052,
+      0.024,
+      0.000853
+     ],
+     "moved": 0.000732
+    },
+    "cuff, thumb side": {
+     "reference": [
+      0.255705,
+      0.024,
+      0
+     ],
+     "candidate": [
+      0.260624,
+      0.024,
+      0
+     ],
+     "moved": 0.004918
+    },
+    "cuff, little finger side": {
+     "reference": [
+      -0.258785,
+      0.024,
+      0
+     ],
+     "candidate": [
+      -0.263674,
+      0.024,
+      0
+     ],
+     "moved": 0.004888
+    },
+    "cuff lip step": {
+     "reference": [
+      0.012,
+      0.047383,
+      0.151
+     ],
+     "candidate": [
+      0.012,
+      0.047,
+      0.151
+     ],
+     "moved": 0.000383
+    },
+    "wrist, thumb side": {
+     "reference": [
+      0.235906,
+      0.315,
+      0
+     ],
+     "candidate": [
+      0.23342,
+      0.315,
+      0
+     ],
+     "moved": 0.002486
+    },
+    "wrist, little finger side": {
+     "reference": [
+      -0.223524,
+      0.315,
+      0
+     ],
+     "candidate": [
+      -0.217649,
+      0.315,
+      0
+     ],
+     "moved": 0.005875
+    },
+    "palm centre": {
+     "reference": [
+      -0.05,
+      0.6,
+      0.083797
+     ],
+     "candidate": [
+      -0.05,
+      0.6,
+      0.086286
+     ],
+     "moved": 0.002489
+    },
+    "back of the hand": {
+     "reference": [
+      0,
+      0.6,
+      -0.094049
+     ],
+     "candidate": [
+      0,
+      0.6,
+      -0.09212
+     ],
+     "moved": 0.001929
+    },
+    "palm, little finger side": {
+     "reference": [
+      -0.263297,
+      0.62,
+      0
+     ],
+     "candidate": [
+      -0.26148,
+      0.62,
+      0
+     ],
+     "moved": 0.001817
+    },
+    "finger bend": {
+     "reference": [
+      0.006152,
+      0.79,
+      0.013054
+     ],
+     "candidate": [
+      0.00541,
+      0.79,
+      0.011825
+     ],
+     "moved": 0.001436
+    },
+    "fingertip": {
+     "reference": [
+      0.012,
+      0.997207,
+      0.075
+     ],
+     "candidate": [
+      0.012,
+      0.998029,
+      0.075
+     ],
+     "moved": 0.000822
+    },
+    "thumb tip": {
+     "reference": [
+      0.320952,
+      0.707153,
+      0.193428
+     ],
+     "candidate": [
+      0.32377,
+      0.707743,
+      0.181955
+     ],
+     "moved": 0.011828
+    },
+    "thumb, outermost": {
+     "reference": [
+      0.35416,
+      0.630168,
+      0.151969
+     ],
+     "candidate": [
+      0.352708,
+      0.638609,
+      0.141166
+     ],
+     "moved": 0.013787
+    },
+    "thumb root, cuff side": {
+     "reference": [
+      0.262,
+      0.475405,
+      0.1
+     ],
+     "candidate": [
+      0.262,
+      0.475181,
+      0.1
+     ],
+     "moved": 0.000224
+    },
+    "gap between thumb and hand": {
+     "reference": [
+      0.266954,
+      0.710925,
+      0.092
+     ],
+     "candidate": [
+      0.266518,
+      0.719638,
+      0.092
+     ],
+     "moved": 0.008724
+    }
+   },
+   "counts": {
+    "triangles": 3060,
+    "vertices": 1532,
+    "drawnVertices": 9180
+   },
+   "topology": {
+    "vertices": 1532,
+    "edges": 4590,
+    "triangles": 3060,
+    "pieces": 1,
+    "openEdges": 0,
+    "nonManifoldEdges": 0,
+    "pinchedVertices": 0,
+    "inconsistentWinding": 0,
+    "degenerateTriangles": 0,
+    "duplicateTriangles": 0,
+    "coincidentVertices": 0,
+    "eulerCharacteristic": 2,
+    "signedVolume": 0.089804,
+    "outward": true,
+    "finite": true
+   },
+   "thumbJoint": {
+    "seamLength": 0,
+    "seamShadingJump": null,
+    "hardEdgeLength": 0.067514
+   }
+  },
+  "3": {
+   "bothWays": {
+    "samples": 16384,
+    "mean": 0.003676,
+    "rms": 0.004875,
+    "median": 0.002894,
+    "p95": 0.009742,
+    "p99": 0.012399,
+    "max": 0.017718
+   },
+   "sampledHausdorff": 0.017718,
+   "area": {
+    "reference": 1.468941,
+    "candidate": 1.492297,
+    "visible": 1.492297,
+    "visibleDifference": 0.0159,
+    "hiddenShare": 0
+   },
+   "volume": {
+    "reference": 0.085898,
+    "candidate": 0.090023,
+    "difference": 0.048023,
+    "method": "exact, from the triangles"
+   },
+   "landmarks": {
+    "cuff centre": {
+     "reference": [
+      -0.000336,
+      0.024,
+      0.001005
+     ],
+     "candidate": [
+      -0.000932,
+      0.024,
+      0.000134
+     ],
+     "moved": 0.001056
+    },
+    "cuff, thumb side": {
+     "reference": [
+      0.255705,
+      0.024,
+      0
+     ],
+     "candidate": [
+      0.260882,
+      0.024,
+      0
+     ],
+     "moved": 0.005176
+    },
+    "cuff, little finger side": {
+     "reference": [
+      -0.258785,
+      0.024,
+      0
+     ],
+     "candidate": [
+      -0.263938,
+      0.024,
+      0
+     ],
+     "moved": 0.005153
+    },
+    "cuff lip step": {
+     "reference": [
+      0.012,
+      0.047383,
+      0.151
+     ],
+     "candidate": [
+      0.012,
+      0.047,
+      0.151
+     ],
+     "moved": 0.000383
+    },
+    "wrist, thumb side": {
+     "reference": [
+      0.235906,
+      0.315,
+      0
+     ],
+     "candidate": [
+      0.233536,
+      0.315,
+      0
+     ],
+     "moved": 0.00237
+    },
+    "wrist, little finger side": {
+     "reference": [
+      -0.223524,
+      0.315,
+      0
+     ],
+     "candidate": [
+      -0.217643,
+      0.315,
+      0
+     ],
+     "moved": 0.005881
+    },
+    "palm centre": {
+     "reference": [
+      -0.05,
+      0.6,
+      0.083797
+     ],
+     "candidate": [
+      -0.05,
+      0.6,
+      0.086267
+     ],
+     "moved": 0.002469
+    },
+    "back of the hand": {
+     "reference": [
+      0,
+      0.6,
+      -0.094049
+     ],
+     "candidate": [
+      0,
+      0.6,
+      -0.092364
+     ],
+     "moved": 0.001685
+    },
+    "palm, little finger side": {
+     "reference": [
+      -0.263297,
+      0.62,
+      0
+     ],
+     "candidate": [
+      -0.261666,
+      0.62,
+      0
+     ],
+     "moved": 0.00163
+    },
+    "finger bend": {
+     "reference": [
+      0.006152,
+      0.79,
+      0.013054
+     ],
+     "candidate": [
+      0.005212,
+      0.79,
+      0.012534
+     ],
+     "moved": 0.001074
+    },
+    "fingertip": {
+     "reference": [
+      0.012,
+      0.997207,
+      0.075
+     ],
+     "candidate": [
+      0.012,
+      0.998606,
+      0.075
+     ],
+     "moved": 0.001399
+    },
+    "thumb tip": {
+     "reference": [
+      0.320952,
+      0.707153,
+      0.193428
+     ],
+     "candidate": [
+      0.323787,
+      0.703836,
+      0.185113
+     ],
+     "moved": 0.00939
+    },
+    "thumb, outermost": {
+     "reference": [
+      0.35416,
+      0.630168,
+      0.151969
+     ],
+     "candidate": [
+      0.352735,
+      0.634177,
+      0.141295
+     ],
+     "moved": 0.011491
+    },
+    "thumb root, cuff side": {
+     "reference": [
+      0.262,
+      0.475405,
+      0.1
+     ],
+     "candidate": [
+      0.262,
+      0.474479,
+      0.1
+     ],
+     "moved": 0.000926
+    },
+    "gap between thumb and hand": {
+     "reference": [
+      0.266954,
+      0.710925,
+      0.092
+     ],
+     "candidate": [
+      0.266513,
+      0.719733,
+      0.092
+     ],
+     "moved": 0.008819
+    }
+   },
+   "counts": {
+    "triangles": 5440,
+    "vertices": 2722,
+    "drawnVertices": 16320
+   },
+   "topology": {
+    "vertices": 2722,
+    "edges": 8160,
+    "triangles": 5440,
+    "pieces": 1,
+    "openEdges": 0,
+    "nonManifoldEdges": 0,
+    "pinchedVertices": 0,
+    "inconsistentWinding": 0,
+    "degenerateTriangles": 0,
+    "duplicateTriangles": 0,
+    "coincidentVertices": 0,
+    "eulerCharacteristic": 2,
+    "signedVolume": 0.090023,
+    "outward": true,
+    "finite": true
+   },
+   "thumbJoint": {
+    "seamLength": 0,
+    "seamShadingJump": null,
+    "hardEdgeLength": 0.067521
+   }
+  }
+ }
+}

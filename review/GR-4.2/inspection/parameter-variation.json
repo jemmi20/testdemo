@@ -1,0 +1,514 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "largestMove: how far any cage point of each area moved. Points are the same ones before and after, because edits never change the mesh by hand.",
+ "variation": {
+  "thumbLength": [
+   {
+    "value": 0.7,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0,
+     "opening": 0,
+     "hand": 0,
+     "thumb": 0.0498
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   },
+   {
+    "value": 1.35,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0,
+     "opening": 0,
+     "hand": 0,
+     "thumb": 0.0581
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   }
+  ],
+  "thumbTurn": [
+   {
+    "value": -20,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0,
+     "opening": 0,
+     "hand": 0,
+     "thumb": 0.050325
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   },
+   {
+    "value": 20,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0,
+     "opening": 0,
+     "hand": 0,
+     "thumb": 0.050134
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   }
+  ],
+  "thumbRise": [
+   {
+    "value": -12,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0,
+     "opening": 0,
+     "hand": 0,
+     "thumb": 0.035249
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   },
+   {
+    "value": 18,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0,
+     "opening": 0,
+     "hand": 0,
+     "thumb": 0.052485
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   }
+  ],
+  "palmWidth": [
+   {
+    "value": 0.85,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0.022939,
+     "opening": 0.04215,
+     "hand": 0.039,
+     "thumb": 0.040849
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   },
+   {
+    "value": 1.2,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0.030586,
+     "opening": 0.0562,
+     "hand": 0.052,
+     "thumb": 0.054516
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   }
+  ],
+  "wristTaper": [
+   {
+    "value": 0.4,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0.047997,
+     "opening": 0.0134,
+     "hand": 0,
+     "thumb": 0.01082
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   },
+   {
+    "value": 1.7,
+    "largestMove": {
+     "cuff": 0,
+     "wrist": 0.055997,
+     "opening": 0.015633,
+     "hand": 0,
+     "thumb": 0.021995
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   }
+  ],
+  "cuffSize": [
+   {
+    "value": 0.88,
+    "largestMove": {
+     "cuff": 0.03108,
+     "wrist": 0.010126,
+     "opening": 0,
+     "hand": 0,
+     "thumb": 0
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   },
+   {
+    "value": 1.2,
+    "largestMove": {
+     "cuff": 0.0518,
+     "wrist": 0.016876,
+     "opening": 0,
+     "hand": 0,
+     "thumb": 0
+    },
+    "tiers": [
+     {
+      "tier": 0,
+      "triangles": 340,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 1,
+      "triangles": 1360,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 2,
+      "triangles": 3060,
+      "sound": true,
+      "selfCrossings": 0
+     },
+     {
+      "tier": 3,
+      "triangles": 5440,
+      "sound": true,
+      "selfCrossings": 0
+     }
+    ]
+   }
+  ]
+ },
+ "workingRange": {
+  "thumbLength": {
+   "down": {
+    "to": 0.2,
+    "stoppedBy": "end of the test"
+   },
+   "up": {
+    "to": 2.5,
+    "stoppedBy": "end of the test"
+   }
+  },
+  "thumbTurn": {
+   "down": {
+    "to": -30,
+    "stoppedBy": "the refined surface crosses itself"
+   },
+   "up": {
+    "to": 60,
+    "stoppedBy": "end of the test"
+   }
+  },
+  "thumbRise": {
+   "down": {
+    "to": -45,
+    "stoppedBy": "the refined surface crosses itself"
+   },
+   "up": {
+    "to": 55,
+    "stoppedBy": "branch: thumb: the surface would cut through itself in 3 places"
+   }
+  },
+  "palmWidth": {
+   "down": {
+    "to": 0.8,
+    "stoppedBy": "branch: point 5 of the outline falls outside the attachment region"
+   },
+   "up": {
+    "to": 1.2,
+    "stoppedBy": "branch: point 4 of the outline falls outside the attachment region"
+   }
+  },
+  "wristTaper": {
+   "down": {
+    "to": 0.2,
+    "stoppedBy": "end of the test"
+   },
+   "up": {
+    "to": 1.9,
+    "stoppedBy": "branch: point 4 of the outline falls outside the attachment region"
+   }
+  },
+  "cuffSize": {
+   "down": {
+    "to": 0.4,
+    "stoppedBy": "the refined surface crosses itself"
+   },
+   "up": {
+    "to": 1.3,
+    "stoppedBy": "the refined surface crosses itself"
+   }
+  }
+ },
+ "codeChangedPerEdit": "one number"
+}

@@ -1,0 +1,2467 @@
+{
+ "unit": "hand lengths, 1 = cuff to fingertip = 7.711824 Blender units",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "note": "Areas come from the reference. A candidate point belongs to the area of the nearest reference point.",
+ "surfaces": {
+  "A0": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.001273,
+     "rms": 0.00188,
+     "median": 0.000831,
+     "p95": 0.004071,
+     "p99": 0.006205,
+     "max": 0.010261
+    },
+    "candidateToReference": {
+     "samples": 2957,
+     "mean": 0.001284,
+     "rms": 0.001922,
+     "median": 0.000815,
+     "p95": 0.00416,
+     "p99": 0.006496,
+     "max": 0.009866
+    },
+    "bothWays": {
+     "samples": 6035,
+     "mean": 0.001278,
+     "rms": 0.0019,
+     "median": 0.000823,
+     "p95": 0.004124,
+     "p99": 0.006403,
+     "max": 0.010261
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.002306,
+     "rms": 0.002999,
+     "median": 0.001907,
+     "p95": 0.005825,
+     "p99": 0.009129,
+     "max": 0.011566
+    },
+    "candidateToReference": {
+     "samples": 695,
+     "mean": 0.002306,
+     "rms": 0.003099,
+     "median": 0.001787,
+     "p95": 0.006431,
+     "p99": 0.009465,
+     "max": 0.012011
+    },
+    "bothWays": {
+     "samples": 1429,
+     "mean": 0.002306,
+     "rms": 0.003048,
+     "median": 0.00183,
+     "p95": 0.006129,
+     "p99": 0.009143,
+     "max": 0.012011
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.001592,
+     "rms": 0.002299,
+     "median": 0.001112,
+     "p95": 0.005053,
+     "p99": 0.007717,
+     "max": 0.01296
+    },
+    "candidateToReference": {
+     "samples": 1898,
+     "mean": 0.001641,
+     "rms": 0.002299,
+     "median": 0.001205,
+     "p95": 0.004958,
+     "p99": 0.007899,
+     "max": 0.010875
+    },
+    "bothWays": {
+     "samples": 3892,
+     "mean": 0.001616,
+     "rms": 0.002299,
+     "median": 0.001164,
+     "p95": 0.004993,
+     "p99": 0.007846,
+     "max": 0.01296
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.001936,
+     "rms": 0.002785,
+     "median": 0.001332,
+     "p95": 0.005647,
+     "p99": 0.009845,
+     "max": 0.013161
+    },
+    "candidateToReference": {
+     "samples": 1003,
+     "mean": 0.002033,
+     "rms": 0.002944,
+     "median": 0.001376,
+     "p95": 0.006316,
+     "p99": 0.01028,
+     "max": 0.012461
+    },
+    "bothWays": {
+     "samples": 2049,
+     "mean": 0.001983,
+     "rms": 0.002864,
+     "median": 0.001366,
+     "p95": 0.005796,
+     "p99": 0.01028,
+     "max": 0.013161
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002314,
+     "rms": 0.003056,
+     "median": 0.001859,
+     "p95": 0.006418,
+     "p99": 0.0092,
+     "max": 0.011389
+    },
+    "candidateToReference": {
+     "samples": 568,
+     "mean": 0.002319,
+     "rms": 0.00301,
+     "median": 0.001837,
+     "p95": 0.006077,
+     "p99": 0.008792,
+     "max": 0.015271
+    },
+    "bothWays": {
+     "samples": 1177,
+     "mean": 0.002316,
+     "rms": 0.003034,
+     "median": 0.00184,
+     "p95": 0.006283,
+     "p99": 0.0092,
+     "max": 0.015271
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.00453,
+     "rms": 0.005987,
+     "median": 0.003822,
+     "p95": 0.01261,
+     "p99": 0.017536,
+     "max": 0.022309
+    },
+    "candidateToReference": {
+     "samples": 462,
+     "mean": 0.004599,
+     "rms": 0.005902,
+     "median": 0.004057,
+     "p95": 0.011391,
+     "p99": 0.019203,
+     "max": 0.024672
+    },
+    "bothWays": {
+     "samples": 946,
+     "mean": 0.004564,
+     "rms": 0.005946,
+     "median": 0.003961,
+     "p95": 0.012081,
+     "p99": 0.017536,
+     "max": 0.024672
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.006005,
+     "rms": 0.007352,
+     "median": 0.005615,
+     "p95": 0.01346,
+     "p99": 0.015512,
+     "max": 0.016861
+    },
+    "candidateToReference": {
+     "samples": 232,
+     "mean": 0.006738,
+     "rms": 0.008042,
+     "median": 0.006229,
+     "p95": 0.014224,
+     "p99": 0.019314,
+     "max": 0.020059
+    },
+    "bothWays": {
+     "samples": 479,
+     "mean": 0.00636,
+     "rms": 0.007694,
+     "median": 0.005859,
+     "p95": 0.014008,
+     "p99": 0.018138,
+     "max": 0.020059
+    }
+   }
+  },
+  "A1": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.002743,
+     "rms": 0.0038,
+     "median": 0.002035,
+     "p95": 0.007689,
+     "p99": 0.009962,
+     "max": 0.012367
+    },
+    "candidateToReference": {
+     "samples": 2958,
+     "mean": 0.002893,
+     "rms": 0.003991,
+     "median": 0.002212,
+     "p95": 0.008058,
+     "p99": 0.0104,
+     "max": 0.013542
+    },
+    "bothWays": {
+     "samples": 6036,
+     "mean": 0.002816,
+     "rms": 0.003895,
+     "median": 0.002132,
+     "p95": 0.007863,
+     "p99": 0.010296,
+     "max": 0.013542
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.002749,
+     "rms": 0.003642,
+     "median": 0.002036,
+     "p95": 0.00748,
+     "p99": 0.010676,
+     "max": 0.013323
+    },
+    "candidateToReference": {
+     "samples": 693,
+     "mean": 0.002734,
+     "rms": 0.003634,
+     "median": 0.002096,
+     "p95": 0.007258,
+     "p99": 0.010751,
+     "max": 0.013482
+    },
+    "bothWays": {
+     "samples": 1427,
+     "mean": 0.002742,
+     "rms": 0.003638,
+     "median": 0.002065,
+     "p95": 0.00728,
+     "p99": 0.010676,
+     "max": 0.013482
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.003136,
+     "rms": 0.004227,
+     "median": 0.002171,
+     "p95": 0.008652,
+     "p99": 0.010486,
+     "max": 0.012124
+    },
+    "candidateToReference": {
+     "samples": 1869,
+     "mean": 0.003186,
+     "rms": 0.00427,
+     "median": 0.002295,
+     "p95": 0.008608,
+     "p99": 0.010548,
+     "max": 0.012195
+    },
+    "bothWays": {
+     "samples": 3863,
+     "mean": 0.00316,
+     "rms": 0.004248,
+     "median": 0.002216,
+     "p95": 0.008643,
+     "p99": 0.010506,
+     "max": 0.012195
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.003106,
+     "rms": 0.00389,
+     "median": 0.002563,
+     "p95": 0.007123,
+     "p99": 0.010843,
+     "max": 0.012282
+    },
+    "candidateToReference": {
+     "samples": 991,
+     "mean": 0.003165,
+     "rms": 0.003995,
+     "median": 0.002646,
+     "p95": 0.007691,
+     "p99": 0.011105,
+     "max": 0.012168
+    },
+    "bothWays": {
+     "samples": 2037,
+     "mean": 0.003135,
+     "rms": 0.003942,
+     "median": 0.00262,
+     "p95": 0.007285,
+     "p99": 0.010912,
+     "max": 0.012282
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002455,
+     "rms": 0.003323,
+     "median": 0.001777,
+     "p95": 0.007053,
+     "p99": 0.009698,
+     "max": 0.012835
+    },
+    "candidateToReference": {
+     "samples": 578,
+     "mean": 0.002576,
+     "rms": 0.003575,
+     "median": 0.00179,
+     "p95": 0.007588,
+     "p99": 0.012364,
+     "max": 0.013837
+    },
+    "bothWays": {
+     "samples": 1187,
+     "mean": 0.002514,
+     "rms": 0.003448,
+     "median": 0.00178,
+     "p95": 0.007188,
+     "p99": 0.010288,
+     "max": 0.013837
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.005224,
+     "rms": 0.006245,
+     "median": 0.005068,
+     "p95": 0.010633,
+     "p99": 0.015033,
+     "max": 0.019054
+    },
+    "candidateToReference": {
+     "samples": 452,
+     "mean": 0.005385,
+     "rms": 0.006561,
+     "median": 0.005044,
+     "p95": 0.011341,
+     "p99": 0.017147,
+     "max": 0.026303
+    },
+    "bothWays": {
+     "samples": 936,
+     "mean": 0.005302,
+     "rms": 0.006399,
+     "median": 0.005068,
+     "p95": 0.010901,
+     "p99": 0.015311,
+     "max": 0.026303
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.005957,
+     "rms": 0.007492,
+     "median": 0.00469,
+     "p95": 0.014249,
+     "p99": 0.016163,
+     "max": 0.016509
+    },
+    "candidateToReference": {
+     "samples": 245,
+     "mean": 0.006471,
+     "rms": 0.008057,
+     "median": 0.005475,
+     "p95": 0.014812,
+     "p99": 0.021095,
+     "max": 0.021585
+    },
+    "bothWays": {
+     "samples": 492,
+     "mean": 0.006213,
+     "rms": 0.007778,
+     "median": 0.00516,
+     "p95": 0.014347,
+     "p99": 0.016509,
+     "max": 0.021585
+    }
+   }
+  },
+  "A2": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.003137,
+     "rms": 0.004272,
+     "median": 0.002563,
+     "p95": 0.008327,
+     "p99": 0.010811,
+     "max": 0.013488
+    },
+    "candidateToReference": {
+     "samples": 2958,
+     "mean": 0.003273,
+     "rms": 0.004439,
+     "median": 0.002736,
+     "p95": 0.008735,
+     "p99": 0.01116,
+     "max": 0.013793
+    },
+    "bothWays": {
+     "samples": 6036,
+     "mean": 0.003204,
+     "rms": 0.004355,
+     "median": 0.002661,
+     "p95": 0.008573,
+     "p99": 0.010876,
+     "max": 0.013793
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.00295,
+     "rms": 0.003975,
+     "median": 0.002128,
+     "p95": 0.008414,
+     "p99": 0.011085,
+     "max": 0.0132
+    },
+    "candidateToReference": {
+     "samples": 690,
+     "mean": 0.003028,
+     "rms": 0.004099,
+     "median": 0.002089,
+     "p95": 0.008964,
+     "p99": 0.011544,
+     "max": 0.013039
+    },
+    "bothWays": {
+     "samples": 1424,
+     "mean": 0.002988,
+     "rms": 0.004035,
+     "median": 0.002126,
+     "p95": 0.008646,
+     "p99": 0.011417,
+     "max": 0.0132
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.003531,
+     "rms": 0.004812,
+     "median": 0.002291,
+     "p95": 0.010028,
+     "p99": 0.011785,
+     "max": 0.014068
+    },
+    "candidateToReference": {
+     "samples": 1864,
+     "mean": 0.003516,
+     "rms": 0.004781,
+     "median": 0.002328,
+     "p95": 0.010042,
+     "p99": 0.011439,
+     "max": 0.013741
+    },
+    "bothWays": {
+     "samples": 3858,
+     "mean": 0.003524,
+     "rms": 0.004797,
+     "median": 0.002309,
+     "p95": 0.010029,
+     "p99": 0.01153,
+     "max": 0.014068
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.003389,
+     "rms": 0.004225,
+     "median": 0.002834,
+     "p95": 0.00775,
+     "p99": 0.011418,
+     "max": 0.015725
+    },
+    "candidateToReference": {
+     "samples": 994,
+     "mean": 0.003426,
+     "rms": 0.004295,
+     "median": 0.002881,
+     "p95": 0.008207,
+     "p99": 0.012706,
+     "max": 0.014569
+    },
+    "bothWays": {
+     "samples": 2040,
+     "mean": 0.003407,
+     "rms": 0.004259,
+     "median": 0.002867,
+     "p95": 0.007936,
+     "p99": 0.012198,
+     "max": 0.015725
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002643,
+     "rms": 0.003588,
+     "median": 0.001847,
+     "p95": 0.008044,
+     "p99": 0.010145,
+     "max": 0.013194
+    },
+    "candidateToReference": {
+     "samples": 577,
+     "mean": 0.002803,
+     "rms": 0.003822,
+     "median": 0.002102,
+     "p95": 0.008247,
+     "p99": 0.012696,
+     "max": 0.016863
+    },
+    "bothWays": {
+     "samples": 1186,
+     "mean": 0.002721,
+     "rms": 0.003703,
+     "median": 0.001992,
+     "p95": 0.008084,
+     "p99": 0.010929,
+     "max": 0.016863
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.005413,
+     "rms": 0.006403,
+     "median": 0.005173,
+     "p95": 0.010995,
+     "p99": 0.014202,
+     "max": 0.018158
+    },
+    "candidateToReference": {
+     "samples": 472,
+     "mean": 0.005558,
+     "rms": 0.006682,
+     "median": 0.005378,
+     "p95": 0.011495,
+     "p99": 0.015596,
+     "max": 0.026642
+    },
+    "bothWays": {
+     "samples": 956,
+     "mean": 0.005485,
+     "rms": 0.006542,
+     "median": 0.005243,
+     "p95": 0.011203,
+     "p99": 0.014911,
+     "max": 0.026642
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.005964,
+     "rms": 0.007539,
+     "median": 0.004486,
+     "p95": 0.014681,
+     "p99": 0.016206,
+     "max": 0.016533
+    },
+    "candidateToReference": {
+     "samples": 243,
+     "mean": 0.006861,
+     "rms": 0.008475,
+     "median": 0.006114,
+     "p95": 0.015409,
+     "p99": 0.019445,
+     "max": 0.023414
+    },
+    "bothWays": {
+     "samples": 490,
+     "mean": 0.006409,
+     "rms": 0.008017,
+     "median": 0.005462,
+     "p95": 0.015144,
+     "p99": 0.017593,
+     "max": 0.023414
+    }
+   }
+  },
+  "A3": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.003271,
+     "rms": 0.004433,
+     "median": 0.002752,
+     "p95": 0.008582,
+     "p99": 0.010784,
+     "max": 0.013426
+    },
+    "candidateToReference": {
+     "samples": 2959,
+     "mean": 0.003405,
+     "rms": 0.004605,
+     "median": 0.00291,
+     "p95": 0.009001,
+     "p99": 0.011275,
+     "max": 0.013513
+    },
+    "bothWays": {
+     "samples": 6037,
+     "mean": 0.003337,
+     "rms": 0.004518,
+     "median": 0.002829,
+     "p95": 0.008744,
+     "p99": 0.011127,
+     "max": 0.013513
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.003047,
+     "rms": 0.004103,
+     "median": 0.002087,
+     "p95": 0.00879,
+     "p99": 0.011675,
+     "max": 0.01365
+    },
+    "candidateToReference": {
+     "samples": 678,
+     "mean": 0.003182,
+     "rms": 0.004263,
+     "median": 0.002322,
+     "p95": 0.009146,
+     "p99": 0.011846,
+     "max": 0.013354
+    },
+    "bothWays": {
+     "samples": 1412,
+     "mean": 0.003112,
+     "rms": 0.00418,
+     "median": 0.002187,
+     "p95": 0.008945,
+     "p99": 0.011764,
+     "max": 0.01365
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.003683,
+     "rms": 0.00504,
+     "median": 0.002312,
+     "p95": 0.010306,
+     "p99": 0.01225,
+     "max": 0.014377
+    },
+    "candidateToReference": {
+     "samples": 1875,
+     "mean": 0.003742,
+     "rms": 0.005097,
+     "median": 0.00234,
+     "p95": 0.010452,
+     "p99": 0.012574,
+     "max": 0.014206
+    },
+    "bothWays": {
+     "samples": 3869,
+     "mean": 0.003712,
+     "rms": 0.005068,
+     "median": 0.002331,
+     "p95": 0.010383,
+     "p99": 0.012301,
+     "max": 0.014377
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.003484,
+     "rms": 0.00434,
+     "median": 0.002907,
+     "p95": 0.008133,
+     "p99": 0.011511,
+     "max": 0.01582
+    },
+    "candidateToReference": {
+     "samples": 989,
+     "mean": 0.003529,
+     "rms": 0.004447,
+     "median": 0.002928,
+     "p95": 0.008434,
+     "p99": 0.012051,
+     "max": 0.016512
+    },
+    "bothWays": {
+     "samples": 2035,
+     "mean": 0.003506,
+     "rms": 0.004392,
+     "median": 0.002923,
+     "p95": 0.008264,
+     "p99": 0.011853,
+     "max": 0.016512
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002717,
+     "rms": 0.003685,
+     "median": 0.002002,
+     "p95": 0.008268,
+     "p99": 0.010764,
+     "max": 0.014162
+    },
+    "candidateToReference": {
+     "samples": 585,
+     "mean": 0.002902,
+     "rms": 0.004038,
+     "median": 0.002153,
+     "p95": 0.008063,
+     "p99": 0.014399,
+     "max": 0.017297
+    },
+    "bothWays": {
+     "samples": 1194,
+     "mean": 0.002808,
+     "rms": 0.003862,
+     "median": 0.002074,
+     "p95": 0.008145,
+     "p99": 0.011273,
+     "max": 0.017297
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.00551,
+     "rms": 0.006503,
+     "median": 0.005334,
+     "p95": 0.011077,
+     "p99": 0.014631,
+     "max": 0.018595
+    },
+    "candidateToReference": {
+     "samples": 462,
+     "mean": 0.005803,
+     "rms": 0.006919,
+     "median": 0.005761,
+     "p95": 0.011746,
+     "p99": 0.016782,
+     "max": 0.026582
+    },
+    "bothWays": {
+     "samples": 946,
+     "mean": 0.005653,
+     "rms": 0.006709,
+     "median": 0.005403,
+     "p95": 0.011352,
+     "p99": 0.015119,
+     "max": 0.026582
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.005932,
+     "rms": 0.007529,
+     "median": 0.004398,
+     "p95": 0.014647,
+     "p99": 0.016512,
+     "max": 0.016763
+    },
+    "candidateToReference": {
+     "samples": 246,
+     "mean": 0.006253,
+     "rms": 0.007772,
+     "median": 0.005226,
+     "p95": 0.015315,
+     "p99": 0.017017,
+     "max": 0.0174
+    },
+    "bothWays": {
+     "samples": 493,
+     "mean": 0.006092,
+     "rms": 0.007651,
+     "median": 0.004727,
+     "p95": 0.014898,
+     "p99": 0.016638,
+     "max": 0.0174
+    }
+   }
+  },
+  "B0": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.001274,
+     "rms": 0.001861,
+     "median": 0.000775,
+     "p95": 0.004011,
+     "p99": 0.005779,
+     "max": 0.008002
+    },
+    "candidateToReference": {
+     "samples": 3088,
+     "mean": 0.001305,
+     "rms": 0.001917,
+     "median": 0.000781,
+     "p95": 0.004235,
+     "p99": 0.005826,
+     "max": 0.008358
+    },
+    "bothWays": {
+     "samples": 6166,
+     "mean": 0.00129,
+     "rms": 0.001889,
+     "median": 0.000779,
+     "p95": 0.004119,
+     "p99": 0.005802,
+     "max": 0.008358
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.002415,
+     "rms": 0.0031,
+     "median": 0.00212,
+     "p95": 0.006262,
+     "p99": 0.009698,
+     "max": 0.011758
+    },
+    "candidateToReference": {
+     "samples": 729,
+     "mean": 0.002337,
+     "rms": 0.003055,
+     "median": 0.001851,
+     "p95": 0.006365,
+     "p99": 0.008612,
+     "max": 0.011333
+    },
+    "bothWays": {
+     "samples": 1463,
+     "mean": 0.002376,
+     "rms": 0.003078,
+     "median": 0.001973,
+     "p95": 0.006302,
+     "p99": 0.008915,
+     "max": 0.011758
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.000604,
+     "rms": 0.001369,
+     "median": 0.000196,
+     "p95": 0.002436,
+     "p99": 0.005161,
+     "max": 0.01587
+    },
+    "candidateToReference": {
+     "samples": 1989,
+     "mean": 0.000656,
+     "rms": 0.001617,
+     "median": 0.000204,
+     "p95": 0.002546,
+     "p99": 0.007956,
+     "max": 0.024164
+    },
+    "bothWays": {
+     "samples": 3983,
+     "mean": 0.00063,
+     "rms": 0.001498,
+     "median": 0.000198,
+     "p95": 0.002489,
+     "p99": 0.005797,
+     "max": 0.024164
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.001894,
+     "rms": 0.002891,
+     "median": 0.001258,
+     "p95": 0.005419,
+     "p99": 0.01249,
+     "max": 0.015776
+    },
+    "candidateToReference": {
+     "samples": 1043,
+     "mean": 0.001858,
+     "rms": 0.002791,
+     "median": 0.001144,
+     "p95": 0.005858,
+     "p99": 0.010874,
+     "max": 0.01266
+    },
+    "bothWays": {
+     "samples": 2089,
+     "mean": 0.001876,
+     "rms": 0.002841,
+     "median": 0.001194,
+     "p95": 0.005572,
+     "p99": 0.011526,
+     "max": 0.015776
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002622,
+     "rms": 0.003444,
+     "median": 0.002143,
+     "p95": 0.006618,
+     "p99": 0.011894,
+     "max": 0.013989
+    },
+    "candidateToReference": {
+     "samples": 589,
+     "mean": 0.002635,
+     "rms": 0.003378,
+     "median": 0.002086,
+     "p95": 0.006929,
+     "p99": 0.009578,
+     "max": 0.014052
+    },
+    "bothWays": {
+     "samples": 1198,
+     "mean": 0.002628,
+     "rms": 0.003412,
+     "median": 0.002123,
+     "p95": 0.006802,
+     "p99": 0.010139,
+     "max": 0.014052
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.001696,
+     "rms": 0.002737,
+     "median": 0.000896,
+     "p95": 0.006191,
+     "p99": 0.010224,
+     "max": 0.015332
+    },
+    "candidateToReference": {
+     "samples": 505,
+     "mean": 0.002794,
+     "rms": 0.006266,
+     "median": 0.000925,
+     "p95": 0.014441,
+     "p99": 0.029526,
+     "max": 0.036355
+    },
+    "bothWays": {
+     "samples": 989,
+     "mean": 0.002257,
+     "rms": 0.00487,
+     "median": 0.000907,
+     "p95": 0.008217,
+     "p99": 0.025831,
+     "max": 0.036355
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.002385,
+     "rms": 0.00368,
+     "median": 0.001407,
+     "p95": 0.008415,
+     "p99": 0.012133,
+     "max": 0.015827
+    },
+    "candidateToReference": {
+     "samples": 249,
+     "mean": 0.004637,
+     "rms": 0.008898,
+     "median": 0.001728,
+     "p95": 0.023742,
+     "p99": 0.034626,
+     "max": 0.038573
+    },
+    "bothWays": {
+     "samples": 496,
+     "mean": 0.003515,
+     "rms": 0.006818,
+     "median": 0.001516,
+     "p95": 0.016989,
+     "p99": 0.032774,
+     "max": 0.038573
+    }
+   }
+  },
+  "B1": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.001484,
+     "rms": 0.00214,
+     "median": 0.000965,
+     "p95": 0.004576,
+     "p99": 0.006527,
+     "max": 0.008592
+    },
+    "candidateToReference": {
+     "samples": 3091,
+     "mean": 0.001518,
+     "rms": 0.002221,
+     "median": 0.000921,
+     "p95": 0.004674,
+     "p99": 0.007002,
+     "max": 0.009491
+    },
+    "bothWays": {
+     "samples": 6169,
+     "mean": 0.001501,
+     "rms": 0.002181,
+     "median": 0.000946,
+     "p95": 0.004637,
+     "p99": 0.006638,
+     "max": 0.009491
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.002476,
+     "rms": 0.003072,
+     "median": 0.002138,
+     "p95": 0.005911,
+     "p99": 0.007199,
+     "max": 0.010315
+    },
+    "candidateToReference": {
+     "samples": 721,
+     "mean": 0.002452,
+     "rms": 0.003094,
+     "median": 0.002078,
+     "p95": 0.006046,
+     "p99": 0.007569,
+     "max": 0.009533
+    },
+    "bothWays": {
+     "samples": 1455,
+     "mean": 0.002464,
+     "rms": 0.003083,
+     "median": 0.002117,
+     "p95": 0.005973,
+     "p99": 0.007441,
+     "max": 0.010315
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.000794,
+     "rms": 0.001557,
+     "median": 0.000337,
+     "p95": 0.003099,
+     "p99": 0.005908,
+     "max": 0.015911
+    },
+    "candidateToReference": {
+     "samples": 1986,
+     "mean": 0.000803,
+     "rms": 0.001797,
+     "median": 0.000342,
+     "p95": 0.002755,
+     "p99": 0.006615,
+     "max": 0.024492
+    },
+    "bothWays": {
+     "samples": 3980,
+     "mean": 0.000798,
+     "rms": 0.001681,
+     "median": 0.000339,
+     "p95": 0.002937,
+     "p99": 0.006003,
+     "max": 0.024492
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.002243,
+     "rms": 0.003078,
+     "median": 0.001731,
+     "p95": 0.005962,
+     "p99": 0.010805,
+     "max": 0.012917
+    },
+    "candidateToReference": {
+     "samples": 1030,
+     "mean": 0.002237,
+     "rms": 0.003028,
+     "median": 0.001592,
+     "p95": 0.006267,
+     "p99": 0.009472,
+     "max": 0.01169
+    },
+    "bothWays": {
+     "samples": 2076,
+     "mean": 0.00224,
+     "rms": 0.003054,
+     "median": 0.001667,
+     "p95": 0.00623,
+     "p99": 0.010313,
+     "max": 0.012917
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002616,
+     "rms": 0.003373,
+     "median": 0.002202,
+     "p95": 0.006683,
+     "p99": 0.009635,
+     "max": 0.012254
+    },
+    "candidateToReference": {
+     "samples": 601,
+     "mean": 0.002503,
+     "rms": 0.003255,
+     "median": 0.002042,
+     "p95": 0.006564,
+     "p99": 0.009368,
+     "max": 0.013867
+    },
+    "bothWays": {
+     "samples": 1210,
+     "mean": 0.00256,
+     "rms": 0.003315,
+     "median": 0.002103,
+     "p95": 0.006675,
+     "p99": 0.009609,
+     "max": 0.013867
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.001497,
+     "rms": 0.002658,
+     "median": 0.000766,
+     "p95": 0.00551,
+     "p99": 0.012093,
+     "max": 0.017283
+    },
+    "candidateToReference": {
+     "samples": 508,
+     "mean": 0.002937,
+     "rms": 0.00681,
+     "median": 0.000873,
+     "p95": 0.014457,
+     "p99": 0.032101,
+     "max": 0.038955
+    },
+    "bothWays": {
+     "samples": 992,
+     "mean": 0.002235,
+     "rms": 0.005215,
+     "median": 0.000816,
+     "p95": 0.009348,
+     "p99": 0.029499,
+     "max": 0.038955
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.002477,
+     "rms": 0.003824,
+     "median": 0.001393,
+     "p95": 0.009347,
+     "p99": 0.013022,
+     "max": 0.016646
+    },
+    "candidateToReference": {
+     "samples": 255,
+     "mean": 0.004332,
+     "rms": 0.008046,
+     "median": 0.001674,
+     "p95": 0.020645,
+     "p99": 0.031029,
+     "max": 0.039106
+    },
+    "bothWays": {
+     "samples": 502,
+     "mean": 0.003419,
+     "rms": 0.006331,
+     "median": 0.001499,
+     "p95": 0.012943,
+     "p99": 0.027777,
+     "max": 0.039106
+    }
+   }
+  },
+  "B2": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.001549,
+     "rms": 0.002229,
+     "median": 0.000989,
+     "p95": 0.004833,
+     "p99": 0.006706,
+     "max": 0.00857
+    },
+    "candidateToReference": {
+     "samples": 3094,
+     "mean": 0.001615,
+     "rms": 0.002336,
+     "median": 0.001006,
+     "p95": 0.004988,
+     "p99": 0.007355,
+     "max": 0.009383
+    },
+    "bothWays": {
+     "samples": 6172,
+     "mean": 0.001582,
+     "rms": 0.002283,
+     "median": 0.000994,
+     "p95": 0.004893,
+     "p99": 0.006963,
+     "max": 0.009383
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.002487,
+     "rms": 0.00309,
+     "median": 0.002086,
+     "p95": 0.006011,
+     "p99": 0.007137,
+     "max": 0.010614
+    },
+    "candidateToReference": {
+     "samples": 712,
+     "mean": 0.002421,
+     "rms": 0.003018,
+     "median": 0.002088,
+     "p95": 0.005775,
+     "p99": 0.007018,
+     "max": 0.008554
+    },
+    "bothWays": {
+     "samples": 1446,
+     "mean": 0.002454,
+     "rms": 0.003055,
+     "median": 0.002088,
+     "p95": 0.005883,
+     "p99": 0.007075,
+     "max": 0.010614
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.000861,
+     "rms": 0.001652,
+     "median": 0.000367,
+     "p95": 0.003409,
+     "p99": 0.005974,
+     "max": 0.016604
+    },
+    "candidateToReference": {
+     "samples": 1979,
+     "mean": 0.000873,
+     "rms": 0.001877,
+     "median": 0.000349,
+     "p95": 0.003377,
+     "p99": 0.00607,
+     "max": 0.024678
+    },
+    "bothWays": {
+     "samples": 3973,
+     "mean": 0.000867,
+     "rms": 0.001768,
+     "median": 0.00036,
+     "p95": 0.003387,
+     "p99": 0.005974,
+     "max": 0.024678
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.002372,
+     "rms": 0.003248,
+     "median": 0.001822,
+     "p95": 0.006168,
+     "p99": 0.011173,
+     "max": 0.012645
+    },
+    "candidateToReference": {
+     "samples": 1035,
+     "mean": 0.002325,
+     "rms": 0.003183,
+     "median": 0.001691,
+     "p95": 0.006771,
+     "p99": 0.01046,
+     "max": 0.011909
+    },
+    "bothWays": {
+     "samples": 2081,
+     "mean": 0.002348,
+     "rms": 0.003216,
+     "median": 0.001742,
+     "p95": 0.006656,
+     "p99": 0.010716,
+     "max": 0.012645
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002721,
+     "rms": 0.0035,
+     "median": 0.002232,
+     "p95": 0.006843,
+     "p99": 0.010734,
+     "max": 0.012279
+    },
+    "candidateToReference": {
+     "samples": 601,
+     "mean": 0.002714,
+     "rms": 0.003486,
+     "median": 0.002112,
+     "p95": 0.00667,
+     "p99": 0.008642,
+     "max": 0.013894
+    },
+    "bothWays": {
+     "samples": 1210,
+     "mean": 0.002718,
+     "rms": 0.003493,
+     "median": 0.002159,
+     "p95": 0.006779,
+     "p99": 0.009672,
+     "max": 0.013894
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.001455,
+     "rms": 0.002675,
+     "median": 0.00071,
+     "p95": 0.005835,
+     "p99": 0.012224,
+     "max": 0.017368
+    },
+    "candidateToReference": {
+     "samples": 515,
+     "mean": 0.002916,
+     "rms": 0.006902,
+     "median": 0.000851,
+     "p95": 0.015814,
+     "p99": 0.033305,
+     "max": 0.037263
+    },
+    "bothWays": {
+     "samples": 999,
+     "mean": 0.002208,
+     "rms": 0.005294,
+     "median": 0.000782,
+     "p95": 0.010217,
+     "p99": 0.030258,
+     "max": 0.037263
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.002489,
+     "rms": 0.003856,
+     "median": 0.001364,
+     "p95": 0.008799,
+     "p99": 0.01377,
+     "max": 0.016826
+    },
+    "candidateToReference": {
+     "samples": 256,
+     "mean": 0.004081,
+     "rms": 0.00784,
+     "median": 0.001309,
+     "p95": 0.022773,
+     "p99": 0.031653,
+     "max": 0.036949
+    },
+    "bothWays": {
+     "samples": 503,
+     "mean": 0.003299,
+     "rms": 0.006212,
+     "median": 0.001361,
+     "p95": 0.013544,
+     "p99": 0.028588,
+     "max": 0.036949
+    }
+   }
+  },
+  "B3": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.001573,
+     "rms": 0.002262,
+     "median": 0.001,
+     "p95": 0.004854,
+     "p99": 0.006603,
+     "max": 0.008829
+    },
+    "candidateToReference": {
+     "samples": 3099,
+     "mean": 0.001644,
+     "rms": 0.002381,
+     "median": 0.001014,
+     "p95": 0.005094,
+     "p99": 0.007428,
+     "max": 0.009362
+    },
+    "bothWays": {
+     "samples": 6177,
+     "mean": 0.001609,
+     "rms": 0.002323,
+     "median": 0.001008,
+     "p95": 0.005021,
+     "p99": 0.0071,
+     "max": 0.009362
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.002493,
+     "rms": 0.003096,
+     "median": 0.002127,
+     "p95": 0.005995,
+     "p99": 0.007077,
+     "max": 0.010262
+    },
+    "candidateToReference": {
+     "samples": 704,
+     "mean": 0.002433,
+     "rms": 0.003029,
+     "median": 0.002096,
+     "p95": 0.005793,
+     "p99": 0.006915,
+     "max": 0.008141
+    },
+    "bothWays": {
+     "samples": 1438,
+     "mean": 0.002464,
+     "rms": 0.003064,
+     "median": 0.002113,
+     "p95": 0.005927,
+     "p99": 0.006989,
+     "max": 0.010262
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.000884,
+     "rms": 0.001675,
+     "median": 0.00038,
+     "p95": 0.003379,
+     "p99": 0.006141,
+     "max": 0.016624
+    },
+    "candidateToReference": {
+     "samples": 1980,
+     "mean": 0.000934,
+     "rms": 0.002015,
+     "median": 0.000375,
+     "p95": 0.0036,
+     "p99": 0.008876,
+     "max": 0.023848
+    },
+    "bothWays": {
+     "samples": 3974,
+     "mean": 0.000909,
+     "rms": 0.001852,
+     "median": 0.00038,
+     "p95": 0.003576,
+     "p99": 0.006368,
+     "max": 0.023848
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.002412,
+     "rms": 0.003299,
+     "median": 0.001818,
+     "p95": 0.006525,
+     "p99": 0.01108,
+     "max": 0.012718
+    },
+    "candidateToReference": {
+     "samples": 1034,
+     "mean": 0.002443,
+     "rms": 0.003291,
+     "median": 0.001783,
+     "p95": 0.0067,
+     "p99": 0.010181,
+     "max": 0.012322
+    },
+    "bothWays": {
+     "samples": 2080,
+     "mean": 0.002428,
+     "rms": 0.003295,
+     "median": 0.001812,
+     "p95": 0.006634,
+     "p99": 0.010815,
+     "max": 0.012718
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002764,
+     "rms": 0.00354,
+     "median": 0.002328,
+     "p95": 0.006915,
+     "p99": 0.01064,
+     "max": 0.012271
+    },
+    "candidateToReference": {
+     "samples": 602,
+     "mean": 0.002702,
+     "rms": 0.003518,
+     "median": 0.002102,
+     "p95": 0.006771,
+     "p99": 0.010586,
+     "max": 0.013523
+    },
+    "bothWays": {
+     "samples": 1211,
+     "mean": 0.002733,
+     "rms": 0.003529,
+     "median": 0.002208,
+     "p95": 0.006915,
+     "p99": 0.01064,
+     "max": 0.013523
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.001466,
+     "rms": 0.002655,
+     "median": 0.000721,
+     "p95": 0.005806,
+     "p99": 0.012213,
+     "max": 0.017619
+    },
+    "candidateToReference": {
+     "samples": 512,
+     "mean": 0.002915,
+     "rms": 0.00672,
+     "median": 0.00074,
+     "p95": 0.016989,
+     "p99": 0.031828,
+     "max": 0.033415
+    },
+    "bothWays": {
+     "samples": 996,
+     "mean": 0.002211,
+     "rms": 0.005161,
+     "median": 0.000731,
+     "p95": 0.01105,
+     "p99": 0.028098,
+     "max": 0.033415
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.002496,
+     "rms": 0.003874,
+     "median": 0.00138,
+     "p95": 0.008628,
+     "p99": 0.014146,
+     "max": 0.016825
+    },
+    "candidateToReference": {
+     "samples": 261,
+     "mean": 0.00424,
+     "rms": 0.008092,
+     "median": 0.00139,
+     "p95": 0.01899,
+     "p99": 0.031522,
+     "max": 0.039624
+    },
+    "bothWays": {
+     "samples": 508,
+     "mean": 0.003392,
+     "rms": 0.006398,
+     "median": 0.00138,
+     "p95": 0.015138,
+     "p99": 0.027697,
+     "max": 0.039624
+    }
+   }
+  },
+  "C0": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.001273,
+     "rms": 0.00188,
+     "median": 0.000831,
+     "p95": 0.004071,
+     "p99": 0.006205,
+     "max": 0.010261
+    },
+    "candidateToReference": {
+     "samples": 3108,
+     "mean": 0.001302,
+     "rms": 0.001951,
+     "median": 0.000809,
+     "p95": 0.004142,
+     "p99": 0.006528,
+     "max": 0.01035
+    },
+    "bothWays": {
+     "samples": 6186,
+     "mean": 0.001287,
+     "rms": 0.001916,
+     "median": 0.000822,
+     "p95": 0.004121,
+     "p99": 0.006337,
+     "max": 0.01035
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.002306,
+     "rms": 0.002999,
+     "median": 0.001907,
+     "p95": 0.005825,
+     "p99": 0.009129,
+     "max": 0.011566
+    },
+    "candidateToReference": {
+     "samples": 734,
+     "mean": 0.002342,
+     "rms": 0.003119,
+     "median": 0.001843,
+     "p95": 0.006418,
+     "p99": 0.009968,
+     "max": 0.012344
+    },
+    "bothWays": {
+     "samples": 1468,
+     "mean": 0.002324,
+     "rms": 0.003059,
+     "median": 0.001875,
+     "p95": 0.006063,
+     "p99": 0.009673,
+     "max": 0.012344
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.001627,
+     "rms": 0.002369,
+     "median": 0.001114,
+     "p95": 0.005315,
+     "p99": 0.008161,
+     "max": 0.01296
+    },
+    "candidateToReference": {
+     "samples": 1989,
+     "mean": 0.001638,
+     "rms": 0.002334,
+     "median": 0.001159,
+     "p95": 0.00523,
+     "p99": 0.007835,
+     "max": 0.011064
+    },
+    "bothWays": {
+     "samples": 3983,
+     "mean": 0.001632,
+     "rms": 0.002351,
+     "median": 0.001141,
+     "p95": 0.005242,
+     "p99": 0.008123,
+     "max": 0.01296
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.001936,
+     "rms": 0.002785,
+     "median": 0.001332,
+     "p95": 0.005647,
+     "p99": 0.009845,
+     "max": 0.013161
+    },
+    "candidateToReference": {
+     "samples": 1042,
+     "mean": 0.001892,
+     "rms": 0.002731,
+     "median": 0.00131,
+     "p95": 0.005762,
+     "p99": 0.009023,
+     "max": 0.012574
+    },
+    "bothWays": {
+     "samples": 2088,
+     "mean": 0.001914,
+     "rms": 0.002758,
+     "median": 0.001321,
+     "p95": 0.005721,
+     "p99": 0.009348,
+     "max": 0.013161
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002314,
+     "rms": 0.003056,
+     "median": 0.001859,
+     "p95": 0.006418,
+     "p99": 0.0092,
+     "max": 0.011389
+    },
+    "candidateToReference": {
+     "samples": 610,
+     "mean": 0.002406,
+     "rms": 0.003182,
+     "median": 0.001854,
+     "p95": 0.006722,
+     "p99": 0.009516,
+     "max": 0.012229
+    },
+    "bothWays": {
+     "samples": 1219,
+     "mean": 0.00236,
+     "rms": 0.00312,
+     "median": 0.001859,
+     "p95": 0.006531,
+     "p99": 0.009429,
+     "max": 0.012229
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.004314,
+     "rms": 0.005486,
+     "median": 0.003648,
+     "p95": 0.010876,
+     "p99": 0.01588,
+     "max": 0.017713
+    },
+    "candidateToReference": {
+     "samples": 484,
+     "mean": 0.004177,
+     "rms": 0.005131,
+     "median": 0.003738,
+     "p95": 0.009548,
+     "p99": 0.013508,
+     "max": 0.016734
+    },
+    "bothWays": {
+     "samples": 968,
+     "mean": 0.004246,
+     "rms": 0.005312,
+     "median": 0.003705,
+     "p95": 0.010039,
+     "p99": 0.015069,
+     "max": 0.017713
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.004625,
+     "rms": 0.005797,
+     "median": 0.003822,
+     "p95": 0.011657,
+     "p99": 0.013499,
+     "max": 0.014024
+    },
+    "candidateToReference": {
+     "samples": 225,
+     "mean": 0.004477,
+     "rms": 0.005543,
+     "median": 0.003804,
+     "p95": 0.010504,
+     "p99": 0.01313,
+     "max": 0.013519
+    },
+    "bothWays": {
+     "samples": 472,
+     "mean": 0.004554,
+     "rms": 0.005678,
+     "median": 0.003804,
+     "p95": 0.01103,
+     "p99": 0.013487,
+     "max": 0.014024
+    }
+   }
+  },
+  "C1": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.002731,
+     "rms": 0.003785,
+     "median": 0.002038,
+     "p95": 0.007671,
+     "p99": 0.010003,
+     "max": 0.012367
+    },
+    "candidateToReference": {
+     "samples": 3129,
+     "mean": 0.002832,
+     "rms": 0.003917,
+     "median": 0.002158,
+     "p95": 0.007905,
+     "p99": 0.010171,
+     "max": 0.013203
+    },
+    "bothWays": {
+     "samples": 6207,
+     "mean": 0.002782,
+     "rms": 0.003852,
+     "median": 0.002094,
+     "p95": 0.00781,
+     "p99": 0.010124,
+     "max": 0.013203
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.002826,
+     "rms": 0.00372,
+     "median": 0.002197,
+     "p95": 0.007584,
+     "p99": 0.010676,
+     "max": 0.013432
+    },
+    "candidateToReference": {
+     "samples": 706,
+     "mean": 0.002887,
+     "rms": 0.003846,
+     "median": 0.00215,
+     "p95": 0.008113,
+     "p99": 0.011054,
+     "max": 0.013098
+    },
+    "bothWays": {
+     "samples": 1440,
+     "mean": 0.002856,
+     "rms": 0.003782,
+     "median": 0.002185,
+     "p95": 0.007768,
+     "p99": 0.010925,
+     "max": 0.013432
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.003293,
+     "rms": 0.00439,
+     "median": 0.002392,
+     "p95": 0.008952,
+     "p99": 0.010951,
+     "max": 0.011979
+    },
+    "candidateToReference": {
+     "samples": 1979,
+     "mean": 0.003345,
+     "rms": 0.004465,
+     "median": 0.002489,
+     "p95": 0.009143,
+     "p99": 0.011511,
+     "max": 0.012355
+    },
+    "bothWays": {
+     "samples": 3973,
+     "mean": 0.003319,
+     "rms": 0.004427,
+     "median": 0.002448,
+     "p95": 0.009026,
+     "p99": 0.011279,
+     "max": 0.012355
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.003315,
+     "rms": 0.004172,
+     "median": 0.002661,
+     "p95": 0.008191,
+     "p99": 0.010914,
+     "max": 0.012282
+    },
+    "candidateToReference": {
+     "samples": 1034,
+     "mean": 0.003294,
+     "rms": 0.004152,
+     "median": 0.002725,
+     "p95": 0.007987,
+     "p99": 0.011668,
+     "max": 0.013019
+    },
+    "bothWays": {
+     "samples": 2080,
+     "mean": 0.003305,
+     "rms": 0.004162,
+     "median": 0.002704,
+     "p95": 0.008136,
+     "p99": 0.011034,
+     "max": 0.013019
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.002666,
+     "rms": 0.003644,
+     "median": 0.001718,
+     "p95": 0.007648,
+     "p99": 0.009698,
+     "max": 0.012835
+    },
+    "candidateToReference": {
+     "samples": 621,
+     "mean": 0.002865,
+     "rms": 0.003888,
+     "median": 0.001872,
+     "p95": 0.008058,
+     "p99": 0.012034,
+     "max": 0.014095
+    },
+    "bothWays": {
+     "samples": 1230,
+     "mean": 0.002766,
+     "rms": 0.003769,
+     "median": 0.001773,
+     "p95": 0.00785,
+     "p99": 0.009787,
+     "max": 0.014095
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.005148,
+     "rms": 0.006136,
+     "median": 0.005054,
+     "p95": 0.010931,
+     "p99": 0.015285,
+     "max": 0.017766
+    },
+    "candidateToReference": {
+     "samples": 484,
+     "mean": 0.004973,
+     "rms": 0.005868,
+     "median": 0.00507,
+     "p95": 0.01023,
+     "p99": 0.012835,
+     "max": 0.015017
+    },
+    "bothWays": {
+     "samples": 968,
+     "mean": 0.005061,
+     "rms": 0.006004,
+     "median": 0.00507,
+     "p95": 0.010372,
+     "p99": 0.013161,
+     "max": 0.017766
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.00491,
+     "rms": 0.00606,
+     "median": 0.003937,
+     "p95": 0.011406,
+     "p99": 0.013822,
+     "max": 0.014875
+    },
+    "candidateToReference": {
+     "samples": 239,
+     "mean": 0.004722,
+     "rms": 0.005735,
+     "median": 0.004038,
+     "p95": 0.011439,
+     "p99": 0.012733,
+     "max": 0.015772
+    },
+    "bothWays": {
+     "samples": 486,
+     "mean": 0.004818,
+     "rms": 0.005902,
+     "median": 0.004016,
+     "p95": 0.011406,
+     "p99": 0.013762,
+     "max": 0.015772
+    }
+   }
+  },
+  "C2": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.003119,
+     "rms": 0.004247,
+     "median": 0.002559,
+     "p95": 0.008325,
+     "p99": 0.010769,
+     "max": 0.013488
+    },
+    "candidateToReference": {
+     "samples": 3128,
+     "mean": 0.003201,
+     "rms": 0.004365,
+     "median": 0.002569,
+     "p95": 0.00851,
+     "p99": 0.010721,
+     "max": 0.013458
+    },
+    "bothWays": {
+     "samples": 6206,
+     "mean": 0.00316,
+     "rms": 0.004307,
+     "median": 0.002568,
+     "p95": 0.008423,
+     "p99": 0.010733,
+     "max": 0.013488
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.003076,
+     "rms": 0.004094,
+     "median": 0.002202,
+     "p95": 0.008661,
+     "p99": 0.011184,
+     "max": 0.013272
+    },
+    "candidateToReference": {
+     "samples": 710,
+     "mean": 0.003317,
+     "rms": 0.00437,
+     "median": 0.002517,
+     "p95": 0.009356,
+     "p99": 0.011706,
+     "max": 0.01345
+    },
+    "bothWays": {
+     "samples": 1444,
+     "mean": 0.003195,
+     "rms": 0.004232,
+     "median": 0.002403,
+     "p95": 0.009044,
+     "p99": 0.011435,
+     "max": 0.01345
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.003722,
+     "rms": 0.005008,
+     "median": 0.002548,
+     "p95": 0.010392,
+     "p99": 0.012515,
+     "max": 0.014461
+    },
+    "candidateToReference": {
+     "samples": 1979,
+     "mean": 0.003693,
+     "rms": 0.004967,
+     "median": 0.002529,
+     "p95": 0.010304,
+     "p99": 0.011824,
+     "max": 0.013706
+    },
+    "bothWays": {
+     "samples": 3973,
+     "mean": 0.003707,
+     "rms": 0.004988,
+     "median": 0.002548,
+     "p95": 0.010312,
+     "p99": 0.012237,
+     "max": 0.014461
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.003667,
+     "rms": 0.004617,
+     "median": 0.002978,
+     "p95": 0.00914,
+     "p99": 0.011416,
+     "max": 0.015617
+    },
+    "candidateToReference": {
+     "samples": 1047,
+     "mean": 0.003695,
+     "rms": 0.004642,
+     "median": 0.003065,
+     "p95": 0.009294,
+     "p99": 0.01326,
+     "max": 0.015912
+    },
+    "bothWays": {
+     "samples": 2093,
+     "mean": 0.003681,
+     "rms": 0.00463,
+     "median": 0.003016,
+     "p95": 0.009157,
+     "p99": 0.012591,
+     "max": 0.015912
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.00293,
+     "rms": 0.003982,
+     "median": 0.002002,
+     "p95": 0.008526,
+     "p99": 0.010287,
+     "max": 0.013615
+    },
+    "candidateToReference": {
+     "samples": 615,
+     "mean": 0.003074,
+     "rms": 0.004174,
+     "median": 0.002086,
+     "p95": 0.008302,
+     "p99": 0.011309,
+     "max": 0.016734
+    },
+    "bothWays": {
+     "samples": 1224,
+     "mean": 0.003003,
+     "rms": 0.004079,
+     "median": 0.002038,
+     "p95": 0.008424,
+     "p99": 0.01102,
+     "max": 0.016734
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.005324,
+     "rms": 0.006251,
+     "median": 0.005269,
+     "p95": 0.010919,
+     "p99": 0.013721,
+     "max": 0.016592
+    },
+    "candidateToReference": {
+     "samples": 482,
+     "mean": 0.00542,
+     "rms": 0.006325,
+     "median": 0.005248,
+     "p95": 0.011038,
+     "p99": 0.014308,
+     "max": 0.016917
+    },
+    "bothWays": {
+     "samples": 966,
+     "mean": 0.005372,
+     "rms": 0.006288,
+     "median": 0.005269,
+     "p95": 0.010985,
+     "p99": 0.013914,
+     "max": 0.016917
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.005215,
+     "rms": 0.006497,
+     "median": 0.00439,
+     "p95": 0.012335,
+     "p99": 0.016493,
+     "max": 0.017893
+    },
+    "candidateToReference": {
+     "samples": 231,
+     "mean": 0.004747,
+     "rms": 0.005854,
+     "median": 0.004172,
+     "p95": 0.011885,
+     "p99": 0.013573,
+     "max": 0.015461
+    },
+    "bothWays": {
+     "samples": 478,
+     "mean": 0.004989,
+     "rms": 0.006195,
+     "median": 0.004258,
+     "p95": 0.012107,
+     "p99": 0.015461,
+     "max": 0.017893
+    }
+   }
+  },
+  "C3": {
+   "cuff": {
+    "referenceToCandidate": {
+     "samples": 3078,
+     "mean": 0.00325,
+     "rms": 0.004405,
+     "median": 0.002746,
+     "p95": 0.008575,
+     "p99": 0.010784,
+     "max": 0.013427
+    },
+    "candidateToReference": {
+     "samples": 3123,
+     "mean": 0.003368,
+     "rms": 0.00455,
+     "median": 0.00281,
+     "p95": 0.008836,
+     "p99": 0.011023,
+     "max": 0.0135
+    },
+    "bothWays": {
+     "samples": 6201,
+     "mean": 0.00331,
+     "rms": 0.004479,
+     "median": 0.002784,
+     "p95": 0.008689,
+     "p99": 0.01093,
+     "max": 0.0135
+    }
+   },
+   "wrist": {
+    "referenceToCandidate": {
+     "samples": 734,
+     "mean": 0.003185,
+     "rms": 0.004236,
+     "median": 0.002278,
+     "p95": 0.008987,
+     "p99": 0.011562,
+     "max": 0.013762
+    },
+    "candidateToReference": {
+     "samples": 708,
+     "mean": 0.003291,
+     "rms": 0.00432,
+     "median": 0.002598,
+     "p95": 0.009259,
+     "p99": 0.011415,
+     "max": 0.012594
+    },
+    "bothWays": {
+     "samples": 1442,
+     "mean": 0.003237,
+     "rms": 0.004278,
+     "median": 0.002432,
+     "p95": 0.009099,
+     "p99": 0.011562,
+     "max": 0.013762
+    }
+   },
+   "palm": {
+    "referenceToCandidate": {
+     "samples": 1994,
+     "mean": 0.00388,
+     "rms": 0.005239,
+     "median": 0.002527,
+     "p95": 0.010567,
+     "p99": 0.012882,
+     "max": 0.014194
+    },
+    "candidateToReference": {
+     "samples": 1976,
+     "mean": 0.003891,
+     "rms": 0.005253,
+     "median": 0.002542,
+     "p95": 0.010666,
+     "p99": 0.012705,
+     "max": 0.01422
+    },
+    "bothWays": {
+     "samples": 3970,
+     "mean": 0.003886,
+     "rms": 0.005246,
+     "median": 0.002537,
+     "p95": 0.010604,
+     "p99": 0.012846,
+     "max": 0.01422
+    }
+   },
+   "fingers": {
+    "referenceToCandidate": {
+     "samples": 1046,
+     "mean": 0.00379,
+     "rms": 0.004761,
+     "median": 0.00308,
+     "p95": 0.009441,
+     "p99": 0.012306,
+     "max": 0.0157
+    },
+    "candidateToReference": {
+     "samples": 1049,
+     "mean": 0.00385,
+     "rms": 0.004818,
+     "median": 0.003278,
+     "p95": 0.009693,
+     "p99": 0.013275,
+     "max": 0.015895
+    },
+    "bothWays": {
+     "samples": 2095,
+     "mean": 0.00382,
+     "rms": 0.00479,
+     "median": 0.003185,
+     "p95": 0.009595,
+     "p99": 0.012682,
+     "max": 0.015895
+    }
+   },
+   "fingertip": {
+    "referenceToCandidate": {
+     "samples": 609,
+     "mean": 0.003044,
+     "rms": 0.004118,
+     "median": 0.002103,
+     "p95": 0.008776,
+     "p99": 0.010854,
+     "max": 0.014589
+    },
+    "candidateToReference": {
+     "samples": 618,
+     "mean": 0.003249,
+     "rms": 0.00435,
+     "median": 0.002341,
+     "p95": 0.008655,
+     "p99": 0.012049,
+     "max": 0.015317
+    },
+    "bothWays": {
+     "samples": 1227,
+     "mean": 0.003147,
+     "rms": 0.004237,
+     "median": 0.002225,
+     "p95": 0.008672,
+     "p99": 0.011269,
+     "max": 0.015317
+    }
+   },
+   "thumb": {
+    "referenceToCandidate": {
+     "samples": 484,
+     "mean": 0.005399,
+     "rms": 0.006329,
+     "median": 0.005214,
+     "p95": 0.011124,
+     "p99": 0.014183,
+     "max": 0.016406
+    },
+    "candidateToReference": {
+     "samples": 480,
+     "mean": 0.005314,
+     "rms": 0.006193,
+     "median": 0.00524,
+     "p95": 0.010378,
+     "p99": 0.013212,
+     "max": 0.014658
+    },
+    "bothWays": {
+     "samples": 964,
+     "mean": 0.005357,
+     "rms": 0.006262,
+     "median": 0.005222,
+     "p95": 0.010755,
+     "p99": 0.013572,
+     "max": 0.016406
+    }
+   },
+   "thumb-transition": {
+    "referenceToCandidate": {
+     "samples": 247,
+     "mean": 0.00534,
+     "rms": 0.006677,
+     "median": 0.004394,
+     "p95": 0.01213,
+     "p99": 0.016593,
+     "max": 0.017718
+    },
+    "candidateToReference": {
+     "samples": 238,
+     "mean": 0.005313,
+     "rms": 0.006616,
+     "median": 0.004671,
+     "p95": 0.013019,
+     "p99": 0.015372,
+     "max": 0.017238
+    },
+    "bothWays": {
+     "samples": 485,
+     "mean": 0.005327,
+     "rms": 0.006647,
+     "median": 0.004522,
+     "p95": 0.012711,
+     "p99": 0.016466,
+     "max": 0.017718
+    }
+   }
+  }
+ }
+}
