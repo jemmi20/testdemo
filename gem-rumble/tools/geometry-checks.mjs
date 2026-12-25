@@ -1,21 +1,25 @@
-// Checks the geometry inspector, and that adding it changed nothing in the game.
+// The permanent checks: the geometry inspector measures correctly, and the game matches its accepted artwork.
 //   node gem-rumble/tools/geometry-checks.mjs                    every check
 //   node gem-rumble/tools/geometry-checks.mjs known sheet        only these parts
 //   node gem-rumble/tools/geometry-checks.mjs evidence FOLDER    write the inspection JSON files
 //   node gem-rumble/tools/geometry-checks.mjs pictures FOLDER    save the before and after sheets
 //   add --json FILE to save the results
-// "Before" is always commit 1c38df9, read from git into a temporary folder. Needs git and Chrome.
+//   add --baseline COMMIT to compare with another version
+// "Before" is commit BASELINE, read from git into a temporary folder. Needs git and Chrome.
+// After an accepted artwork change: commit it, move BASELINE to that commit and empty CHANGED.
+// The results from GR-1, against the artwork of that time, stay in review/GR-1.
 import { execFileSync, execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createInspector, boundsOf, crossings, inside, rayHits, slice, topology } from './inspector.mjs';
+import { createInspector, boundsOf, crossings, inside, moved, rayHits, slice, topology } from './inspector.mjs';
+import { cut, sweepAll } from './pose-clearance.mjs';
 import { GAME, EMPTY, loadArt, loadInspector, motionSource, visit, parse } from './inspect-geometry.mjs';
 import { open } from '../../medieval-village/tools/browser.mjs';
 
-const BASELINE = '1c38df920ea70834d00c08986b8270ae5e4b7736', KINDS = ['crumb', 'morel'], TIERS = [0, 1, 2, 3], CLI = join(GAME, 'tools/inspect-geometry.mjs');
+const argv = process.argv.slice(2), other = argv.indexOf('--baseline'), BASELINE = other < 0 ? '4b275e3' : argv.splice(other, 2)[1], KINDS = ['crumb', 'morel'], TIERS = [0, 1, 2, 3], CLI = join(GAME, 'tools/inspect-geometry.mjs');
 const FIELDS = ['head', 'torso', 'armL', 'armR', 'legL', 'legR', 'armour'], near = (a, b, e = 1e-5) => Math.abs(a - b) <= e, all = (a, b, e) => a.length === b.length && a.every((v, i) => near(v, b[i], e));
 const hash = (...arrays) => { const h = createHash('sha256'); for (const a of arrays) h.update(typeof a === 'string' ? a : Buffer.from(a.buffer, a.byteOffset, a.byteLength)); return h.digest('hex'); };
 const RANDOM = '(seed => { let s = seed; const f = () => { f.used++; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.used = 0; return f; })', seeded = (0, eval)(RANDOM);
@@ -26,12 +30,20 @@ let before; const baselineGame = () => {
   return before = join(root, 'gem-rumble');
 };
 
+// Pieces that differ from BASELINE on purpose, and on which tiers. Every other piece must be bit-identical, and these must differ.
+const BOTH = ['right', 'left'], CHANGED = {
+  crumb: Object.fromEntries(BOTH.flatMap(s => ['plate', 'rim'].map(n => [`armour.pauldron.${s}.${n}`, TIERS]))), // GR-2.1: clear of the mitts when knocked down
+  morel: { 'head.nose': TIERS, ...Object.fromEntries(BOTH.flatMap(s => ['white', 'iris'].map(n => [`head.eye.${s}.${n}`, [0]]))) }, // GR-2.1: set into the face
+};
+
 // ---------- frozen IDs: changing one breaks saved queries, so it must be deliberate ----------
 const EYES = ['right', 'left'].flatMap(s => ['white', 'iris', 'highlight'].map(p => `head.eye.${s}.${p}`)), limbs = (n, ...p) => ['left', 'right'].flatMap(s => p.map(x => `${n}.${s}.${x}`));
 const IDS = {
-  crumb: ['head.skin', ...EYES, 'head.mouth', 'head.nose', 'head.hair', 'head.eyebrow.right', 'head.eyebrow.left', 'head.hat.band', 'head.hat.crown.main', 'head.hat.crown.puff.left', 'head.hat.crown.puff.right', 'torso.shirt', 'torso.apron.bib', 'torso.apron.pocket', 'torso.neckerchief', ...limbs('arm', 'sleeve', 'mitt'), ...limbs('leg', 'trouser', 'shoe'), 'armour.pauldron.right', 'armour.pauldron.left', 'armour.chestplate', 'armour.flame.right', 'armour.flame.left'],
-  morel: ['head.skin', ...EYES, 'head.mouth', 'head.nose', 'head.cap.gills', 'head.cap.dome', ...['front.left', 'front.right', 'top', 'back.left', 'back.right'].map(s => 'head.cap.spot.' + s), 'torso.tunic', 'torso.belt', 'torso.collar', ...limbs('arm', 'sleeve', 'hand'), ...limbs('leg', 'trouser', 'boot'), 'armour.spike.right', 'armour.spike.left', 'armour.crystal', 'armour.wing.right', 'armour.wing.left'],
+  crumb: ['head.skin', ...EYES, 'head.mouth', 'head.nose', 'head.hair', 'head.eyebrow.right', 'head.eyebrow.left', 'head.hat.band', 'head.hat.crown.main', 'head.hat.crown.puff.left', 'head.hat.crown.puff.right', 'torso.shirt', 'torso.apron.bib', 'torso.apron.pocket', 'torso.neckerchief', ...limbs('arm', 'sleeve', 'mitt'), ...limbs('leg', 'trouser', 'shoe'), ...BOTH.flatMap(s => ['pauldron.S.plate', 'pauldron.S.rim', 'flame.S.stem', 'flame.S.outer', 'flame.S.inner'].map(n => 'armour.' + n.replace('S', s))), 'armour.chestplate.plate', 'armour.chestplate.loaf', ...['right', 'middle', 'left'].map(s => 'armour.chestplate.score.' + s)],
+  morel: ['head.skin', ...EYES, 'head.mouth', 'head.nose', 'head.cap.gills', 'head.cap.dome', ...['front.left', 'front.right', 'top', 'back.left', 'back.right'].map(s => 'head.cap.spot.' + s), 'torso.tunic', 'torso.belt', 'torso.collar', ...limbs('arm', 'sleeve', 'hand'), ...limbs('leg', 'trouser', 'boot'), 'armour.spike.right', 'armour.spike.left', 'armour.crystal', ...BOTH.flatMap(s => [`armour.wing.${s}.root`, ...['upper', 'middle', 'lower'].flatMap(b => ['blade', 'stem', 'core'].map(n => `armour.wing.${s}.${b}.${n}`))])],
 };
+const onTier = (id, d) => id.endsWith('highlight') || id.includes('.score.') ? d > 0 : id.includes('flame') && id.endsWith('stem') ? d === 0 : true; // a few pieces exist only on some tiers
+const GROUPS = { crumb: { 'pauldron.left': 2, 'pauldron.right': 2, 'flame.left': 2, 'flame.right': 2, chestplate: 5 }, morel: { 'wing.left': 10, 'wing.right': 10 } }; // names that were single pieces in GR-1
 
 // A made-up fighter with shapes whose answers are known, sent through the game's own merge() and joints.
 function fixture(ins) {
@@ -50,7 +62,8 @@ const NODE = {
     const ins = loadInspector();
     for (const k of KINDS) {
       const seen = TIERS.map(d => ins.rig(k, { detail: d }).items.map(i => i.path));
-      ok(`${k}: IDs match the frozen list on every tier`, seen.every((l, d) => [...l].sort().join() === IDS[k].filter(i => d || !i.endsWith('highlight')).sort().join()), `${seen[0].length} on tier 0, ${seen[3].length} on 1 to 3`);
+      ok(`${k}: IDs match the frozen list on every tier`, seen.every((l, d) => [...l].sort().join() === IDS[k].filter(i => onTier(i, d)).sort().join()), `${seen[0].length} on tier 0, ${seen[3].length} on 1 to 3`);
+      ok(`${k}: names from GR-1 that became groups still answer, and measure all their pieces`, Object.entries(GROUPS[k]).every(([g, n]) => { const q = ins.inspectPrimitive(k, 'armour', g, { powered: true }), l = ins.rig(k, { powered: true }).items.filter(i => i.id.startsWith(g + '.')), b = l.map(i => ins.inspectPrimitive(k, 'armour', i.id, { powered: true }).bounds.world); return q.query === 'group' && q.members.length === n && l.length === n && [0, 1, 2].every(a => near(q.bounds.world.min[a], Math.min(...b.map(x => x.min[a]))) && near(q.bounds.world.max[a], Math.max(...b.map(x => x.max[a])))); }));
       ok(`${k}: no ID repeats within a tier`, seen.every(l => new Set(l).size === l.length));
     }
     const shirt = d => ins.inspectPrimitive('crumb', 'torso', 'shirt', { detail: d }), dome = d => ins.inspectPrimitive('morel', 'head', 'cap.dome', { detail: d });
@@ -90,7 +103,7 @@ const NODE = {
       ok(`${s}: inspected vertices are the game's, bit for bit, on all four tiers`, same); ok(`${s}: vertex and triangle counts match`, counts); ok(`${s}: joint matrices match Three.js`, transforms); ok(`${s}: local and world bounds match a separate count over the vertices`, bounds, `largest difference ${worst.toExponential(1)}`);
       const vis = ins.inspectFighter(k, { powered, detail: 1 }).parts; ok(`${s}: armour ${powered ? 'shows' : 'is hidden'}, everything else shows`, vis.every(p => p.visible === (p.part !== 'armour' || powered)) && vis.find(p => p.part === 'armour').states.join() === 'powered');
     }
-    const w = ins.inspectPrimitive('morel', 'armour', 'wing.left'); ok('size is taken along the shape\'s own axes', near(w.size.depth, 0.05, 1e-6) && w.bounds.local.depth > 0.1, `wing 0.05 thick; its box is ${w.bounds.local.depth} deep`);
+    const w = ins.inspectPrimitive('morel', 'armour', 'wing.left.upper.blade'); ok('size is taken along the shape\'s own axes', near(w.size.depth, 0.05, 1e-6) && w.bounds.local.depth > 0.1, `wing blade 0.05 thick; its box is ${w.bounds.local.depth} deep`);
     let bad = 0, hits = 0; const rnd = seeded(7), caster = new T.Raycaster();
     for (const k of KINDS) {
       const rig = ins.rig(k, { detail: 1, pose: 'punch' }), r = rig.nodes; r.material.side = T.DoubleSide;
@@ -131,6 +144,25 @@ const NODE = {
     const whole = a.inspectPose('crumb', 'punch'); ok('every reported time can be asked for again and gives that frame', whole.frames.length === 17 && whole.frames.every(f => { const p = a.inspectPose('crumb', 'punch', { time: f.time }); return p.time === f.time && all(p.bounds.max, f.max, 0) && all(p.bounds.min, f.min, 0); }));
     const cli = execFileSync(process.execPath, [CLI, '--fighter', 'morel', '--full', '--powered', '--samples', '5', '--compact'], { maxBuffer: 1e8 }).toString().trim(); ok('a separate process agrees, colours included', cli === JSON.stringify(a.inspectFighter('morel', { full: true, powered: true, samples: 5 })));
   },
+  attached(ok) { // no piece of a fighter may float. One already did before the inspector existed: on tiers 1 to 3 Morel's cap shell, with its spots, hangs just clear of the gills
+    const ins = loadInspector(), rel = (k, a, b, detail) => ins.inspectRelationship(k, a, b, { detail, powered: true });
+    for (const k of KINDS) {
+      const loose = [], KNOWN = k === 'morel' ? [1, 2, 3].flatMap(d => ['dome', 'spot.front.left', 'spot.front.right', 'spot.top', 'spot.back.left', 'spot.back.right'].map(n => `head.cap.${n} on tier ${d}`)) : []; for (const detail of TIERS) { const l = ins.rig(k, { detail, powered: true }).items.map(i => { const P = moved(i.local, i.node.matrixWorld.elements); return { id: i.path, P, box: boundsOf(P) }; }), rest = new Set(l.slice(1)), queue = [l[0]]; while (queue.length) { const a = queue.pop(); for (const b of rest) if (cut(a.P, a.box, b.P, b.box)) { rest.delete(b); queue.push(b); } } loose.push(...[...rest].map(p => `${p.id} on tier ${detail}`)); }
+      ok(`${k}: every piece is joined to the rest of the fighter on every tier${KNOWN.length ? ', but for the cap shell already known' : ''}`, loose.sort().join() === KNOWN.sort().join(), loose.filter(l => !KNOWN.includes(l)).join(', '));
+      for (const id of ['nose', 'mouth', 'eye.left.white', 'eye.right.white', ...k === 'crumb' ? ['eyebrow.left', 'eyebrow.right'] : []]) { const l = TIERS.map(d => rel(k, id, 'head.skin', d)); ok(`${k}: ${id} is set into the face, at most half buried, on every tier`, l.every(r => r.surfaces.cross && r.containment.aInsideB.deepest > 0.004 && r.containment.aInsideB.fraction <= 0.5), l.map(r => `${r.containment.aInsideB.deepest} deep`).join(', ')); }
+    }
+  },
+  async poses(ok) { // at every generated frame, not between them
+    // Everything that cuts anything else, as union over tiers and forms. '*' is every pose. A new pair or pose fails, and so does one that goes away.
+    const ALL = ins => ins.poses, ins = loadInspector(), arms = { head: { crumb: ['jump,punch,finisher,special,carry,hurt,down', 'jump,punch-2,finisher,special,carry,hurt,down'], morel: ['finisher,special,carry', 'special,carry'] }, legs: { crumb: ['bind,run,kick', 'bind,run,punch-2,finisher,kick'], morel: ['bind', 'bind'] } };
+    const KNOWN = k => ({ 'head and torso': '*', 'torso and leg.left': '*', 'torso and leg.right': '*', ...Object.fromEntries(['left', 'right'].flatMap((s, i) => [[`torso and arm.${s}`, '*'], [`head and arm.${s}`, arms.head[k][i]], [`arm.${s} and leg.${s}`, arms.legs[k][i]], ...k === 'crumb' ? [[`torso and armour.pauldron.${s}`, '*'], [`arm.${s} and armour.pauldron.${s}`, '*'], [`head and armour.pauldron.${s}`, 'down'], [`torso and armour.flame.${s}`, '*']] : [[`torso and armour.spike.${s}`, '*'], [`arm.${s} and armour.spike.${s}`, '*'], [`head and armour.spike.${s}`, '*'], [`torso and armour.wing.${s}`, '*']]])), ...k === 'crumb' ? { 'torso and armour.chestplate': '*', 'head and armour.chestplate': 'down', 'leg.left and armour.chestplate': 'kick', 'armour.flame.right and armour.flame.left': '*' } : { 'torso and armour.crystal': '*', 'head and armour.crystal': '*', 'leg.left and armour.crystal': 'kick' } });
+    const all = await sweepAll(); let samples = 0; for (const k of KINDS) {
+      const seen = {}, forms = TIERS.flatMap(d => ['normal', 'powered'].map(f => all[k][d][f])); for (const f of forms) { samples += f.samples; for (const [p, v] of Object.entries(f.crossings)) for (const pose in v) (seen[p] ||= new Set()).add(pose); }
+      const want = Object.fromEntries(Object.entries(KNOWN(k)).map(([p, v]) => [p, v === '*' ? ALL(ins) : v.split(',')])), wrong = [...new Set([...Object.keys(seen), ...Object.keys(want)])].flatMap(p => { const a = [...seen[p] || []], b = want[p] || [], extra = a.filter(x => !b.includes(x)), gone = b.filter(x => !a.includes(x)); return [...extra.length ? [`new: ${p} in ${extra}`] : [], ...gone.length ? [`gone: ${p} in ${gone}`] : []]; });
+      ok(`${k}: at every generated frame, the only pieces that cut each other are the known ones`, !wrong.length, wrong.join('; ') || `${Object.keys(want).length} known pairs`);
+      ok(`${k}: every frame of every pose was tested, on all tiers, normal and powered up`, forms.every(f => ALL(ins).every(p => f.poses[p] === (p === 'bind' ? 1 : ins.inspectPose(k, p, { detail: 0 }).frames.length))), `${forms[0].samples} poses each`);
+    } ok('nothing was skipped', samples === 5392, `${samples} posed fighters`);
+  },
   untouched(ok) {
     const ins = loadInspector(), { Art, THREE: T } = ins, scene = new T.Group(), rigs = KINDS.map(k => Art.fighter(k)); rigs.forEach(r => scene.add(r.root)); Art.setDetail(3, scene);
     const state = () => hash(...rigs.flatMap(r => FIELDS.flatMap(f => ['position', 'normal', 'color'].map(a => r[f].geometry.attributes[a].array)))) + JSON.stringify(rigs.map(r => [r.root.toJSON().object, FIELDS.map(f => r[f].geometry.uuid)])), was = state(), real = Math.random;
@@ -138,43 +170,53 @@ const NODE = {
     const [plain] = withRandom(5, () => [Math.random(), Math.random(), Math.random()]), [mixed, used] = withRandom(5, () => { const l = [Math.random()]; everyQuery(ins, 1); l.push(Math.random()); try { ins.inspectPart('crumb', 'tail'); } catch { /* expected */ } l.push(Math.random()); return l; }); ok('queries take nothing from the game\'s random numbers, even when they fail', plain.join() === mixed.join() && used === 3);
   },
   baseline(ok) { // the edited art.js against the old one, with the same random numbers
-    const make = game => { const [{ THREE: T, Art }] = withRandom(9, () => loadArt(game)), out = {}; let draws = 0;
-      for (const d of TIERS) for (const name of [...KINDS, 'crate', 'barrel', 'bomb', 'bun', 'gem', 'arena']) { const [h, n] = withRandom(11 + d, () => { const s = new T.Group(); Art.setDetail(d, s); const o = KINDS.includes(name) ? Art.fighter(name).root : name === 'bun' ? Art.bun() : name === 'gem' ? Art.gem(1) : name === 'arena' ? Art.arena().group : Art.prop(name); s.add(o); Art.refresh(s); const l = []; o.traverse(m => { if (m.geometry) for (const a of Object.values(m.geometry.attributes)) if (a.array) l.push(a.array); l.push(JSON.stringify([m.type, m.position, m.rotation.toArray(), m.visible, m.castShadow])); }); return hash(...l); }); out[`${name} ${d}`] = h + n; draws += n; } return { out, draws }; };
-    const old = make(baselineGame()), now = make(GAME), bad = Object.keys(old.out).filter(k => old.out[k] !== now.out[k]); ok('fighters, props and harbour are bit-identical to the baseline on all tiers', bad.length === 0, bad.join() || `${Object.keys(old.out).length} models`); ok('the same number of random numbers is used', old.draws === now.draws, `${now.draws}`);
+    const make = game => { const [{ THREE: T, Art }] = withRandom(9, () => loadArt(game)), out = {}; let draws = 0; for (const warm of [true, false]) // making a shape's template for the first time takes random numbers too, so everything is built once before it is compared
+      for (const d of TIERS) for (const name of [...KINDS, 'crate', 'barrel', 'bomb', 'bun', 'gem', 'arena']) { const [h, n] = withRandom(11 + d, () => { const s = new T.Group(); Art.setDetail(d, s); if (KINDS.includes(name)) { const r = Art.fighter(name).root; s.add(r); Art.refresh(s); const l = []; r.traverse(m => l.push([m.type, m.position, m.rotation.toArray(), m.visible, m.castShadow, m.geometry?.attributes.position.count])); return JSON.stringify(l); } const o = name === 'bun' ? Art.bun() : name === 'gem' ? Art.gem(1) : name === 'arena' ? Art.arena().group : Art.prop(name); s.add(o); Art.refresh(s); const l = []; o.traverse(m => { if (m.geometry) for (const a of Object.values(m.geometry.attributes)) if (a.array) l.push(a.array); l.push(JSON.stringify([m.type, m.position, m.rotation.toArray(), m.visible, m.castShadow])); }); return hash(...l); }); out[`${name} ${d}`] = h + n; draws += n; if (warm) out[`${name} ${d}`] = null; } return { out, draws }; };
+    const old = make(baselineGame()), now = make(GAME), bad = Object.keys(old.out).filter(k => old.out[k] !== now.out[k]); ok('props, harbour and the fighters\' joints are bit-identical to the baseline on all tiers', bad.length === 0, bad.join() || `${Object.keys(old.out).length} models`);
+    const [was, is] = [baselineGame(), GAME].map(loadInspector), bytes = i => hash(...['position', 'normal', 'color'].map(a => i.built.geometry.attributes[a].array.slice(i.range.start * 3, (i.range.start + i.range.count) * 3)));
+    for (const k of KINDS) { let same = 0; const wrong = []; for (const d of TIERS) { const [a, b] = [was, is].map(x => new Map(x.rig(k, { detail: d }).items.map(i => [i.path, bytes(i)]))); for (const id of new Set([...a.keys(), ...b.keys()])) { const differs = a.get(id) !== b.get(id), meant = !!CHANGED[k][id]?.includes(d); if (differs !== meant) wrong.push(`${id} on tier ${d} ${differs ? 'changed' : 'did not change'}`); else if (!differs) same++; } } ok(`${k}: every piece is bit-identical to the baseline, but for the listed changes`, !wrong.length, wrong.join('; ') || `${same} identical; listed: ${Object.keys(CHANGED[k]).join(', ') || 'none'}`); }
+    ok('the same number of random numbers is used', old.draws === now.draws, `${now.draws}`);
   },
 };
 
 // ---------- in Chrome ----------
 const chrome = (width = 1280, height = 720) => open({ url: EMPTY, width, height, flags: ['--use-angle=d3d11'] }), page = (game, file) => pathToFileURL(join(game, file)).href;
-const fixRandom = b => b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.seedRandom = s => { Math.random = ${RANDOM}(s); }; seedRandom(1);` });
+// Making a shape's template for the first time takes random numbers, so a new shape would shift every later one. When the page makes its
+// renderer, with Art loaded and nothing built yet, every model is built once. The numbers then start again
+// and the models are rebuilt, because they remember their last mesh. Both versions get the same.
+const WARM = `{ const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, ...a) { if (/webgl/.test(type) && typeof Art !== 'undefined') { HTMLCanvasElement.prototype.getContext = real; for (const again of [false, true]) { seedRandom(1); for (const d of [0, 1, 2, 3]) { Art.setDetail(d, new THREE.Group()); for (const make of [() => Art.fighter('crumb'), () => Art.fighter('morel'), ...['crate', 'barrel', 'bomb'].map(n => () => Art.prop(n)), Art.bun, () => Art.gem(1), ...(again || /sheet/.test(location.pathname) ? [] : [Art.arena])]) { const o = make(), g = new THREE.Group(); g.add(o.root || o.group || o); Art.refresh(g); } } } Art.setDetail(0, new THREE.Group()); seedRandom(1); window.warmed = true; } return real.call(this, type, ...a); }; }`;
+const fixRandom = b => b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.seedRandom = s => { Math.random = ${RANDOM}(s); }; seedRandom(1); ${WARM}` });
 async function sheets(b, game, detail) { await visit(b, page(game, 'sheet.html') + '?detail=' + detail, 'return document.body?.dataset.ready == 1'); const at = await b.run('return ["crumb", "morel"].map(k => { const r = document.getElementById(k).getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height, scale: 1 }; })'), out = []; for (const clip of at) out.push(Buffer.from((await b.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true })).data, 'base64')); return out; }
 const still = b => b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.requestAnimationFrame = () => 0;' }), game = (b, dir) => visit(b, page(dir, 'index.html'), 'return typeof fighters !== "undefined" && fighters.length === 2');
-const both = async (work, ...size) => { const out = []; for (const dir of [baselineGame(), GAME]) { const b = await chrome(...size); try { out.push(await work(b, dir)); if (b.errors.length) throw Error(b.errors[0]); } finally { await b.close(); } } return out; };
+const both = (work, ...size) => Promise.all([baselineGame(), GAME].map(async dir => { const b = await chrome(...size); try { const r = await work(b, dir); if (b.errors.length) throw Error(b.errors[0]); return r; } finally { await b.close(); } }));
 const BROWSER = {
   async sheet(ok) { // compares what WebGL drew, not a screenshot: Chrome's page capture itself varies slightly now and then
-    const [old, now] = await both(async (b, dir) => { await fixRandom(b); const l = {}; for (const d of TIERS) { await visit(b, page(dir, 'sheet.html') + '?detail=' + d, `return document.body?.dataset.ready == 1 && detail === ${d}`);
+    const [old, now] = await both(async (b, dir) => { await fixRandom(b); const l = {}; for (const d of TIERS) { await visit(b, page(dir, 'sheet.html') + '?detail=' + d, `return document.body?.dataset.ready == 1 && window.warmed && detail === ${d}`);
       Object.assign(l, await b.run(`const out = {}; for (const k of ['crumb', 'morel']) { out[k + ', tier ${d}'] = []; for (const c of document.querySelectorAll('#' + k + ' canvas')) { const p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let drawn = 0; for (let i = 3; i < p.length; i += 4) if (p[i]) drawn++; out[k + ', tier ${d}'].push([...new Uint8Array(await crypto.subtle.digest('SHA-256', p))].join() + ' ' + drawn); } } return out;`)); } return l; }, 1920, 1080);
-    for (const n of Object.keys(now)) ok(`${n}: every view on the character sheet is pixel-identical to the baseline`, now[n].length === 17 && now[n].every((h, i) => h === old[n][i] && +h.split(' ')[1] > 5000), `${now[n].length} views`);
+    // Views in order: 4 normal and a portrait, 4 powered up and a portrait, 6 normal poses, 1 powered pose. Armour shows only when powered up, a face from anywhere but behind.
+    const POWERED = [5, 6, 7, 8, 9, 16], BEHIND = [3, 8], shows = (id, i) => id.startsWith('armour') ? POWERED.includes(i) : id.startsWith('head') ? !BEHIND.includes(i) : true;
+    for (const n of Object.keys(now)) { const [, k, d] = n.match(/^(\w+), tier (\d)$/), ids = Object.entries(CHANGED[k]).filter(([, t]) => t.includes(+d)).map(([id]) => id), may = now[n].map((_, i) => ids.some(id => shows(id, i))), stray = now[n].flatMap((h, i) => !may[i] && h !== old[n][i] ? [i] : []), dull = may.some(Boolean) && now[n].every((h, i) => h === old[n][i]);
+      ok(`${n}: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows`, now[n].length === 17 && !stray.length && !dull && now[n].every(h => +h.split(' ')[1] > 5000), stray.length ? `views ${stray} differ` : `${may.filter(m => !m).length} of 17 views must match, and do`); }
     ok('the comparison can fail: tiers 0 and 3 differ in every view', now['crumb, tier 0'].every((h, i) => h !== now['crumb, tier 3'][i])); ok('the sheet page itself is unchanged', readFileSync(join(GAME, 'sheet.html'), 'utf8').replaceAll('\r\n', '\n') === readFileSync(join(baselineGame(), 'sheet.html'), 'utf8').replaceAll('\r\n', '\n'));
   },
-  async play(ok) { // the same random numbers and fixed time steps must give the same fights
+  async play(ok) { // the same random numbers and fixed time steps must give the same fights. Sound is switched on before the numbers start: it uses some, and how many depends on the audio device's sample rate, which can differ between two launches
     const [old, now] = await both(async (b, dir) => {
       await fixRandom(b); await still(b); await game(b, dir);
       return b.run(`const out = {}; let h; const add = v => { for (const c of String(v)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); };
         const watch = () => { for (const f of fighters) { add([f.pos.toArray(), f.hp, f.state, f.power, f.gems, f.yaw]); for (const n of ['root', 'body', 'torso', 'head', 'armL', 'armR', 'legL', 'legR']) { const o = f.rig[n]; add([o.position.toArray(), o.rotation.toArray(), o.scale.toArray()]); } add([f.rig.armour.visible, f.rig.material.emissiveIntensity]); } add([camera.position.toArray(), props.length, gems.length, buns.length, shots.length]); };
         setGfx('low', 100);
         for (const place of ['quay', 'city']) { setStage(place); seedRandom(3); h = 1; reset('title'); time = 0; let powered = 0, kos = 0, was = 0; for (let i = 0; i < 5400; i++) { update(1 / 60); world.update(time); watch(); if (fighters.some(f => f.power > 0)) powered++; const ko = fighters.some(f => f.state === 'ko'); if (ko && !was) kos++; was = ko; } out[place] = { hash: h, powered, kos }; }
-        setStage('quay'); seedRandom(4); h = 1; start(); time = 0; const seen = new Set(), p = fighters[0], keysAt = { 0: ['KeyD', 1], 50: ['KeyD', 0], 60: ['KeyK'], 120: ['KeyJ'], 132: ['KeyJ'], 144: ['KeyJ'], 200: ['KeyK'], 210: ['KeyJ'], 260: ['KeyW', 1], 300: ['KeyW', 0], 480: ['KeyU'] };
+        setStage('quay'); Sound.init(); seedRandom(2); h = 1; start(); time = 0; const seen = new Set(), p = fighters[0], keysAt = { 0: ['KeyD', 1], 50: ['KeyD', 0], 60: ['KeyK'], 120: ['KeyJ'], 132: ['KeyJ'], 144: ['KeyJ'], 200: ['KeyK'], 210: ['KeyJ'], 260: ['KeyW', 1], 300: ['KeyW', 0], 480: ['KeyU'] };
         for (let i = 0; i < 700; i++) { const k = keysAt[i]; if (k) dispatchEvent(new KeyboardEvent('keydown', { code: k[0] })); if (k && k[1] !== 1) dispatchEvent(new KeyboardEvent('keyup', { code: k[0] })); if (i === 320) { p.pos.set(props[0].pos.x + 1, 0, props[0].pos.z); p.vel.set(0, 0, 0); setState(p, 'move'); p.buf.grab = 0.18; } if (i === 360) p.buf.grab = 0.18; if (i === 400) { p.gems = [0, 1, 2]; setState(p, 'move'); powerUp(p); }
           update(1 / 60); watch(); seen.add(p.state + (p.state === 'attack' ? p.combo : '')); if (p.carry) seen.add('carry'); if (p.power) seen.add('power'); if (shots.length) seen.add('shot'); if (!p.ground) seen.add('air'); }
         out.player = { hash: h, seen: [...seen].sort() }; const foe = fighters[1]; foe.inv = 0; hurt(foe, 999, 1, 0, true); for (let i = 0; i < 400; i++) { update(1 / 60); watch(); } out.end = { hash: h, mode, title: $('#title').textContent, menu: !$('#menu').hidden }; return out;`);
     });
     for (const p of ['quay', 'city']) ok(`${p}: 90 seconds of computer fights match the baseline on every frame`, old[p].hash === now[p].hash && now[p].powered > 0, `${now[p].kos} knockouts, ${now[p].powered} powered-up frames`);
-    ok('a scripted player match matches on every frame', old.player.hash === now.player.hash && ['air', 'attack0', 'attack3', 'carry', 'power', 'shot', 'throw'].every(s => now.player.seen.includes(s)), now.player.seen.join(', ')); ok('winning still ends the match with the menu', old.end.hash === now.end.hash && now.end.mode === 'over' && now.end.menu && now.end.title === 'You win!', now.end.title);
+    ok('a scripted player match matches on every frame', old.player.hash === now.player.hash && ['air', 'attack0', 'attack1', 'attack2', 'attack3', 'carry', 'power', 'shot', 'throw'].every(s => now.player.seen.includes(s)), now.player.seen.join(', ')); ok('winning still ends the match with the menu', old.end.hash === now.end.hash && now.end.mode === 'over' && now.end.menu && now.end.title === 'You win!', now.end.title);
   },
   async draw(ok) {
     const [old, now] = await both(async (b, dir) => { await fixRandom(b); await still(b); await game(b, dir); return b.run(`const out = {}; reset('play'); fighters.forEach(f => { f.human = true; }); renderer.info.autoReset = false; for (const p of ['low', 'medium', 'high', 'ultra']) { setGfx(p, 100); for (const on of [false, true]) { fighters.forEach(f => { f.power = on ? 12 : 0; }); fighters.forEach(f => animate(f, 1 / 60)); renderer.info.reset(); post.render(); out[p + (on ? ' powered' : '')] = [renderer.info.render.calls, renderer.info.render.triangles]; } } out.loaded = [...document.scripts].map(s => s.src.split('/').pop()).join(); return out;`); });
-    ok('draw calls and triangles per frame match the baseline on every preset', JSON.stringify(old) === JSON.stringify(now), Object.entries(now).filter(([k]) => k !== 'loaded').map(([k, v]) => `${k} ${v[0]}`).join(', ')); ok('the game does not load the inspector', !/inspect/.test(now.loaded), now.loaded); return { before: old, after: now };
+    for (const [n, what] of [[0, 'draw calls'], [1, 'triangles']]) { const list = x => Object.entries(x).filter(([k]) => k !== 'loaded').map(([k, v]) => `${k} ${v[n]}`).join(', '); ok(`${what} per frame match the baseline on every preset`, list(old) === list(now), list(now)); } ok('the game loads the same scripts', old.loaded === now.loaded); ok('the game does not load the inspector', !/inspect/.test(now.loaded), now.loaded); return { before: old, after: now };
   },
   async real(ok) { // the inspector's numbers against the running game itself
     const ins = loadInspector(), b = await chrome();
@@ -210,7 +252,7 @@ async function speed() {
 // ---------- the ten questions, answered only with inspector queries ----------
 function questions(ins) {
   const c = 'crumb', m = 'morel', P = { powered: true }, box = b => [b.width, b.height, b.depth], rel = (k, a, b, o) => { const r = ins.inspectRelationship(k, a, b, o); return { a, b, verdict: r.verdict, gap: r.separation.distance, gapMethod: r.separation.method, crossing: r.surfaces.crossingBounds, containment: r.containment, relative: r.relative }; };
-  const head = ins.inspectPart(c, 'head'), hat = rel(c, 'hat', 'head.skin'), hair = rel(c, 'hat', 'hair'), eyes = ins.inspectSymmetry(c, 'eye.left', 'eye.right'), wing = ins.inspectPart(m, 'armour', P), W = ins.inspectPrimitive(m, 'armour', 'wing.left', P);
+  const head = ins.inspectPart(c, 'head'), hat = rel(c, 'hat', 'head.skin'), hair = rel(c, 'hat', 'hair'), eyes = ins.inspectSymmetry(c, 'eye.left', 'eye.right'), wing = ins.inspectPart(m, 'armour', P), W = ins.inspectPrimitive(m, 'armour', 'wing.left.upper.blade', P);
   const punch = [false, true].map(powered => { const p = ins.inspectPose(c, 'punch', { powered }); return { powered, at: p.time, idle: p.idle, atHit: p.bounds, change: p.changeFromIdle, swept: p.sweptBounds, frontByFrame: p.frames.map(f => [f.time, f.max[2]]), furthestForward: p.parts.map(x => [x.part, x.bounds.max[2]]), headAndLeftArmFrontByFrame: p.frames.map(f => { const q = ins.inspectPose(c, 'punch', { powered, time: f.time }).parts, z = n => q.find(x => x.part === n).bounds.max[2]; return [f.time, z('head'), z('arm.left')]; }) }; });
   const spot = { center: [0, 1.3, 3], 'left eye': [0.17, 1.32, 3] }, gone = k => { const a = ins.inspectFighter(k), b = ins.inspectFighter(k, P); return { appears: b.parts.filter(p => p.visible && !a.parts.find(q => q.part === p.part).visible).flatMap(p => p.primitives.map(i => `${p.part}.${i}`)), normal: { size: box(a.bounds), ...a.drawn }, powered: { size: box(b.bounds), ...b.drawn } }; };
   return { fighterDetail: 3, note: 'Every value comes from an inspector query on generated geometry. Gaps marked sampled are upper limits.', answers: [
@@ -228,7 +270,7 @@ function questions(ins) {
 }
 
 // ---------- running ----------
-const args = process.argv.slice(2), j = args.indexOf('--json'), file = j < 0 ? null : args.splice(j, 2)[1], [mode, folder] = args, save = (name, v) => { writeFileSync(join(folder, name), JSON.stringify(v, null, 1) + '\n'); console.log('wrote', join(folder, name)); };
+const args = argv, j = args.indexOf('--json'), file = j < 0 ? null : args.splice(j, 2)[1], [mode, folder] = args, save = (name, v) => { writeFileSync(join(folder, name), JSON.stringify(v, null, 1) + '\n'); console.log('wrote', join(folder, name)); };
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) try {
   if (mode === 'evidence' || mode === 'pictures') { if (!folder) throw Error(`${mode} needs a folder`); mkdirSync(folder, { recursive: true }); }
   if (mode === 'evidence') {
@@ -242,7 +284,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     if (asked.some(a => ['sheet', 'play', 'draw', 'speed', 'baseline'].includes(a))) baselineGame();
     if (args.length === 1 || asked.every(a => !NODE[a])) { for (const a of asked.filter(a => NODE[a])) await go(a); }
     else { // each part of the Node checks gets its own process, three at a time
-      const queue = asked.filter(a => NODE[a]); await Promise.all([1, 2, 3].map(async () => { while (queue.length) { const a = queue.shift(), out = join(dirname(baselineGame()), a + '.json'); await new Promise(r => execFile(process.execPath, [import.meta.filename, a, '--json', out], { maxBuffer: 1e8 }, r)); try { const r = JSON.parse(readFileSync(out)); results.push(...r.checks); Object.assign(seconds, r.seconds); } catch (e) { results.push({ part: a, name: 'runs to the end', pass: false, note: e.message }); } } }));
+      const queue = asked.filter(a => NODE[a]); await Promise.all([1, 2, 3].map(async () => { while (queue.length) { const a = queue.shift(), out = join(dirname(baselineGame()), a + '.json'); await new Promise(r => execFile(process.execPath, [import.meta.filename, a, '--json', out, '--baseline', BASELINE], { maxBuffer: 1e8 }, r)); try { const r = JSON.parse(readFileSync(out)); results.push(...r.checks); Object.assign(seconds, r.seconds); } catch (e) { results.push({ part: a, name: 'runs to the end', pass: false, note: e.message }); } } }));
     }
     const queue = asked.filter(a => BROWSER[a]); await Promise.all([1, 2].map(async () => { while (queue.length) await go(queue.shift()); }));
     if (asked.includes('speed')) extra.speed = await speed(); // alone, so nothing else skews it

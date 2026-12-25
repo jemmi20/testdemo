@@ -1,0 +1,1169 @@
+{
+ "status": "Accepted by the owner, 2026-12-25",
+ "artworkBaseline": "4b275e3 (GR-2, accepted by the owner together with GR-2.1)",
+ "preflight": {
+  "commit": "4b275e3",
+  "tree": "clean",
+  "gr2Checks": {
+   "passed": 61,
+   "failed": 0
+  }
+ },
+ "gr2Checks": {
+  "comparedWith": "8039c7a2b2a210c07799798f887caef68098b03f",
+  "passed": 61,
+  "failed": 0,
+  "seconds": {
+   "same": 2.779,
+   "sound": 24.454,
+   "face": 19.49,
+   "wings": 31.402,
+   "armour": 42.181,
+   "gr1": 133.873
+  },
+  "checks": [
+   {
+    "part": "same",
+    "name": "crumb: every name from before still works, and new names are the agreed ones",
+    "pass": true,
+    "note": "15 new pieces"
+   },
+   {
+    "part": "same",
+    "name": "crumb: only the pieces meant to move did; the rest is bit-identical on every tier",
+    "pass": true,
+    "note": "98 comparisons identical; moved: head.mouth, head.eyebrow.right, head.eyebrow.left"
+   },
+   {
+    "part": "same",
+    "name": "crumb: old armour names still answer, now as groups",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "same",
+    "name": "crumb: armour shows only when powered up",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "same",
+    "name": "crumb: normal triangle count unchanged",
+    "pass": true,
+    "note": "15792 and 15792 on tier 3"
+   },
+   {
+    "part": "same",
+    "name": "morel: every name from before still works, and new names are the agreed ones",
+    "pass": true,
+    "note": "20 new pieces"
+   },
+   {
+    "part": "same",
+    "name": "morel: only the pieces meant to move did; the rest is bit-identical on every tier",
+    "pass": true,
+    "note": "106 comparisons identical; moved: head.eye.right.white, head.eye.right.iris, head.eye.left.white, head.eye.left.iris, head.mouth, head.nose"
+   },
+   {
+    "part": "same",
+    "name": "morel: old armour names still answer, now as groups",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "same",
+    "name": "morel: armour shows only when powered up",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "same",
+    "name": "morel: normal triangle count unchanged",
+    "pass": true,
+    "note": "13872 and 13872 on tier 3"
+   },
+   {
+    "part": "same",
+    "name": "art.js is the only existing file changed in either game",
+    "pass": true,
+    "note": "gem-rumble/art.js"
+   },
+   {
+    "part": "same",
+    "name": "game.js is unchanged",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "same",
+    "name": "tools/inspector.mjs is unchanged",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "same",
+    "name": "tools/inspect-geometry.mjs is unchanged",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "same",
+    "name": "the results and pictures from GR-1 are kept as they were",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "same",
+    "name": "in art.js, only the fighters' part lists changed: no new shape functions, rig or materials",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "sound",
+    "name": "crumb: armour meshes are valid on every tier",
+    "pass": true,
+    "note": "finite, unit normals, no collapsed triangles beyond the lathe tips"
+   },
+   {
+    "part": "sound",
+    "name": "crumb: at most 15% more triangles on every tier, powered up",
+    "pass": true,
+    "note": "tier 0: 1064 to 1212, +13.9%; tier 1: 6572 to 6616, +0.7%; tier 2: 11480 to 11904, +3.7%; tier 3: 19596 to 20552, +4.9%"
+   },
+   {
+    "part": "sound",
+    "name": "crumb: each tier is more detailed than the last",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "sound",
+    "name": "crumb: inspecting twice gives the same answer",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "sound",
+    "name": "morel: armour meshes are valid on every tier",
+    "pass": true,
+    "note": "finite, unit normals, no collapsed triangles beyond the lathe tips"
+   },
+   {
+    "part": "sound",
+    "name": "morel: at most 15% more triangles on every tier, powered up",
+    "pass": true,
+    "note": "tier 0: 1216 to 1376, +13.2%; tier 1: 5540 to 5828, +5.2%; tier 2: 9836 to 10404, +5.8%; tier 3: 16356 to 16900, +3.3%"
+   },
+   {
+    "part": "sound",
+    "name": "morel: each tier is more detailed than the last",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "sound",
+    "name": "morel: inspecting twice gives the same answer",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "face",
+    "name": "crumb: mouth is joined to the face on every tier",
+    "pass": true,
+    "note": "gap was 0.026, 0.012, 0.017, 0.015; now 50%, 50%, 50%, 50% sunk in"
+   },
+   {
+    "part": "face",
+    "name": "crumb: eyebrow.left is joined to the face on every tier",
+    "pass": true,
+    "note": "gap was 0.013, 0.009, 0.008, 0.007; now 50%, 50%, 50%, 50% sunk in"
+   },
+   {
+    "part": "face",
+    "name": "crumb: eyebrow.right is joined to the face on every tier",
+    "pass": true,
+    "note": "gap was 0.013, 0.009, 0.008, 0.007; now 50%, 50%, 50%, 50% sunk in"
+   },
+   {
+    "part": "face",
+    "name": "morel: mouth is joined to the face on every tier",
+    "pass": true,
+    "note": "gap was 0.046, 0.032, 0.037, 0.033; now 50%, 50%, 50%, 50% sunk in"
+   },
+   {
+    "part": "face",
+    "name": "crumb: eyebrows still mirror each other",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "face",
+    "name": "crumb: eyebrows stay clear of the eyes",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "wings",
+    "name": "before: the wings touched no part of the torso",
+    "pass": true,
+    "note": "0.126499, 0.124754, 0.120058, 0.120148"
+   },
+   {
+    "part": "wings",
+    "name": "left wing: the root is set into the torso on every tier",
+    "pass": true,
+    "note": "0.070471 deep, 0.093934 deep, 0.095925 deep, 0.097664 deep"
+   },
+   {
+    "part": "wings",
+    "name": "left wing: every shard is joined to the root through its core",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "wings",
+    "name": "left wing: never cuts the head, arms or shoulder spike, in any pose on any tier",
+    "pass": true,
+    "note": "337 moments of 12 poses, 4 tiers"
+   },
+   {
+    "part": "wings",
+    "name": "right wing: the root is set into the torso on every tier",
+    "pass": true,
+    "note": "0.070471 deep, 0.093934 deep, 0.095925 deep, 0.097664 deep"
+   },
+   {
+    "part": "wings",
+    "name": "right wing: every shard is joined to the root through its core",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "wings",
+    "name": "right wing: never cuts the head, arms or shoulder spike, in any pose on any tier",
+    "pass": true,
+    "note": "337 moments of 12 poses, 4 tiers"
+   },
+   {
+    "part": "wings",
+    "name": "before: the wings cut the head while moving",
+    "pass": true,
+    "note": "bind on tier 3; idle on tier 3; run on tier 3; jump on tier 3; punch on tier 3; punch-2 on tier 3; finisher on tier 3; special on tier 3; carry on tier 3"
+   },
+   {
+    "part": "wings",
+    "name": "the wings mirror each other exactly on every tier",
+    "pass": true,
+    "note": "largest difference 0"
+   },
+   {
+    "part": "armour",
+    "name": "left flames: joined to the back on every tier",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "left flames: never cut the head, arms or pauldron, in any pose on any tier",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "left pauldron: clear of the head in every pose except lying knocked down",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "left pauldron: sits on the sleeve on every tier",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "right flames: joined to the back on every tier",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "right flames: never cut the head, arms or pauldron, in any pose on any tier",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "right pauldron: clear of the head in every pose except lying knocked down",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "right pauldron: sits on the sleeve on every tier",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "before: the pauldrons cut the head in every pose",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "chestplate: never cuts the left arm",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "chestplate: never cuts the right arm",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "the loaf is joined to the plate, and the plate to the torso",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "all three scores show on the front of the loaf",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "armour",
+    "name": "in punches, the mitt sinks no further into the pauldron than before",
+    "pass": true,
+    "note": "0.052427 before, 0.013269 now"
+   },
+   {
+    "part": "armour",
+    "name": "pauldrons and flames mirror each other exactly",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "gr1",
+    "name": "the permanent checks all pass, unmodified",
+    "pass": true,
+    "note": "112 checks"
+   },
+   {
+    "part": "gr1",
+    "name": "they still include every kind of check from GR-1",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "gr1",
+    "name": "including sizes along tilted axes and 300 rays against Three.js",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "gr1",
+    "name": "only the listed pieces differ from the accepted artwork",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "gr1",
+    "name": "draw calls per frame are the same as before GR-2 on every preset",
+    "pass": true,
+    "note": "low 35, low powered 37, medium 35, medium powered 37, high 44, high powered 46, ultra 44, ultra powered 46"
+   },
+   {
+    "part": "gr1",
+    "name": "triangles per frame are not, which shows the comparison works",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "gr1",
+    "name": "fights play out exactly as before GR-2, frame by frame",
+    "pass": true,
+    "note": ""
+   }
+  ]
+ },
+ "permanentChecks": {
+  "passed": 112,
+  "failed": 0,
+  "checks": [
+   {
+    "part": "play",
+    "name": "quay: 90 seconds of computer fights match the baseline on every frame",
+    "pass": true,
+    "note": "2 knockouts, 1923 powered-up frames"
+   },
+   {
+    "part": "play",
+    "name": "city: 90 seconds of computer fights match the baseline on every frame",
+    "pass": true,
+    "note": "2 knockouts, 2106 powered-up frames"
+   },
+   {
+    "part": "play",
+    "name": "a scripted player match matches on every frame",
+    "pass": true,
+    "note": "air, attack0, attack1, attack2, attack3, carry, down, hurt, move, power, shot, throw"
+   },
+   {
+    "part": "play",
+    "name": "winning still ends the match with the menu",
+    "pass": true,
+    "note": "You win!"
+   },
+   {
+    "part": "sheet",
+    "name": "crumb, tier 0: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows",
+    "pass": true,
+    "note": "11 of 17 views must match, and do"
+   },
+   {
+    "part": "sheet",
+    "name": "morel, tier 0: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows",
+    "pass": true,
+    "note": "2 of 17 views must match, and do"
+   },
+   {
+    "part": "sheet",
+    "name": "crumb, tier 1: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows",
+    "pass": true,
+    "note": "11 of 17 views must match, and do"
+   },
+   {
+    "part": "sheet",
+    "name": "morel, tier 1: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows",
+    "pass": true,
+    "note": "2 of 17 views must match, and do"
+   },
+   {
+    "part": "sheet",
+    "name": "crumb, tier 2: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows",
+    "pass": true,
+    "note": "11 of 17 views must match, and do"
+   },
+   {
+    "part": "sheet",
+    "name": "morel, tier 2: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows",
+    "pass": true,
+    "note": "2 of 17 views must match, and do"
+   },
+   {
+    "part": "sheet",
+    "name": "crumb, tier 3: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows",
+    "pass": true,
+    "note": "11 of 17 views must match, and do"
+   },
+   {
+    "part": "sheet",
+    "name": "morel, tier 3: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows",
+    "pass": true,
+    "note": "2 of 17 views must match, and do"
+   },
+   {
+    "part": "sheet",
+    "name": "the comparison can fail: tiers 0 and 3 differ in every view",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "sheet",
+    "name": "the sheet page itself is unchanged",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "draw",
+    "name": "draw calls per frame match the baseline on every preset",
+    "pass": true,
+    "note": "low 35, low powered 37, medium 35, medium powered 37, high 44, high powered 46, ultra 44, ultra powered 46"
+   },
+   {
+    "part": "draw",
+    "name": "triangles per frame match the baseline on every preset",
+    "pass": true,
+    "note": "low 151786, low powered 152270, medium 379830, medium powered 382226, high 492788, high powered 497428, ultra 965160, ultra powered 972948"
+   },
+   {
+    "part": "draw",
+    "name": "the game loads the same scripts",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "draw",
+    "name": "the game does not load the inspector",
+    "pass": true,
+    "note": "three.min.js,art.js,audio.js,city.js,traffic.js,post.js,game.js"
+   },
+   {
+    "part": "ids",
+    "name": "crumb: IDs match the frozen list on every tier",
+    "pass": true,
+    "note": "38 on tier 0, 41 on 1 to 3"
+   },
+   {
+    "part": "ids",
+    "name": "crumb: names from GR-1 that became groups still answer, and measure all their pieces",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "ids",
+    "name": "crumb: no ID repeats within a tier",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "ids",
+    "name": "morel: IDs match the frozen list on every tier",
+    "pass": true,
+    "note": "48 on tier 0, 50 on 1 to 3"
+   },
+   {
+    "part": "ids",
+    "name": "morel: names from GR-1 that became groups still answer, and measure all their pieces",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "ids",
+    "name": "morel: no ID repeats within a tier",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "ids",
+    "name": "replaced shapes keep their ID across tiers",
+    "pass": true,
+    "note": "shirt 0.31 to 0.275; cap dome sphere to lathe"
+   },
+   {
+    "part": "ids",
+    "name": "groups gather their primitives",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "ids",
+    "name": "unclear and unknown names are refused with help",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "ids",
+    "name": "bad input is refused",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "attached",
+    "name": "crumb: every piece is joined to the rest of the fighter on every tier",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "attached",
+    "name": "crumb: nose is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.014833 deep, 0.023425 deep, 0.023743 deep, 0.025574 deep"
+   },
+   {
+    "part": "attached",
+    "name": "crumb: mouth is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.01052 deep, 0.020757 deep, 0.02367 deep, 0.023554 deep"
+   },
+   {
+    "part": "attached",
+    "name": "crumb: eye.left.white is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.006699 deep, 0.066298 deep, 0.069297 deep, 0.0702 deep"
+   },
+   {
+    "part": "attached",
+    "name": "crumb: eye.right.white is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.006699 deep, 0.066298 deep, 0.069297 deep, 0.0702 deep"
+   },
+   {
+    "part": "attached",
+    "name": "crumb: eyebrow.left is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.007641 deep, 0.020834 deep, 0.022341 deep, 0.022771 deep"
+   },
+   {
+    "part": "attached",
+    "name": "crumb: eyebrow.right is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.007641 deep, 0.020834 deep, 0.022341 deep, 0.022771 deep"
+   },
+   {
+    "part": "attached",
+    "name": "morel: every piece is joined to the rest of the fighter on every tier, but for the cap shell already known",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "attached",
+    "name": "morel: nose is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.015332 deep, 0.022854 deep, 0.023436 deep, 0.025379 deep"
+   },
+   {
+    "part": "attached",
+    "name": "morel: mouth is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.011274 deep, 0.020817 deep, 0.023507 deep, 0.02406 deep"
+   },
+   {
+    "part": "attached",
+    "name": "morel: eye.left.white is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.006173 deep, 0.042146 deep, 0.045044 deep, 0.045891 deep"
+   },
+   {
+    "part": "attached",
+    "name": "morel: eye.right.white is set into the face, at most half buried, on every tier",
+    "pass": true,
+    "note": "0.006173 deep, 0.042146 deep, 0.045044 deep, 0.045891 deep"
+   },
+   {
+    "part": "baseline",
+    "name": "props, harbour and the fighters' joints are bit-identical to the baseline on all tiers",
+    "pass": true,
+    "note": "32 models"
+   },
+   {
+    "part": "baseline",
+    "name": "crumb: every piece is bit-identical to the baseline, but for the listed changes",
+    "pass": true,
+    "note": "145 identical; listed: armour.pauldron.right.plate, armour.pauldron.right.rim, armour.pauldron.left.plate, armour.pauldron.left.rim"
+   },
+   {
+    "part": "baseline",
+    "name": "morel: every piece is bit-identical to the baseline, but for the listed changes",
+    "pass": true,
+    "note": "190 identical; listed: head.nose, head.eye.right.white, head.eye.right.iris, head.eye.left.white, head.eye.left.iris"
+   },
+   {
+    "part": "baseline",
+    "name": "the same number of random numbers is used",
+    "pass": true,
+    "note": "576709"
+   },
+   {
+    "part": "real",
+    "name": "joint angles match the running game on every frame of all three punches",
+    "pass": true,
+    "note": "236 frames, largest difference 5.0e-7"
+   },
+   {
+    "part": "real",
+    "name": "world bounds match the running game on those frames",
+    "pass": true,
+    "note": "largest difference 5.0e-7"
+   },
+   {
+    "part": "real",
+    "name": "Chrome and Node give the same answers",
+    "pass": true,
+    "note": "largest difference 0.0e+0"
+   },
+   {
+    "part": "real",
+    "name": "inspecting inside a running game leaves its meshes alone",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "two cubes 2 apart: gap 2",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "overlapping cubes: crossing found in the right place",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "a cube inside a cube: inside, gap 0.4, no crossing",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "slanted rods: boxes overlap, but no contact is claimed",
+    "pass": true,
+    "note": "gap 0.9"
+   },
+   {
+    "part": "known",
+    "name": "mirrored, rotated boxes are symmetrical",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "a 0.1 offset is measured and fails",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "the mirror plane can be moved",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "the wrong mirror axis fails",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "a ray meets nested cubes in order, at the right distances",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "a ray that misses says so",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "section of a cube: one square, area 1",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "section of a rod at 45 degrees: 0.1 by 0.1414",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "section of a 12-sided drum: the polygon's exact area",
+    "pass": true,
+    "note": "0.75"
+   },
+   {
+    "part": "known",
+    "name": "section of a ball: just under a circle",
+    "pass": true,
+    "note": "3.12931 of 3.1416"
+   },
+   {
+    "part": "known",
+    "name": "off-centre section of a ball: smaller circle",
+    "pass": true,
+    "note": "1.995617 of 2.0106"
+   },
+   {
+    "part": "known",
+    "name": "section of an open bowl: two open lines, no area",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "a plane beyond the shape gives nothing",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "inside and outside of a ball",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "closed and open shapes are told apart",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "a ray through an edge or corner counts once",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "a ball poking through a cube crosses it",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "outline points lie on the surface",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "surface samples lie on the surface, spread over all faces",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "known",
+    "name": "vertices come in pages, never all by default",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "shared",
+    "name": "crumb: the game still shares one arm and one leg mesh",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "shared",
+    "name": "crumb: left and right are separate instances of one geometry",
+    "pass": true,
+    "note": "x 0.33 and -0.33"
+   },
+   {
+    "part": "shared",
+    "name": "crumb: shared meshes are stored once and drawn twice",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "shared",
+    "name": "morel: the game still shares one arm and one leg mesh",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "shared",
+    "name": "morel: left and right are separate instances of one geometry",
+    "pass": true,
+    "note": "x 0.33 and -0.33"
+   },
+   {
+    "part": "shared",
+    "name": "morel: shared meshes are stored once and drawn twice",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "crumb: inspected vertices are the game's, bit for bit, on all four tiers",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "crumb: vertex and triangle counts match",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "crumb: joint matrices match Three.js",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "crumb: local and world bounds match a separate count over the vertices",
+    "pass": true,
+    "note": "largest difference 5.0e-7"
+   },
+   {
+    "part": "measure",
+    "name": "crumb: armour is hidden, everything else shows",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "crumb, powered up: inspected vertices are the game's, bit for bit, on all four tiers",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "crumb, powered up: vertex and triangle counts match",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "crumb, powered up: joint matrices match Three.js",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "crumb, powered up: local and world bounds match a separate count over the vertices",
+    "pass": true,
+    "note": "largest difference 5.0e-7"
+   },
+   {
+    "part": "measure",
+    "name": "crumb, powered up: armour shows, everything else shows",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "morel: inspected vertices are the game's, bit for bit, on all four tiers",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "morel: vertex and triangle counts match",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "morel: joint matrices match Three.js",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "morel: local and world bounds match a separate count over the vertices",
+    "pass": true,
+    "note": "largest difference 5.0e-7"
+   },
+   {
+    "part": "measure",
+    "name": "morel: armour is hidden, everything else shows",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "morel, powered up: inspected vertices are the game's, bit for bit, on all four tiers",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "morel, powered up: vertex and triangle counts match",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "morel, powered up: joint matrices match Three.js",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "morel, powered up: local and world bounds match a separate count over the vertices",
+    "pass": true,
+    "note": "largest difference 5.0e-7"
+   },
+   {
+    "part": "measure",
+    "name": "morel, powered up: armour shows, everything else shows",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "measure",
+    "name": "size is taken along the shape's own axes",
+    "pass": true,
+    "note": "wing blade 0.05 thick; its box is 0.410167 deep"
+   },
+   {
+    "part": "measure",
+    "name": "300 random rays agree with Three.js's own ray caster",
+    "pass": true,
+    "note": "1177 hits, 0 rays differ"
+   },
+   {
+    "part": "untouched",
+    "name": "the game's live meshes, poses and visibility are unchanged by every query",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "untouched",
+    "name": "Math.random is put back",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "untouched",
+    "name": "queries take nothing from the game's random numbers, even when they fail",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "repeat",
+    "name": "asking twice gives identical answers",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "repeat",
+    "name": "a fresh inspector asked in reverse order agrees",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "repeat",
+    "name": "every reported time can be asked for again and gives that frame",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "repeat",
+    "name": "a separate process agrees, colours included",
+    "pass": true,
+    "note": ""
+   },
+   {
+    "part": "poses",
+    "name": "crumb: at every generated frame, the only pieces that cut each other are the known ones",
+    "pass": true,
+    "note": "21 known pairs"
+   },
+   {
+    "part": "poses",
+    "name": "crumb: every frame of every pose was tested, on all tiers, normal and powered up",
+    "pass": true,
+    "note": "337 poses each"
+   },
+   {
+    "part": "poses",
+    "name": "morel: at every generated frame, the only pieces that cut each other are the known ones",
+    "pass": true,
+    "note": "20 known pairs"
+   },
+   {
+    "part": "poses",
+    "name": "morel: every frame of every pose was tested, on all tiers, normal and powered up",
+    "pass": true,
+    "note": "337 poses each"
+   },
+   {
+    "part": "poses",
+    "name": "nothing was skipped",
+    "pass": true,
+    "note": "5392 posed fighters"
+   }
+  ]
+ },
+ "drawAgainstBeforeGR2": {
+  "before": {
+   "low": [
+    35,
+    151786
+   ],
+   "low powered": [
+    37,
+    151962
+   ],
+   "medium": [
+    35,
+    379830
+   ],
+   "medium powered": [
+    37,
+    381894
+   ],
+   "high": [
+    44,
+    492788
+   ],
+   "high powered": [
+    46,
+    496436
+   ],
+   "ultra": [
+    44,
+    965160
+   ],
+   "ultra powered": [
+    46,
+    971448
+   ],
+   "loaded": "three.min.js,art.js,audio.js,city.js,traffic.js,post.js,game.js"
+  },
+  "after": {
+   "low": [
+    35,
+    151786
+   ],
+   "low powered": [
+    37,
+    152270
+   ],
+   "medium": [
+    35,
+    379830
+   ],
+   "medium powered": [
+    37,
+    382226
+   ],
+   "high": [
+    44,
+    492788
+   ],
+   "high powered": [
+    46,
+    497428
+   ],
+   "ultra": [
+    44,
+    965160
+   ],
+   "ultra powered": [
+    46,
+    972948
+   ],
+   "loaded": "three.min.js,art.js,audio.js,city.js,traffic.js,post.js,game.js"
+  }
+ },
+ "speedAgainstGR2": {
+  "rebuild both fighters on tiers 1 to 3": {
+   "beforeMs": 508.1,
+   "afterMs": 489.4,
+   "rounds": 9
+  },
+  "build the harbour": {
+   "beforeMs": 205.7,
+   "afterMs": 204.5,
+   "rounds": 9
+  },
+  "one frame, updated and drawn": {
+   "beforeMs": 31.33,
+   "afterMs": 30.22,
+   "rounds": 9
+  }
+ },
+ "plantedMistakes": {
+  "note": "Run once by hand in a temporary copy; each had to make the suite fail, and did.",
+  "tried": [
+   "the changed nose left off the list of changes",
+   "Morel's belt moved by 0.01",
+   "Morel's nose moved off the face",
+   "the wings swept back less, so that they cut the arms"
+  ]
+ }
+}

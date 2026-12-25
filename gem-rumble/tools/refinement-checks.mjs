@@ -4,14 +4,15 @@
 //   node gem-rumble/tools/refinement-checks.mjs evidence FOLDER    write the inspection JSON files
 //   node gem-rumble/tools/refinement-checks.mjs pictures FOLDER    save the before and after pictures
 //   add --json FILE to save the results
-// "Before" is always commit 8039c7a, read from git into a temporary folder. geometry-checks.mjs is run as it
-// is, and must fail only where the artwork was changed on purpose. All measuring is done by inspector.mjs.
+// "Before" is always commit 8039c7a, read from git into a temporary folder. Also runs the permanent checks in
+// geometry-checks.mjs, which must all pass. All measuring is done by inspector.mjs.
 import { execFileSync, execFile } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { crossings, moved, boundsOf, topology } from './inspector.mjs';
+import { moved, boundsOf, topology } from './inspector.mjs';
+import { cut, framesOf } from './pose-clearance.mjs';
 import { GAME, EMPTY, loadInspector, visit } from './inspect-geometry.mjs';
 
 const BASELINE = '8039c7a2b2a210c07799798f887caef68098b03f', REPO = resolve(GAME, '..'), KINDS = ['crumb', 'morel'], TIERS = [0, 1, 2, 3], SIDES = ['left', 'right'], P = { powered: true };
@@ -22,18 +23,17 @@ let before; const old = () => {
   return before = join(root, 'gem-rumble');
 };
 // What was meant to change. Everything else must be bit-identical.
-const MOVED = { crumb: ['head.mouth', 'head.eyebrow.left', 'head.eyebrow.right'], morel: ['head.mouth'] }; // the owner asked for these during GR-2
+const MOVED = { crumb: ['head.mouth', 'head.eyebrow.left', 'head.eyebrow.right'], morel: ['head.mouth', 'head.nose', ...SIDES.flatMap(s => [`head.eye.${s}.white`, `head.eye.${s}.iris`])] }; // the owner asked for these, in GR-2 and GR-2.1
 const REPLACED = { crumb: ['armour.pauldron.right', 'armour.pauldron.left', 'armour.chestplate', 'armour.flame.right', 'armour.flame.left'], morel: ['armour.wing.right', 'armour.wing.left'] };
 const ADDED = {
   crumb: [...SIDES.flatMap(s => ['pauldron.S.plate', 'pauldron.S.rim', 'flame.S.stem', 'flame.S.outer', 'flame.S.inner'].map(n => 'armour.' + n.replace('S', s))), 'armour.chestplate.plate', 'armour.chestplate.loaf', ...['right', 'middle', 'left'].map(s => 'armour.chestplate.score.' + s)],
   morel: SIDES.flatMap(s => [`armour.wing.${s}.root`, ...['upper', 'middle', 'lower'].flatMap(b => ['blade', 'stem', 'core'].map(n => `armour.wing.${s}.${b}.${n}`))]),
 };
 const ONLY = { stem: [0], score: [1, 2, 3] }, tiersOf = id => id.startsWith('armour.flame') && id.endsWith('stem') ? ONLY.stem : id.includes('score') ? ONLY.score : TIERS;
-const frames = (ins, kind) => ins.poses.flatMap(pose => pose === 'bind' ? [{ pose }] : ins.inspectPose(kind, pose, { ...P, detail: 0 }).frames.filter((_, i, l) => i % 2 === 0 || i === l.length - 1).map(f => ({ pose, time: f.time })));
-const near = (P, box) => { const out = []; for (let i = 0; i < P.length; i += 9) if ([0, 1, 2].every(k => Math.min(P[i + k], P[i + 3 + k], P[i + 6 + k]) <= box.max[k] && Math.max(P[i + k], P[i + 3 + k], P[i + 6 + k]) >= box.min[k])) for (let j = 0; j < 9; j++) out.push(P[i + j]); return new Float64Array(out); }; // triangles that could touch the box
+const frames = (ins, kind) => framesOf(ins, kind, true); // every frame, 60 a second
 // Which poses make two pieces cut each other, on the exact triangles.
 function clashes(ins, kind, a, b, tiers = TIERS, when = frames(ins, kind)) {
-  const hit = {}; for (const detail of tiers) for (const f of when) { const rig = ins.rig(kind, { ...P, detail, ...f }), of = ref => { const l = rig.items.filter(i => (i.path + '.').startsWith(ref + '.')).map(i => moved(i.local, i.node.matrixWorld.elements)), out = new Float64Array(l.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of l) { out.set(x, o); o += x.length; } return out; }; const A = of(a), Q = near(of(b), boundsOf(A)), P1 = Q.length ? near(A, boundsOf(Q)) : Q; if (P1.length && crossings(P1, Q).pairs) (hit[f.pose] ||= new Set()).add(detail); }
+  const hit = {}; for (const detail of tiers) for (const f of when) { const rig = ins.rig(kind, { ...P, detail, ...f }), of = ref => { const l = rig.items.filter(i => (i.path + '.').startsWith(ref + '.')).map(i => moved(i.local, i.node.matrixWorld.elements)), out = new Float64Array(l.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of l) { out.set(x, o); o += x.length; } return out; }; const A = of(a), B = of(b); if (cut(A, boundsOf(A), B, boundsOf(B))) (hit[f.pose] ||= new Set()).add(detail); }
   return Object.fromEntries(Object.entries(hit).map(([k, v]) => [k, [...v]]));
 }
 const says = h => Object.entries(h).map(([k, v]) => `${k} on tier ${v.join(', ')}`).join('; ');
@@ -52,8 +52,9 @@ const PARTS = {
       const shows = o => now.inspectFighter(k, o).parts.filter(p => p.visible).map(p => p.part); ok(`${k}: armour shows only when powered up`, !shows({}).includes('armour') && shows(P).includes('armour') && shows({}).length === 6 && shows(P).length === 7);
       const s = now.inspectFighter(k), t = was.inspectFighter(k); ok(`${k}: normal triangle count unchanged`, TIERS.every(detail => now.inspectFighter(k, { detail }).drawn.triangles === was.inspectFighter(k, { detail }).drawn.triangles), `${s.drawn.triangles} and ${t.drawn.triangles} on tier 3`);
     }
-    const files = git('diff', '--name-only', BASELINE, '--', 'gem-rumble', 'medieval-village').toString().trim().split('\n').filter(f => !f.startsWith('gem-rumble/docs/') && f !== 'gem-rumble/tools/refinement-checks.mjs'); ok('art.js is the only existing file changed in either game', files.join() === 'gem-rumble/art.js', files.join());
-    for (const f of ['game.js', 'tools/inspector.mjs', 'tools/inspect-geometry.mjs', 'tools/geometry-checks.mjs']) ok(`${f} is unchanged`, plain(readFileSync(join(GAME, f))) === plain(readFileSync(join(old(), f))));
+    const files = git('diff', '--name-only', BASELINE, '--', 'gem-rumble', 'medieval-village').toString().trim().split('\n').filter(f => !f.startsWith('gem-rumble/docs/') && !f.startsWith('gem-rumble/tools/')); ok('art.js is the only existing file changed in either game', files.join() === 'gem-rumble/art.js', files.join());
+    for (const f of ['game.js', 'tools/inspector.mjs', 'tools/inspect-geometry.mjs']) ok(`${f} is unchanged`, plain(readFileSync(join(GAME, f))) === plain(readFileSync(join(old(), f))));
+    ok('the results and pictures from GR-1 are kept as they were', !git('diff', '--name-only', BASELINE, '--', 'review/GR-1', 'gem-rumble/docs/evidence/gr-1').toString().trim());
     const a = plain(readFileSync(join(GAME, 'art.js'))), b = plain(readFileSync(join(old(), 'art.js'))), cut = s => s.slice(0, s.indexOf('  const face = (')) + s.slice(s.indexOf('  const rigs = {}')); ok('in art.js, only the fighters\' part lists changed: no new shape functions, rig or materials', cut(a) === cut(b));
   },
   sound(ok) {
@@ -67,7 +68,7 @@ const PARTS = {
   },
   face(ok) {
     const ins = loadInspector(), was = loadInspector(old());
-    for (const k of KINDS) for (const id of MOVED[k].map(p => p.slice(5))) { const a = TIERS.map(d => gap(was, k, id, 'head.skin', { detail: d })), b = TIERS.map(d => gap(ins, k, id, 'head.skin', { detail: d })); ok(`${k}: ${id} is joined to the face on every tier`, a.every(r => !r.surfaces.cross && r.separation.distance > 0.005) && b.every(r => r.surfaces.cross && r.containment.aInsideB.fraction >= 0.25 && r.containment.aInsideB.fraction <= 0.75), `gap was ${a.map(r => r.separation.distance.toFixed(3)).join(', ')}; now ${b.map(r => Math.round(r.containment.aInsideB.fraction * 100) + '%').join(', ')} sunk in`); }
+    for (const k of KINDS) for (const id of ['mouth', ...k === 'crumb' ? ['eyebrow.left', 'eyebrow.right'] : []]) { const a = TIERS.map(d => gap(was, k, id, 'head.skin', { detail: d })), b = TIERS.map(d => gap(ins, k, id, 'head.skin', { detail: d })); ok(`${k}: ${id} is joined to the face on every tier`, a.every(r => !r.surfaces.cross && r.separation.distance > 0.005) && b.every(r => r.surfaces.cross && r.containment.aInsideB.fraction >= 0.25 && r.containment.aInsideB.fraction <= 0.75), `gap was ${a.map(r => r.separation.distance.toFixed(3)).join(', ')}; now ${b.map(r => Math.round(r.containment.aInsideB.fraction * 100) + '%').join(', ')} sunk in`); }
     ok('crumb: eyebrows still mirror each other', TIERS.every(detail => ins.inspectSymmetry('crumb', 'eyebrow.left', 'eyebrow.right', { detail }).symmetric)); ok('crumb: eyebrows stay clear of the eyes', TIERS.every(detail => SIDES.every(s => !gap(ins, 'crumb', 'eyebrow.' + s, 'eye.' + s, { detail }).surfaces.cross)));
   },
   wings(ok) {
@@ -93,16 +94,13 @@ const PARTS = {
     const deep = x => Math.max(...['punch', 'punch-2', 'finisher'].flatMap(pose => [0.1, 0.2].map(time => SIDES.map(s => gap(x, k, 'pauldron.' + s, `arm.${s}.mitt`, { ...P, pose, time }).containment.bInsideA?.deepest || 0)).flat())), [d0, d1] = [was, ins].map(deep); ok('in punches, the mitt sinks no further into the pauldron than before', d1 <= d0, `${d0} before, ${d1} now`);
     ok('pauldrons and flames mirror each other exactly', TIERS.every(detail => ['pauldron', 'flame'].every(g => ins.inspectSymmetry(k, g + '.left', g + '.right', { ...P, detail }).symmetric)));
   },
-  async gr1(ok) { // GR-1's own checks, untouched, in several processes
-    const run = (...parts) => new Promise(r => { const out = join(dirname(old()), parts[0] + '.json'); execFile(process.execPath, [join(GAME, 'tools/geometry-checks.mjs'), ...parts, '--json', out], { maxBuffer: 1e8 }, () => { try { r(JSON.parse(readFileSync(out))); } catch (e) { r({ checks: [{ part: parts[0], name: 'runs to the end', pass: false, note: e.message }] }); } }); });
-    const jobs = [['sheet'], ['play'], ['draw', 'real'], ['baseline', 'ids'], ['measure', 'untouched'], ['repeat', 'known', 'shared']], done = {}; await Promise.all([1, 2, 3].map(async () => { while (jobs.length) { const j = jobs.shift(); done[j[0]] = await run(...j); } })); const b = done.draw, all = Object.values(done).flatMap(d => d.checks), failed = all.filter(c => !c.pass), key = c => `[${c.part}] ${c.name}`;
-    const EXPECTED = [...KINDS.map(k => `[ids] ${k}: IDs match the frozen list on every tier`), '[baseline] fighters, props and harbour are bit-identical to the baseline on all tiers', '[baseline] the same number of random numbers is used', ...TIERS.flatMap(t => KINDS.map(k => `[sheet] ${k}, tier ${t}: every view on the character sheet is pixel-identical to the baseline`)), '[draw] draw calls and triangles per frame match the baseline on every preset', '[measure] runs to the end'];
-    const extra = failed.map(key).filter(n => !EXPECTED.includes(n)); ok('GR-1 checks: all ran but the two after the stop in "measure"', all.length === 88, `${all.length - failed.length} pass, ${failed.length} fail`);
-    // "measure" used the old one-piece wing as its sample of a tilted plate 0.05 thick, and stops there. A copy with only that name changed to a new plate just as thick runs it all.
-    const top = dirname(old()), copy = join(top, 'renamed'), helper = 'medieval-village/tools/browser.mjs'; mkdirSync(join(top, dirname(helper)), { recursive: true }); cpSync(join(REPO, helper), join(top, helper)); const file = join(copy, 'tools/geometry-checks.mjs'); cpSync(old(), copy, { recursive: true }); cpSync(join(GAME, 'art.js'), join(copy, 'art.js')); const text = readFileSync(file, 'utf8'), from = "const w = ins.inspectPrimitive('morel', 'armour', 'wing.left');"; writeFileSync(file, text.replace(from, from.replace('wing.left', 'wing.left.upper.blade')));
-    const out = join(copy, 'measure.json'); await new Promise(r => execFile(process.execPath, [file, 'measure', '--json', out], r)); const m = JSON.parse(readFileSync(out)); ok('GR-1 "measure" passes in full once that one name points at a new plate', text.split(from).length === 2 && m.checks.length === 22 && m.checks.every(c => c.pass), m.checks.filter(c => !c.pass).map(c => c.name + ' ' + c.note).join('; ') || m.checks.slice(-2).map(c => c.name).join('; ')); ok('GR-1 checks fail only where the artwork was changed on purpose', !extra.length, extra.join('; ')); ok('and every one of those does notice the change', EXPECTED.every(n => failed.some(c => key(c) === n)), EXPECTED.filter(n => !failed.some(c => key(c) === n)).join('; '));
-    const only = all.find(c => c.part === 'baseline' && c.name.startsWith('fighters')); ok('there, only the two fighters differ, not props or scenery', only && only.note.split(',').every(n => /^(crumb|morel) \d$/.test(n)), only?.note);
-    const d = b.draw, calls = x => Object.entries(x).filter(([k]) => k !== 'loaded').map(([k, v]) => `${k} ${v[0]}`).join(', '); ok('draw calls per frame are the same on every preset', !!d && calls(d.before) === calls(d.after), d && calls(d.after)); const play = all.filter(c => c.part === 'play'); ok('fights play out exactly as before, frame by frame', play.length === 4 && play.every(c => c.pass)); return { failed: failed.map(key), draw: d };
+  async gr1(ok) { // the permanent checks as they are, in several processes; then the fights and draw calls against the game from before GR-2
+    const run = (...parts) => new Promise(r => { const out = join(dirname(old()), parts.join('-') + '.json'); execFile(process.execPath, [join(GAME, 'tools/geometry-checks.mjs'), ...parts, '--json', out], { maxBuffer: 1e8 }, () => { try { r(JSON.parse(readFileSync(out))); } catch (e) { r({ checks: [{ part: parts[0], name: 'runs to the end', pass: false, note: e.message }] }); } }); });
+    const jobs = [['sheet'], ['play', 'draw', '--baseline', BASELINE], ['play'], ['draw'], ['real'], ['baseline', 'ids', 'attached'], ['repeat'], ['measure', 'untouched', 'known', 'shared'], ['poses']], done = {}; await Promise.all([1, 2, 3].map(async () => { while (jobs.length) { const j = jobs.shift(); done[j.join(' ')] = await run(...j); } }));
+    const first = done['play draw --baseline ' + BASELINE]; delete done['play draw --baseline ' + BASELINE]; const all = Object.values(done).flatMap(d => d.checks), failed = all.filter(c => !c.pass), key = c => `[${c.part}] ${c.name}`;
+    ok('the permanent checks all pass, unmodified', all.length >= 89 && !failed.length, failed.map(key).join('; ') || `${all.length} checks`); ok('they still include every kind of check from GR-1', ['ids', 'shared', 'measure', 'known', 'repeat', 'untouched', 'baseline', 'sheet', 'play', 'draw', 'real'].every(p => all.some(c => c.part === p)));
+    const has = t => all.find(c => c.name.includes(t))?.pass; ok('including sizes along tilted axes and 300 rays against Three.js', has('size is taken along') && has('300 random rays')); ok('only the listed pieces differ from the accepted artwork', KINDS.every(k => has(`${k}: every piece is bit-identical`)));
+    const at = t => first.checks.find(c => c.name.startsWith(t)); ok('draw calls per frame are the same as before GR-2 on every preset', at('draw calls')?.pass, at('draw calls')?.note); ok('triangles per frame are not, which shows the comparison works', at('triangles') && !at('triangles').pass); const play = first.checks.filter(c => c.part === 'play'); ok('fights play out exactly as before GR-2, frame by frame', play.length === 4 && play.every(c => c.pass)); return { permanent: { passed: all.length - failed.length, failed: failed.length, checks: all }, draw: first.draw };
   },
 };
 

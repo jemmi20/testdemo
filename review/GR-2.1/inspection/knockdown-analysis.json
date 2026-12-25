@@ -1,0 +1,872 @@
+{
+ "ground": {
+  "note": "Lowest point while knocked down; the ground is 0. The game also moves the fighter through the air first, which is left out.",
+  "morel wing.left": {
+   "original": [
+    {
+     "detail": 0,
+     "y": -0.156653,
+     "time": 0.6
+    },
+    {
+     "detail": 1,
+     "y": -0.148522,
+     "time": 0.6
+    },
+    {
+     "detail": 2,
+     "y": -0.148522,
+     "time": 0.6
+    },
+    {
+     "detail": 3,
+     "y": -0.149583,
+     "time": 0.6
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "y": -0.511802,
+     "time": 0.6
+    },
+    {
+     "detail": 1,
+     "y": -0.511802,
+     "time": 0.6
+    },
+    {
+     "detail": 2,
+     "y": -0.511802,
+     "time": 0.6
+    },
+    {
+     "detail": 3,
+     "y": -0.511802,
+     "time": 0.6
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "y": -0.511802,
+     "time": 0.6
+    },
+    {
+     "detail": 1,
+     "y": -0.511802,
+     "time": 0.6
+    },
+    {
+     "detail": 2,
+     "y": -0.511802,
+     "time": 0.6
+    },
+    {
+     "detail": 3,
+     "y": -0.511802,
+     "time": 0.6
+    }
+   ]
+  },
+  "crumb flame.left": {
+   "original": [
+    {
+     "detail": 0,
+     "y": -0.121785,
+     "time": 0.6
+    },
+    {
+     "detail": 1,
+     "y": -0.122764,
+     "time": 0.6
+    },
+    {
+     "detail": 2,
+     "y": -0.122743,
+     "time": 0.6
+    },
+    {
+     "detail": 3,
+     "y": -0.122724,
+     "time": 0.6
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "y": -0.537107,
+     "time": 0.6
+    },
+    {
+     "detail": 1,
+     "y": -0.583208,
+     "time": 0.6
+    },
+    {
+     "detail": 2,
+     "y": -0.597713,
+     "time": 0.6
+    },
+    {
+     "detail": 3,
+     "y": -0.594783,
+     "time": 0.6
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "y": -0.537107,
+     "time": 0.6
+    },
+    {
+     "detail": 1,
+     "y": -0.583208,
+     "time": 0.6
+    },
+    {
+     "detail": 2,
+     "y": -0.597713,
+     "time": 0.6
+    },
+    {
+     "detail": 3,
+     "y": -0.594783,
+     "time": 0.6
+    }
+   ]
+  },
+  "morel torso, for comparison": {
+   "original": [
+    {
+     "detail": 0,
+     "y": -0.020041,
+     "time": 0.6
+    },
+    {
+     "detail": 1,
+     "y": -0.010468,
+     "time": 0.6
+    },
+    {
+     "detail": 2,
+     "y": -0.020041,
+     "time": 0.6
+    },
+    {
+     "detail": 3,
+     "y": -0.018057,
+     "time": 0.6
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "y": -0.020041,
+     "time": 0.6
+    },
+    {
+     "detail": 1,
+     "y": -0.010468,
+     "time": 0.6
+    },
+    {
+     "detail": 2,
+     "y": -0.020041,
+     "time": 0.6
+    },
+    {
+     "detail": 3,
+     "y": -0.018057,
+     "time": 0.6
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "y": -0.020041,
+     "time": 0.6
+    },
+    {
+     "detail": 1,
+     "y": -0.010468,
+     "time": 0.6
+    },
+    {
+     "detail": 2,
+     "y": -0.020041,
+     "time": 0.6
+    },
+    {
+     "detail": 3,
+     "y": -0.018057,
+     "time": 0.6
+    }
+   ]
+  }
+ },
+ "trials": {
+  "wing": {
+   "what": "how far the wings sweep back, in radians (0.5 in the game)",
+   "results": [
+    {
+     "value": 0.5,
+     "lowestWhenDown": -0.511802,
+     "tipToTip": 2.708344,
+     "height": 1.130439,
+     "depthFrontToBack": 0.851556,
+     "newlyCuts": {}
+    },
+    {
+     "value": 0.4,
+     "lowestWhenDown": -0.407707,
+     "tipToTip": 2.815034,
+     "height": 1.130439,
+     "depthFrontToBack": 0.736766,
+     "newlyCuts": {}
+    },
+    {
+     "value": 0.3,
+     "lowestWhenDown": -0.298404,
+     "tipToTip": 2.897742,
+     "height": 1.130439,
+     "depthFrontToBack": 0.619266,
+     "newlyCuts": {
+      "arm.left and armour.wing.left": [
+       "finisher"
+      ]
+     }
+    },
+    {
+     "value": 0.2,
+     "lowestWhenDown": -0.192202,
+     "tipToTip": 2.955642,
+     "height": 1.130439,
+     "depthFrontToBack": 0.50556,
+     "newlyCuts": {
+      "arm.left and armour.wing.left": [
+       "punch",
+       "finisher"
+      ],
+      "arm.right and armour.wing.right": [
+       "finisher"
+      ]
+     }
+    },
+    {
+     "value": 0.1,
+     "lowestWhenDown": -0.105809,
+     "tipToTip": 2.988154,
+     "height": 1.130439,
+     "depthFrontToBack": 0.392365,
+     "newlyCuts": {
+      "arm.left and armour.wing.left": [
+       "run",
+       "punch",
+       "finisher"
+      ],
+      "arm.right and armour.wing.right": [
+       "punch-2",
+       "finisher"
+      ]
+     }
+    }
+   ]
+  },
+  "flame": {
+   "what": "how far the flames stand off the back (1 in the game)",
+   "results": [
+    {
+     "value": 1,
+     "lowestWhenDown": -0.594783,
+     "tipToTip": 2.324626,
+     "height": 1.231669,
+     "depthFrontToBack": 0.932353,
+     "newlyCuts": {}
+    },
+    {
+     "value": 0.9,
+     "lowestWhenDown": -0.514252,
+     "tipToTip": 2.32447,
+     "height": 1.228646,
+     "depthFrontToBack": 0.851941,
+     "newlyCuts": {}
+    },
+    {
+     "value": 0.8,
+     "lowestWhenDown": -0.433405,
+     "tipToTip": 2.324316,
+     "height": 1.224731,
+     "depthFrontToBack": 0.773389,
+     "newlyCuts": {
+      "arm.left and armour.flame.left": [
+       "finisher"
+      ]
+     }
+    },
+    {
+     "value": 0.6,
+     "lowestWhenDown": -0.275834,
+     "tipToTip": 2.324048,
+     "height": 1.216149,
+     "depthFrontToBack": 0.618306,
+     "newlyCuts": {
+      "head and armour.flame.right": [
+       "special"
+      ],
+      "head and armour.flame.left": [
+       "special"
+      ],
+      "arm.left and armour.flame.left": [
+       "punch",
+       "finisher"
+      ],
+      "arm.right and armour.flame.right": [
+       "finisher"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "mittInPauldron": {
+  "note": "Deepest overlap found over every frame of the pose, left or right.",
+  "down": {
+   "original": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.048803,
+     "time": 0.583333,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.051285,
+     "time": 0.483333,
+     "side": "right"
+    },
+    {
+     "detail": 3,
+     "depth": 0.052446,
+     "time": 0.55,
+     "side": "right"
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "depth": 0.071309,
+     "time": 0.033333,
+     "side": "right"
+    },
+    {
+     "detail": 1,
+     "depth": 0.112259,
+     "time": 0.05,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.110482,
+     "time": 0.05,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.084537,
+     "time": 0.083333,
+     "side": "left"
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "depth": 0.043734,
+     "time": 0.033333,
+     "side": "right"
+    },
+    {
+     "detail": 1,
+     "depth": 0.074692,
+     "time": 0.033333,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.075975,
+     "time": 0.033333,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.045784,
+     "time": 0.066667,
+     "side": "left"
+    }
+   ]
+  },
+  "jump": {
+   "original": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.051944,
+     "time": 0.4,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.054396,
+     "time": 0.4,
+     "side": "right"
+    },
+    {
+     "detail": 3,
+     "depth": 0.056601,
+     "time": 0.4,
+     "side": "left"
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "depth": 0.071081,
+     "time": 0.033333,
+     "side": "right"
+    },
+    {
+     "detail": 1,
+     "depth": 0.109783,
+     "time": 0.05,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.110485,
+     "time": 0.05,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.084542,
+     "time": 0.066667,
+     "side": "left"
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "depth": 0.044012,
+     "time": 0.033333,
+     "side": "right"
+    },
+    {
+     "detail": 1,
+     "depth": 0.074678,
+     "time": 0.033333,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.07691,
+     "time": 0.033333,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.044601,
+     "time": 0.05,
+     "side": "left"
+    }
+   ]
+  },
+  "finisher": {
+   "original": [
+    {
+     "detail": 0,
+     "depth": 0.007698,
+     "time": 0.133333,
+     "side": "left"
+    },
+    {
+     "detail": 1,
+     "depth": 0.050724,
+     "time": 0.116667,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.055726,
+     "time": 0.116667,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.056697,
+     "time": 0.116667,
+     "side": "left"
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "depth": 0.002713,
+     "time": 0.083333,
+     "side": "left"
+    },
+    {
+     "detail": 1,
+     "depth": 0.031979,
+     "time": 0.083333,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.037044,
+     "time": 0.1,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.01843,
+     "time": 0.1,
+     "side": "left"
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.028233,
+     "time": 0.1,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.028241,
+     "time": 0.1,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.013269,
+     "time": 0.1,
+     "side": "left"
+    }
+   ]
+  },
+  "punch": {
+   "original": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.049932,
+     "time": 0.266667,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.052187,
+     "time": 0.266667,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.05254,
+     "time": 0.266667,
+     "side": "left"
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.034409,
+     "time": 0.083333,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.045374,
+     "time": 0.083333,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.020218,
+     "time": 0.083333,
+     "side": "left"
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.024682,
+     "time": 0.083333,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.0316,
+     "time": 0.083333,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.013921,
+     "time": 0.083333,
+     "side": "left"
+    }
+   ]
+  },
+  "punch-2": {
+   "original": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.049933,
+     "time": 0.266667,
+     "side": "right"
+    },
+    {
+     "detail": 2,
+     "depth": 0.052188,
+     "time": 0.266667,
+     "side": "right"
+    },
+    {
+     "detail": 3,
+     "depth": 0.05254,
+     "time": 0.266667,
+     "side": "right"
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "depth": 0.002243,
+     "time": 0.083333,
+     "side": "right"
+    },
+    {
+     "detail": 1,
+     "depth": 0.035547,
+     "time": 0.083333,
+     "side": "right"
+    },
+    {
+     "detail": 2,
+     "depth": 0.045088,
+     "time": 0.083333,
+     "side": "right"
+    },
+    {
+     "detail": 3,
+     "depth": 0.023782,
+     "time": 0.083333,
+     "side": "right"
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.023423,
+     "time": 0.083333,
+     "side": "right"
+    },
+    {
+     "detail": 2,
+     "depth": 0.03089,
+     "time": 0.083333,
+     "side": "right"
+    },
+    {
+     "detail": 3,
+     "depth": 0.016698,
+     "time": 0.083333,
+     "side": "right"
+    }
+   ]
+  },
+  "special": {
+   "original": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.0511,
+     "time": 0.066667,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.054422,
+     "time": 0.05,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.054654,
+     "time": 0.05,
+     "side": "left"
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "depth": 0.006245,
+     "time": 0.283333,
+     "side": "left"
+    },
+    {
+     "detail": 1,
+     "depth": 0.037337,
+     "time": 0.283333,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.040432,
+     "time": 0.283333,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.022185,
+     "time": 0.283333,
+     "side": "left"
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.013139,
+     "time": 0.283333,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.024783,
+     "time": 0.283333,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.013141,
+     "time": 0.283333,
+     "side": "left"
+    }
+   ]
+  },
+  "hurt": {
+   "original": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.006438,
+     "time": 0.25,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.009613,
+     "time": 0.283333,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.010389,
+     "time": 0.316667,
+     "side": "left"
+    }
+   ],
+   "before": [
+    {
+     "detail": 0,
+     "depth": 0.002532,
+     "time": 0.066667,
+     "side": "left"
+    },
+    {
+     "detail": 1,
+     "depth": 0.029036,
+     "time": 0.35,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.036936,
+     "time": 0.283333,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.018198,
+     "time": 0.3,
+     "side": "left"
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "depth": 0
+    },
+    {
+     "detail": 1,
+     "depth": 0.028181,
+     "time": 0.233333,
+     "side": "left"
+    },
+    {
+     "detail": 2,
+     "depth": 0.028175,
+     "time": 0.266667,
+     "side": "left"
+    },
+    {
+     "detail": 3,
+     "depth": 0.013083,
+     "time": 0.3,
+     "side": "left"
+    }
+   ]
+  }
+ }
+}

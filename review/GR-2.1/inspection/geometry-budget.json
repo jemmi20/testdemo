@@ -1,0 +1,159 @@
+{
+ "limitPercent": 15,
+ "crumb": [
+  {
+   "detail": 0,
+   "limit": 1223,
+   "powered": {
+    "original": 1064,
+    "gr2": 1212,
+    "now": 1212,
+    "percentOverOriginal": 13.909774
+   },
+   "normal": {
+    "original": 972,
+    "gr2": 972,
+    "now": 972
+   },
+   "meshes": {
+    "original": 7,
+    "now": 7
+   }
+  },
+  {
+   "detail": 1,
+   "limit": 7557,
+   "powered": {
+    "original": 6572,
+    "gr2": 6616,
+    "now": 6616,
+    "percentOverOriginal": 0.669507
+   },
+   "normal": {
+    "original": 5344,
+    "gr2": 5344,
+    "now": 5344
+   },
+   "meshes": {
+    "original": 7,
+    "now": 7
+   }
+  },
+  {
+   "detail": 2,
+   "limit": 13201,
+   "powered": {
+    "original": 11480,
+    "gr2": 11904,
+    "now": 11904,
+    "percentOverOriginal": 3.69338
+   },
+   "normal": {
+    "original": 9220,
+    "gr2": 9220,
+    "now": 9220
+   },
+   "meshes": {
+    "original": 7,
+    "now": 7
+   }
+  },
+  {
+   "detail": 3,
+   "limit": 22535,
+   "powered": {
+    "original": 19596,
+    "gr2": 20552,
+    "now": 20552,
+    "percentOverOriginal": 4.878547
+   },
+   "normal": {
+    "original": 15792,
+    "gr2": 15792,
+    "now": 15792
+   },
+   "meshes": {
+    "original": 7,
+    "now": 7
+   }
+  }
+ ],
+ "morel": [
+  {
+   "detail": 0,
+   "limit": 1398,
+   "powered": {
+    "original": 1216,
+    "gr2": 1376,
+    "now": 1376,
+    "percentOverOriginal": 13.157895
+   },
+   "normal": {
+    "original": 1132,
+    "gr2": 1132,
+    "now": 1132
+   },
+   "meshes": {
+    "original": 7,
+    "now": 7
+   }
+  },
+  {
+   "detail": 1,
+   "limit": 6370,
+   "powered": {
+    "original": 5540,
+    "gr2": 5828,
+    "now": 5828,
+    "percentOverOriginal": 5.198556
+   },
+   "normal": {
+    "original": 4704,
+    "gr2": 4704,
+    "now": 4704
+   },
+   "meshes": {
+    "original": 7,
+    "now": 7
+   }
+  },
+  {
+   "detail": 2,
+   "limit": 11311,
+   "powered": {
+    "original": 9836,
+    "gr2": 10404,
+    "now": 10404,
+    "percentOverOriginal": 5.774705
+   },
+   "normal": {
+    "original": 8448,
+    "gr2": 8448,
+    "now": 8448
+   },
+   "meshes": {
+    "original": 7,
+    "now": 7
+   }
+  },
+  {
+   "detail": 3,
+   "limit": 18809,
+   "powered": {
+    "original": 16356,
+    "gr2": 16900,
+    "now": 16900,
+    "percentOverOriginal": 3.325997
+   },
+   "normal": {
+    "original": 13872,
+    "gr2": 13872,
+    "now": 13872
+   },
+   "meshes": {
+    "original": 7,
+    "now": 7
+   }
+  }
+ ]
+}

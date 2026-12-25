@@ -1,0 +1,662 @@
+{
+ "note": "Each piece against the skin. Depth is how far the piece reaches into the skin; fraction is the share of its corners below the surface. Both are sampled.",
+ "crumb": {
+  "nose": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.012159,
+     "fraction": 0.166667
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019201,
+     "fraction": 0.173913
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019461,
+     "fraction": 0.197531
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.020962,
+     "fraction": 0.178571
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.012159,
+     "fraction": 0.166667
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019201,
+     "fraction": 0.173913
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019461,
+     "fraction": 0.197531
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.020962,
+     "fraction": 0.178571
+    }
+   ]
+  },
+  "mouth": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.008623,
+     "fraction": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.017014,
+     "fraction": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019402,
+     "fraction": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019307,
+     "fraction": 0.5
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.008623,
+     "fraction": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.017014,
+     "fraction": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019402,
+     "fraction": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019307,
+     "fraction": 0.5
+    }
+   ]
+  },
+  "eye.left.white": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.005491,
+     "fraction": 0.125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.054343,
+     "fraction": 0.478261
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.056801,
+     "fraction": 0.475309
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.057541,
+     "fraction": 0.47619
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.005491,
+     "fraction": 0.125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.054343,
+     "fraction": 0.478261
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.056801,
+     "fraction": 0.475309
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.057541,
+     "fraction": 0.47619
+    }
+   ]
+  },
+  "eye.right.white": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.005491,
+     "fraction": 0.125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.054343,
+     "fraction": 0.478261
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.056801,
+     "fraction": 0.475309
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.057541,
+     "fraction": 0.47619
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.005491,
+     "fraction": 0.125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.054343,
+     "fraction": 0.478261
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.056801,
+     "fraction": 0.475309
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.057541,
+     "fraction": 0.47619
+    }
+   ]
+  },
+  "eyebrow.left": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.006263,
+     "fraction": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.017077,
+     "fraction": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.018313,
+     "fraction": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.018664,
+     "fraction": 0.5
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.006263,
+     "fraction": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.017077,
+     "fraction": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.018313,
+     "fraction": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.018664,
+     "fraction": 0.5
+    }
+   ]
+  },
+  "eyebrow.right": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.006263,
+     "fraction": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.017077,
+     "fraction": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.018313,
+     "fraction": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.018664,
+     "fraction": 0.5
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.006263,
+     "fraction": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.017077,
+     "fraction": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.018313,
+     "fraction": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.018664,
+     "fraction": 0.5
+    }
+   ]
+  }
+ },
+ "morel": {
+  "nose": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.00734,
+     "deepest": 0,
+     "fraction": 0
+    },
+    {
+     "detail": 1,
+     "joined": false,
+     "gap": 0.000606,
+     "deepest": 0,
+     "fraction": 0
+    },
+    {
+     "detail": 2,
+     "joined": false,
+     "gap": 0.000442,
+     "deepest": 0,
+     "fraction": 0
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.001015,
+     "fraction": 0.003968
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.012567,
+     "fraction": 0.166667
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.018733,
+     "fraction": 0.173913
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.01921,
+     "fraction": 0.185185
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.020802,
+     "fraction": 0.178571
+    }
+   ]
+  },
+  "mouth": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.009241,
+     "fraction": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.017063,
+     "fraction": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019268,
+     "fraction": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019721,
+     "fraction": 0.5
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.009241,
+     "fraction": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.017063,
+     "fraction": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019268,
+     "fraction": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.019721,
+     "fraction": 0.5
+    }
+   ]
+  },
+  "eye.left.white": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.013944,
+     "deepest": 0,
+     "fraction": 0
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.034546,
+     "fraction": 0.282609
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.036921,
+     "fraction": 0.296296
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.037615,
+     "fraction": 0.305556
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00506,
+     "fraction": 0.125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.034546,
+     "fraction": 0.282609
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.036921,
+     "fraction": 0.296296
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.037615,
+     "fraction": 0.305556
+    }
+   ]
+  },
+  "eye.right.white": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.013944,
+     "deepest": 0,
+     "fraction": 0
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.034546,
+     "fraction": 0.282609
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.036921,
+     "fraction": 0.296296
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.037615,
+     "fraction": 0.305556
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.00506,
+     "fraction": 0.125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.034546,
+     "fraction": 0.282609
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.036921,
+     "fraction": 0.296296
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "deepest": 0.037615,
+     "fraction": 0.305556
+    }
+   ]
+  }
+ },
+ "irisOnWhite": {
+  "crumb": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "morel": [
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "alsoFound": {
+  "what": "Morel's cap shell against its gills, on every tier. Not changed",
+  "original": [
+   {
+    "verdict": "b is inside a",
+    "gap": 0.016429
+   },
+   {
+    "verdict": "boxes overlap, but the surfaces do not cross",
+    "gap": 0.025466
+   },
+   {
+    "verdict": "boxes overlap, but the surfaces do not cross",
+    "gap": 0.032079
+   },
+   {
+    "verdict": "boxes overlap, but the surfaces do not cross",
+    "gap": 0.034839
+   }
+  ]
+ }
+}

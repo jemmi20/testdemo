@@ -1,0 +1,2944 @@
+{
+ "method": "Every pair of pieces, on every triangle, at every frame the inspector generates: 60 a second. This is sampling. It proves nothing about the moments between frames.",
+ "coverage": {
+  "fighters": [
+   "crumb",
+   "morel"
+  ],
+  "tiers": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "forms": [
+   "normal",
+   "powered"
+  ],
+  "posedFighters": 5392,
+  "pairTests": 188720,
+  "framesPerPose": {
+   "bind": 1,
+   "idle": 96,
+   "run": 26,
+   "jump": 25,
+   "punch": 17,
+   "punch-2": 17,
+   "finisher": 28,
+   "kick": 25,
+   "special": 18,
+   "carry": 25,
+   "hurt": 22,
+   "down": 37
+  }
+ },
+ "overlapsNotIn": {
+  "gr2": [],
+  "original": [
+   "morel: torso and armour.wing.right in bind",
+   "morel: torso and armour.wing.right in idle",
+   "morel: torso and armour.wing.right in run",
+   "morel: torso and armour.wing.right in jump",
+   "morel: torso and armour.wing.right in punch",
+   "morel: torso and armour.wing.right in punch-2",
+   "morel: torso and armour.wing.right in finisher",
+   "morel: torso and armour.wing.right in kick",
+   "morel: torso and armour.wing.right in special",
+   "morel: torso and armour.wing.right in carry",
+   "morel: torso and armour.wing.right in hurt",
+   "morel: torso and armour.wing.right in down",
+   "morel: torso and armour.wing.left in bind",
+   "morel: torso and armour.wing.left in idle",
+   "morel: torso and armour.wing.left in run",
+   "morel: torso and armour.wing.left in jump",
+   "morel: torso and armour.wing.left in punch",
+   "morel: torso and armour.wing.left in punch-2",
+   "morel: torso and armour.wing.left in finisher",
+   "morel: torso and armour.wing.left in kick",
+   "morel: torso and armour.wing.left in special",
+   "morel: torso and armour.wing.left in carry",
+   "morel: torso and armour.wing.left in hurt",
+   "morel: torso and armour.wing.left in down"
+  ]
+ },
+ "endedSinceOriginal": [
+  "crumb: head and armour.pauldron.right in bind",
+  "crumb: head and armour.pauldron.right in idle",
+  "crumb: head and armour.pauldron.right in run",
+  "crumb: head and armour.pauldron.right in jump",
+  "crumb: head and armour.pauldron.right in punch",
+  "crumb: head and armour.pauldron.right in punch-2",
+  "crumb: head and armour.pauldron.right in finisher",
+  "crumb: head and armour.pauldron.right in kick",
+  "crumb: head and armour.pauldron.right in special",
+  "crumb: head and armour.pauldron.right in carry",
+  "crumb: head and armour.pauldron.right in hurt",
+  "crumb: head and armour.pauldron.left in bind",
+  "crumb: head and armour.pauldron.left in idle",
+  "crumb: head and armour.pauldron.left in run",
+  "crumb: head and armour.pauldron.left in jump",
+  "crumb: head and armour.pauldron.left in punch",
+  "crumb: head and armour.pauldron.left in punch-2",
+  "crumb: head and armour.pauldron.left in finisher",
+  "crumb: head and armour.pauldron.left in kick",
+  "crumb: head and armour.pauldron.left in special",
+  "crumb: head and armour.pauldron.left in carry",
+  "crumb: head and armour.pauldron.left in hurt",
+  "crumb: head and armour.flame.right in bind",
+  "crumb: head and armour.flame.right in idle",
+  "crumb: head and armour.flame.right in run",
+  "crumb: head and armour.flame.right in jump",
+  "crumb: head and armour.flame.right in punch",
+  "crumb: head and armour.flame.right in punch-2",
+  "crumb: head and armour.flame.right in finisher",
+  "crumb: head and armour.flame.right in kick",
+  "crumb: head and armour.flame.right in special",
+  "crumb: head and armour.flame.right in carry",
+  "crumb: head and armour.flame.right in hurt",
+  "crumb: head and armour.flame.right in down",
+  "crumb: head and armour.flame.left in bind",
+  "crumb: head and armour.flame.left in idle",
+  "crumb: head and armour.flame.left in run",
+  "crumb: head and armour.flame.left in jump",
+  "crumb: head and armour.flame.left in punch",
+  "crumb: head and armour.flame.left in punch-2",
+  "crumb: head and armour.flame.left in finisher",
+  "crumb: head and armour.flame.left in kick",
+  "crumb: head and armour.flame.left in special",
+  "crumb: head and armour.flame.left in carry",
+  "crumb: head and armour.flame.left in hurt",
+  "crumb: head and armour.flame.left in down",
+  "morel: head and armour.wing.right in run",
+  "morel: head and armour.wing.right in punch",
+  "morel: head and armour.wing.right in punch-2",
+  "morel: head and armour.wing.right in finisher",
+  "morel: head and armour.wing.right in special",
+  "morel: head and armour.wing.right in bind",
+  "morel: head and armour.wing.right in idle",
+  "morel: head and armour.wing.right in jump",
+  "morel: head and armour.wing.right in carry",
+  "morel: head and armour.wing.left in run",
+  "morel: head and armour.wing.left in punch",
+  "morel: head and armour.wing.left in punch-2",
+  "morel: head and armour.wing.left in finisher",
+  "morel: head and armour.wing.left in special",
+  "morel: head and armour.wing.left in bind",
+  "morel: head and armour.wing.left in idle",
+  "morel: head and armour.wing.left in jump",
+  "morel: head and armour.wing.left in carry",
+  "morel: arm.left and armour.wing.left in run",
+  "morel: arm.left and armour.wing.left in punch",
+  "morel: arm.left and armour.wing.left in finisher",
+  "morel: arm.left and armour.wing.left in kick",
+  "morel: arm.right and armour.wing.right in run",
+  "morel: arm.right and armour.wing.right in punch-2",
+  "morel: arm.right and armour.wing.right in finisher",
+  "morel: arm.right and armour.wing.right in kick"
+ ],
+ "countsAre": "frames in which the pair cuts, on tiers 0, 1, 2 and 3",
+ "pairs": {
+  "crumb": {
+   "head and torso": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "28, 28, 28, 28",
+      "original, powered": "28, 28, 28, 28",
+      "gr2, normal": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, normal": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "37, 37, 37, 37",
+      "original, powered": "37, 37, 37, 37",
+      "gr2, normal": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, normal": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "head and arm.left": {
+    "kind": "overlap",
+    "poses": {
+     "jump": {
+      "original, normal": "10, 17, 18, 18",
+      "original, powered": "10, 17, 18, 18",
+      "gr2, normal": "10, 17, 18, 18",
+      "gr2, powered": "10, 17, 18, 18",
+      "now, normal": "10, 17, 18, 18",
+      "now, powered": "10, 17, 18, 18"
+     },
+     "punch": {
+      "original, normal": "11, 13, 14, 14",
+      "original, powered": "11, 13, 14, 14",
+      "gr2, normal": "11, 13, 14, 14",
+      "gr2, powered": "11, 13, 14, 14",
+      "now, normal": "11, 13, 14, 14",
+      "now, powered": "11, 13, 14, 14"
+     },
+     "finisher": {
+      "original, normal": "21, 24, 26, 26",
+      "original, powered": "21, 24, 26, 26",
+      "gr2, normal": "21, 24, 26, 26",
+      "gr2, powered": "21, 24, 26, 26",
+      "now, normal": "21, 24, 26, 26",
+      "now, powered": "21, 24, 26, 26"
+     },
+     "special": {
+      "original, normal": "10, 18, 18, 18",
+      "original, powered": "10, 18, 18, 18",
+      "gr2, normal": "10, 18, 18, 18",
+      "gr2, powered": "10, 18, 18, 18",
+      "now, normal": "10, 18, 18, 18",
+      "now, powered": "10, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "24, 24, 24, 24",
+      "original, powered": "24, 24, 24, 24",
+      "gr2, normal": "24, 24, 24, 24",
+      "gr2, powered": "24, 24, 24, 24",
+      "now, normal": "24, 24, 24, 24",
+      "now, powered": "24, 24, 24, 24"
+     },
+     "down": {
+      "original, normal": "27, 33, 33, 33",
+      "original, powered": "27, 33, 33, 33",
+      "gr2, normal": "27, 33, 33, 33",
+      "gr2, powered": "27, 33, 33, 33",
+      "now, normal": "27, 33, 33, 33",
+      "now, powered": "27, 33, 33, 33"
+     },
+     "hurt": {
+      "original, normal": "0, 21, 21, 21",
+      "original, powered": "0, 21, 21, 21",
+      "gr2, normal": "0, 21, 21, 21",
+      "gr2, powered": "0, 21, 21, 21",
+      "now, normal": "0, 21, 21, 21",
+      "now, powered": "0, 21, 21, 21"
+     }
+    }
+   },
+   "head and arm.right": {
+    "kind": "overlap",
+    "poses": {
+     "jump": {
+      "original, normal": "11, 17, 18, 18",
+      "original, powered": "11, 17, 18, 18",
+      "gr2, normal": "11, 17, 18, 18",
+      "gr2, powered": "11, 17, 18, 18",
+      "now, normal": "11, 17, 18, 18",
+      "now, powered": "11, 17, 18, 18"
+     },
+     "punch-2": {
+      "original, normal": "11, 12, 12, 13",
+      "original, powered": "11, 12, 12, 13",
+      "gr2, normal": "11, 12, 12, 13",
+      "gr2, powered": "11, 12, 12, 13",
+      "now, normal": "11, 12, 12, 13",
+      "now, powered": "11, 12, 12, 13"
+     },
+     "special": {
+      "original, normal": "10, 18, 18, 18",
+      "original, powered": "10, 18, 18, 18",
+      "gr2, normal": "10, 18, 18, 18",
+      "gr2, powered": "10, 18, 18, 18",
+      "now, normal": "10, 18, 18, 18",
+      "now, powered": "10, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "24, 24, 24, 24",
+      "original, powered": "24, 24, 24, 24",
+      "gr2, normal": "24, 24, 24, 24",
+      "gr2, powered": "24, 24, 24, 24",
+      "now, normal": "24, 24, 24, 24",
+      "now, powered": "24, 24, 24, 24"
+     },
+     "down": {
+      "original, normal": "29, 33, 33, 33",
+      "original, powered": "29, 33, 33, 33",
+      "gr2, normal": "29, 33, 33, 33",
+      "gr2, powered": "29, 33, 33, 33",
+      "now, normal": "29, 33, 33, 33",
+      "now, powered": "29, 33, 33, 33"
+     },
+     "finisher": {
+      "original, normal": "0, 23, 24, 25",
+      "original, powered": "0, 23, 24, 25",
+      "gr2, normal": "0, 23, 24, 25",
+      "gr2, powered": "0, 23, 24, 25",
+      "now, normal": "0, 23, 24, 25",
+      "now, powered": "0, 23, 24, 25"
+     },
+     "hurt": {
+      "original, normal": "0, 21, 21, 21",
+      "original, powered": "0, 21, 21, 21",
+      "gr2, normal": "0, 21, 21, 21",
+      "gr2, powered": "0, 21, 21, 21",
+      "now, normal": "0, 21, 21, 21",
+      "now, powered": "0, 21, 21, 21"
+     }
+    }
+   },
+   "torso and arm.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "2, 2, 2, 2",
+      "original, powered": "2, 2, 2, 2",
+      "gr2, normal": "2, 2, 2, 2",
+      "gr2, powered": "2, 2, 2, 2",
+      "now, normal": "2, 2, 2, 2",
+      "now, powered": "2, 2, 2, 2"
+     },
+     "punch": {
+      "original, normal": "9, 17, 17, 17",
+      "original, powered": "9, 17, 17, 17",
+      "gr2, normal": "9, 17, 17, 17",
+      "gr2, powered": "9, 17, 17, 17",
+      "now, normal": "9, 17, 17, 17",
+      "now, powered": "9, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "12, 17, 17, 17",
+      "original, powered": "12, 17, 17, 17",
+      "gr2, normal": "12, 17, 17, 17",
+      "gr2, powered": "12, 17, 17, 17",
+      "now, normal": "12, 17, 17, 17",
+      "now, powered": "12, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "22, 28, 28, 28",
+      "original, powered": "22, 28, 28, 28",
+      "gr2, normal": "22, 28, 28, 28",
+      "gr2, powered": "22, 28, 28, 28",
+      "now, normal": "22, 28, 28, 28",
+      "now, powered": "22, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "2, 1, 1, 2",
+      "original, powered": "2, 1, 1, 2",
+      "gr2, normal": "2, 1, 1, 2",
+      "gr2, powered": "2, 1, 1, 2",
+      "now, normal": "2, 1, 1, 2",
+      "now, powered": "2, 1, 1, 2"
+     }
+    }
+   },
+   "torso and arm.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "2, 2, 2, 2",
+      "original, powered": "2, 2, 2, 2",
+      "gr2, normal": "2, 2, 2, 2",
+      "gr2, powered": "2, 2, 2, 2",
+      "now, normal": "2, 2, 2, 2",
+      "now, powered": "2, 2, 2, 2"
+     },
+     "punch": {
+      "original, normal": "12, 17, 17, 17",
+      "original, powered": "12, 17, 17, 17",
+      "gr2, normal": "12, 17, 17, 17",
+      "gr2, powered": "12, 17, 17, 17",
+      "now, normal": "12, 17, 17, 17",
+      "now, powered": "12, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "9, 17, 17, 17",
+      "original, powered": "9, 17, 17, 17",
+      "gr2, normal": "9, 17, 17, 17",
+      "gr2, powered": "9, 17, 17, 17",
+      "now, normal": "9, 17, 17, 17",
+      "now, powered": "9, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "7, 28, 28, 28",
+      "original, powered": "7, 28, 28, 28",
+      "gr2, normal": "7, 28, 28, 28",
+      "gr2, powered": "7, 28, 28, 28",
+      "now, normal": "7, 28, 28, 28",
+      "now, powered": "7, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "2, 1, 1, 2",
+      "original, powered": "2, 1, 1, 2",
+      "gr2, normal": "2, 1, 1, 2",
+      "gr2, powered": "2, 1, 1, 2",
+      "now, normal": "2, 1, 1, 2",
+      "now, powered": "2, 1, 1, 2"
+     }
+    }
+   },
+   "torso and leg.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "28, 28, 28, 28",
+      "original, powered": "28, 28, 28, 28",
+      "gr2, normal": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, normal": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "37, 37, 37, 37",
+      "original, powered": "37, 37, 37, 37",
+      "gr2, normal": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, normal": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "torso and leg.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "28, 28, 28, 28",
+      "original, powered": "28, 28, 28, 28",
+      "gr2, normal": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, normal": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "37, 37, 37, 37",
+      "original, powered": "37, 37, 37, 37",
+      "gr2, normal": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, normal": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "arm.left and leg.left": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "run": {
+      "original, normal": "0, 2, 3, 3",
+      "original, powered": "0, 2, 4, 4",
+      "gr2, normal": "0, 2, 3, 3",
+      "gr2, powered": "0, 2, 4, 4",
+      "now, normal": "0, 2, 3, 3",
+      "now, powered": "0, 2, 4, 4"
+     },
+     "kick": {
+      "original, normal": "0, 1, 1, 1",
+      "original, powered": "0, 1, 1, 1",
+      "gr2, normal": "0, 1, 1, 1",
+      "gr2, powered": "0, 1, 1, 1",
+      "now, normal": "0, 1, 1, 1",
+      "now, powered": "0, 1, 1, 1"
+     }
+    }
+   },
+   "arm.right and leg.right": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "run": {
+      "original, normal": "0, 3, 3, 3",
+      "original, powered": "0, 2, 4, 4",
+      "gr2, normal": "0, 3, 3, 3",
+      "gr2, powered": "0, 2, 4, 4",
+      "now, normal": "0, 3, 3, 3",
+      "now, powered": "0, 2, 4, 4"
+     },
+     "kick": {
+      "original, normal": "0, 1, 1, 1",
+      "original, powered": "0, 1, 1, 1",
+      "gr2, normal": "0, 1, 1, 1",
+      "gr2, powered": "0, 1, 1, 1",
+      "now, normal": "0, 1, 1, 1",
+      "now, powered": "0, 1, 1, 1"
+     },
+     "punch-2": {
+      "original, normal": "0, 0, 1, 1",
+      "original, powered": "0, 0, 1, 1",
+      "gr2, normal": "0, 0, 1, 1",
+      "gr2, powered": "0, 0, 1, 1",
+      "now, normal": "0, 0, 1, 1",
+      "now, powered": "0, 0, 1, 1"
+     },
+     "finisher": {
+      "original, normal": "0, 0, 1, 1",
+      "original, powered": "0, 0, 1, 1",
+      "gr2, normal": "0, 0, 1, 1",
+      "gr2, powered": "0, 0, 1, 1",
+      "now, normal": "0, 0, 1, 1",
+      "now, powered": "0, 0, 1, 1"
+     }
+    }
+   },
+   "head and armour.pauldron.right": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "23, 34, 35, 36",
+      "now, powered": "27, 34, 35, 36"
+     }
+    }
+   },
+   "head and armour.pauldron.left": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "23, 34, 35, 36",
+      "now, powered": "27, 34, 35, 36"
+     }
+    }
+   },
+   "head and armour.chestplate": {
+    "kind": "overlap",
+    "poses": {
+     "down": {
+      "original, powered": "36, 36, 36, 36",
+      "gr2, powered": "36, 36, 36, 36",
+      "now, powered": "36, 36, 36, 36"
+     }
+    }
+   },
+   "head and armour.flame.right": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "6, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "1, 1, 1, 2"
+     }
+    }
+   },
+   "head and armour.flame.left": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "6, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "1, 1, 1, 2"
+     }
+    }
+   },
+   "torso and armour.pauldron.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "15, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "15, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "26, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "torso and armour.pauldron.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "15, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "15, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "26, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "torso and armour.chestplate": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "torso and armour.flame.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "torso and armour.flame.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "arm.left and armour.pauldron.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "arm.right and armour.pauldron.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "leg.left and armour.chestplate": {
+    "kind": "overlap",
+    "poses": {
+     "kick": {
+      "original, powered": "23, 23, 23, 23",
+      "gr2, powered": "23, 23, 23, 23",
+      "now, powered": "23, 23, 23, 23"
+     }
+    }
+   },
+   "armour.flame.right and armour.flame.left": {
+    "kind": "armour touching armour",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   }
+  },
+  "morel": {
+   "head and torso": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "28, 28, 28, 28",
+      "original, powered": "28, 28, 28, 28",
+      "gr2, normal": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, normal": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "37, 37, 37, 37",
+      "original, powered": "37, 37, 37, 37",
+      "gr2, normal": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, normal": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "head and arm.left": {
+    "kind": "overlap",
+    "poses": {
+     "finisher": {
+      "original, normal": "20, 20, 20, 20",
+      "original, powered": "20, 20, 20, 20",
+      "gr2, normal": "20, 20, 20, 20",
+      "gr2, powered": "20, 20, 20, 20",
+      "now, normal": "20, 20, 20, 20",
+      "now, powered": "20, 20, 20, 20"
+     },
+     "special": {
+      "original, normal": "2, 3, 3, 3",
+      "original, powered": "2, 3, 3, 3",
+      "gr2, normal": "2, 3, 3, 3",
+      "gr2, powered": "2, 3, 3, 3",
+      "now, normal": "2, 3, 3, 3",
+      "now, powered": "2, 3, 3, 3"
+     },
+     "carry": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     }
+    }
+   },
+   "head and arm.right": {
+    "kind": "overlap",
+    "poses": {
+     "special": {
+      "original, normal": "2, 3, 3, 3",
+      "original, powered": "2, 3, 3, 3",
+      "gr2, normal": "2, 3, 3, 3",
+      "gr2, powered": "2, 3, 3, 3",
+      "now, normal": "2, 3, 3, 3",
+      "now, powered": "2, 3, 3, 3"
+     },
+     "carry": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     }
+    }
+   },
+   "torso and arm.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "10, 25, 25, 25",
+      "original, powered": "10, 25, 25, 25",
+      "gr2, normal": "10, 25, 25, 25",
+      "gr2, powered": "10, 25, 25, 25",
+      "now, normal": "10, 25, 25, 25",
+      "now, powered": "10, 25, 25, 25"
+     },
+     "punch": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "28, 28, 28, 28",
+      "original, powered": "28, 28, 28, 28",
+      "gr2, normal": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, normal": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "4, 37, 37, 37",
+      "original, powered": "4, 37, 37, 37",
+      "gr2, normal": "4, 37, 37, 37",
+      "gr2, powered": "4, 37, 37, 37",
+      "now, normal": "4, 37, 37, 37",
+      "now, powered": "4, 37, 37, 37"
+     }
+    }
+   },
+   "torso and arm.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "3, 25, 25, 25",
+      "original, powered": "3, 25, 25, 25",
+      "gr2, normal": "3, 25, 25, 25",
+      "gr2, powered": "3, 25, 25, 25",
+      "now, normal": "3, 25, 25, 25",
+      "now, powered": "3, 25, 25, 25"
+     },
+     "punch": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "28, 28, 28, 28",
+      "original, powered": "28, 28, 28, 28",
+      "gr2, normal": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, normal": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "4, 37, 37, 37",
+      "original, powered": "4, 37, 37, 37",
+      "gr2, normal": "4, 37, 37, 37",
+      "gr2, powered": "4, 37, 37, 37",
+      "now, normal": "4, 37, 37, 37",
+      "now, powered": "4, 37, 37, 37"
+     }
+    }
+   },
+   "torso and leg.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "28, 28, 28, 28",
+      "original, powered": "28, 28, 28, 28",
+      "gr2, normal": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, normal": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "37, 37, 37, 37",
+      "original, powered": "37, 37, 37, 37",
+      "gr2, normal": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, normal": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "torso and leg.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, normal": "96, 96, 96, 96",
+      "original, powered": "96, 96, 96, 96",
+      "gr2, normal": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, normal": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, normal": "26, 26, 26, 26",
+      "original, powered": "26, 26, 26, 26",
+      "gr2, normal": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, normal": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, normal": "17, 17, 17, 17",
+      "original, powered": "17, 17, 17, 17",
+      "gr2, normal": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, normal": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, normal": "28, 28, 28, 28",
+      "original, powered": "28, 28, 28, 28",
+      "gr2, normal": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, normal": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, normal": "18, 18, 18, 18",
+      "original, powered": "18, 18, 18, 18",
+      "gr2, normal": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, normal": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, normal": "25, 25, 25, 25",
+      "original, powered": "25, 25, 25, 25",
+      "gr2, normal": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, normal": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, normal": "22, 22, 22, 22",
+      "original, powered": "22, 22, 22, 22",
+      "gr2, normal": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, normal": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, normal": "37, 37, 37, 37",
+      "original, powered": "37, 37, 37, 37",
+      "gr2, normal": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, normal": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "arm.left and leg.left": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     }
+    }
+   },
+   "arm.right and leg.right": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, normal": "1, 1, 1, 1",
+      "original, powered": "1, 1, 1, 1",
+      "gr2, normal": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, normal": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     }
+    }
+   },
+   "head and armour.spike.right": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "head and armour.spike.left": {
+    "kind": "overlap",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "head and armour.crystal": {
+    "kind": "overlap",
+    "poses": {
+     "hurt": {
+      "original, powered": "20, 22, 22, 22",
+      "gr2, powered": "20, 22, 22, 22",
+      "now, powered": "20, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "36, 37, 37, 37",
+      "gr2, powered": "36, 37, 37, 37",
+      "now, powered": "36, 37, 37, 37"
+     },
+     "bind": {
+      "original, powered": "0, 1, 1, 1",
+      "gr2, powered": "0, 1, 1, 1",
+      "now, powered": "0, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "0, 96, 96, 96",
+      "gr2, powered": "0, 96, 96, 96",
+      "now, powered": "0, 96, 96, 96"
+     },
+     "jump": {
+      "original, powered": "0, 25, 25, 25",
+      "gr2, powered": "0, 25, 25, 25",
+      "now, powered": "0, 25, 25, 25"
+     },
+     "kick": {
+      "original, powered": "0, 25, 25, 25",
+      "gr2, powered": "0, 25, 25, 25",
+      "now, powered": "0, 25, 25, 25"
+     },
+     "carry": {
+      "original, powered": "0, 25, 25, 25",
+      "gr2, powered": "0, 25, 25, 25",
+      "now, powered": "0, 25, 25, 25"
+     },
+     "run": {
+      "original, powered": "0, 0, 26, 0",
+      "gr2, powered": "0, 0, 26, 0",
+      "now, powered": "0, 0, 26, 0"
+     },
+     "punch": {
+      "original, powered": "0, 0, 2, 2",
+      "gr2, powered": "0, 0, 2, 2",
+      "now, powered": "0, 0, 2, 2"
+     },
+     "punch-2": {
+      "original, powered": "0, 0, 2, 2",
+      "gr2, powered": "0, 0, 2, 2",
+      "now, powered": "0, 0, 2, 2"
+     },
+     "finisher": {
+      "original, powered": "0, 0, 2, 2",
+      "gr2, powered": "0, 0, 2, 2",
+      "now, powered": "0, 0, 2, 2"
+     },
+     "special": {
+      "original, powered": "0, 0, 1, 1",
+      "gr2, powered": "0, 0, 1, 1",
+      "now, powered": "0, 0, 1, 1"
+     }
+    }
+   },
+   "head and armour.wing.right": {
+    "kind": "overlap",
+    "poses": {
+     "run": {
+      "original, powered": "26, 26, 26, 26"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18"
+     },
+     "bind": {
+      "original, powered": "0, 0, 0, 1"
+     },
+     "idle": {
+      "original, powered": "0, 0, 0, 96"
+     },
+     "jump": {
+      "original, powered": "0, 0, 0, 25"
+     },
+     "carry": {
+      "original, powered": "0, 0, 0, 25"
+     }
+    }
+   },
+   "head and armour.wing.left": {
+    "kind": "overlap",
+    "poses": {
+     "run": {
+      "original, powered": "26, 26, 26, 26"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18"
+     },
+     "bind": {
+      "original, powered": "0, 0, 0, 1"
+     },
+     "idle": {
+      "original, powered": "0, 0, 0, 96"
+     },
+     "jump": {
+      "original, powered": "0, 0, 0, 25"
+     },
+     "carry": {
+      "original, powered": "0, 0, 0, 25"
+     }
+    }
+   },
+   "torso and armour.spike.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "torso and armour.spike.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "torso and armour.crystal": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "arm.left and armour.spike.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "arm.left and armour.wing.left": {
+    "kind": "overlap",
+    "poses": {
+     "run": {
+      "original, powered": "10, 10, 10, 10"
+     },
+     "punch": {
+      "original, powered": "3, 3, 3, 3"
+     },
+     "finisher": {
+      "original, powered": "5, 5, 5, 5"
+     },
+     "kick": {
+      "original, powered": "23, 23, 23, 23"
+     }
+    }
+   },
+   "arm.right and armour.spike.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "original, powered": "1, 1, 1, 1",
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "original, powered": "96, 96, 96, 96",
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "original, powered": "26, 26, 26, 26",
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "original, powered": "17, 17, 17, 17",
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "original, powered": "28, 28, 28, 28",
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "original, powered": "18, 18, 18, 18",
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "original, powered": "25, 25, 25, 25",
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "original, powered": "22, 22, 22, 22",
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "original, powered": "37, 37, 37, 37",
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "arm.right and armour.wing.right": {
+    "kind": "overlap",
+    "poses": {
+     "run": {
+      "original, powered": "6, 6, 6, 6"
+     },
+     "punch-2": {
+      "original, powered": "3, 3, 3, 3"
+     },
+     "finisher": {
+      "original, powered": "27, 27, 27, 27"
+     },
+     "kick": {
+      "original, powered": "23, 23, 23, 23"
+     }
+    }
+   },
+   "leg.left and armour.crystal": {
+    "kind": "overlap",
+    "poses": {
+     "kick": {
+      "original, powered": "23, 23, 23, 23",
+      "gr2, powered": "23, 23, 23, 23",
+      "now, powered": "23, 23, 23, 23"
+     }
+    }
+   },
+   "torso and armour.wing.right": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   },
+   "torso and armour.wing.left": {
+    "kind": "joined by design",
+    "poses": {
+     "bind": {
+      "gr2, powered": "1, 1, 1, 1",
+      "now, powered": "1, 1, 1, 1"
+     },
+     "idle": {
+      "gr2, powered": "96, 96, 96, 96",
+      "now, powered": "96, 96, 96, 96"
+     },
+     "run": {
+      "gr2, powered": "26, 26, 26, 26",
+      "now, powered": "26, 26, 26, 26"
+     },
+     "jump": {
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "punch": {
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "punch-2": {
+      "gr2, powered": "17, 17, 17, 17",
+      "now, powered": "17, 17, 17, 17"
+     },
+     "finisher": {
+      "gr2, powered": "28, 28, 28, 28",
+      "now, powered": "28, 28, 28, 28"
+     },
+     "kick": {
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "special": {
+      "gr2, powered": "18, 18, 18, 18",
+      "now, powered": "18, 18, 18, 18"
+     },
+     "carry": {
+      "gr2, powered": "25, 25, 25, 25",
+      "now, powered": "25, 25, 25, 25"
+     },
+     "hurt": {
+      "gr2, powered": "22, 22, 22, 22",
+      "now, powered": "22, 22, 22, 22"
+     },
+     "down": {
+      "gr2, powered": "37, 37, 37, 37",
+      "now, powered": "37, 37, 37, 37"
+     }
+    }
+   }
+  }
+ },
+ "neverTouch": {
+  "crumb": [
+   "head and leg.left",
+   "head and leg.right",
+   "head and armour.flame.right",
+   "head and armour.flame.left",
+   "arm.left and arm.right",
+   "arm.left and leg.right",
+   "arm.left and armour.pauldron.right",
+   "arm.left and armour.flame.right",
+   "arm.left and armour.flame.left",
+   "arm.left and armour.chestplate",
+   "arm.right and leg.left",
+   "arm.right and armour.flame.right",
+   "arm.right and armour.pauldron.left",
+   "arm.right and armour.flame.left",
+   "arm.right and armour.chestplate",
+   "leg.left and leg.right",
+   "leg.left and armour.pauldron.right",
+   "leg.left and armour.flame.right",
+   "leg.left and armour.pauldron.left",
+   "leg.left and armour.flame.left",
+   "leg.right and armour.pauldron.right",
+   "leg.right and armour.flame.right",
+   "leg.right and armour.pauldron.left",
+   "leg.right and armour.flame.left",
+   "leg.right and armour.chestplate",
+   "armour.pauldron.right and armour.flame.right",
+   "armour.pauldron.right and armour.pauldron.left",
+   "armour.pauldron.right and armour.flame.left",
+   "armour.pauldron.right and armour.chestplate",
+   "armour.flame.right and armour.pauldron.left",
+   "armour.flame.right and armour.chestplate",
+   "armour.pauldron.left and armour.flame.left",
+   "armour.pauldron.left and armour.chestplate",
+   "armour.flame.left and armour.chestplate"
+  ],
+  "morel": [
+   "head and leg.left",
+   "head and leg.right",
+   "head and armour.wing.right",
+   "head and armour.wing.left",
+   "arm.left and arm.right",
+   "arm.left and leg.right",
+   "arm.left and armour.spike.right",
+   "arm.left and armour.crystal",
+   "arm.left and armour.wing.right",
+   "arm.left and armour.wing.left",
+   "arm.right and leg.left",
+   "arm.right and armour.spike.left",
+   "arm.right and armour.crystal",
+   "arm.right and armour.wing.right",
+   "arm.right and armour.wing.left",
+   "leg.left and leg.right",
+   "leg.left and armour.spike.right",
+   "leg.left and armour.spike.left",
+   "leg.left and armour.wing.right",
+   "leg.left and armour.wing.left",
+   "leg.right and armour.spike.right",
+   "leg.right and armour.spike.left",
+   "leg.right and armour.crystal",
+   "leg.right and armour.wing.right",
+   "leg.right and armour.wing.left",
+   "armour.spike.right and armour.spike.left",
+   "armour.spike.right and armour.crystal",
+   "armour.spike.right and armour.wing.right",
+   "armour.spike.right and armour.wing.left",
+   "armour.spike.left and armour.crystal",
+   "armour.spike.left and armour.wing.right",
+   "armour.spike.left and armour.wing.left",
+   "armour.crystal and armour.wing.right",
+   "armour.crystal and armour.wing.left",
+   "armour.wing.right and armour.wing.left"
+  ]
+ }
+}

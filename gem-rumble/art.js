@@ -132,13 +132,13 @@ const Art = (() => {
   // IDs are unique within a body part and tier. The faceted and detailed versions
   // of a piece share one, dots make groups, and left is the fighter's own left (+x).
   const side = a => a < 0 ? 'right' : 'left';
-  const face = (skin, iris, jaw) => [ // jaw is how far forward the skin is at the mouth
+  const face = (skin, iris, jaw, back = 0) => [ // jaw is how far forward the skin is at the mouth, back how much flatter the face is than Crumb's
     ...[-1, 1].flatMap(a => { const eye = `eye.${side(a)}.`; return [
-      named(eye + 'white', lo(box('#ffffff', a * 0.17, 0.42, 0.485, 0.15, 0.2, 0.04))), named(eye + 'iris', lo(box(iris, a * 0.155, 0.41, 0.51, 0.09, 0.15, 0.03))),
+      named(eye + 'white', lo(box('#ffffff', a * 0.17, 0.42, 0.485 - back, 0.15, 0.2, 0.04))), named(eye + 'iris', lo(box(iris, a * 0.155, 0.41, 0.51 - back, 0.09, 0.15, 0.03))),
       named(eye + 'white', hi(ball('#ffffff', a * 0.17, 0.42, 0.462, 0.085, 0.112, 0.045))), named(eye + 'iris', hi(ball(iris, a * 0.158, 0.41, 0.49, 0.052, 0.082, 0.03))), named(eye + 'highlight', hi(ball('#ffffff', a * 0.158 + 0.018, 0.445, 0.515, 0.016, 0.02, 0.01))),
     ]; }),
     named('mouth', box('#7a2b2b', 0, 0.21, jaw, 0.15, 0.05, 0.045, [0.42, 0, 0])),
-    named('nose', ball(skin, 0, 0.31, 0.52, 0.055, 0.05, 0.05, 0)),
+    named('nose', ball(skin, 0, 0.31, 0.52 - back, 0.055, 0.05, 0.05, 0)),
   ];
   const looks = {
     crumb: {
@@ -151,9 +151,9 @@ const Art = (() => {
       arm: () => [named('sleeve', cyl('#2f8f9d', 0, -0.12, 0, 0.1, 0.12, 0.26, 6)), named('mitt', ball('#f3a24b', 0, -0.36, 0, 0.17, 0.18, 0.18, 0))],
       leg: () => [named('trouser', cyl('#3a4a63', 0, -0.13, 0, 0.13, 0.12, 0.28, 6)), named('shoe', box('#6b3f24', 0, -0.32, 0.05, 0.23, 0.14, 0.34))],
       armour: () => { const gold = '#ffcf40', flame = '#ff7a1a', crust = '#f3a24b', flour = '#fff4dc'; return [
-        ...[-1, 1].flatMap(a => { const pad = `pauldron.${side(a)}.`, fire = `flame.${side(a)}.`, tilt = [0, 0, -a * 0.4], lick = most => u => 0.004 + 0.05 * (1 - u) ** 2 + most * Math.sin(Math.PI * u ** 0.75); return [
-          named(pad + 'plate', lo(ball(gold, a * 0.4, 0.43, 0, 0.155, 0.13, 0.17, 0))), named(pad + 'plate', Object.assign(turned(gold, a * 0.4, 0.42, 0, [[0.16, 0], [0.16, 0.1], [0.09, 0.14], [0, 0.14]]), { r: tilt })),
-          named(pad + 'rim', cyl(flame, a * 0.4, 0.42, 0, 0.165, 0.19, 0.05, 6, tilt)),
+        ...[-1, 1].flatMap(a => { const pad = `pauldron.${side(a)}.`, fire = `flame.${side(a)}.`, tilt = [0, 0, -a * 0.5], lick = most => u => 0.004 + 0.05 * (1 - u) ** 2 + most * Math.sin(Math.PI * u ** 0.75); return [
+          named(pad + 'plate', lo(ball(gold, a * 0.38, 0.43, 0, 0.14, 0.13, 0.155, 0))), named(pad + 'plate', Object.assign(turned(gold, a * 0.38, 0.42, 0, [[0.145, 0], [0.145, 0.1], [0.09, 0.14], [0, 0.14]]), { r: tilt })),
+          named(pad + 'rim', cyl(flame, a * 0.38, 0.42, 0, 0.15, 0.175, 0.05, 6, tilt)),
           named(fire + 'stem', lo(cyl(flame, a * 0.19, 0.44, -0.38, 0.1, 0.08, 0.56, 5, [-1.27, 0, -a * 0.47]))),
           named(fire + 'outer', lo(cyl(flame, a * 0.62, 0.9, -0.54, 0.01, 0.14, 0.96, 5, [0.11, 0, -a * 0.74]))), named(fire + 'outer', sweep(flame, [[a * 0.06, 0.34, -0.14], [a * 0.28, 0.34, -0.8], [a * 0.5, 0.9, -0.8], [a * 0.95, 1.25, -0.5]], lick(0.12), 6, 5)),
           named(fire + 'inner', lo(cyl(gold, a * 0.21, 0.67, -0.55, 0.01, 0.085, 0.9, 5, [-0.77, 0, -a * 0.29]))), named(fire + 'inner', sweep(gold, [[a * 0.05, 0.36, -0.14], [a * 0.12, 0.3, -0.7], [a * 0.12, 0.7, -0.95], [a * 0.34, 1, -0.8]], lick(0.085), 6, 5)),
@@ -165,7 +165,7 @@ const Art = (() => {
     morel: {
       glow: '#35e0a0',
       head: () => { const s = '#d9a177', cap = '#7a35b8', d = '#fffaf0'; return [
-        named('skin', ball(s, 0, 0.4, 0, 0.5, 0.46, 0.48, 2)), ...face(s, '#1d5a3c', 0.435),
+        named('skin', ball(s, 0, 0.4, 0, 0.5, 0.46, 0.48, 2)), ...face(s, '#1d5a3c', 0.435, 0.02),
         named('cap.gills', cyl(d, 0, 0.66, 0, 0.8, 0.52, 0.12, 10)), named('cap.dome', lo(ball(cap, 0, 0.74, 0, 0.84, 0.5, 0.84, 2))), named('cap.dome', turned(cap, 0, 0.74, 0, [[0.84, -0.04], [0.84, 0.25], [0.35, 0.5], [0, 0.5]])),
         named('cap.spot.front.left', ball(d, 0.36, 1.02, 0.42, 0.16, 0.1, 0.16, 1)), named('cap.spot.front.right', ball(d, -0.4, 1.04, 0.32, 0.2, 0.12, 0.18, 1)), named('cap.spot.top', ball(d, 0.02, 1.2, 0.08, 0.2, 0.08, 0.18, 1)), named('cap.spot.back.left', ball(d, 0.4, 1.06, -0.32, 0.18, 0.1, 0.18, 1)), named('cap.spot.back.right', ball(d, -0.3, 1.08, -0.42, 0.16, 0.1, 0.16, 1))]; },
       torso: () => [named('tunic', cyl('#4f7d3a', 0, 0.26, 0, 0.2, 0.36, 0.6, 8)), named('belt', cyl('#e6c25c', 0, 0.2, 0, 0.33, 0.34, 0.08, 8)), named('collar', cyl('#8fc05a', 0, 0.55, 0, 0.18, 0.33, 0.16, 7))],

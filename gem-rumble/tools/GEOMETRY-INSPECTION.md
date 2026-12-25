@@ -94,4 +94,10 @@ node gem-rumble/tools/geometry-checks.mjs
 node gem-rumble/tools/geometry-checks.mjs known ids
 ```
 
-The full set takes one to two minutes. Parts: `ids`, `shared`, `measure`, `known`, `repeat`, `untouched`, `baseline`, `sheet`, `play`, `draw`, `real`, `speed`. Several compare with commit `1c38df9`, from before the inspector, so **a deliberate change to the models or rules will make them fail**. When one is accepted, move `BASELINE` forward.
+The full set takes two to three minutes. Parts: `ids`, `shared`, `measure`, `known`, `repeat`, `attached`, `poses`, `untouched`, `baseline`, `sheet`, `play`, `draw`, `real`, `speed`.
+
+They compare the game with its accepted artwork, commit `BASELINE` in `geometry-checks.mjs`. **When you change a piece on purpose**, add its name and tiers to `CHANGED` there. The checks then insist that exactly those pieces differ and nothing else does. Once the owner has accepted and committed the change, move `BASELINE` to that commit and empty `CHANGED`.
+
+- `attached` fails if any piece floats free.
+- `poses` tests every pair of pieces at every generated frame, 60 a second, on all tiers. If a change makes two pieces cut each other, or stops them, it says so. It cannot see between frames.
+- `node gem-rumble/tools/pose-clearance.mjs crumb 3` prints that sweep for one fighter and tier.
