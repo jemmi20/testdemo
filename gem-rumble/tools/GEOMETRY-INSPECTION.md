@@ -41,12 +41,13 @@ From code: `inspectFighter(kind, options)`, `inspectPart(kind, part, options)`, 
 
 ## Names
 
-A full ID is body part, then primitive: `head.hat.band`, `arm.left.mitt`. The body part can be left out when only one part has that name. Any prefix is a group: `eye.left`, `hat.crown`, `head`.
+A full ID is body part, then primitive: `head.hat.band`, `arm.left.sleeve`. The body part can be left out when only one part has that name. Any prefix is a group: `eye.left`, `apron.bow`, `head`.
 
 - **Left** is the fighter's own left, +x. In a front view it is on the right.
 - Both arms draw one stored mesh, and so do both legs. `sharedGeometry` and `instances` show this. Editing one arm edits both.
 - A piece that is swapped between the faceted and detailed looks keeps its ID. `visibility.detailTiers` says which version you have.
 - IDs are set by `named()` in `art.js`. The checks hold a frozen list, so renaming one must be deliberate.
+- GR-3 redrew Crumb and retired ten names with the pieces they described: `head.mouth`, `head.eye.*.white`, `head.eye.*.highlight`, `head.hat.crown.main`, `head.hat.crown.puff.*`, `torso.apron.bib` and `torso.neckerchief`. The hat crown is now the single piece `head.hat.crown`. `arm.*.mitt` still works, as a group of palm and thumb. Morel's names did not change.
 
 ## Space and size
 
@@ -77,6 +78,20 @@ Read `verdict` for contact. Pieces are meant to overlap in this art style, so "s
 - Only closed shapes have an inside. Morel's detailed cap dome is open underneath.
 - Section areas are per primitive and are not combined where shapes overlap.
 
+## Lofted shapes
+
+Most of Crumb is made with `loft` in `art.js`: a skin stretched over a list of outlines. Tier 0 draws the outlines' own points as flat facets. Tiers 1 to 3 curve through the same points, so proportions hold on every tier.
+
+```
+$I --part head --primitive mustache.left       # "type": "loft"
+```
+
+- `authored` gives a summary only: `outlines` (how many), `around` (most points in one) and `finest` (most steps for each facet). The points are in `art.js`.
+- The shape's position is in its points, so `transform` usually shows no movement, rotation or scaling. Use `bounds` for where it is.
+- Outlines are not checked. Give every loop the same number of points, listed the same way round. Only the first and last may be a single point.
+
+[GEOMETRY-CAPABILITIES.md](../../review/GR-3/GEOMETRY-CAPABILITIES.md) has the full description and limits.
+
 ## Poses
 
 `bind` (default) has every joint at zero. The others run the game's `animate()` at 60 frames a second, starting from idle: `idle`, `run`, `jump`, `punch`, `punch-2`, `finisher`, `kick`, `special`, `carry`, `hurt`, `down`. Attacks default to the moment they can first hit. Movement across the arena, landing squash and the jump's height are left out.
@@ -94,10 +109,13 @@ node gem-rumble/tools/geometry-checks.mjs
 node gem-rumble/tools/geometry-checks.mjs known ids
 ```
 
-The full set takes two to three minutes. Parts: `ids`, `shared`, `measure`, `known`, `repeat`, `attached`, `poses`, `untouched`, `baseline`, `sheet`, `play`, `draw`, `real`, `speed`.
+The full set takes one to three minutes, depending on the computer. Parts: `ids`, `shared`, `measure`, `known`, `loft`, `repeat`, `attached`, `crumb`, `poses`, `untouched`, `baseline`, `sheet`, `play`, `draw`, `real`, `speed`.
 
-They compare the game with its accepted artwork, commit `BASELINE` in `geometry-checks.mjs`. **When you change a piece on purpose**, add its name and tiers to `CHANGED` there. The checks then insist that exactly those pieces differ and nothing else does. Once the owner has accepted and committed the change, move `BASELINE` to that commit and empty `CHANGED`.
+They compare the game with its accepted artwork, commit `BASELINE` in `geometry-checks.mjs`. **When you change a piece on purpose**, add its name and tiers to `CHANGED` there. The checks then insist that exactly those pieces differ and nothing else does. Once the owner has accepted and committed the change, move `BASELINE` to that commit and empty `CHANGED`. `PAGE` does the same for lines of `sheet.html`, and is emptied at the same time.
 
+- `loft` tests the shape function alone, on shapes with known answers: a cube keeps its corners, a ball gets rounder on each tier, every tier passes through every given point, surfaces are closed and face outwards, mirrored outlines give mirrored shapes, and results repeat.
+- `crumb` tests his design on all four tiers: 25 joins between pieces, left and right symmetry, the same outer size within 0.03, more triangles on each tier, closed pieces, sleeves that stay on the shoulders in sampled moments of every pose, armour only when powered up, and no rolling pin in the game. **It does not judge how much he looks like the reference.**
 - `attached` fails if any piece floats free.
 - `poses` tests every pair of pieces at every generated frame, 60 a second, on all tiers. If a change makes two pieces cut each other, or stops them, it says so. It cannot see between frames.
 - `node gem-rumble/tools/pose-clearance.mjs crumb 3` prints that sweep for one fighter and tier.
+- `node gem-rumble/tools/redesign-evidence.mjs reports FOLDER` measures Crumb against the GR-3 reference picture. With `pictures` in place of `reports`, it draws the comparison pictures.

@@ -1,5 +1,7 @@
 # GR-3 handoff: Crumb's redesign
 
+**The handoff is finished.** The [review](REVIEW.md) replaces this page and has the newest results. This page is kept as a record.
+
 On `main` since 25 December 2026, at the owner's request. Starting point: commit `70c504b`.
 
 The checks need Node 22 or later and Chrome. `GR-3-wip.patch` is a backup of the first GR-3 commit against `70c504b`. It is not needed when working from `main`, and it lacks the later fix to the checks.
@@ -26,9 +28,7 @@ All 136 checks passed on the final artwork in one run. The results are in `verif
 
 ## Left to do
 
-1. Write `REVIEW.md`, `REFERENCE-ANALYSIS.md`, `ARTISTIC-ITERATIONS.md` and `GEOMETRY-CAPABILITIES.md`, and split the patch into the three the brief asks for.
-2. Describe the new check parts `loft` and `crumb` in `gem-rumble/tools/GEOMETRY-INSPECTION.md`.
-3. Once the owner approves, move `BASELINE` in `geometry-checks.mjs` to the GR-3 commit and empty `CHANGED` and `PAGE`.
+Only this: once the owner approves, move `BASELINE` in `geometry-checks.mjs` to the GR-3 commit and empty `CHANGED` and `PAGE`. The documents, patches and inspection guide are done.
 
 To redo the evidence:
 

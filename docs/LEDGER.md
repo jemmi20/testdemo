@@ -2,13 +2,13 @@
 
 The running record of both games: what was done, what was decided and why, and what is still open. Start here, then open the linked review for detail.
 
-**Up to date to commit `e9756bc`, 25 December 2026.** Compiled that day from the commits, reviews and GR-3 handoff. No checks were rerun for it; results are as each review reports them.
+**Up to date to commit `eac0073`, plus the GR-3 review package, 25 December 2026.** Results are as each review reports them. Only GR-3's checks were rerun, on the new PC.
 
 ## Where things stand
 
 | Game | Folder | Latest work | State |
 |---|---|---|---|
-| Gem Rumble, an arena brawler | `gem-rumble/` | GR-3, Crumb redrawn from a reference picture | On `main`. **Artwork not yet approved** |
+| Gem Rumble, an arena brawler | `gem-rumble/` | GR-3, Crumb redrawn from a reference picture | On `main`, review package complete. **Waiting for the owner's approval** |
 | Medieval Village, a village simulation | `medieval-village/` | VIL-2.2, recipes and production | On `main`, unchanged since `1c55c10`. **Acceptance not recorded** |
 
 The games share no code, with one exception: Gem Rumble's checks use the village's `medieval-village/tools/browser.mjs` to drive Chrome.
@@ -31,7 +31,8 @@ The games share no code, with one exception: Gem Rumble's checks use the village
 | [GR-1](../review/GR-1/REVIEW.md) | `8039c7a` | Tools that measure the fighters in numbers | 89 pass | Not recorded, 0 of 5 |
 | [GR-2](../review/GR-2/REVIEW.md) | `4b275e3` | Morel's crystal wings, Crumb's armour, faces attached | 61 pass | **Accepted** through GR-2.1 |
 | [GR-2.1](../review/GR-2.1/REVIEW.md) | `ec57f1c`, baseline moved in `70c504b` | Morel's nose and eyes attached, smaller shoulder armour | 112 and GR-2's 61 pass | **Accepted, 5 of 5** |
-| [GR-3](../review/GR-3/HANDOFF.md) | `5c633ea`, `e9756bc` | Crumb rebuilt on all four detail tiers | 136 pass | **Waiting** |
+| Ledger | `eac0073` | This record | Not applicable | Not applicable |
+| [GR-3](../review/GR-3/REVIEW.md) | `5c633ea`, `e9756bc`; review package after `eac0073` | Crumb rebuilt on all four detail tiers | 136 pass, repeated on the new PC with the same results | **Waiting, 0 of 6** |
 
 Some commit messages do not name their task. `99d84b8` and `1c55c10` both say "Refactor code structure" but are VIL-1.1 and VIL-2.2.
 
@@ -41,17 +42,13 @@ Some reviews say "nothing is committed". That was true when they were written; a
 
 ### Waiting for the owner
 
-1. **GR-3 artwork:** approve it or ask for changes. Known flaws are in the [handoff](../review/GR-3/HANDOFF.md#known-differences-and-flaws).
-2. **GR-3 brief:** it is not in the repo. Without it, the finished work cannot be checked against what was asked.
-3. **Unticked reviews:** VIL-1, VIL-1.1, VIL-2.1, VIL-2.2 and GR-1 have no recorded acceptance.
-4. **Punch reach:** fists stop short of the puncher's own face. GR-2 recommends making the shoulders follow the torso. No decision is recorded.
+1. **GR-3:** go through the six items in the [review](../review/GR-3/REVIEW.md#owner-acceptance-0-of-6), or ask for changes.
+2. **Unticked reviews:** VIL-1, VIL-1.1, VIL-2.1, VIL-2.2 and GR-1 have no recorded acceptance.
+3. **Punch reach:** fists stop short of the puncher's own face. GR-2 recommends making the shoulders follow the torso. No decision is recorded.
 
-### To do for GR-3
+### After GR-3 is approved
 
-1. Write `REVIEW.md`, `REFERENCE-ANALYSIS.md`, `ARTISTIC-ITERATIONS.md` and `GEOMETRY-CAPABILITIES.md`. A comment in `gem-rumble/art.js` already points to `REFERENCE-ANALYSIS.md`.
-2. Split the patch into three.
-3. Describe the `loft` and `crumb` checks in `gem-rumble/tools/GEOMETRY-INSPECTION.md`.
-4. After approval, move `BASELINE` in `gem-rumble/tools/geometry-checks.mjs` to the GR-3 commit and empty `CHANGED` and `PAGE`.
+Move `BASELINE` in `gem-rumble/tools/geometry-checks.mjs` to the GR-3 commit, and empty `CHANGED` and `PAGE`. Not before.
 
 ### Known problems
 
@@ -59,7 +56,10 @@ Some reviews say "nothing is committed". That was true when they were written; a
 |---|---|---|
 | Gem Rumble | Wings and flames go underground when a fighter is knocked down | Put off to GR-5, accepted by the owner |
 | Gem Rumble | Arms pass through the head in some poses | Older than GR-2. GR-2.1 suggests GR-5 |
-| Gem Rumble | Crumb's legs cut into his apron; a carried crate cuts into his hat | Listed in the GR-3 handoff |
+| Gem Rumble | Crumb's legs cut into his apron, more than before GR-3; his trouser legs always touch on tiers 1 to 3; his right arm cuts his leg in the air kick | New or worse with GR-3. Not fixed, as the brief asked |
+| Gem Rumble | A carried crate cuts into Crumb's hat | Not fixed |
+| Gem Rumble | At the back, Crumb's hair pokes unevenly through his hat band on tier 1, slightly on tier 2 | Found in the GR-3 review. Not fixed |
+| Gem Rumble | Crumb differs from the reference: simpler, flatter hat; hat band 7% and rear bow 9% too wide; faint pocket | For the owner to judge in GR-3 |
 | Gem Rumble | Morel's cap floats 0.025 to 0.035 above its gills on tiers 1 to 3 | Left as a known exception |
 | Gem Rumble | Morel's wing tip is cut off in one view of the character sheet | Not fixed |
 | Gem Rumble | The "hit once per car" check sometimes fails | Believed to be the check miscounting, not the game |
@@ -71,7 +71,7 @@ Testing so far is in Chrome on Windows. Where a graphics card is recorded, it is
 
 ### Mentioned as later work
 
-- **GR-5:** knockdown poses, arms and joints. No brief is saved, and nothing describes GR-4.
+- **GR-5:** knockdown poses, arms and joints. No brief is saved, and nothing describes GR-4. Neither may start without the owner's authorization.
 - **VIL-2.3:** named as next after VIL-2.2. Its contents are not recorded. Villagers have no AI yet.
 
 ## Decisions in force
@@ -95,6 +95,9 @@ Testing so far is in Chrome on Windows. Where a graphics card is recorded, it is
 | The baseline moves only after the owner accepts | It must always be approved artwork | GR-2.1, GR-3 | In use |
 | Morel's wings and Crumb's flames stay as they are | Every safe setting still left them 0.4 to 0.5 underground | GR-2.1 | Accepted |
 | Crumb's rolling pin and open left hand appear only on the character sheet | Reason not recorded | GR-3 | Waiting with GR-3 |
+| The reference picture sets the look of the lowest detail tier; higher tiers refine the same design | Required by the GR-3 brief | GR-3 | In use |
+| One set of outlines, drawn with `loft`, makes all four tiers of a shape | Proportions stay the same on every tier | GR-3 | Waiting with GR-3 |
+| Ten of Crumb's piece names are retired; `mitt` is now a group | Their pieces no longer exist | GR-3 | Waiting with GR-3 |
 | Crumb's waist strap is exactly straight | Cylinders are cached by rounded taper, so a slight taper changed Morel's trousers and the barrels | GR-3 | Waiting with GR-3 |
 
 ### Medieval Village

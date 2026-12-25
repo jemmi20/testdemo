@@ -1,0 +1,499 @@
+diff --git a/gem-rumble/art.js b/gem-rumble/art.js
+index 73b83bc..f4e3817 100644
+--- a/gem-rumble/art.js
++++ b/gem-rumble/art.js
+@@ -78,6 +78,41 @@ const Art = (() => {
+     };
+     return q;
+   }
++  // Skin over a list of outlines. Every outline is a closed loop of the same number of points, listed the same way
++  // round; one single point makes a rounded tip. Tier 0 draws exactly these points as flat facets. Tiers 1 to 3
++  // curve through the same points, tier + 1 steps for each facet, and corners sharper than 65 degrees stay corners.
++  function loft(c, rings, finest = 4) {
++    const made = {}, p = as('loft', { outlines: rings.length, around: Math.max(...rings.map(r => r.length)), finest }, part(skin(rings, 1), c, [0, 0, 0], [1, 1, 1]));
++    p.fine = t => { const s = Math.min(finest, t + 1); return made[s] || (made[s] = skin(rings, s)); }; return p;
++  }
++  function skin(rings, s) {
++    const A = new T.Vector3(), B = new T.Vector3(), sharp = Math.cos(65 * Math.PI / 180), n = Math.max(...rings.map(r => r.length)), m = n * s, last = rings.length - 1;
++    // direction of the curve at b, between its neighbours a and c, for a span of the given length
++    const lean = (a, b, c, o, len) => { A.subVectors(b, a); B.subVectors(c, b); if (A.lengthSq() < 1e-12 || B.lengthSq() < 1e-12 || A.normalize().dot(B.normalize()) < sharp) return o; return A.subVectors(c, a).normalize().multiplyScalar(len).clone(); };
++    const bend = (P, loop, head, tail) => { // points along a curve through P
++      const out = [], N = P.length; for (let i = 0; i < (loop ? N : N - 1); i++) {
++        const a = P[i], b = P[(i + 1) % N], pre = loop || i ? P[(i + N - 1) % N] : head, post = loop || i < N - 2 ? P[(i + 2) % N] : tail, d = b.clone().sub(a), len = d.length(), u = pre ? lean(pre, a, b, d, len) : d, v = post ? lean(a, b, post, d, len) : d;
++        for (let k = 0; k < s; k++) { const t = k / s, t2 = t * t, t3 = t2 * t; out.push(a.clone().multiplyScalar(2 * t3 - 3 * t2 + 1).addScaledVector(u, t3 - 2 * t2 + t).addScaledVector(b, 3 * t2 - 2 * t3).addScaledVector(v, t3 - t2)); }
++      } if (!loop) out.push(P[N - 1]); return out;
++    };
++    let grid = rings.map(r => { const P = r.map(q => new T.Vector3(...q)); return P.length === 1 ? Array(m).fill(P[0]) : s > 1 ? bend(P, true) : P; });
++    if (s > 1) { const far = (r, j) => grid[r][(j + m / 2) % m | 0], cols = grid[0].map((_, j) => bend(grid.map(r => r[j]), false, rings[0].length === 1 && far(1, j), rings[last].length === 1 && far(last - 1, j))); grid = cols[0].map((_, r) => cols.map(l => l[r])); }
++    const tris = [], end = grid.length - 1, put = (...t) => tris.push(t), near = (a, b) => a.distanceToSquared(b);
++    for (let r = 0; r < end; r++) for (let j = 0; j < m; j++) {
++      const k = (j + 1) % m, a = grid[r][j], b = grid[r][k], d = grid[r + 1][j], e = grid[r + 1][k];
++      if (!r && rings[0].length === 1) put(a, e, d); else if (r === end - 1 && rings[last].length === 1) put(a, b, d); else if (near(a, e) <= near(b, d) + 1e-9) put(a, b, e), put(a, e, d); else put(a, b, d), put(b, e, d);
++    }
++    const lid = (P, turn) => { for (let i = 0, j = m - 1; j - i > 1;) { const t = (i + j) % 2 === (m - 1) % 2 ? [P[i], P[j], P[++i]] : [P[i], P[j], P[--j]]; put(...turn ? t.reverse() : t); } }; // closes a flat end with a zigzag
++    if (rings[0].length > 1) lid(grid[0], false); if (rings[last].length > 1) lid(grid[end], true);
++    let size = 0; for (const [a, b, c] of tris) size += a.dot(A.crossVectors(b, c)); if (size < 0) tris.forEach(t => t.reverse()); // faces point outwards whichever way the outlines run
++    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(tris.flatMap(t => t.flatMap(v => [v.x, v.y, v.z])), 3));
++    if (s > 1) { // smooth shading, except across corners of more than 40 degrees
++      const face = tris.map(([a, b, c]) => new T.Vector3().crossVectors(B.subVectors(b, a), A.subVectors(c, a))), at = new Map(), key = v => `${Math.round(v.x * 1e5)},${Math.round(v.y * 1e5)},${Math.round(v.z * 1e5)}`, N = [];
++      tris.forEach((t, i) => t.forEach(v => { const k = key(v); at.has(k) ? at.get(k).push(face[i]) : at.set(k, [face[i]]); })); const unit = face.map(f => f.clone().normalize());
++      tris.forEach((t, i) => t.forEach(v => { A.set(0, 0, 0); for (const f of at.get(key(v))) if (f.dot(unit[i]) > 0.766 * f.length()) A.add(f); if (!A.lengthSq()) A.copy(unit[i]); A.normalize(); N.push(A.x, A.y, A.z); })); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
++    } else g.computeVertexNormals();
++    return g;
++  }
+   const mat = new T.MeshLambertMaterial({ vertexColors: true });
+ 
+   function merge(parts, jitter = 0.05, ao = false, tier = 0, trace) { // ao darkens walls towards the ground; trace, if given, is told where each part ends up
+@@ -140,16 +175,70 @@ const Art = (() => {
+     named('mouth', box('#7a2b2b', 0, 0.21, jaw, 0.15, 0.05, 0.045, [0.42, 0, 0])),
+     named('nose', ball(skin, 0, 0.31, 0.52 - back, 0.055, 0.05, 0.05, 0)),
+   ];
++  // One outline for loft(): an oval with blunt corners round c, reaching u to the sides and v up. u and v are directions with a length.
++  const loop = (c, u, v, n = 8) => { const blunt = x => Math.sign(x) * Math.abs(x) ** 0.8; return Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * 2 * Math.PI, p = blunt(Math.sin(a)), q = blunt(Math.cos(a)); return c.map((x, k) => x + u[k] * p + v[k] * q); }); };
+   const looks = {
+-    crumb: {
++    crumb: { // drawn from "reference/crumb new design.webp". Sizes measured there are listed in review/GR-3/REFERENCE-ANALYSIS.md
+       glow: '#ff8a1e',
+-      head: () => { const s = '#f3bf94', h = '#8a4a22', w = '#fffaf0'; return [
+-        named('skin', ball(s, 0, 0.4, 0, 0.52, 0.48, 0.5, 2)), ...face(s, '#3b2314', 0.457),
+-        named('hair', ball(h, 0, 0.5, -0.1, 0.54, 0.44, 0.46)), named('eyebrow.right', box(h, -0.17, 0.57, 0.437, 0.18, 0.045, 0.05, [-0.4, -0.32, -0.33])), named('eyebrow.left', box(h, 0.17, 0.57, 0.437, 0.18, 0.045, 0.05, [-0.4, 0.32, 0.33])),
+-        named('hat.band', cyl(w, 0, 0.8, 0, 0.42, 0.4, 0.24, 10)), named('hat.crown.main', ball(w, 0, 1.06, 0, 0.5, 0.26, 0.5, 2)), named('hat.crown.puff.left', ball(w, 0.26, 1.13, 0.12, 0.27, 0.22, 0.27)), named('hat.crown.puff.right', ball(w, -0.27, 1.14, -0.02, 0.27, 0.22, 0.27))]; },
+-      torso: () => [named('shirt', lo(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.31, 0.56, 8))), named('shirt', hi(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.275, 0.56, 8))), named('apron.bib', box('#fff4dc', 0, 0.24, 0.24, 0.38, 0.46, 0.12)), named('neckerchief', box('#d9583b', 0, 0.55, 0.05, 0.44, 0.12, 0.42)), named('apron.pocket', box('#e8b45a', 0, 0.2, 0.31, 0.2, 0.13, 0.04))],
+-      arm: () => [named('sleeve', cyl('#2f8f9d', 0, -0.12, 0, 0.1, 0.12, 0.26, 6)), named('mitt', ball('#f3a24b', 0, -0.36, 0, 0.17, 0.18, 0.18, 0))],
+-      leg: () => [named('trouser', cyl('#3a4a63', 0, -0.13, 0, 0.13, 0.12, 0.28, 6)), named('shoe', box('#6b3f24', 0, -0.32, 0.05, 0.23, 0.14, 0.34))],
++      head: () => { const s = '#edcabc', h = '#70432c', m = '#784c35', w = '#eaf1fd', { PI } = Math, turn = v => v * PI / 180;
++        // The head as [height, half width, front, back]. Hair and face are placed on this surface.
++        const H = [[0.005, 0.18, 0.21, 0.12], [0.047, 0.265, 0.29, 0.19], [0.113, 0.35, 0.365, 0.29], [0.225, 0.43, 0.42, 0.39], [0.34, 0.465, 0.442, 0.435], [0.48, 0.468, 0.446, 0.45], [0.62, 0.45, 0.432, 0.445], [0.76, 0.39, 0.385, 0.4], [0.86, 0.31, 0.3, 0.33]];
++        const size = y => { const i = Math.max(1, Math.min(H.length - 1, H.findIndex(r => r[0] >= y))), a = H[i - 1], b = H[i], u = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))); return [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * u); };
++        const on = (deg, y, out = 0) => { const [W, F, B] = size(y), a = turn(deg), f = v => Math.sign(v) * Math.abs(v) ** (Math.cos(a) > 0 ? 0.76 : 0.87); return [(W + out) * f(Math.sin(a)), y, (Math.cos(a) > 0 ? F + out : B + out) * f(Math.cos(a))]; };
++        const front = (x, y, out = 0) => { const [W, F] = size(y); return [x, y, F * (1 - Math.min(1, Math.abs(x) / W) ** 2.63) ** (1 / 2.63) + out]; };
++        const oval = (x, y, rx, ry, steps, n) => steps.map(([k, out]) => k ? Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * 2 * PI; return front(x + rx * k * Math.sin(a), y + ry * k * Math.cos(a), out); }) : [front(x, y, out)]);
++        const strand = [[70, 0.63], [79, 0.44], [90, 0.43], [94, 0.52], [110, 0.31], [128, 0.19], [152, 0.13], [180, 0.113]], hair = [...strand, ...strand.slice(0, -1).reverse().map(([a, y]) => [360 - a, y])];
++        // hat: how far out and how high the crown is at 16 points round it, so that seven lobes meet in folds
++        const fold = [[0.82, 1], [1, 0], [1.03, 0], [0.86, 0.8], [1, 0.1], [1, 0.1], [0.85, 0.8], [1.02, 0.15], [1.04, 0], [0.99, 0.15], [0.82, 1], [1.01, 0.1], [1, 0], [0.86, 0.8], [1.03, 0], [1, 0]];
++        const crown = (y, r, dip, lift, tilt = 0.12) => fold.map(([k, f], i) => { const a = i / 8 * PI, q = r * (1 - (1 - k) * (y < 0.94 ? 0.2 : 1)), z = Math.cos(a) * q, Y = y - f * dip + f * lift; return [Math.sin(a) * q, Y + (z + 0.05) * tilt, z - 0.06 - (Y - 0.9) * 0.14]; });
++        return [
++          named('skin', loft(s, H.map(([y]) => [0, 24, 48, 74, 104, 142, 180, 218, 256, 286, 312, 336].map(a => on(a, y, a > 90 && a < 270 && y > 0.45 ? -0.035 : 0))))),
++          named('hair', loft(h, hair.map(([a, low]) => { const top = 0.8, q = t => top + (low - top) * t; return [on(a, top, 0), on(a, q(0.36), 0.022), on(a, q(0.7), 0.034), on(a, low, 0.024), on(a, low + 0.01, -0.03), on(a, top - 0.02, -0.04)]; }), 3)),
++          ...[-1, 1].flatMap(a => { const n = side(a), ear = (x, k) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const t = (i + 0.5) / 4 * PI; return [a * (x - 0.035 * Math.max(0, Math.sin(t)) * 0.4 - 0.03 * Math.max(0, -Math.cos(t))), 0.39 + Math.cos(t) * 0.118 * k, -0.09 + Math.sin(t) * 0.075 * k - Math.cos(t) * 0.016]; });
++            const lobe = [[-0.012, 0.274, 0.034, 0.04], [0.062, 0.268, 0.073, 0.064], [0.15, 0.24, 0.09, 0.07], [0.24, 0.222, 0.064, 0.058], [0.302, 0.252, 0.042, 0.04]], brow = [[0.096, 0.57, 0.03, 0.022], [0.118, 0.574, 0.043, 0.036], [0.2, 0.596, 0.04, 0.038], [0.286, 0.587, 0.031, 0.034], [0.316, 0.572, 0.014, 0.018]];
++            const bar = (l, z, turnBy) => l.map(([x, y, r, d]) => { const c = front(x, y); return [0, 1, 2, 3, 4, 5].map(i => { const t = turn(i * 60 + turnBy); return [a * x, y + Math.sin(t) * r, c[2] + z + Math.cos(t) * d]; }); });
++            return [
++              named(`ear.${n}`, loft(s, [ear(0.42, 0.75), ear(0.525, 1), ear(0.555, 0.8), ear(0.545, 0.5), [[a * 0.52, 0.385, -0.085]]], 2)),
++              named(`eye.${n}.iris`, loft('#2d1b16', oval(a * 0.2, 0.433, 0.042, 0.075, [[1, -0.025], [0.96, 0.01], [0, 0.02]], 10), 2)),
++              named(`eyebrow.${n}`, loft(h, bar(brow, 0.004, 30), 2)),
++              named(`mustache.${n}`, loft(m, [...bar(lobe, 0.02, 10), [front(a * 0.336, 0.336, 0.016)]])),
++            ]; }),
++          named('nose', loft(s, oval(0, 0.34, 0.078, 0.056, [[1, -0.02], [0.76, 0.022], [0, 0.034]], 8), 2)),
++          named('hat.band', cyl(w, 0, 0.84, -0.025, 0.4, 0.45, 0.27, 16, [-0.12, 0, 0])),
++          named('hat.crown', loft(w, [crown(0.95, 0.37, 0, 0), crown(0.878, 0.45, 0, 0.045), crown(0.965, 0.53, 0, 0.025), crown(1.13, 0.515, 0.02, 0, 0.12), crown(1.302, 0.335, 0.065, 0, 0.12), [[0, 1.345, -0.1]]])),
++        ]; },
++      torso: () => { const b = '#2a86ae', w = '#e2e8f2', n = 10, { PI } = Math, back = '#edf1f8';
++        const S = [[-0.012, 0.334, 0.228, 0.25], [0.155, 0.327, 0.232, 0.235], [0.28, 0.302, 0.22, 0.225, 0.9], [0.37, 0.348, 0.2, 0.212, 0.85], [0.455, 0.378, 0.17, 0.188, 0.8], [0.52, 0.315, 0.138, 0.152, 0.75], [0.56, 0.16, 0.115, 0.135]], square = (v, p) => Math.sign(v) * Math.abs(v) ** p, round = ([y, W, F, B, p = 1]) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * PI, c = Math.abs(Math.cos(a)) < 1e-9 ? 0 : Math.cos(a); return [square(Math.sin(a), p) * W, y, square(c, p) * (c > 0 ? F : B)]; }); // the shoulders are squarer, to hold the tops of the sleeves
++        const cloth = (y, W, mid, edge, cols = [-1, -0.55, 0, 0.55, 1]) => { const z = u => mid - (mid - edge) * u * u; return [...cols.map(u => [u * W, y, z(u)]), ...[...cols].reverse().filter((_, i) => i % 2 === 0).map(u => [u * W * 0.985, y, z(u) - 0.02])]; }; // a panel hanging in front: outside face, then inside
++        const ribbon = (l, t) => l.map(([p, q, d]) => [p, q, q.map((v, i) => v + d[i] * t), p.map((v, i) => v + d[i] * t)]); // a flat band through pairs of edge points, t thick in direction d
++        return [
++          named('shirt', loft(b, S.map(r => round(r)))), named('neck', cyl('#e2ad92', 0, 0.535, 0.01, 0.12, 0.135, 0.09, 8)), named('collar.opening', loft('#e2b29e', [0.008, -0.03].map(o => [[-0.055, 0.56, 0.125 + o], [0.055, 0.56, 0.125 + o], [0, 0.455, 0.178 + o]]), 1)),
++          named('apron.panel', loft(w, [cloth(-0.163, 0.31, 0.288, 0.145), cloth(-0.02, 0.314, 0.282, 0.13), cloth(0.17, 0.303, 0.266, 0.115), cloth(0.285, 0.215, 0.254, 0.175), cloth(0.41, 0.15, 0.226, 0.192)])),
++          named('apron.pocket', loft('#dfe2e8', [[0.15, 1, 0.276], [0.13, 1.02, 0.278], [0.03, 0.86, 0.286], [-0.03, 0.45, 0.291]].map(([y, k, z]) => cloth(y, 0.15 * k, z, z - 0.041 * k * k, [-1, 0, 1])), 2)),
++          named('apron.waist', Object.assign(cyl(back, 0, 0.158, -0.008, 0.338, 0.338, 0.066, n), { s: [0.338, 0.066, 0.246] })),
++          ...[-1, 1].flatMap(a => { const m = side(a), R = l => l.map(p => [a * p[0], p[1], p[2]]), f = l => l.map(R); return [
++            named(`apron.strap.${m}`, loft(w, ribbon(f([[[0.108, 0.395, 0.196], [0.152, 0.395, 0.176], [0, 0.3, 1]], [[0.142, 0.5, 0.15], [0.19, 0.496, 0.142], [0.02, 0.6, 0.8]], [[0.15, 0.558, 0.04], [0.2, 0.55, 0.04], [0.15, 1, 0]], [[0.115, 0.56, -0.1], [0.15, 0.535, -0.135], [0.2, 0.9, -0.4]], [[-0.004, 0.562, -0.14], [-0.004, 0.53, -0.175], [0, 0.8, -0.6]]]), 0.017), 2)),
++            named(`apron.bow.${m}.loop`, loft(back, ribbon(f([[[0.015, 0.175, -0.25], [0.015, 0.14, -0.25], [0, 0, -1]], [[0.085, 0.165, -0.262], [0.07, 0.085, -0.262], [0, 0, -1]], [[0.142, 0.115, -0.256], [0.112, 0.06, -0.256], [0, 0, -1]]]), 0.034), 2)),
++            named(`apron.bow.${m}.tail`, loft(back, ribbon(f([[[0.028, 0.16, -0.252], [-0.004, 0.15, -0.252], [0, 0, -1]], [[0.075, 0.045, -0.262], [0.032, 0.035, -0.262], [0, 0, -1]], [[0.098, -0.04, -0.262], [0.05, -0.058, -0.262], [0, 0, -1]]]), 0.02), 2)),
++          ]; }),
++          named('apron.bow.knot', loft(back, [[0.03, -0.235], [0.036, -0.28], [0.02, -0.298]].map(([r, z]) => [0, 1, 2, 3, 4, 5].map(i => [Math.sin(i * PI / 3) * r, 0.158 + Math.cos(i * PI / 3) * r * 1.15, z])), 2)),
++        ]; },
++      arm: () => { // hangs from the shoulder and bends forward at the elbow. The rig has no elbow, so the bend is part of the shape. Both arms share it, so it has no left or right
++        const g = '#f0a631', fold = (l, n = 8) => l.map(([top, under, w]) => loop([0, (top[0] + under[0]) / 2, (top[1] + under[1]) / 2], [w, 0, 0], [0, (top[0] - under[0]) / 2, (top[1] - under[1]) / 2], n)); // each outline runs from a point on the back of the arm to one on the inside, as [y, z], and is w to either side
++        return [
++          named('sleeve', loft('#2a86ae', [[[0, 0.02, 0]], ...fold([[[-0.02, 0.066], [-0.02, -0.066], 0.066], [[-0.09, 0.106], [-0.1, -0.106], 0.103], [[-0.12, 0.1], [-0.275, -0.085], 0.114], [[-0.202, 0.14], [-0.318, 0.024], 0.092]])])),
++          named('mitt.palm', loft(g, fold([[[-0.155, 0.13], [-0.32, -0.03], 0.12], [[-0.208, 0.186], [-0.357, 0.036], 0.108], [[-0.262, 0.258], [-0.408, 0.1], 0.12], [[-0.355, 0.308], [-0.452, 0.168], 0.121], [[-0.446, 0.293], [-0.494, 0.222], 0.098]]))),
++          named('mitt.thumb', loft(g, fold([[[-0.33, 0.08], [-0.388, 0.022], 0.036], [[-0.41, 0.14], [-0.465, 0.094], 0.044], [[-0.462, 0.212], [-0.506, 0.18], 0.034]], 6), 2)),
++        ]; },
++      holding: () => { const g = '#f0a631'; return [ // the left arm on the character sheet: palm up, under the rolling pin. The game never shows it
++        named('sleeve', loft('#2a86ae', [[[0, 0.02, 0]], loop([0, -0.02, 0], [0.066, 0, 0], [0, 0, 0.066]), loop([0.012, -0.095, 0], [0.103, 0, 0], [0, 0.01, 0.106]), loop([0.035, -0.19, 0.03], [0.112, 0, 0], [0, 0.085, 0.09]), loop([0.06, -0.215, 0.17], [0.092, 0, 0], [0, 0.092, 0.01])])),
++        named('mitt.palm', loft(g, [loop([0.058, -0.212, 0.13], [0.116, 0, 0], [0, 0.114, 0.012]), loop([0.078, -0.228, 0.23], [0.1, 0, 0], [0, 0.088, 0.02]), loop([0.08, -0.268, 0.33], [0.112, 0.012, 0], [-0.005, 0.068, 0.02]), loop([0.06, -0.285, 0.44], [0.116, 0.022, 0], [-0.008, 0.06, 0.006]), loop([0.042, -0.262, 0.53], [0.106, 0.024, 0], [-0.012, 0.055, -0.03]), loop([0.03, -0.225, 0.568], [0.074, 0.018, 0], [-0.008, 0.032, -0.03])])),
++        named('mitt.thumb', loft(g, [loop([0.13, -0.245, 0.34], [0.045, 0, 0], [0, 0, 0.05], 6), loop([0.172, -0.19, 0.41], [0.042, -0.01, 0], [0, 0.012, 0.046], 6), loop([0.168, -0.135, 0.455], [0.034, 0.006, 0], [0, -0.012, 0.036], 6), [[0.156, -0.108, 0.47]]], 2)),
++      ]; },
++      leg: () => { const loop = (y, x, f, b, cz = 0) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = (i + 0.5) / 4 * Math.PI, c = Math.cos(a); return [Math.sin(a) * x, y, cz + c * (c > 0 ? f : b)]; }); return [
++        named('trouser', loft('#286d96', [loop(-0.02, 0.158, 0.17, 0.2), loop(-0.14, 0.15, 0.155, 0.185), loop(-0.31, 0.098, 0.105, 0.115)])),
++        named('shoe', loft('#5d3829', [loop(-0.396, 0.1, 0.19, 0.115), loop(-0.355, 0.102, 0.185, 0.118), loop(-0.3, 0.086, 0.11, 0.1)], 2)),
++      ]; },
+       armour: () => { const gold = '#ffcf40', flame = '#ff7a1a', crust = '#f3a24b', flour = '#fff4dc'; return [
+         ...[-1, 1].flatMap(a => { const pad = `pauldron.${side(a)}.`, fire = `flame.${side(a)}.`, tilt = [0, 0, -a * 0.5], lick = most => u => 0.004 + 0.05 * (1 - u) ** 2 + most * Math.sin(Math.PI * u ** 0.75); return [
+           named(pad + 'plate', lo(ball(gold, a * 0.38, 0.43, 0, 0.14, 0.13, 0.155, 0))), named(pad + 'plate', Object.assign(turned(gold, a * 0.38, 0.42, 0, [[0.145, 0], [0.145, 0.1], [0.09, 0.14], [0, 0.14]]), { r: tilt })),
+@@ -214,9 +303,12 @@ const Art = (() => {
+     }
+     return P;
+   };
++  const later = make => { let shape; return () => (shape = shape || make())(); }; // built when first asked for, so the game never builds what only the character sheet shows
+   const propGeo = {
+     crate: model(crateParts()),
+     barrel: model([...keg('#ad7038', '#6d747a'), cyl('#c98d4c', 0, 1.0, 0, 0.34, 0.34, 0.02, 12)], 0.09),
++    pin: later(() => model([cyl('#e2c9a6', 0, 0, 0, 0.09, 0.09, 0.7, 10), ...[-1, 1].flatMap(a => { const r = a < 0 ? [Math.PI, 0, 0] : undefined; return [cyl('#d3b48a', 0, a * 0.385, 0, 0.03, 0.036, 0.09, 8, r), cyl('#e2c9a6', 0, a * 0.52, 0, 0.05, 0.03, 0.18, 8, r), cyl('#e2c9a6', 0, a * 0.635, 0, 0.032, 0.05, 0.05, 8, r)]; })])), // Crumb's rolling pin, for the character sheet. The game never drops one
++    holding: later(() => model(looks.crumb.holding(), grain)), // and the arm that holds it from below
+     bomb: model([...keg('#d8281f', '#f7c62f'), cyl('#b51d18', 0, 1.0, 0, 0.34, 0.34, 0.02, 12), cyl('#f7c62f', 0, 1.08, 0, 0.06, 0.08, 0.16, 6)]),
+   };
+   const prop = kind => { const m = solid(propGeo[kind]); m.castShadow = m.receiveShadow = true; return m; };
+@@ -458,7 +550,7 @@ const Art = (() => {
+     }
+     return { group: g, update, detail };
+   }
+-  const kit = { box, cyl, ball, part, leaf, turned, sweep, mesh, solid, model, prism, hi, lo };
++  const kit = { box, cyl, ball, part, leaf, turned, sweep, loft, mesh, solid, model, prism, hi, lo };
+   // For tools/inspector.mjs only: builds a fresh mesh the way the game does, and says where each part went.
+   const inspect = { kinds: Object.keys(looks), pieces, parts: (kind, piece) => looks[kind][piece](), build: (parts, tier, trace) => merge(parts, grain, false, tier, trace) };
+   return { inspect, kit, setDetail, refresh, fighter, prop, gem, bun, arena, solids, gemColors, mat };
+diff --git a/gem-rumble/sheet.html b/gem-rumble/sheet.html
+index 6836b05..a002a98 100644
+--- a/gem-rumble/sheet.html
++++ b/gem-rumble/sheet.html
+@@ -61,10 +61,12 @@ const POSES = {
+   Carry: { aL: -3, aR: -3, zL: 0.1, zR: -0.1, crate: true },
+   Special: { aL: -1.2, aR: -1.2, tilt: 0.35, lL: -0.4, lR: 0.5, power: true, shots: true },
+ };
++// Crumb shows his rolling pin on the normal turnaround only. It is not part of the fighter, and the game never uses it.
++const HOLD = { aL: 0, aR: 0, zL: 0, zR: -0.2, pin: [[-0.408, 0.462, 0.222], [0.42, 0.728, 0.48]] }; // the points where the pin passes his right hand and his left
+ const DATA = {
+-  crumb: { name: 'Crumb', line: 'Baker. Chef’s hat, red neckerchief, apron and orange oven mitts.',
+-    normal: [['#fffaf0', 'Hat'], ['#8a4a22', 'Hair and brows'], ['#2f8f9d', 'Shirt'], ['#d9583b', 'Neckerchief'], ['#f3a24b', 'Oven mitts'], ['#3a4a63', 'Trousers']],
+-    power: [['#ffcf40', 'Gold armour', 'Shoulder and chest plates'], ['#ff7a1a', 'Flame spikes', 'Two, on the back'], ['#ff8a1e', 'Glow and shots']] },
++  crumb: { name: 'Crumb', line: 'Chef. Tall white hat, curled mustache, apron and golden oven mitts.',
++    normal: [['#eaf1fd', 'Hat'], ['#70432c', 'Hair and brows'], ['#2a86ae', 'Shirt'], ['#e2e8f2', 'Apron'], ['#f0a631', 'Oven mitts'], ['#286d96', 'Trousers']],
++    power: [['#ffcf40', 'Gold armour', 'Shoulder and chest plates'], ['#ff7a1a', 'Flame spikes', 'Four, on the back'], ['#ff8a1e', 'Glow and shots']] },
+   morel: { name: 'Morel', line: 'Mushroom ranger. Spotted cap, leaf collar and green tunic.',
+     normal: [['#7a35b8', 'Cap'], ['#fffaf0', 'Spots and gills'], ['#8fc05a', 'Leaf collar'], ['#4f7d3a', 'Tunic'], ['#e6c25c', 'Belt'], ['#3c5e2c', 'Boots']],
+     power: [['#55f0b0', 'Crystal spikes and wings', 'Shoulders and back'], ['#b8ffd8', 'Chest crystal'], ['#35e0a0', 'Glow and shots']] },
+@@ -77,14 +79,18 @@ function shoot(rig, { w, h, unit, yaw = 0, pose = stand, power = false, base = 0
+   rig.body.rotation.x = p.tilt; rig.head.rotation.x = -p.tilt * 0.45; rig.torso.rotation.y = p.twist; rig.body.position.y = p.y;
+   rig.root.position.y = p.air; rig.root.rotation.y = yaw; rig.root.scale.setScalar(power ? 1.22 : 1);
+   rig.armour.visible = power; rig.material.emissive.copy(rig.glow); rig.material.emissiveIntensity = power ? 0.2 : 0;
+-  const extra = [];
++  const extra = []; let after = () => {};
+   if (p.crate) { const c = Art.prop('crate'); c.position.y = 1.95; c.rotation.y = yaw; extra.push(c); }
++  if (p.pin) { // the pin and the arm under it stand with the body, so they turn with him
++    const [a, b] = p.pin.map(v => new T.Vector3(...v)), pin = Art.prop('pin'), arm = Art.prop('holding'), d = b.clone().sub(a).normalize(); pin.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); pin.position.copy(a).add(b).multiplyScalar(0.5).addScaledVector(d, 0.03);
++    arm.position.copy(rig.armL.position); rig.body.add(pin, arm); rig.armL.visible = false; after = () => { rig.body.remove(pin, arm); rig.armL.visible = true; };
++  }
+   if (p.shots) for (const a of [-0.32, 0, 0.32]) { const m = new T.Mesh(shotGeo, new T.MeshBasicMaterial({ color: rig.glow })); m.position.set(Math.sin(yaw + a) * 4, 0.9, Math.cos(yaw + a) * 4); m.rotation.set(a, 1, a); extra.push(m); }
+   extra.forEach(o => scene.add(o)); ground.visible = floor; ground.scale.setScalar(power ? 1.22 : 1);
+   const W = w / unit, H = h / unit, cam = new T.OrthographicCamera(cx - W / 2, cx + W / 2, H - base, -base, 0.1, 40);
+   cam.position.set(0, Math.sin(up) * 12, Math.cos(up) * 12); cam.lookAt(0, 0, 0);
+   renderer.setPixelRatio(DPR); renderer.setSize(w, h, false); renderer.render(scene, cam);
+-  extra.forEach(o => scene.remove(o));
++  extra.forEach(o => scene.remove(o)); after();
+   const c = el('canvas'); c.width = w * DPR; c.height = h * DPR; c.style.cssText = `width:${w}px;height:${h}px`;
+   c.getContext('2d').drawImage(renderer.domElement, 0, 0); return c;
+ }
+@@ -97,7 +103,7 @@ for (const kind of ['crumb', 'morel']) {
+   const VIEWS = [['Front', 0], ['Three-quarter', 0.7], ['Side', Math.PI / 2], ['Back', Math.PI]];
+   for (const power of [false, true]) {
+     const row = el('div', 'row turn ' + (power ? 'power' : 'base')); row.append(el('h2', '', power ? 'Powered up' : 'Normal'));
+-    for (const [n, yaw] of VIEWS) row.append(figure(shoot(rig, { w: 316, h: power ? 340 : 300, unit: 112, yaw, power }), n));
++    for (const [n, yaw] of VIEWS) row.append(figure(shoot(rig, { w: 316, h: power ? 340 : 300, unit: 112, yaw, power, pose: kind === 'crumb' && !power ? HOLD : stand }), n));
+     const side = el('div', 'side ' + (power ? 'power' : 'base'));
+     side.append(el('h2', '', power ? 'Power-up colours' : 'Colours'), shoot(rig, { w: 270, h: 240, unit: power ? 124 : 150, yaw: 0.35, power, base: power ? -0.98 : -0.8, up: 0.05, floor: false }), swatches(power ? d.power : d.normal));
+     sheet.append(row, side);
+diff --git a/gem-rumble/tools/GEOMETRY-INSPECTION.md b/gem-rumble/tools/GEOMETRY-INSPECTION.md
+index 4744a25..926336d 100644
+--- a/gem-rumble/tools/GEOMETRY-INSPECTION.md
++++ b/gem-rumble/tools/GEOMETRY-INSPECTION.md
+@@ -41,12 +41,13 @@ From code: `inspectFighter(kind, options)`, `inspectPart(kind, part, options)`,
+ 
+ ## Names
+ 
+-A full ID is body part, then primitive: `head.hat.band`, `arm.left.mitt`. The body part can be left out when only one part has that name. Any prefix is a group: `eye.left`, `hat.crown`, `head`.
++A full ID is body part, then primitive: `head.hat.band`, `arm.left.sleeve`. The body part can be left out when only one part has that name. Any prefix is a group: `eye.left`, `apron.bow`, `head`.
+ 
+ - **Left** is the fighter's own left, +x. In a front view it is on the right.
+ - Both arms draw one stored mesh, and so do both legs. `sharedGeometry` and `instances` show this. Editing one arm edits both.
+ - A piece that is swapped between the faceted and detailed looks keeps its ID. `visibility.detailTiers` says which version you have.
+ - IDs are set by `named()` in `art.js`. The checks hold a frozen list, so renaming one must be deliberate.
++- GR-3 redrew Crumb and retired ten names with the pieces they described: `head.mouth`, `head.eye.*.white`, `head.eye.*.highlight`, `head.hat.crown.main`, `head.hat.crown.puff.*`, `torso.apron.bib` and `torso.neckerchief`. The hat crown is now the single piece `head.hat.crown`. `arm.*.mitt` still works, as a group of palm and thumb. Morel's names did not change.
+ 
+ ## Space and size
+ 
+@@ -77,6 +78,20 @@ Read `verdict` for contact. Pieces are meant to overlap in this art style, so "s
+ - Only closed shapes have an inside. Morel's detailed cap dome is open underneath.
+ - Section areas are per primitive and are not combined where shapes overlap.
+ 
++## Lofted shapes
++
++Most of Crumb is made with `loft` in `art.js`: a skin stretched over a list of outlines. Tier 0 draws the outlines' own points as flat facets. Tiers 1 to 3 curve through the same points, so proportions hold on every tier.
++
++```
++$I --part head --primitive mustache.left       # "type": "loft"
++```
++
++- `authored` gives a summary only: `outlines` (how many), `around` (most points in one) and `finest` (most steps for each facet). The points are in `art.js`.
++- The shape's position is in its points, so `transform` usually shows no movement, rotation or scaling. Use `bounds` for where it is.
++- Outlines are not checked. Give every loop the same number of points, listed the same way round. Only the first and last may be a single point.
++
++[GEOMETRY-CAPABILITIES.md](../../review/GR-3/GEOMETRY-CAPABILITIES.md) has the full description and limits.
++
+ ## Poses
+ 
+ `bind` (default) has every joint at zero. The others run the game's `animate()` at 60 frames a second, starting from idle: `idle`, `run`, `jump`, `punch`, `punch-2`, `finisher`, `kick`, `special`, `carry`, `hurt`, `down`. Attacks default to the moment they can first hit. Movement across the arena, landing squash and the jump's height are left out.
+@@ -94,10 +109,13 @@ node gem-rumble/tools/geometry-checks.mjs
+ node gem-rumble/tools/geometry-checks.mjs known ids
+ ```
+ 
+-The full set takes two to three minutes. Parts: `ids`, `shared`, `measure`, `known`, `repeat`, `attached`, `poses`, `untouched`, `baseline`, `sheet`, `play`, `draw`, `real`, `speed`.
++The full set takes one to three minutes, depending on the computer. Parts: `ids`, `shared`, `measure`, `known`, `loft`, `repeat`, `attached`, `crumb`, `poses`, `untouched`, `baseline`, `sheet`, `play`, `draw`, `real`, `speed`.
+ 
+-They compare the game with its accepted artwork, commit `BASELINE` in `geometry-checks.mjs`. **When you change a piece on purpose**, add its name and tiers to `CHANGED` there. The checks then insist that exactly those pieces differ and nothing else does. Once the owner has accepted and committed the change, move `BASELINE` to that commit and empty `CHANGED`.
++They compare the game with its accepted artwork, commit `BASELINE` in `geometry-checks.mjs`. **When you change a piece on purpose**, add its name and tiers to `CHANGED` there. The checks then insist that exactly those pieces differ and nothing else does. Once the owner has accepted and committed the change, move `BASELINE` to that commit and empty `CHANGED`. `PAGE` does the same for lines of `sheet.html`, and is emptied at the same time.
+ 
++- `loft` tests the shape function alone, on shapes with known answers: a cube keeps its corners, a ball gets rounder on each tier, every tier passes through every given point, surfaces are closed and face outwards, mirrored outlines give mirrored shapes, and results repeat.
++- `crumb` tests his design on all four tiers: 25 joins between pieces, left and right symmetry, the same outer size within 0.03, more triangles on each tier, closed pieces, sleeves that stay on the shoulders in sampled moments of every pose, armour only when powered up, and no rolling pin in the game. **It does not judge how much he looks like the reference.**
+ - `attached` fails if any piece floats free.
+ - `poses` tests every pair of pieces at every generated frame, 60 a second, on all tiers. If a change makes two pieces cut each other, or stops them, it says so. It cannot see between frames.
+ - `node gem-rumble/tools/pose-clearance.mjs crumb 3` prints that sweep for one fighter and tier.
++- `node gem-rumble/tools/redesign-evidence.mjs reports FOLDER` measures Crumb against the GR-3 reference picture. With `pictures` in place of `reports`, it draws the comparison pictures.
+diff --git a/gem-rumble/tools/geometry-checks.mjs b/gem-rumble/tools/geometry-checks.mjs
+index 4728c20..e2a58c9 100644
+--- a/gem-rumble/tools/geometry-checks.mjs
++++ b/gem-rumble/tools/geometry-checks.mjs
+@@ -31,17 +31,21 @@ let before; const baselineGame = () => {
+ };
+ 
+ // Pieces that differ from BASELINE on purpose, and on which tiers. Every other piece must be bit-identical, and these must differ.
+-const BOTH = ['right', 'left'], CHANGED = {
+-  crumb: {}, // for example 'head.nose': [0, 1]
+-  morel: {},
+-};
++// A piece that was added or removed counts as changed. For example 'head.nose': [0, 1]
++const BOTH = ['right', 'left'], CHANGED = { crumb: {}, morel: {} }; // filled in below the IDs
++// Lines of sheet.html that were changed on purpose: how each one started. Every other line must still be there.
++const PAGE = ["  crumb: { name: 'Crumb', line: 'Baker.", "    normal: [['#fffaf0', 'Hat'], ['#8a4a22'", "    power: [['#ffcf40', 'Gold armour'", "  const extra = [];", "  extra.forEach(o => scene.remove(o));", "    for (const [n, yaw] of VIEWS) row.append("]; // GR-3: colours and text for the new Crumb, who holds his rolling pin on the turnaround
+ 
+ // ---------- frozen IDs: changing one breaks saved queries, so it must be deliberate ----------
+ const EYES = ['right', 'left'].flatMap(s => ['white', 'iris', 'highlight'].map(p => `head.eye.${s}.${p}`)), limbs = (n, ...p) => ['left', 'right'].flatMap(s => p.map(x => `${n}.${s}.${x}`));
+ const IDS = {
+-  crumb: ['head.skin', ...EYES, 'head.mouth', 'head.nose', 'head.hair', 'head.eyebrow.right', 'head.eyebrow.left', 'head.hat.band', 'head.hat.crown.main', 'head.hat.crown.puff.left', 'head.hat.crown.puff.right', 'torso.shirt', 'torso.apron.bib', 'torso.apron.pocket', 'torso.neckerchief', ...limbs('arm', 'sleeve', 'mitt'), ...limbs('leg', 'trouser', 'shoe'), ...BOTH.flatMap(s => ['pauldron.S.plate', 'pauldron.S.rim', 'flame.S.stem', 'flame.S.outer', 'flame.S.inner'].map(n => 'armour.' + n.replace('S', s))), 'armour.chestplate.plate', 'armour.chestplate.loaf', ...['right', 'middle', 'left'].map(s => 'armour.chestplate.score.' + s)],
++  crumb: ['head.skin', 'head.nose', 'head.hair', ...BOTH.flatMap(s => ['ear.S', 'eye.S.iris', 'eyebrow.S', 'mustache.S'].map(n => 'head.' + n.replace('S', s))), 'head.hat.band', 'head.hat.crown', 'torso.shirt', 'torso.neck', 'torso.collar.opening', ...['panel', 'pocket', 'waist', 'bow.knot'].map(n => 'torso.apron.' + n), ...BOTH.flatMap(s => ['strap.S', 'bow.S.loop', 'bow.S.tail'].map(n => 'torso.apron.' + n.replace('S', s))), ...limbs('arm', 'sleeve', 'mitt.palm', 'mitt.thumb'), ...limbs('leg', 'trouser', 'shoe'), ...BOTH.flatMap(s => ['pauldron.S.plate', 'pauldron.S.rim', 'flame.S.stem', 'flame.S.outer', 'flame.S.inner'].map(n => 'armour.' + n.replace('S', s))), 'armour.chestplate.plate', 'armour.chestplate.loaf', ...['right', 'middle', 'left'].map(s => 'armour.chestplate.score.' + s)],
+   morel: ['head.skin', ...EYES, 'head.mouth', 'head.nose', 'head.cap.gills', 'head.cap.dome', ...['front.left', 'front.right', 'top', 'back.left', 'back.right'].map(s => 'head.cap.spot.' + s), 'torso.tunic', 'torso.belt', 'torso.collar', ...limbs('arm', 'sleeve', 'hand'), ...limbs('leg', 'trouser', 'boot'), 'armour.spike.right', 'armour.spike.left', 'armour.crystal', ...BOTH.flatMap(s => [`armour.wing.${s}.root`, ...['upper', 'middle', 'lower'].flatMap(b => ['blade', 'stem', 'core'].map(n => `armour.wing.${s}.${b}.${n}`))])],
+ };
++// GR-3: Crumb was redrawn from a reference picture. Everything but his armour is new, and these old pieces are gone.
++for (const id of IDS.crumb) if (!id.startsWith('armour')) CHANGED.crumb[id] = TIERS;
++Object.assign(CHANGED.crumb, Object.fromEntries(['head.eye.right.white', 'head.eye.left.white', 'head.mouth', 'head.hat.crown.main', 'head.hat.crown.puff.left', 'head.hat.crown.puff.right', 'torso.apron.bib', 'torso.neckerchief', 'arm.left.mitt', 'arm.right.mitt'].map(id => [id, TIERS])), { 'head.eye.right.highlight': [1, 2, 3], 'head.eye.left.highlight': [1, 2, 3] });
++const redrawn = k => Object.keys(CHANGED[k]).length > 0;
+ const onTier = (id, d) => id.endsWith('highlight') || id.includes('.score.') ? d > 0 : id.includes('flame') && id.endsWith('stem') ? d === 0 : true; // a few pieces exist only on some tiers
+ const GROUPS = { crumb: { 'pauldron.left': 2, 'pauldron.right': 2, 'flame.left': 2, 'flame.right': 2, chestplate: 5 }, morel: { 'wing.left': 10, 'wing.right': 10 } }; // names that were single pieces in GR-1
+ 
+@@ -66,18 +70,18 @@ const NODE = {
+       ok(`${k}: names from GR-1 that became groups still answer, and measure all their pieces`, Object.entries(GROUPS[k]).every(([g, n]) => { const q = ins.inspectPrimitive(k, 'armour', g, { powered: true }), l = ins.rig(k, { powered: true }).items.filter(i => i.id.startsWith(g + '.')), b = l.map(i => ins.inspectPrimitive(k, 'armour', i.id, { powered: true }).bounds.world); return q.query === 'group' && q.members.length === n && l.length === n && [0, 1, 2].every(a => near(q.bounds.world.min[a], Math.min(...b.map(x => x.min[a]))) && near(q.bounds.world.max[a], Math.max(...b.map(x => x.max[a])))); }));
+       ok(`${k}: no ID repeats within a tier`, seen.every(l => new Set(l).size === l.length));
+     }
+-    const shirt = d => ins.inspectPrimitive('crumb', 'torso', 'shirt', { detail: d }), dome = d => ins.inspectPrimitive('morel', 'head', 'cap.dome', { detail: d });
+-    ok('replaced shapes keep their ID across tiers', shirt(0).authored.radiusBottom === 0.31 && shirt(1).authored.radiusBottom === 0.275 && dome(0).type === 'sphere' && dome(3).type === 'lathe', 'shirt 0.31 to 0.275; cap dome sphere to lathe');
+-    ok('groups gather their primitives', ins.inspectPrimitive('crumb', 'head', 'hat').members.length === 4 && ins.inspectPrimitive('crumb', 'head', 'eye.left', { detail: 0 }).members.length === 2 && ins.inspectPrimitive('crumb', 'torso', 'apron').members.length === 2);
++    const pad = d => ins.inspectPrimitive('crumb', 'armour', 'pauldron.left.plate', { detail: d }), dome = d => ins.inspectPrimitive('morel', 'head', 'cap.dome', { detail: d });
++    ok('replaced shapes keep their ID across tiers', [pad, dome].every(f => f(0).type === 'sphere' && f(3).type === 'lathe'), 'shoulder plate and cap dome, sphere to lathe');
++    ok('groups gather their primitives', ins.inspectPrimitive('crumb', 'head', 'hat').members.length === 2 && ins.inspectPrimitive('morel', 'head', 'eye.left', { detail: 0 }).members.length === 2 && ins.inspectPrimitive('crumb', 'torso', 'apron').members.length === 10);
+     const fails = f => { try { f(); return ''; } catch (e) { return e.message; } };
+-    ok('unclear and unknown names are refused with help', /arm\.left\.sleeve/.test(fails(() => ins.inspectRelationship('crumb', 'sleeve', 'head'))) && /Known/.test(fails(() => ins.inspectRelationship('crumb', 'tail', 'head'))) && /does at 1, 2, 3/.test(fails(() => ins.inspectPrimitive('crumb', 'head', 'eye.left.highlight', { detail: 0 }))));
++    ok('unclear and unknown names are refused with help', /arm\.left\.sleeve/.test(fails(() => ins.inspectRelationship('crumb', 'sleeve', 'head'))) && /Known/.test(fails(() => ins.inspectRelationship('crumb', 'tail', 'head'))) && /does at 1, 2, 3/.test(fails(() => ins.inspectPrimitive('morel', 'head', 'eye.left.highlight', { detail: 0 }))));
+     ok('bad input is refused', [() => parse(['--fighter', 'crumb', '--detail', 'x']), () => parse(['--fighter', 'crumb', '--ray', '0,0', '0,0,x']), () => parse(['--bogus']), () => ins.inspectFighter('crumb', { detail: 4 }), () => ins.inspectRay('crumb', [0, 0, 0], [0, 0, 0]), () => ins.inspectPose('crumb', 'punch', { time: 5 }), () => ins.inspectFighter('crumb', { full: true, samples: 9999 }), () => ins.inspectSection('crumb', 'w', 1)].every(f => fails(f)));
+   },
+   shared(ok) {
+     const ins = loadInspector(), { Art } = ins;
+     for (const k of KINDS) {
+       const r = Art.fighter(k); ok(`${k}: the game still shares one arm and one leg mesh`, r.armL.geometry === r.armR.geometry && r.legL.geometry === r.legR.geometry);
+-      const hand = k === 'crumb' ? 'mitt' : 'hand', [l, x] = ['arm.left', 'arm.right'].map(p => ins.inspectPrimitive(k, p, hand));
++      const hand = k === 'crumb' ? 'mitt.palm' : 'hand', [l, x] = ['arm.left', 'arm.right'].map(p => ins.inspectPrimitive(k, p, hand));
+       ok(`${k}: left and right are separate instances of one geometry`, l.id !== x.id && l.sharedGeometry === x.sharedGeometry && l.geometry.firstVertex === x.geometry.firstVertex && all(l.bounds.local.min, x.bounds.local.min, 0) && near(l.bounds.world.center[0] - x.bounds.world.center[0], 0.66) && l.instances.join() === x.instances.join() && l.instances.length === 2, `x ${l.bounds.world.center[0]} and ${x.bounds.world.center[0]}`);
+       const f = ins.inspectFighter(k); ok(`${k}: shared meshes are stored once and drawn twice`, f.drawn.triangles + f.parts.find(p => p.part === 'armour').triangles - f.stored.triangles === f.parts.filter(p => p.part.endsWith('.left')).reduce((n, p) => n + p.triangles, 0));
+     }
+@@ -149,13 +153,34 @@ const NODE = {
+     for (const k of KINDS) {
+       const loose = [], KNOWN = k === 'morel' ? [1, 2, 3].flatMap(d => ['dome', 'spot.front.left', 'spot.front.right', 'spot.top', 'spot.back.left', 'spot.back.right'].map(n => `head.cap.${n} on tier ${d}`)) : []; for (const detail of TIERS) { const l = ins.rig(k, { detail, powered: true }).items.map(i => { const P = moved(i.local, i.node.matrixWorld.elements); return { id: i.path, P, box: boundsOf(P) }; }), rest = new Set(l.slice(1)), queue = [l[0]]; while (queue.length) { const a = queue.pop(); for (const b of rest) if (cut(a.P, a.box, b.P, b.box)) { rest.delete(b); queue.push(b); } } loose.push(...[...rest].map(p => `${p.id} on tier ${detail}`)); }
+       ok(`${k}: every piece is joined to the rest of the fighter on every tier${KNOWN.length ? ', but for the cap shell already known' : ''}`, loose.sort().join() === KNOWN.sort().join(), loose.filter(l => !KNOWN.includes(l)).join(', '));
+-      for (const id of ['nose', 'mouth', 'eye.left.white', 'eye.right.white', ...k === 'crumb' ? ['eyebrow.left', 'eyebrow.right'] : []]) { const l = TIERS.map(d => rel(k, id, 'head.skin', d)); ok(`${k}: ${id} is set into the face, at most half buried, on every tier`, l.every(r => r.surfaces.cross && r.containment.aInsideB.deepest > 0.004 && r.containment.aInsideB.fraction <= 0.5), l.map(r => `${r.containment.aInsideB.deepest} deep`).join(', ')); }
++      for (const id of k === 'crumb' ? ['nose', ...BOTH.flatMap(s => ['eye.S.iris', 'eyebrow.S', 'mustache.S', 'ear.S'].map(n => n.replace('S', s)))] : ['nose', 'mouth', 'eye.left.white', 'eye.right.white']) { const l = TIERS.map(d => rel(k, id, 'head.skin', d)); ok(`${k}: ${id} is set into the face, at most half buried, on every tier`, l.every(r => r.surfaces.cross && r.containment.aInsideB.deepest > 0.004 && r.containment.aInsideB.fraction <= 0.5), l.map(r => `${r.containment.aInsideB.deepest} deep`).join(', ')); }
+     }
+   },
++  loft(ok) { // the shape function on its own, with shapes whose answers are known
++    const { THREE: T } = loadArt(), { Art } = loadInspector(), { loft } = Art.kit, P = g => Float64Array.from(g.attributes.position.array), at = (p, t) => P(t ? p.fine(t) : p.g), volume = Q => { let v = 0; for (let i = 0; i < Q.length; i += 9) v += (Q[i] * (Q[i + 4] * Q[i + 8] - Q[i + 5] * Q[i + 7]) - Q[i + 1] * (Q[i + 3] * Q[i + 8] - Q[i + 5] * Q[i + 6]) + Q[i + 2] * (Q[i + 3] * Q[i + 7] - Q[i + 4] * Q[i + 6])) / 6; return v; };
++    const has = (Q, p) => { for (let i = 0; i < Q.length; i += 3) if (Math.hypot(Q[i] - p[0], Q[i + 1] - p[1], Q[i + 2] - p[2]) < 1e-5) return true; return false; }, ring = (r, y, n = 12) => Array.from({ length: n }, (_, i) => [Math.sin(i / n * 2 * Math.PI) * r, y, Math.cos(i / n * 2 * Math.PI) * r]);
++    const cube = [[[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]], [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]]], ball = [-90, -60, -30, 0, 30, 60, 90].map(a => Math.abs(a) === 90 ? [[0, Math.sign(a), 0]] : ring(Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)));
++    ok('a cube stays a cube on every tier: corners are kept sharp', TIERS.every(t => near(volume(at(loft('#fff', cube), t)), 8, 1e-6) && topology(at(loft('#fff', cube), t)).closed));
++    const v = TIERS.map(t => volume(at(loft('#fff', ball), t))); ok('a faceted ball gets rounder on each tier, towards the true volume', v.every((x, i) => x < 4 / 3 * Math.PI && (!i || x > v[i - 1])) && v[3] > 4.1, `${v.map(x => x.toFixed(3)).join(', ')} of 4.189`);
++    ok('every tier passes through every authored point', TIERS.every(t => { const Q = at(loft('#fff', ball), t); return ball.flat().every(p => has(Q, p)); })); ok('surfaces are closed, with no empty triangles', TIERS.every(t => { const s = topology(at(loft('#fff', ball), t)); return s.closed && !s.degenerate; }));
++    ok('faces point outwards whichever way the outlines are listed', TIERS.every(t => [ball, ball.toReversed(), ball.map(r => r.toReversed())].every(b => volume(at(loft('#fff', b), t)) > 3)));
++    ok('a mirrored outline gives the mirrored shape', TIERS.every(t => { const lump = ball.map((r, i) => r.map(p => [p[0] + 0.1 * i, p[1], p[2] * 1.3])), A = topology(at(loft('#fff', lump), t)).points, B = at(loft('#fff', lump.map(r => r.map(p => [-p[0], p[1], p[2]]))), t); return A.every(p => has(B, [-p[0], p[1], p[2]])); }));
++    ok('the same outlines give the same mesh, and "finest" limits the steps', hash(at(loft('#fff', ball), 3)) === hash(at(loft('#fff', ball), 3)) && at(loft('#fff', ball, 2), 3).length === at(loft('#fff', ball), 1).length); const n = loft('#fff', ball).fine(3), N = n.attributes.normal, Q = P(n); let worst = 1; for (let i = 0; i < N.count; i++) worst = Math.min(worst, N.getX(i) * Q[i * 3] + N.getY(i) * Q[i * 3 + 1] + N.getZ(i) * Q[i * 3 + 2]); ok('smooth normals follow a ball', worst > 0.985, `worst ${worst.toFixed(4)}`);
++  },
++  crumb(ok) { // the design from the reference picture
++    const ins = loadInspector(), k = 'crumb', rel = (a, b, detail, o) => ins.inspectRelationship(k, a, b, { detail, ...o }), JOINED = [['hair', 'head.skin'], ['hat.band', 'head.skin'], ['hat.band', 'hair'], ['hat.crown', 'hat.band'], ['mustache.left', 'mustache.right'], ['apron.panel', 'shirt'], ['apron.waist', 'shirt'], ['apron.waist', 'apron.panel'], ['apron.bow.knot', 'apron.waist'], ...BOTH.flatMap(s => [[`apron.strap.${s}`, 'shirt'], [`apron.strap.${s}`, 'apron.panel'], [`apron.bow.${s}.loop`, 'apron.bow.knot'], [`apron.bow.${s}.tail`, 'apron.bow.knot'], [`arm.${s}.sleeve`, 'shirt'], [`arm.${s}.mitt.palm`, `arm.${s}.sleeve`], [`leg.${s}.shoe`, `leg.${s}.trouser`], [`leg.${s}.trouser`, 'shirt']])];
++    const loose = JOINED.flatMap(([a, b]) => TIERS.filter(d => !rel(a, b, d).surfaces.cross).map(d => `${a} and ${b} on tier ${d}`)); ok('hair, hat, apron, straps, bow, sleeves and shoes are each joined to what they belong to, on every tier', !loose.length, loose.join(', ') || `${JOINED.length} joints`);
++    for (const g of ['mustache', 'eye', 'eyebrow', 'ear', 'apron.strap', 'apron.bow']) ok(`the ${g} is symmetrical on every tier`, TIERS.every(detail => ins.inspectSymmetry(k, g + '.left', g + '.right', { detail }).symmetric));
++    const box = d => { const b = ins.inspectFighter(k, { detail: d }).bounds; return [...b.min, ...b.max]; }, first = box(0), drift = Math.max(...[1, 2, 3].map(d => Math.max(...box(d).map((v, i) => Math.abs(v - first[i]))))); ok('every tier has the same proportions: the outer bounds move by less than 0.03', drift < 0.03, drift.toFixed(3));
++    const sizes = TIERS.map(d => ins.inspectFighter(k, { detail: d }).drawn.triangles); ok('each tier is more detailed than the last', sizes.every((n, i) => !i || n > sizes[i - 1] * 1.4), sizes.join(', '));
++    const flat = TIERS.flatMap(d => ins.rig(k, { detail: d }).items.filter(i => i.joint !== 'armour').filter(i => { const t = topology(i.local); return !t.closed || t.degenerate || !i.local.every(Number.isFinite); }).map(i => `${i.path} on tier ${d}`)); ok('every piece is a closed mesh with no empty triangles, on every tier', !flat.length, flat.join(', '));
++    const held = BOTH.flatMap(s => TIERS.flatMap(d => ins.poses.filter(p => p !== 'bind').flatMap(pose => [0, 0.1, 0.2].filter(time => !rel(`arm.${s}.sleeve`, 'shirt', d, { pose, time }).surfaces.cross).map(time => `${s} ${pose} ${time} tier ${d}`)))); ok('the sleeves stay joined to the shoulders in every pose', !held.length, held.slice(0, 5).join(', '));
++    ok('only his head, body, arms and legs show until he powers up', ins.inspectFighter(k).parts.find(p => p.part === 'armour').visible === false && ins.inspectFighter(k, { powered: true }).parts.find(p => p.part === 'armour').visible === true); const game = readFileSync(join(GAME, 'game.js'), 'utf8'); ok('the game never uses the rolling pin', !/['"`]pin['"`]/.test(game) && /'pin'/.test(readFileSync(join(GAME, 'sheet.html'), 'utf8')));
++  },
+   async poses(ok) { // at every generated frame, not between them
+     // Everything that cuts anything else, as union over tiers and forms. '*' is every pose. A new pair or pose fails, and so does one that goes away.
+-    const ALL = ins => ins.poses, ins = loadInspector(), arms = { head: { crumb: ['jump,punch,finisher,special,carry,hurt,down', 'jump,punch-2,finisher,special,carry,hurt,down'], morel: ['finisher,special,carry', 'special,carry'] }, legs: { crumb: ['bind,run,kick', 'bind,run,punch-2,finisher,kick'], morel: ['bind', 'bind'] } };
+-    const KNOWN = k => ({ 'head and torso': '*', 'torso and leg.left': '*', 'torso and leg.right': '*', ...Object.fromEntries(['left', 'right'].flatMap((s, i) => [[`torso and arm.${s}`, '*'], [`head and arm.${s}`, arms.head[k][i]], [`arm.${s} and leg.${s}`, arms.legs[k][i]], ...k === 'crumb' ? [[`torso and armour.pauldron.${s}`, '*'], [`arm.${s} and armour.pauldron.${s}`, '*'], [`head and armour.pauldron.${s}`, 'down'], [`torso and armour.flame.${s}`, '*']] : [[`torso and armour.spike.${s}`, '*'], [`arm.${s} and armour.spike.${s}`, '*'], [`head and armour.spike.${s}`, '*'], [`torso and armour.wing.${s}`, '*']]])), ...k === 'crumb' ? { 'torso and armour.chestplate': '*', 'head and armour.chestplate': 'down', 'leg.left and armour.chestplate': 'kick', 'armour.flame.right and armour.flame.left': '*' } : { 'torso and armour.crystal': '*', 'head and armour.crystal': '*', 'leg.left and armour.crystal': 'kick' } });
++    const ALL = ins => ins.poses, ins = loadInspector(), arms = { head: { crumb: ['finisher,special,carry', 'special,carry'], morel: ['finisher,special,carry', 'special,carry'] }, legs: { crumb: ['run,punch,finisher,kick', 'run,punch-2,finisher,kick'], morel: ['bind', 'bind'] } };
++    const KNOWN = k => ({ 'head and torso': '*', 'torso and leg.left': '*', 'torso and leg.right': '*', ...Object.fromEntries(['left', 'right'].flatMap((s, i) => [[`torso and arm.${s}`, '*'], [`head and arm.${s}`, arms.head[k][i]], [`arm.${s} and leg.${s}`, arms.legs[k][i]], ...k === 'crumb' ? [[`torso and armour.pauldron.${s}`, '*'], [`arm.${s} and armour.pauldron.${s}`, '*'], [`torso and armour.flame.${s}`, '*']] : [[`torso and armour.spike.${s}`, '*'], [`arm.${s} and armour.spike.${s}`, '*'], [`head and armour.spike.${s}`, '*'], [`torso and armour.wing.${s}`, '*']]])), ...k === 'crumb' ? { 'leg.left and leg.right': '*', 'torso and armour.chestplate': '*', 'head and armour.chestplate': 'down', 'leg.left and armour.chestplate': 'kick', 'armour.flame.right and armour.flame.left': '*' } : { 'torso and armour.crystal': '*', 'head and armour.crystal': '*', 'leg.left and armour.crystal': 'kick' } });
+     const all = await sweepAll(); let samples = 0; for (const k of KINDS) {
+       const seen = {}, forms = TIERS.flatMap(d => ['normal', 'powered'].map(f => all[k][d][f])); for (const f of forms) { samples += f.samples; for (const [p, v] of Object.entries(f.crossings)) for (const pose in v) (seen[p] ||= new Set()).add(pose); }
+       const want = Object.fromEntries(Object.entries(KNOWN(k)).map(([p, v]) => [p, v === '*' ? ALL(ins) : v.split(',')])), wrong = [...new Set([...Object.keys(seen), ...Object.keys(want)])].flatMap(p => { const a = [...seen[p] || []], b = want[p] || [], extra = a.filter(x => !b.includes(x)), gone = b.filter(x => !a.includes(x)); return [...extra.length ? [`new: ${p} in ${extra}`] : [], ...gone.length ? [`gone: ${p} in ${gone}`] : []]; });
+@@ -171,11 +196,11 @@ const NODE = {
+   },
+   baseline(ok) { // the edited art.js against the old one, with the same random numbers
+     const make = game => { const [{ THREE: T, Art }] = withRandom(9, () => loadArt(game)), out = {}; let draws = 0; for (const warm of [true, false]) // making a shape's template for the first time takes random numbers too, so everything is built once before it is compared
+-      for (const d of TIERS) for (const name of [...KINDS, 'crate', 'barrel', 'bomb', 'bun', 'gem', 'arena']) { const [h, n] = withRandom(11 + d, () => { const s = new T.Group(); Art.setDetail(d, s); if (KINDS.includes(name)) { const r = Art.fighter(name).root; s.add(r); Art.refresh(s); const l = []; r.traverse(m => l.push([m.type, m.position, m.rotation.toArray(), m.visible, m.castShadow, m.geometry?.attributes.position.count])); return JSON.stringify(l); } const o = name === 'bun' ? Art.bun() : name === 'gem' ? Art.gem(1) : name === 'arena' ? Art.arena().group : Art.prop(name); s.add(o); Art.refresh(s); const l = []; o.traverse(m => { if (m.geometry) for (const a of Object.values(m.geometry.attributes)) if (a.array) l.push(a.array); l.push(JSON.stringify([m.type, m.position, m.rotation.toArray(), m.visible, m.castShadow])); }); return hash(...l); }); out[`${name} ${d}`] = h + n; draws += n; if (warm) out[`${name} ${d}`] = null; } return { out, draws }; };
++      for (const d of TIERS) for (const name of [...KINDS, 'crate', 'barrel', 'bomb', 'bun', 'gem', 'arena']) { const [h, n] = withRandom(11 + d, () => { const s = new T.Group(); Art.setDetail(d, s); if (KINDS.includes(name)) { const r = Art.fighter(name).root; s.add(r); Art.refresh(s); const l = []; r.traverse(m => l.push([m.type, m.position, m.rotation.toArray(), m.visible, m.castShadow, redrawn(name) ? 0 : m.geometry?.attributes.position.count])); return JSON.stringify(l); } const o = name === 'bun' ? Art.bun() : name === 'gem' ? Art.gem(1) : name === 'arena' ? Art.arena().group : Art.prop(name); s.add(o); Art.refresh(s); const l = []; o.traverse(m => { if (m.geometry) for (const a of Object.values(m.geometry.attributes)) if (a.array) l.push(a.array); l.push(JSON.stringify([m.type, m.position, m.rotation.toArray(), m.visible, m.castShadow])); }); return hash(...l); }); const own = KINDS.includes(name) && redrawn(name); out[`${name} ${d}`] = own ? h : h + n; if (!own && !warm) draws += n; if (warm) out[`${name} ${d}`] = null; } return { out, draws }; };
+     const old = make(baselineGame()), now = make(GAME), bad = Object.keys(old.out).filter(k => old.out[k] !== now.out[k]); ok('props, harbour and the fighters\' joints are bit-identical to the baseline on all tiers', bad.length === 0, bad.join() || `${Object.keys(old.out).length} models`);
+     const [was, is] = [baselineGame(), GAME].map(loadInspector), bytes = i => hash(...['position', 'normal', 'color'].map(a => i.built.geometry.attributes[a].array.slice(i.range.start * 3, (i.range.start + i.range.count) * 3)));
+     for (const k of KINDS) { let same = 0; const wrong = []; for (const d of TIERS) { const [a, b] = [was, is].map(x => new Map(x.rig(k, { detail: d }).items.map(i => [i.path, bytes(i)]))); for (const id of new Set([...a.keys(), ...b.keys()])) { const differs = a.get(id) !== b.get(id), meant = !!CHANGED[k][id]?.includes(d); if (differs !== meant) wrong.push(`${id} on tier ${d} ${differs ? 'changed' : 'did not change'}`); else if (!differs) same++; } } ok(`${k}: every piece is bit-identical to the baseline, but for the listed changes`, !wrong.length, wrong.join('; ') || `${same} identical; listed: ${Object.keys(CHANGED[k]).join(', ') || 'none'}`); }
+-    ok('the same number of random numbers is used', old.draws === now.draws, `${now.draws}`);
++    ok('the same number of random numbers is used, redrawn fighters left out', old.draws === now.draws, `${now.draws}`);
+   },
+ };
+ 
+@@ -184,7 +209,8 @@ const chrome = (width = 1280, height = 720) => open({ url: EMPTY, width, height,
+ // Making a shape's template for the first time takes random numbers, so a new shape would shift every later one. When the page makes its
+ // renderer, with Art loaded and nothing built yet, every model is built once. The numbers then start again
+ // and the models are rebuilt, because they remember their last mesh. Both versions get the same.
+-const WARM = `{ const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, ...a) { if (/webgl/.test(type) && typeof Art !== 'undefined') { HTMLCanvasElement.prototype.getContext = real; for (const again of [false, true]) { seedRandom(1); for (const d of [0, 1, 2, 3]) { Art.setDetail(d, new THREE.Group()); for (const make of [() => Art.fighter('crumb'), () => Art.fighter('morel'), ...['crate', 'barrel', 'bomb'].map(n => () => Art.prop(n)), Art.bun, () => Art.gem(1), ...(again || /sheet/.test(location.pathname) ? [] : [Art.arena])]) { const o = make(), g = new THREE.Group(); g.add(o.root || o.group || o); Art.refresh(g); } } } Art.setDetail(0, new THREE.Group()); seedRandom(1); window.warmed = true; } return real.call(this, type, ...a); }; }`;
++// Every model starts from its own number, so a redrawn fighter cannot change the shades of what is built after it.
++const WARM = `{ const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, ...a) { if (/webgl/.test(type) && typeof Art !== 'undefined') { HTMLCanvasElement.prototype.getContext = real; for (const again of [false, true]) for (const d of [0, 1, 2, 3]) { let i = 0; Art.setDetail(d, new THREE.Group()); for (const make of [() => Art.fighter('crumb'), () => Art.fighter('morel'), ...['crate', 'barrel', 'bomb'].map(n => () => Art.prop(n)), Art.bun, () => Art.gem(1), ...(again || /sheet/.test(location.pathname) ? [] : [Art.arena])]) { seedRandom(++i); const o = make(), g = new THREE.Group(); g.add(o.root || o.group || o); Art.refresh(g); } } Art.setDetail(0, new THREE.Group()); seedRandom(1); window.warmed = true; if (/sheet/.test(location.pathname)) { const { fighter, prop } = Art; Art.fighter = (k, s) => { seedRandom(k === 'crumb' ? 1 : 2); return fighter(k, s); }; Art.prop = k => { seedRandom(3); return prop(k); }; } } return real.call(this, type, ...a); }; }`;
+ const fixRandom = b => b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.seedRandom = s => { Math.random = ${RANDOM}(s); }; seedRandom(1); ${WARM}` });
+ async function sheets(b, game, detail) { await visit(b, page(game, 'sheet.html') + '?detail=' + detail, 'return document.body?.dataset.ready == 1'); const at = await b.run('return ["crumb", "morel"].map(k => { const r = document.getElementById(k).getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height, scale: 1 }; })'), out = []; for (const clip of at) out.push(Buffer.from((await b.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true })).data, 'base64')); return out; }
+ const still = b => b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.requestAnimationFrame = () => 0;' }), game = (b, dir) => visit(b, page(dir, 'index.html'), 'return typeof fighters !== "undefined" && fighters.length === 2');
+@@ -197,7 +223,7 @@ const BROWSER = {
+     const POWERED = [5, 6, 7, 8, 9, 16], BEHIND = [3, 8], shows = (id, i) => id.startsWith('armour') ? POWERED.includes(i) : id.startsWith('head') ? !BEHIND.includes(i) : true;
+     for (const n of Object.keys(now)) { const [, k, d] = n.match(/^(\w+), tier (\d)$/), ids = Object.entries(CHANGED[k]).filter(([, t]) => t.includes(+d)).map(([id]) => id), may = now[n].map((_, i) => ids.some(id => shows(id, i))), stray = now[n].flatMap((h, i) => !may[i] && h !== old[n][i] ? [i] : []), dull = may.some(Boolean) && now[n].every((h, i) => h === old[n][i]);
+       ok(`${n}: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows`, now[n].length === 17 && !stray.length && !dull && now[n].every(h => +h.split(' ')[1] > 5000), stray.length ? `views ${stray} differ` : `${may.filter(m => !m).length} of 17 views must match, and do`); }
+-    ok('the comparison can fail: tiers 0 and 3 differ in every view', now['crumb, tier 0'].every((h, i) => h !== now['crumb, tier 3'][i])); ok('the sheet page itself is unchanged', readFileSync(join(GAME, 'sheet.html'), 'utf8').replaceAll('\r\n', '\n') === readFileSync(join(baselineGame(), 'sheet.html'), 'utf8').replaceAll('\r\n', '\n'));
++    ok('the comparison can fail: tiers 0 and 3 differ in every view', now['crumb, tier 0'].every((h, i) => h !== now['crumb, tier 3'][i])); const [a, b] = [baselineGame(), GAME].map(d => readFileSync(join(d, 'sheet.html'), 'utf8').replaceAll('\r\n', '\n').split('\n')), gone = a.filter(l => !b.includes(l)); ok('the sheet page itself is unchanged, but for the listed lines', gone.length === PAGE.length && PAGE.every(p => gone.some(l => l.startsWith(p))) && (PAGE.length > 0 || a.length === b.length), `${gone.length} lines replaced, ${b.length - a.length} added`);
+   },
+   async play(ok) { // the same random numbers and fixed time steps must give the same fights. Sound is switched on before the numbers start: it uses some, and how many depends on the audio device's sample rate, which can differ between two launches
+     const [old, now] = await both(async (b, dir) => {
+@@ -216,7 +242,10 @@ const BROWSER = {
+   },
+   async draw(ok) {
+     const [old, now] = await both(async (b, dir) => { await fixRandom(b); await still(b); await game(b, dir); return b.run(`const out = {}; reset('play'); fighters.forEach(f => { f.human = true; }); renderer.info.autoReset = false; for (const p of ['low', 'medium', 'high', 'ultra']) { setGfx(p, 100); for (const on of [false, true]) { fighters.forEach(f => { f.power = on ? 12 : 0; }); fighters.forEach(f => animate(f, 1 / 60)); renderer.info.reset(); post.render(); out[p + (on ? ' powered' : '')] = [renderer.info.render.calls, renderer.info.render.triangles]; } } out.loaded = [...document.scripts].map(s => s.src.split('/').pop()).join(); return out;`); });
+-    for (const [n, what] of [[0, 'draw calls'], [1, 'triangles']]) { const list = x => Object.entries(x).filter(([k]) => k !== 'loaded').map(([k, v]) => `${k} ${v[n]}`).join(', '); ok(`${what} per frame match the baseline on every preset`, list(old) === list(now), list(now)); } ok('the game loads the same scripts', old.loaded === now.loaded); ok('the game does not load the inspector', !/inspect/.test(now.loaded), now.loaded); return { before: old, after: now };
++    const list = (x, n) => Object.entries(x).filter(([k]) => k !== 'loaded').map(([k, v]) => `${k} ${v[n]}`).join(', '); ok('draw calls per frame match the baseline on every preset', list(old, 0) === list(now, 0), list(now, 0));
++    // Each preset draws every fighter a whole number of times (the picture, the shadow and so on), so a redrawn one must account for the whole difference.
++    const [was, is] = [baselineGame(), GAME].map(loadInspector), extra = Object.keys(now).filter(k => k !== 'loaded').map(p => { const o = { detail: ['low', 'medium', 'high', 'ultra'].indexOf(p.split(' ')[0]), powered: p.includes('powered') }, d = KINDS.reduce((n, k) => n + is.inspectFighter(k, o).drawn.triangles - was.inspectFighter(k, o).drawn.triangles, 0), diff = now[p][1] - old[p][1]; return { p, diff, d, times: d ? diff / d : diff ? NaN : 0 }; });
++    ok('triangles per frame match the baseline on every preset, but for the redrawn fighters', extra.every(e => Number.isInteger(e.times) && e.times >= 0 && e.times <= 4 && (!e.d || e.times)), extra.map(e => `${e.p} ${now[e.p][1]} (+${e.diff}, ${e.times} times ${e.d})`).join(', ')); ok('the game loads the same scripts', old.loaded === now.loaded); ok('the game does not load the inspector', !/inspect/.test(now.loaded), now.loaded); return { before: old, after: now };
+   },
+   async real(ok) { // the inspector's numbers against the running game itself
+     const ins = loadInspector(), b = await chrome();
+@@ -234,7 +263,8 @@ const BROWSER = {
+       ok('joint angles match the running game on every frame of all three punches', joints < 1e-5 && lengths, `${frames} frames, largest difference ${joints.toExponential(1)}`); ok('world bounds match the running game on those frames', bounds < 1e-5, `largest difference ${bounds.toExponential(1)}`);
+       const source = readFileSync(join(GAME, 'tools/inspector.mjs'), 'utf8').replace(/^export /gm, ''), text = d => JSON.stringify(everyQuery(ins, d));
+       const inPage = await b.run(`const createInspector = (() => { ${source}; return createInspector; })(); const ins = createInspector({ THREE, Art, motion: new Function(${JSON.stringify(motionSource())})() }); const KINDS = ${JSON.stringify(KINDS)}, everyQuery = ${everyQuery}, live = () => fighters.map(f => ['head', 'torso', 'armL', 'legL', 'armour'].map(n => { const a = f.rig[n].geometry.attributes; return [f.rig[n].geometry.uuid, a.position.array.reduce((x, y) => x + y, 0), a.color.array.reduce((x, y) => x + y, 0)]; }).join()).join(); const was = live(), text = [0, 3].map(d => JSON.stringify(everyQuery(ins, d))); return { text, same: was === live() };`);
+-      const numbers = s => (s.match(/-?\d+(\.\d+)?(e-?\d+)?/g) || []).map(Number), words = s => s.replace(/-?\d+(\.\d+)?(e-?\d+)?/g, '#'); let worst = 0, shape = true; [0, 3].forEach((d, n) => { const a = text(d), c = inPage.text[n]; shape &&= words(a) === words(c); const x = numbers(a), y = numbers(c); for (let i = 0; i < x.length; i++) worst = Math.max(worst, Math.abs(x[i] - y[i])); });
++      // Colours are compared as text: read as a number, the 6e422 in #6e422b would be infinite.
++      const numbers = s => (s.match(/(?<![#\w])-?\d+(\.\d+)?(e-?\d+)?/g) || []).map(Number), words = s => s.replace(/(?<![#\w])-?\d+(\.\d+)?(e-?\d+)?/g, '#'); let worst = 0, shape = true; [0, 3].forEach((d, n) => { const a = text(d), c = inPage.text[n]; shape &&= words(a) === words(c); const x = numbers(a), y = numbers(c); for (let i = 0; i < x.length; i++) worst = Math.max(worst, Math.abs(x[i] - y[i])); });
+       ok('Chrome and Node give the same answers', shape && worst < 1e-5, `largest difference ${worst.toExponential(1)}`); ok('inspecting inside a running game leaves its meshes alone', inPage.same); if (b.errors.length) throw Error(b.errors[0]);
+     } finally { await b.close(); }
+   },
+diff --git a/gem-rumble/tools/redesign-evidence.mjs b/gem-rumble/tools/redesign-evidence.mjs
+new file mode 100644
+index 0000000..406b369
+--- /dev/null
++++ b/gem-rumble/tools/redesign-evidence.mjs
+@@ -0,0 +1,92 @@
++// Writes the GR-3 evidence: Crumb, redrawn from a reference picture.
++//   node gem-rumble/tools/redesign-evidence.mjs reports FOLDER              the inspection JSON files
++//   node gem-rumble/tools/redesign-evidence.mjs pictures FOLDER [set ...]   the pictures (needs the reference picture)
++// "Before" is 70c504b, the accepted GR-2.1 artwork.
++import { execFileSync } from 'node:child_process';
++import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { dirname, join, resolve } from 'node:path';
++import { pathToFileURL } from 'node:url';
++import { EMPTY, GAME, loadArt, loadInspector, visit } from './inspect-geometry.mjs';
++import { boundsOf, crossings, moved } from './inspector.mjs';
++import { cut, framesOf, sweepAll } from './pose-clearance.mjs';
++
++const BEFORE = '70c504b', REFERENCE = resolve(GAME, '../reference/crumb new design.webp'), TIERS = [0, 1, 2, 3], K = 'crumb', { PI } = Math, [mode, folder, ...sets] = process.argv.slice(2), temp = mkdtempSync(join(tmpdir(), 'gem-gr3-')), old = join(temp, 'before'), git = (...a) => execFileSync('git', ['-C', resolve(GAME, '..'), ...a], { maxBuffer: 1e8 });
++for (const f of git('ls-tree', '-r', '--name-only', BEFORE + ':gem-rumble').toString().trim().split('\n').filter(f => /\.(js|html|css)$/.test(f))) { mkdirSync(dirname(join(old, f)), { recursive: true }); writeFileSync(join(old, f), git('show', `${BEFORE}:gem-rumble/${f}`)); }
++const save = (n, v) => { writeFileSync(join(folder, n), JSON.stringify(v, (_, x) => typeof x === 'number' ? Math.round(x * 1e5) / 1e5 : x, 1) + '\n'); console.log('wrote', n); };
++
++// ---------- the reference picture, in picture pixels: read by eye, good to about 2 pixels ----------
++// He is 512 pixels tall, set equal to 2.26 units. The ground is at 650. Middle of each figure and how far it is turned:
++const UNIT = 2.26 / 512, GROUND = 650, VIEWS = [['Front', 195, 0], ['Three-quarter', 512, 0.62], ['Side', 828, PI / 2], ['Back', 1150, PI]];
++const ESTIMATES = [ // name, size in pixels, what it is compared with: parts, axis (0 width, 1 height, 2 depth) and 'size', 'low', 'high' or 'middle'
++  ['total height', 512, [''], 1, 'high'], ['hat crown, width', 243, ['head.hat.crown'], 0, 'size'], ['hat crown, depth', 235, ['head.hat.crown'], 2, 'size'], ['hat band, width at the brow', 191, ['head.hat.band'], 0, 'size'],
++  ['ear to ear', 250, ['head.ear'], 0, 'size'], ['head without hat and ears, width', 222, ['head.hair', 'head.skin'], 0, 'size'], ['head without hat, depth', 209, ['head.hair', 'head.skin'], 2, 'size'], ['chin above the ground', 206, ['head.skin'], 1, 'low'],
++  ['eye, width', 21, ['head.eye.left'], 0, 'size'], ['eye, height', 34, ['head.eye.left'], 1, 'size'], ['eyes, middle above the ground', 302, ['head.eye.'], 1, 'middle'], ['eyebrow, width', 47, ['head.eyebrow.left'], 0, 'size'],
++  ['mustache, width', 151, ['head.mustache'], 0, 'size'], ['mustache, height', 40, ['head.mustache'], 1, 'size'], ['ear, height', 46, ['head.ear.left'], 1, 'size'], ['apron, width', 141, ['torso.apron.panel'], 0, 'size'], ['apron hem above the ground', 43, ['torso.apron.panel'], 1, 'low'],
++  ['waist strap, height', 15, ['torso.apron.waist'], 1, 'size'], ['rear bow, width', 59, ['torso.apron.bow'], 0, 'size'], ['shoes, outside to outside', 116, ['leg.left.shoe', 'leg.right.shoe'], 0, 'size']];
++const boxes = (ins, detail) => ins.rig(K, { detail }).items.filter(i => i.joint !== 'armour').map(i => ({ id: i.path, box: boundsOf(moved(i.local, i.node.matrixWorld.elements)) }));
++const measure = (l, ids, axis, what) => { const b = l.filter(i => ids.some(id => i.id.startsWith(id))); if (!b.length) return null; const lo = Math.min(...b.map(i => i.box.min[axis])), hi = Math.max(...b.map(i => i.box.max[axis])); return { size: hi - lo, low: lo, high: hi, middle: (lo + hi) / 2 }[what]; };
++
++// ---------- the rolling pin, as the character sheet holds it ----------
++function pinFit() {
++  const { THREE: T, Art } = loadArt(GAME), hold = new Function('return ' + readFileSync(join(GAME, 'sheet.html'), 'utf8').match(/const HOLD = (\{.*?\});/)[1])(), [a, b] = hold.pin.map(v => new T.Vector3(...v)), d = b.clone().sub(a).normalize(), out = [];
++  for (const detail of TIERS) { const g = new T.Group(); Art.setDetail(detail, g); const rig = Art.fighter(K), pin = Art.prop('pin'), arm = Art.prop('holding'); g.add(rig.root); rig.body.add(pin, arm); pin.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); pin.position.copy(a).add(b).multiplyScalar(0.5).addScaledVector(d, 0.03); arm.position.copy(rig.armL.position); rig.armR.rotation.set(hold.aR, 0, hold.zR); g.updateMatrixWorld(true);
++    const mesh = m => { const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, P = moved(q.attributes.position.array, m.matrixWorld.elements); return { P, box: boundsOf(P) }; }, P = mesh(pin), row = { detail }; let deep = 0; const mid = pin.position, v = new T.Vector3(), torso = mesh(rig.torso).P;
++    for (let i = 0; i < torso.length; i += 3) { v.set(torso[i], torso[i + 1], torso[i + 2]).sub(mid); const along = v.dot(d); if (Math.abs(along) < 0.35) deep = Math.max(deep, 0.09 - v.addScaledVector(d, -along).length()); }
++    for (const [n, m] of [['right hand', rig.armR], ['left hand', arm], ['body and apron', rig.torso], ['head', rig.head]]) { const M = mesh(m); row[n] = cut(P.P, P.box, M.P, M.box) ? 'touches' : 'clear'; } row.deepestBodyCornerInsideBarrel = Math.max(0, deep); out.push(row); } return out;
++}
++
++async function reports() {
++  const now = loadInspector(), was = loadInspector(old), n = boxes(now, 0), o = boxes(was, 0), n3 = boxes(now, 3);
++  save('reference-proportions.json', { note: 'The reference column is read off a picture by eye, about 2 pixels (0.009 units) either way. The before and after columns are measured on the generated 3D shapes. The picture has perspective and soft light, so agreement here does not mean the 3D shape is known exactly.', scale: { unitsPerPixel: UNIT, groundAtPixel: GROUND, views: VIEWS.map(([name, middle, yaw]) => ({ name, middle, yaw, how: name === 'Three-quarter' ? 'turn estimated by comparing renders' : 'assumed square on' })) },
++    measures: ESTIMATES.map(([name, px, ids, axis, what]) => { const [b, a, a3] = [o, n, n3].map(l => measure(l, ids, axis, what)), r = px * UNIT; return { name, referencePixels: px, referenceUnits: r, before: b, afterTier0: a, afterTier3: a3, differenceTier0: a - r, percentTier0: (a / r - 1) * 100 }; }) });
++  for (const [name, i] of [['before', was], ['after', now]]) save(`crumb-${name}.json`, { version: name === 'before' ? BEFORE : 'GR-3', tier0: i.inspectFighter(K, { detail: 0, full: true }), tier3: i.inspectFighter(K, { detail: 3 }), tier3Powered: i.inspectFighter(K, { detail: 3, powered: true }) });
++  save('detail-comparison.json', { before: was.compareDetail(K), after: now.compareDetail(K) });
++
++  const joins = [...['left', 'right'].flatMap(s => [[`ear.${s}`, 'head.skin'], [`eye.${s}.iris`, 'head.skin'], [`eyebrow.${s}`, 'head.skin'], [`mustache.${s}`, 'head.skin'], [`apron.strap.${s}`, 'shirt'], [`apron.strap.${s}`, 'apron.panel'], [`apron.bow.${s}.loop`, 'apron.bow.knot'], [`apron.bow.${s}.tail`, 'apron.bow.knot'], [`arm.${s}.sleeve`, 'shirt'], [`arm.${s}.mitt.palm`, `arm.${s}.sleeve`], [`arm.${s}.mitt.thumb`, `arm.${s}.mitt.palm`], [`leg.${s}.trouser`, 'shirt'], [`leg.${s}.shoe`, `leg.${s}.trouser`]]), ['mustache.left', 'mustache.right'], ['nose', 'head.skin'], ['hair', 'head.skin'], ['hat.band', 'head.skin'], ['hat.band', 'hair'], ['hat.crown', 'hat.band'], ['neck', 'shirt'], ['neck', 'head.skin'], ['collar.opening', 'shirt'], ['apron.panel', 'shirt'], ['apron.pocket', 'apron.panel'], ['apron.waist', 'shirt'], ['apron.waist', 'apron.panel'], ['apron.bow.knot', 'apron.waist']];
++  save('surface-attachments.json', { note: 'joined: the two surfaces cross. deepest: how far the first piece\'s deepest corner sits inside the second, in units; 0 when only edges cross.', attachments: joins.map(([a, b]) => ({ piece: a, on: b, tiers: TIERS.map(detail => { const r = now.inspectRelationship(K, a, b, { detail }); return { detail, joined: r.surfaces.cross, gap: r.surfaces.cross ? 0 : r.separation.distance, deepest: r.containment.aInsideB?.deepest ?? 0 }; }) })),
++    symmetry: Object.fromEntries(['ear', 'eye', 'eyebrow', 'mustache', 'apron.strap', 'apron.bow'].map(p => [p, TIERS.map(detail => { const r = now.inspectSymmetry(K, p + '.left', p + '.right', { detail }); return { detail, symmetric: r.symmetric, largestError: r.surfaceError.largest }; })])),
++    surfaces: TIERS.map(detail => { const l = now.rig(K, { detail }).items.filter(x => x.joint !== 'armour').map(x => [x.path, now.inspectPrimitive(K, x.joint, x.id, { detail }).geometry]); return { detail, pieces: l.length, open: l.filter(([, g]) => !g.closed).map(([p]) => p), withDegenerateTriangles: l.filter(([, g]) => g.degenerateTriangles).map(([p]) => p) }; }) });
++
++  const groups = { 'hat': 'head.hat', 'hair': 'head.hair', 'mustache': 'head.mustache', 'eyes and eyebrows': 'head.eye', 'head, ears, nose': 'head', 'apron, straps, bow': 'torso.apron', 'shirt, collar, neck': 'torso', 'mitts': 'mitt', 'sleeves': 'arm.', 'legs and shoes': 'leg', 'armour': 'armour' }, name = p => Object.entries(groups).find(([, s]) => s === 'mitt' ? p.includes('.mitt') : p.startsWith(s))[0], cost = (ins, detail) => { const t = {}; for (const i of ins.rig(K, { detail, powered: true }).items) t[name(i.path)] = (t[name(i.path)] || 0) + i.local.length / 9; return t; };
++  save('geometry-budget.json', { note: 'Triangles as drawn, by group. Every group of one joint is one mesh and all share one material, so draw calls do not grow with the number of pieces. Old eyes, mouth and neckerchief count in the head and shirt groups.', tiers: TIERS.map(detail => { const [b, a] = [was, now].map(x => ({ groups: cost(x, detail), normal: x.inspectFighter(K, { detail }).drawn, powered: x.inspectFighter(K, { detail, powered: true }).drawn })); return { detail, before: b, after: a, normalAdded: a.normal.triangles - b.normal.triangles, timesAsMany: a.normal.triangles / b.normal.triangles }; }) });
++
++  const legs = ins => TIERS.map(detail => { const hits = {}; for (const { pose, time } of framesOf(ins, K, false)) { const l = ins.rig(K, { detail, pose, time }).items.map(i => ({ i, P: null })), at = x => { if (!x.P) { x.P = moved(x.i.local, x.i.node.matrixWorld.elements); x.box = boundsOf(x.P); } return x; }; if (l.filter(x => x.i.path.startsWith('torso.apron')).some(a => l.filter(x => x.i.joint.startsWith('leg')).some(b => cut(at(a).P, a.box, at(b).P, b.box)))) hits[pose] = (hits[pose] || 0) + 1; } return { detail, framesByPose: hits }; });
++  const [b, a] = await Promise.all([sweepAll(old, [K]), sweepAll(GAME, [K])]), pairs = {}; for (const [v, r] of [['before', b], ['after', a]]) for (const d of TIERS) for (const f of ['normal', 'powered']) for (const [p, w] of Object.entries(r[K][d][f].crossings)) for (const [pose, t] of Object.entries(w)) { const e = ((pairs[p] ||= {})[pose] ||= {})[`${v}, ${f}`] ||= [0, 0, 0, 0]; e[d] = t.length; }
++  for (const p of Object.values(pairs)) for (const w of Object.values(p)) for (const k in w) w[k] = w[k].join(', ');
++  const has = v => new Set(Object.entries(pairs).flatMap(([p, l]) => Object.entries(l).filter(([, w]) => Object.keys(w).some(k => k.startsWith(v))).map(([pose]) => `${p} in ${pose}`))), [hb, ha] = [has('before'), has('after')];
++  save('pose-clearance.json', { method: 'Every pair of pieces, on every triangle, at every frame the inspector generates: 60 a second. Nothing is known about the moments between frames.', posedFighters: TIERS.flatMap(d => ['normal', 'powered'].map(f => a[K][d][f].samples)).reduce((x, y) => x + y, 0), newContacts: [...ha].filter(x => !hb.has(x)), endedContacts: [...hb].filter(x => !ha.has(x)), apronAgainstLegs: { note: 'Frames in which any apron piece cuts a leg. The apron is part of the body mesh and does not bend.', before: legs(was), after: legs(now) }, rollingPin: { note: 'Character sheet only. The barrel has a radius of 0.09.', tiers: pinFit() }, lowestWhenDown: { before: b[K][3].powered.lowest.down, after: a[K][3].powered.lowest.down }, countsAre: 'frames in which the pair cuts, on tiers 0, 1, 2 and 3', pairs });
++}
++
++// ---------- pictures ----------
++const BG = '#d9d9d8', CROPS = { face: [0, 262, 190, 190], hat: [0, 128, 270, 165], apron: [0, 440, 190, 190], 'right hand': [-58, 470, 120, 120], 'left hand': [92, 445, 120, 120] }; // middle x, top, width and height, in reference pixels
++const browser = async work => { const { open } = await import('../../medieval-village/tools/browser.mjs'), b = await open({ url: EMPTY, width: 1280, height: 720, flags: ['--use-angle=d3d11'] }); try { return await work(b); } finally { await b.close(); } };
++const sheet = (b, dir, d) => visit(b, pathToFileURL(join(dir, 'sheet.html')).href + '?detail=' + d, `return document.body?.dataset.ready == 1 && detail === ${d}`);
++// one render framed like the reference. s: view, crop, zoom, power, pose
++const render = (b, l) => b.run(`return ${JSON.stringify(l)}.map(s => { const Z = s.zoom, [mx, top, bw, bh] = s.crop, U = ${1 / UNIT} * Z, rig = Art.fighter('crumb'); scene.add(rig.root); scene.background = s.clear ? null : new T.Color(s.back || '${BG}'); const pose = s.pose ? POSES[s.pose] : typeof HOLD !== 'undefined' && !s.power ? HOLD : undefined, c = shoot(rig, { w: bw * Z, h: bh * Z, unit: U, yaw: s.yaw, up: 0.03, floor: false, base: (top + bh - ${GROUND}) * ${UNIT}, cx: mx * ${UNIT}, power: !!s.power, pose }); scene.remove(rig.root); return c.toDataURL('image/png'); });`);
++const reference = `data:image/webp;base64,`, WHOLE = [0, 120, 290, 545];
++// rows of cells: { src } a render, { ref: view, crop } a piece of the reference, over: renders whose outlines are drawn on top
++// Pictures travel one at a time and in slices: the link to the browser stalls on messages of a few megabytes.
++const compose = async (b, file, cols, rows, w, h) => { await visit(b, EMPTY, 'return true'); await b.run('window.sent = []; return 0;'); const send = async s => { const n = sent++; await b.run(`sent[${n}] = ''; return 0;`); for (let i = 0; i < s.length; i += 4e5) await b.run(`sent[${n}] += ${JSON.stringify(s.slice(i, i + 4e5))}; return 0;`); return n; }; let sent = 0;
++  for (const k of rows.flatMap(r => r.cells)) { if (k.src) k.src = await send(k.src); if (k.over) for (const o of k.over) o[0] = await send(o[0]); } const photo = await send(existsSync(REFERENCE) ? reference + readFileSync(REFERENCE).toString('base64') : '');
++  const size = await b.run(`const cols = ${JSON.stringify(cols)}, rows = ${JSON.stringify(rows)}, W = ${w}, H = ${h}, L = 130, c = document.createElement('canvas'), x = c.getContext('2d'), load = async s => { const i = new Image(); i.src = sent[s]; await i.decode(); return i; }, ref = rows.some(r => r.cells.some(k => k.ref)) && sent[${photo}] ? await load(${photo}) : null; c.width = L + cols.length * W; c.height = 34 + rows.length * H; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#222'; x.font = '18px sans-serif'; cols.forEach((t, i) => x.fillText(t, L + 8 + i * W, 23));
++    for (const [j, r] of rows.entries()) { x.fillStyle = '#222'; r.label.split('|').forEach((t, i) => x.fillText(t, 8, 34 + j * H + H / 2 + i * 22)); for (const [i, k] of r.cells.entries()) { const X = L + i * W, Y = 34 + j * H; if (k.ref && ref) { const [m, [mx, top, bw, bh]] = k.ref; x.drawImage(ref, m + mx - bw / 2, top, bw, bh, X, Y, W, H); } if (k.src !== undefined) x.drawImage(await load(k.src), X, Y, W, H);
++      for (const [src, color] of k.over || []) { const t = document.createElement('canvas'), y = t.getContext('2d'); t.width = W; t.height = H; y.drawImage(await load(src), 0, 0, W, H); const p = y.getImageData(0, 0, W, H).data, on = (a, b) => a >= 0 && b >= 0 && a < W && b < H && p[(b * W + a) * 4 + 3] > 127; x.fillStyle = color; for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) if (on(a, b) && !(on(a - 1, b) && on(a + 1, b) && on(a, b - 1) && on(a, b + 1))) x.fillRect(X + a - 0.5, Y + b - 0.5, 2, 2); } } }
++    window.made = c.toDataURL('image/png').split(',')[1]; return made.length;`); let u = ''; while (u.length < size) u += await b.run(`return made.slice(${u.length}, ${u.length + 4e5});`); writeFileSync(join(folder, file), Buffer.from(u, 'base64')); console.log('wrote', file); };
++const four = o => VIEWS.map(([, , yaw]) => ({ yaw, crop: WHOLE, zoom: 0.7, ...o })), src = l => l.map(s => ({ src: s })), refs = VIEWS.map(([, m]) => ({ ref: [m, WHOLE] })), names = VIEWS.map(v => v[0]), POWER = [0, 60, 420, 620];
++const SETS = {
++  async 'reference-match'(b) { await sheet(b, old, 0); const o = await render(b, four()); await sheet(b, GAME, 0); const n = await render(b, four()); await compose(b, 'reference-match.png', names, [{ label: 'Reference', cells: refs }, { label: 'Before|tier 0', cells: src(o) }, { label: 'After|tier 0', cells: src(n) }], 378, 710); },
++  async outlines(b) { await sheet(b, old, 0); const o = await render(b, four({ clear: true })); await sheet(b, GAME, 0); const n = await render(b, four({ clear: true })); await compose(b, 'outlines.png', names, [{ label: 'After, red|on the|reference', cells: refs.map((r, i) => ({ ...r, over: [[n[i], '#e0201c']] })) }, { label: 'Before, blue|on the|reference', cells: refs.map((r, i) => ({ ...r, over: [[o[i], '#1c50e0']] })) }], 378, 710); },
++  async tiers(b) { const rows = []; for (const d of TIERS) { await sheet(b, GAME, d); rows.push({ label: `Tier ${d}`, cells: src(await render(b, four({ zoom: 0.6 }))) }); } await compose(b, 'tiers.png', names, rows, 300, 564); },
++  async 'close-ups'(b) { const L = [['Face', 'face', 0], ['Face, side', 'face', 2], ['Hat', 'hat', 0], ['Hat, side', 'hat', 2], ['Hat, back', 'hat', 3], ['Apron', 'apron', 0], ['Right hand', 'right hand', 0], ['Left hand', 'left hand', 0], ['Rear bow', 'apron', 3]], shots = L.map(([, c, v]) => ({ yaw: VIEWS[v][2], crop: CROPS[c], zoom: 1 })), rows = [{ label: 'Reference', cells: L.map(([, c, v]) => ({ ref: [VIEWS[v][1], CROPS[c]] })) }]; for (const d of [0, 3]) { await sheet(b, GAME, d); const l = []; for (let i = 0; i < shots.length; i += 3) l.push(...await render(b, shots.slice(i, i + 3))); rows.push({ label: `Tier ${d}`, cells: src(l) }); } await compose(b, 'close-ups.png', L.map(l => l[0]), rows, 300, 300); },
++  async powered(b) { const rows = []; for (const [n, dir] of [['Before', old], ['After', GAME]]) for (const d of [0, 3]) { await sheet(b, dir, d); rows.push({ label: `${n}|tier ${d}`, cells: src(await render(b, four({ power: true, crop: POWER, zoom: 0.5, back: '#3b4a55' }))) }); } await compose(b, 'powered.png', names, rows, 378, 558); },
++  async poses(b) { const rows = []; await sheet(b, GAME, 0); const l = await b.run('return Object.keys(POSES)'); for (const d of [0, 3]) for (const [n, yaw] of [['three-quarter', 0.7], ['side', PI / 2]]) { await sheet(b, GAME, d); rows.push({ label: `Tier ${d}|${n}`, cells: src(await render(b, l.map(pose => ({ yaw, pose, crop: [0, 0, 460, 690], zoom: 0.35 })))) }); } await compose(b, 'poses.png', l, rows, 270, 405); },
++  async game(b) { // the real game: both fighters stand still, close enough for the camera to come near
++    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.requestAnimationFrame = () => 0; { let s = 5; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; }' }); const rows = [];
++    for (const gfx of ['low', 'ultra']) for (const [n, dir] of [['Before', old], ['After', GAME]]) { await visit(b, pathToFileURL(join(dir, 'index.html')).href, 'return typeof fighters !== "undefined" && fighters.length === 2'); await b.run(`setGfx('${gfx}', 100); reset('play'); fighters.forEach((f, i) => { f.human = true; f.pos.x = i ? 1.1 : -1.1; f.pos.z = 4; f.yaw = i ? -0.7 : 0.35; }); return 0;`); const cells = [];
++      for (const on of [false, true]) cells.push(await b.run(`fighters[0].power = ${on ? 12 : 0}; for (let i = 0; i < 40; i++) { animate(fighters[0], 1 / 60); animate(fighters[1], 1 / 60); updateCamera(1 / 60); } camera.position.set(0, 2.4, 9.4); camera.lookAt(0, 1.25, 4); post.render(); const c = document.createElement('canvas'), g = renderer.domElement; c.width = 860; c.height = 484; c.getContext('2d').drawImage(g, 0, 0, 860, 484); return c.toDataURL('image/jpeg', 0.92);`)); rows.push({ label: `${n}|${gfx}`, cells: src(cells) }); }
++    await compose(b, 'in-game.png', ['Normal', 'Powered up'], rows, 860, 484); },
++};
++async function pictures() { const all = sets.length ? sets : Object.keys(SETS), want = all.filter(s => s !== 'game'); if (!existsSync(REFERENCE)) console.log('The reference picture is missing, so its rows stay empty'); await Promise.all([0, 1, 2].map(async () => { while (want.length) { const s = want.shift(); await browser(SETS[s]); } })); if (all.includes('game')) await browser(SETS.game); } // the game last and alone, so its frames are not starved
++
++try { const run = { reports, pictures }[mode]; if (!run || !folder) throw Error('Use reports or pictures, then a folder'); mkdirSync(folder, { recursive: true }); await run(); } finally { rmSync(temp, { recursive: true, force: true }); }

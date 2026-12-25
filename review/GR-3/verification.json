@@ -1,23 +1,32 @@
 {
+ "commit": "eac0073",
+ "note": "Full run on the new PC, 25 December 2026. GR-3 code is the same as in e9756bc.",
+ "environment": {
+  "node": "22.14.0",
+  "chrome": "159.0.8154.113",
+  "os": "Windows 11, build 26300",
+  "processor": "AMD Ryzen 7 7700",
+  "graphics": "NVIDIA GeForce RTX 4070 SUPER"
+ },
  "baseline": "ec57f1c",
  "passed": 136,
  "failed": 0,
  "seconds": {
-  "shared": 0.884,
-  "ids": 1.559,
-  "known": 0.586,
-  "measure": 5.453,
-  "loft": 0.952,
-  "attached": 7,
-  "repeat": 39.151,
-  "poses": 35.968,
-  "untouched": 10.434,
-  "crumb": 45.689,
-  "baseline": 4.432,
-  "sheet": 16.203,
-  "play": 16.617,
-  "draw": 14.58,
-  "real": 22.609
+  "shared": 0.22,
+  "known": 0.114,
+  "ids": 0.426,
+  "measure": 1.463,
+  "loft": 0.307,
+  "attached": 2.099,
+  "poses": 12.934,
+  "repeat": 15.227,
+  "baseline": 2.76,
+  "untouched": 5.402,
+  "crumb": 19.403,
+  "sheet": 3.404,
+  "play": 5.045,
+  "draw": 3.29,
+  "real": 7.878
  },
  "checks": [
   {
@@ -53,66 +62,6 @@
   {
    "part": "shared",
    "name": "morel: shared meshes are stored once and drawn twice",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "ids",
-   "name": "crumb: IDs match the frozen list on every tier",
-   "pass": true,
-   "note": "48 on tier 0, 49 on 1 to 3"
-  },
-  {
-   "part": "ids",
-   "name": "crumb: names from GR-1 that became groups still answer, and measure all their pieces",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "ids",
-   "name": "crumb: no ID repeats within a tier",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "ids",
-   "name": "morel: IDs match the frozen list on every tier",
-   "pass": true,
-   "note": "48 on tier 0, 50 on 1 to 3"
-  },
-  {
-   "part": "ids",
-   "name": "morel: names from GR-1 that became groups still answer, and measure all their pieces",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "ids",
-   "name": "morel: no ID repeats within a tier",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "ids",
-   "name": "replaced shapes keep their ID across tiers",
-   "pass": true,
-   "note": "shoulder plate and cap dome, sphere to lathe"
-  },
-  {
-   "part": "ids",
-   "name": "groups gather their primitives",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "ids",
-   "name": "unclear and unknown names are refused with help",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "ids",
-   "name": "bad input is refused",
    "pass": true,
    "note": ""
   },
@@ -257,6 +206,66 @@
   {
    "part": "known",
    "name": "vertices come in pages, never all by default",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "crumb: IDs match the frozen list on every tier",
+   "pass": true,
+   "note": "48 on tier 0, 49 on 1 to 3"
+  },
+  {
+   "part": "ids",
+   "name": "crumb: names from GR-1 that became groups still answer, and measure all their pieces",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "crumb: no ID repeats within a tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "morel: IDs match the frozen list on every tier",
+   "pass": true,
+   "note": "48 on tier 0, 50 on 1 to 3"
+  },
+  {
+   "part": "ids",
+   "name": "morel: names from GR-1 that became groups still answer, and measure all their pieces",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "morel: no ID repeats within a tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "replaced shapes keep their ID across tiers",
+   "pass": true,
+   "note": "shoulder plate and cap dome, sphere to lathe"
+  },
+  {
+   "part": "ids",
+   "name": "groups gather their primitives",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "unclear and unknown names are refused with help",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "ids",
+   "name": "bad input is refused",
    "pass": true,
    "note": ""
   },
@@ -531,30 +540,6 @@
    "note": "0.006173 deep, 0.042146 deep, 0.045044 deep, 0.045891 deep"
   },
   {
-   "part": "repeat",
-   "name": "asking twice gives identical answers",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "repeat",
-   "name": "a fresh inspector asked in reverse order agrees",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "repeat",
-   "name": "every reported time can be asked for again and gives that frame",
-   "pass": true,
-   "note": ""
-  },
-  {
-   "part": "repeat",
-   "name": "a separate process agrees, colours included",
-   "pass": true,
-   "note": ""
-  },
-  {
    "part": "poses",
    "name": "crumb: at every generated frame, the only pieces that cut each other are the known ones",
    "pass": true,
@@ -583,6 +568,54 @@
    "name": "nothing was skipped",
    "pass": true,
    "note": "5392 posed fighters"
+  },
+  {
+   "part": "repeat",
+   "name": "asking twice gives identical answers",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "repeat",
+   "name": "a fresh inspector asked in reverse order agrees",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "repeat",
+   "name": "every reported time can be asked for again and gives that frame",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "repeat",
+   "name": "a separate process agrees, colours included",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "baseline",
+   "name": "props, harbour and the fighters' joints are bit-identical to the baseline on all tiers",
+   "pass": true,
+   "note": "32 models"
+  },
+  {
+   "part": "baseline",
+   "name": "crumb: every piece is bit-identical to the baseline, but for the listed changes",
+   "pass": true,
+   "note": "51 identical; listed: head.skin, head.nose, head.hair, head.ear.right, head.eye.right.iris, head.eyebrow.right, head.mustache.right, head.ear.left, head.eye.left.iris, head.eyebrow.left, head.mustache.left, head.hat.band, head.hat.crown, torso.shirt, torso.neck, torso.collar.opening, torso.apron.panel, torso.apron.pocket, torso.apron.waist, torso.apron.bow.knot, torso.apron.strap.right, torso.apron.bow.right.loop, torso.apron.bow.right.tail, torso.apron.strap.left, torso.apron.bow.left.loop, torso.apron.bow.left.tail, arm.left.sleeve, arm.left.mitt.palm, arm.left.mitt.thumb, arm.right.sleeve, arm.right.mitt.palm, arm.right.mitt.thumb, leg.left.trouser, leg.left.shoe, leg.right.trouser, leg.right.shoe, head.eye.right.white, head.eye.left.white, head.mouth, head.hat.crown.main, head.hat.crown.puff.left, head.hat.crown.puff.right, torso.apron.bib, torso.neckerchief, arm.left.mitt, arm.right.mitt, head.eye.right.highlight, head.eye.left.highlight"
+  },
+  {
+   "part": "baseline",
+   "name": "morel: every piece is bit-identical to the baseline, but for the listed changes",
+   "pass": true,
+   "note": "198 identical; listed: none"
+  },
+  {
+   "part": "baseline",
+   "name": "the same number of random numbers is used, redrawn fighters left out",
+   "pass": true,
+   "note": "286144"
   },
   {
    "part": "untouched",
@@ -681,30 +714,6 @@
    "note": ""
   },
   {
-   "part": "baseline",
-   "name": "props, harbour and the fighters' joints are bit-identical to the baseline on all tiers",
-   "pass": true,
-   "note": "32 models"
-  },
-  {
-   "part": "baseline",
-   "name": "crumb: every piece is bit-identical to the baseline, but for the listed changes",
-   "pass": true,
-   "note": "51 identical; listed: head.skin, head.nose, head.hair, head.ear.right, head.eye.right.iris, head.eyebrow.right, head.mustache.right, head.ear.left, head.eye.left.iris, head.eyebrow.left, head.mustache.left, head.hat.band, head.hat.crown, torso.shirt, torso.neck, torso.collar.opening, torso.apron.panel, torso.apron.pocket, torso.apron.waist, torso.apron.bow.knot, torso.apron.strap.right, torso.apron.bow.right.loop, torso.apron.bow.right.tail, torso.apron.strap.left, torso.apron.bow.left.loop, torso.apron.bow.left.tail, arm.left.sleeve, arm.left.mitt.palm, arm.left.mitt.thumb, arm.right.sleeve, arm.right.mitt.palm, arm.right.mitt.thumb, leg.left.trouser, leg.left.shoe, leg.right.trouser, leg.right.shoe, head.eye.right.white, head.eye.left.white, head.mouth, head.hat.crown.main, head.hat.crown.puff.left, head.hat.crown.puff.right, torso.apron.bib, torso.neckerchief, arm.left.mitt, arm.right.mitt, head.eye.right.highlight, head.eye.left.highlight"
-  },
-  {
-   "part": "baseline",
-   "name": "morel: every piece is bit-identical to the baseline, but for the listed changes",
-   "pass": true,
-   "note": "198 identical; listed: none"
-  },
-  {
-   "part": "baseline",
-   "name": "the same number of random numbers is used, redrawn fighters left out",
-   "pass": true,
-   "note": "286144"
-  },
-  {
    "part": "sheet",
    "name": "crumb, tier 0: every view on the character sheet is pixel-identical to the baseline, but where a listed change shows",
    "pass": true,
@@ -789,18 +798,6 @@
    "note": "You win!"
   },
   {
-   "part": "real",
-   "name": "joint angles match the running game on every frame of all three punches",
-   "pass": true,
-   "note": "236 frames, largest difference 5.0e-7"
-  },
-  {
-   "part": "real",
-   "name": "world bounds match the running game on those frames",
-   "pass": true,
-   "note": "largest difference 5.0e-7"
-  },
-  {
    "part": "draw",
    "name": "draw calls per frame match the baseline on every preset",
    "pass": true,
@@ -823,6 +820,18 @@
    "name": "the game does not load the inspector",
    "pass": true,
    "note": "three.min.js,art.js,audio.js,city.js,traffic.js,post.js,game.js"
+  },
+  {
+   "part": "real",
+   "name": "joint angles match the running game on every frame of all three punches",
+   "pass": true,
+   "note": "236 frames, largest difference 5.0e-7"
+  },
+  {
+   "part": "real",
+   "name": "world bounds match the running game on those frames",
+   "pass": true,
+   "note": "largest difference 5.0e-7"
   },
   {
    "part": "real",
@@ -911,19 +920,70 @@
  },
  "speed": {
   "rebuild both fighters on tiers 1 to 3": {
-   "beforeMs": 519.4,
-   "afterMs": 512.8,
+   "beforeMs": 179.4,
+   "afterMs": 182,
    "rounds": 9
   },
   "build the harbour": {
-   "beforeMs": 268.5,
-   "afterMs": 248,
+   "beforeMs": 98.5,
+   "afterMs": 94.4,
    "rounds": 9
   },
   "one frame, updated and drawn": {
-   "beforeMs": 30.7,
-   "afterMs": 29.25,
+   "beforeMs": 1.22,
+   "afterMs": 1.22,
    "rounds": 9
   }
- }
+ },
+ "reproduction": {
+  "comparedWith": "the results committed in e9756bc",
+  "checksIdentical": "136 of 136, including every note",
+  "drawCountsIdentical": true,
+  "measurementFilesIdentical": "7 of 7 in inspection/",
+  "pictures": "7 redrawn. Not byte-identical; at most 0.015% of pixels differ by more than 16 levels in 255",
+  "earlierSpeed": {
+   "rebuild both fighters on tiers 1 to 3": {
+    "beforeMs": 519.4,
+    "afterMs": 512.8,
+    "rounds": 9
+   },
+   "build the harbour": {
+    "beforeMs": 268.5,
+    "afterMs": 248,
+    "rounds": 9
+   },
+   "one frame, updated and drawn": {
+    "beforeMs": 30.7,
+    "afterMs": 29.25,
+    "rounds": 9
+   }
+  }
+ },
+ "plantedMistakes": [
+  {
+   "mistake": "one mustache tip moved up by 0.02",
+   "caughtBy": [
+    "crumb"
+   ]
+  },
+  {
+   "mistake": "waist strap tapered by 0.3%",
+   "caughtBy": [
+    "baseline"
+   ]
+  },
+  {
+   "mistake": "hat crown raised by 0.3",
+   "caughtBy": [
+    "attached",
+    "crumb"
+   ]
+  },
+  {
+   "mistake": "apron pocket renamed",
+   "caughtBy": [
+    "ids"
+   ]
+  }
+ ]
 }
