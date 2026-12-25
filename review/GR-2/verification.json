@@ -1,0 +1,471 @@
+{
+ "baseline": "8039c7a2b2a210c07799798f887caef68098b03f",
+ "passed": 61,
+ "failed": 0,
+ "seconds": {
+  "same": 2.878,
+  "sound": 22.826,
+  "face": 10.051,
+  "wings": 18.302,
+  "armour": 24.421,
+  "gr1": 87.618
+ },
+ "checks": [
+  {
+   "part": "same",
+   "name": "crumb: every name from before still works, and new names are the agreed ones",
+   "pass": true,
+   "note": "15 new pieces"
+  },
+  {
+   "part": "same",
+   "name": "crumb: only the pieces meant to move did; the rest is bit-identical on every tier",
+   "pass": true,
+   "note": "98 comparisons identical; moved: head.mouth, head.eyebrow.right, head.eyebrow.left"
+  },
+  {
+   "part": "same",
+   "name": "crumb: old armour names still answer, now as groups",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "same",
+   "name": "crumb: armour shows only when powered up",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "same",
+   "name": "crumb: normal triangle count unchanged",
+   "pass": true,
+   "note": "15792 and 15792 on tier 3"
+  },
+  {
+   "part": "same",
+   "name": "morel: every name from before still works, and new names are the agreed ones",
+   "pass": true,
+   "note": "20 new pieces"
+  },
+  {
+   "part": "same",
+   "name": "morel: only the pieces meant to move did; the rest is bit-identical on every tier",
+   "pass": true,
+   "note": "114 comparisons identical; moved: head.mouth"
+  },
+  {
+   "part": "same",
+   "name": "morel: old armour names still answer, now as groups",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "same",
+   "name": "morel: armour shows only when powered up",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "same",
+   "name": "morel: normal triangle count unchanged",
+   "pass": true,
+   "note": "13872 and 13872 on tier 3"
+  },
+  {
+   "part": "same",
+   "name": "art.js is the only existing file changed in either game",
+   "pass": true,
+   "note": "gem-rumble/art.js"
+  },
+  {
+   "part": "same",
+   "name": "game.js is unchanged",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "same",
+   "name": "tools/inspector.mjs is unchanged",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "same",
+   "name": "tools/inspect-geometry.mjs is unchanged",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "same",
+   "name": "tools/geometry-checks.mjs is unchanged",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "same",
+   "name": "in art.js, only the fighters' part lists changed: no new shape functions, rig or materials",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "sound",
+   "name": "crumb: armour meshes are valid on every tier",
+   "pass": true,
+   "note": "finite, unit normals, no collapsed triangles beyond the lathe tips"
+  },
+  {
+   "part": "sound",
+   "name": "crumb: at most 15% more triangles on every tier, powered up",
+   "pass": true,
+   "note": "tier 0: 1064 to 1212, +13.9%; tier 1: 6572 to 6616, +0.7%; tier 2: 11480 to 11904, +3.7%; tier 3: 19596 to 20552, +4.9%"
+  },
+  {
+   "part": "sound",
+   "name": "crumb: each tier is more detailed than the last",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "sound",
+   "name": "crumb: inspecting twice gives the same answer",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "sound",
+   "name": "morel: armour meshes are valid on every tier",
+   "pass": true,
+   "note": "finite, unit normals, no collapsed triangles beyond the lathe tips"
+  },
+  {
+   "part": "sound",
+   "name": "morel: at most 15% more triangles on every tier, powered up",
+   "pass": true,
+   "note": "tier 0: 1216 to 1376, +13.2%; tier 1: 5540 to 5828, +5.2%; tier 2: 9836 to 10404, +5.8%; tier 3: 16356 to 16900, +3.3%"
+  },
+  {
+   "part": "sound",
+   "name": "morel: each tier is more detailed than the last",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "sound",
+   "name": "morel: inspecting twice gives the same answer",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "face",
+   "name": "crumb: mouth is joined to the face on every tier",
+   "pass": true,
+   "note": "gap was 0.026, 0.012, 0.017, 0.015; now 50%, 50%, 50%, 50% sunk in"
+  },
+  {
+   "part": "face",
+   "name": "crumb: eyebrow.left is joined to the face on every tier",
+   "pass": true,
+   "note": "gap was 0.013, 0.009, 0.008, 0.007; now 50%, 50%, 50%, 50% sunk in"
+  },
+  {
+   "part": "face",
+   "name": "crumb: eyebrow.right is joined to the face on every tier",
+   "pass": true,
+   "note": "gap was 0.013, 0.009, 0.008, 0.007; now 50%, 50%, 50%, 50% sunk in"
+  },
+  {
+   "part": "face",
+   "name": "morel: mouth is joined to the face on every tier",
+   "pass": true,
+   "note": "gap was 0.046, 0.032, 0.037, 0.033; now 50%, 50%, 50%, 50% sunk in"
+  },
+  {
+   "part": "face",
+   "name": "crumb: eyebrows still mirror each other",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "face",
+   "name": "crumb: eyebrows stay clear of the eyes",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "wings",
+   "name": "before: the wings touched no part of the torso",
+   "pass": true,
+   "note": "0.126499, 0.124754, 0.120058, 0.120148"
+  },
+  {
+   "part": "wings",
+   "name": "left wing: the root is set into the torso on every tier",
+   "pass": true,
+   "note": "0.070471 deep, 0.093934 deep, 0.095925 deep, 0.097664 deep"
+  },
+  {
+   "part": "wings",
+   "name": "left wing: every shard is joined to the root through its core",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "wings",
+   "name": "left wing: never cuts the head, arms or shoulder spike, in any pose on any tier",
+   "pass": true,
+   "note": "177 moments of 12 poses, 4 tiers"
+  },
+  {
+   "part": "wings",
+   "name": "right wing: the root is set into the torso on every tier",
+   "pass": true,
+   "note": "0.070471 deep, 0.093934 deep, 0.095925 deep, 0.097664 deep"
+  },
+  {
+   "part": "wings",
+   "name": "right wing: every shard is joined to the root through its core",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "wings",
+   "name": "right wing: never cuts the head, arms or shoulder spike, in any pose on any tier",
+   "pass": true,
+   "note": "177 moments of 12 poses, 4 tiers"
+  },
+  {
+   "part": "wings",
+   "name": "before: the wings cut the head while moving",
+   "pass": true,
+   "note": "bind on tier 3; idle on tier 3; run on tier 3; jump on tier 3; punch on tier 3; punch-2 on tier 3; finisher on tier 3; special on tier 3; carry on tier 3"
+  },
+  {
+   "part": "wings",
+   "name": "the wings mirror each other exactly on every tier",
+   "pass": true,
+   "note": "largest difference 0"
+  },
+  {
+   "part": "armour",
+   "name": "left flames: joined to the back on every tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "left flames: never cut the head, arms or pauldron, in any pose on any tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "left pauldron: clear of the head in every pose except lying knocked down",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "left pauldron: sits on the sleeve on every tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "right flames: joined to the back on every tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "right flames: never cut the head, arms or pauldron, in any pose on any tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "right pauldron: clear of the head in every pose except lying knocked down",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "right pauldron: sits on the sleeve on every tier",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "before: the pauldrons cut the head in every pose",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "chestplate: never cuts the left arm",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "chestplate: never cuts the right arm",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "the loaf is joined to the plate, and the plate to the torso",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "all three scores show on the front of the loaf",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "armour",
+   "name": "in punches, the mitt sinks no further into the pauldron than before",
+   "pass": true,
+   "note": "0.052427 before, 0.02004 now"
+  },
+  {
+   "part": "armour",
+   "name": "pauldrons and flames mirror each other exactly",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "gr1",
+   "name": "GR-1 checks: all ran but the two after the stop in \"measure\"",
+   "pass": true,
+   "note": "74 pass, 14 fail"
+  },
+  {
+   "part": "gr1",
+   "name": "GR-1 \"measure\" passes in full once that one name points at a new plate",
+   "pass": true,
+   "note": "size is taken along the shape's own axes; 300 random rays agree with Three.js's own ray caster"
+  },
+  {
+   "part": "gr1",
+   "name": "GR-1 checks fail only where the artwork was changed on purpose",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "gr1",
+   "name": "and every one of those does notice the change",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "gr1",
+   "name": "there, only the two fighters differ, not props or scenery",
+   "pass": true,
+   "note": "crumb 0,morel 0,crumb 1,morel 1,crumb 2,morel 2,crumb 3,morel 3"
+  },
+  {
+   "part": "gr1",
+   "name": "draw calls per frame are the same on every preset",
+   "pass": true,
+   "note": "low 35, low powered 37, medium 35, medium powered 37, high 44, high powered 46, ultra 44, ultra powered 46"
+  },
+  {
+   "part": "gr1",
+   "name": "fights play out exactly as before, frame by frame",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "gr1": {
+  "failed": [
+   "[sheet] crumb, tier 0: every view on the character sheet is pixel-identical to the baseline",
+   "[sheet] morel, tier 0: every view on the character sheet is pixel-identical to the baseline",
+   "[sheet] crumb, tier 1: every view on the character sheet is pixel-identical to the baseline",
+   "[sheet] morel, tier 1: every view on the character sheet is pixel-identical to the baseline",
+   "[sheet] crumb, tier 2: every view on the character sheet is pixel-identical to the baseline",
+   "[sheet] morel, tier 2: every view on the character sheet is pixel-identical to the baseline",
+   "[sheet] crumb, tier 3: every view on the character sheet is pixel-identical to the baseline",
+   "[sheet] morel, tier 3: every view on the character sheet is pixel-identical to the baseline",
+   "[draw] draw calls and triangles per frame match the baseline on every preset",
+   "[ids] crumb: IDs match the frozen list on every tier",
+   "[ids] morel: IDs match the frozen list on every tier",
+   "[baseline] fighters, props and harbour are bit-identical to the baseline on all tiers",
+   "[baseline] the same number of random numbers is used",
+   "[measure] runs to the end"
+  ],
+  "draw": {
+   "before": {
+    "low": [
+     35,
+     151702
+    ],
+    "low powered": [
+     37,
+     151878
+    ],
+    "medium": [
+     35,
+     379524
+    ],
+    "medium powered": [
+     37,
+     381588
+    ],
+    "high": [
+     44,
+     492332
+    ],
+    "high powered": [
+     46,
+     495980
+    ],
+    "ultra": [
+     44,
+     964110
+    ],
+    "ultra powered": [
+     46,
+     970398
+    ],
+    "loaded": "three.min.js,art.js,audio.js,city.js,traffic.js,post.js,game.js"
+   },
+   "after": {
+    "low": [
+     35,
+     151702
+    ],
+    "low powered": [
+     37,
+     152186
+    ],
+    "medium": [
+     35,
+     379524
+    ],
+    "medium powered": [
+     37,
+     381920
+    ],
+    "high": [
+     44,
+     492332
+    ],
+    "high powered": [
+     46,
+     496972
+    ],
+    "ultra": [
+     44,
+     964110
+    ],
+    "ultra powered": [
+     46,
+     971898
+    ],
+    "loaded": "three.min.js,art.js,audio.js,city.js,traffic.js,post.js,game.js"
+   }
+  }
+ }
+}

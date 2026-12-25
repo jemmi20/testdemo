@@ -1,0 +1,716 @@
+{
+ "size": {
+  "before": {
+   "pauldron": {
+    "width": 0.486853,
+    "height": 0.413825,
+    "depth": 0.535539,
+    "min": [
+     0.195773,
+     0.842287,
+     -0.267769
+    ],
+    "max": [
+     0.682627,
+     1.256113,
+     0.267769
+    ]
+   },
+   "chestplate": {
+    "width": 0.5368,
+    "height": 0.366,
+    "depth": 0.1464,
+    "min": [
+     -0.2684,
+     0.6588,
+     0.2684
+    ],
+    "max": [
+     0.2684,
+     1.0248,
+     0.4148
+    ]
+   },
+   "flame": {
+    "width": 0.399817,
+    "height": 0.667656,
+    "depth": 0.522597,
+    "min": [
+     -0.018869,
+     0.819381,
+     -0.619257
+    ],
+    "max": [
+     0.380948,
+     1.487037,
+     -0.09666
+    ]
+   }
+  },
+  "after": {
+   "pauldron": {
+    "width": 0.42652,
+    "height": 0.298397,
+    "depth": 0.46255,
+    "min": [
+     0.262863,
+     0.833343,
+     -0.23075
+    ],
+    "max": [
+     0.689383,
+     1.13174,
+     0.2318
+    ]
+   },
+   "chestplate": {
+    "width": 0.5368,
+    "height": 0.366,
+    "depth": 0.275434,
+    "min": [
+     -0.2684,
+     0.6588,
+     0.2684
+    ],
+    "max": [
+     0.2684,
+     1.0248,
+     0.543834
+    ]
+   },
+   "flame": {
+    "width": 1.194669,
+    "height": 1.231669,
+    "depth": 0.932353,
+    "min": [
+     -0.032356,
+     0.736362,
+     -1.082318
+    ],
+    "max": [
+     1.162313,
+     1.968031,
+     -0.149965
+    ]
+   }
+  }
+ },
+ "acrossPoses": {
+  "pauldron.left and arm.left.mitt": {
+   "before": {
+    "least": {
+     "gap": 0,
+     "pose": "jump",
+     "time": 0.033333
+    },
+    "worst": {
+     "inside": 0.056601,
+     "pose": "jump",
+     "time": 0.4
+    }
+   },
+   "after": {
+    "least": {
+     "gap": 0,
+     "pose": "jump",
+     "time": 0.033333
+    },
+    "worst": {
+     "inside": 0.0798,
+     "pose": "down",
+     "time": 0.066667
+    }
+   }
+  },
+  "pauldron.left and head": {
+   "before": {
+    "least": {
+     "gap": 0,
+     "pose": "bind"
+    },
+    "worst": {
+     "inside": 0.128157,
+     "pose": "special",
+     "time": 0.283333
+    }
+   },
+   "after": {
+    "least": {
+     "gap": 0,
+     "pose": "down",
+     "time": 0.066667
+    },
+    "worst": {
+     "inside": 0.017914,
+     "pose": "down",
+     "time": 0.6
+    }
+   }
+  },
+  "flame.left and arm.left": {
+   "before": {
+    "least": {
+     "gap": 0.069965,
+     "pose": "kick",
+     "time": 0.333333
+    },
+    "worst": null
+   },
+   "after": {
+    "least": {
+     "gap": 0.094011,
+     "pose": "kick",
+     "time": 0.333333
+    },
+    "worst": null
+   }
+  },
+  "flame.left and head": {
+   "before": {
+    "least": {
+     "gap": 0,
+     "pose": "bind"
+    },
+    "worst": {
+     "inside": 0.05304,
+     "pose": "special",
+     "time": 0.283333
+    }
+   },
+   "after": {
+    "least": {
+     "gap": 0.052655,
+     "pose": "special",
+     "time": 0.283333
+    },
+    "worst": null
+   }
+  },
+  "chestplate and arm.left": {
+   "before": {
+    "least": {
+     "gap": 0.034961,
+     "pose": "hurt",
+     "time": 0.133333
+    },
+    "worst": null
+   },
+   "after": {
+    "least": {
+     "gap": 0.034961,
+     "pose": "hurt",
+     "time": 0.133333
+    },
+    "worst": null
+   }
+  },
+  "chestplate and arm.right": {
+   "before": {
+    "least": {
+     "gap": 0.034961,
+     "pose": "hurt",
+     "time": 0.133333
+    },
+    "worst": null
+   },
+   "after": {
+    "least": {
+     "gap": 0.034961,
+     "pose": "hurt",
+     "time": 0.133333
+    },
+    "worst": null
+   }
+  },
+  "chestplate and head": {
+   "before": {
+    "least": {
+     "gap": 0,
+     "pose": "down",
+     "time": 0.066667
+    },
+    "worst": {
+     "inside": 0.090042,
+     "pose": "down",
+     "time": 0.6
+    }
+   },
+   "after": {
+    "least": {
+     "gap": 0,
+     "pose": "down",
+     "time": 0.066667
+    },
+    "worst": {
+     "inside": 0.090042,
+     "pose": "down",
+     "time": 0.6
+    }
+   }
+  }
+ },
+ "pauldronInHeadByPose": {
+  "before": {
+   "bind": 0.083675,
+   "punch": 0.088312,
+   "finisher": 0.088287,
+   "special": 0.088658,
+   "down": 0.091015
+  },
+  "after": {
+   "bind": 0,
+   "punch": 0,
+   "finisher": 0,
+   "special": 0,
+   "down": 0.017914
+  }
+ },
+ "flameAndTorso": {
+  "before": [
+   "surfaces cross",
+   "surfaces cross",
+   "surfaces cross",
+   "surfaces cross"
+  ],
+  "after": [
+   "surfaces cross",
+   "surfaces cross",
+   "surfaces cross",
+   "surfaces cross"
+  ]
+ },
+ "face": {
+  "crumb mouth": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.025986,
+     "sunkIn": 0
+    },
+    {
+     "detail": 1,
+     "joined": false,
+     "gap": 0.012375,
+     "sunkIn": 0
+    },
+    {
+     "detail": 2,
+     "joined": false,
+     "gap": 0.017009,
+     "sunkIn": 0
+    },
+    {
+     "detail": 3,
+     "joined": false,
+     "gap": 0.014524,
+     "sunkIn": 0
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    }
+   ]
+  },
+  "crumb eyebrow.left": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.012708,
+     "sunkIn": 0
+    },
+    {
+     "detail": 1,
+     "joined": false,
+     "gap": 0.008537,
+     "sunkIn": 0
+    },
+    {
+     "detail": 2,
+     "joined": false,
+     "gap": 0.008248,
+     "sunkIn": 0
+    },
+    {
+     "detail": 3,
+     "joined": false,
+     "gap": 0.00697,
+     "sunkIn": 0
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    }
+   ]
+  },
+  "crumb eyebrow.right": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.012708,
+     "sunkIn": 0
+    },
+    {
+     "detail": 1,
+     "joined": false,
+     "gap": 0.008537,
+     "sunkIn": 0
+    },
+    {
+     "detail": 2,
+     "joined": false,
+     "gap": 0.008248,
+     "sunkIn": 0
+    },
+    {
+     "detail": 3,
+     "joined": false,
+     "gap": 0.00697,
+     "sunkIn": 0
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    }
+   ]
+  },
+  "crumb nose": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.166667
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.173913
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.197531
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.178571
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.166667
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.173913
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.197531
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.178571
+    }
+   ]
+  },
+  "crumb eye.left.white": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.478261
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.475309
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.47619
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.125
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.478261
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.475309
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.47619
+    }
+   ]
+  },
+  "morel mouth": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.045509,
+     "sunkIn": 0
+    },
+    {
+     "detail": 1,
+     "joined": false,
+     "gap": 0.032361,
+     "sunkIn": 0
+    },
+    {
+     "detail": 2,
+     "joined": false,
+     "gap": 0.036922,
+     "sunkIn": 0
+    },
+    {
+     "detail": 3,
+     "joined": false,
+     "gap": 0.033233,
+     "sunkIn": 0
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.5
+    }
+   ]
+  },
+  "morel nose": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.00734,
+     "sunkIn": 0
+    },
+    {
+     "detail": 1,
+     "joined": false,
+     "gap": 0.000606,
+     "sunkIn": 0
+    },
+    {
+     "detail": 2,
+     "joined": false,
+     "gap": 0.000442,
+     "sunkIn": 0
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.003968
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.00734,
+     "sunkIn": 0
+    },
+    {
+     "detail": 1,
+     "joined": false,
+     "gap": 0.000606,
+     "sunkIn": 0
+    },
+    {
+     "detail": 2,
+     "joined": false,
+     "gap": 0.000442,
+     "sunkIn": 0
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.003968
+    }
+   ]
+  },
+  "morel eye.left.white": {
+   "before": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.013944,
+     "sunkIn": 0
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.282609
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.296296
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.305556
+    }
+   ],
+   "after": [
+    {
+     "detail": 0,
+     "joined": false,
+     "gap": 0.013944,
+     "sunkIn": 0
+    },
+    {
+     "detail": 1,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.282609
+    },
+    {
+     "detail": 2,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.296296
+    },
+    {
+     "detail": 3,
+     "joined": true,
+     "gap": 0,
+     "sunkIn": 0.305556
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,607 @@
+{
+ "size": {
+  "before": {
+   "oneWing": {
+    "width": 0.87505,
+    "height": 1.031284,
+    "depth": 0.410448,
+    "min": [
+     0.074875,
+     0.472558,
+     -0.595624
+    ],
+    "max": [
+     0.949925,
+     1.503842,
+     -0.185176
+    ]
+   },
+   "tipToTip": 1.89985,
+   "wholeFighter": [
+    2.0496,
+    2.647171,
+    2.0496
+   ]
+  },
+  "after": {
+   "oneWing": {
+    "width": 1.29858,
+    "height": 1.130439,
+    "depth": 0.851556,
+    "min": [
+     0.055591,
+     0.76811,
+     -1.011262
+    ],
+    "max": [
+     1.354172,
+     1.898549,
+     -0.159706
+    ]
+   },
+   "tipToTip": 2.708344,
+   "wholeFighter": [
+    2.708343,
+    2.647171,
+    2.0496
+   ]
+  }
+ },
+ "thickness": {
+  "before": {
+   "width": 0.5,
+   "height": 0.7,
+   "depth": 0.05
+  },
+  "after": {
+   "upper": {
+    "root": 0.11,
+    "tip": 0.05
+   },
+   "middle": {
+    "root": 0.099,
+    "tip": 0.045
+   },
+   "lower": {
+    "root": 0.088,
+    "tip": 0.04
+   }
+  },
+  "note": "before the 1.22 power-up scale"
+ },
+ "attachment": {
+  "before": [
+   {
+    "detail": 0,
+    "verdict": "boxes overlap, but the surfaces do not cross",
+    "gap": 0.126499,
+    "method": "sampled: an approximation from a limited set of points. Corners against triangles; the true gap can only be equal or smaller"
+   },
+   {
+    "detail": 1,
+    "verdict": "boxes overlap, but the surfaces do not cross",
+    "gap": 0.124754,
+    "method": "sampled: an approximation from a limited set of points. Corners against triangles; the true gap can only be equal or smaller"
+   },
+   {
+    "detail": 2,
+    "verdict": "boxes overlap, but the surfaces do not cross",
+    "gap": 0.120058,
+    "method": "sampled: an approximation from a limited set of points. Corners against triangles; the true gap can only be equal or smaller"
+   },
+   {
+    "detail": 3,
+    "verdict": "boxes overlap, but the surfaces do not cross",
+    "gap": 0.120148,
+    "method": "sampled: an approximation from a limited set of points. Corners against triangles; the true gap can only be equal or smaller"
+   }
+  ],
+  "after": [
+   {
+    "detail": 0,
+    "verdict": "surfaces cross",
+    "gap": 0,
+    "method": "exact: measured on the generated triangles, to floating-point precision (the surfaces cross)"
+   },
+   {
+    "detail": 1,
+    "verdict": "surfaces cross",
+    "gap": 0,
+    "method": "exact: measured on the generated triangles, to floating-point precision (the surfaces cross)"
+   },
+   {
+    "detail": 2,
+    "verdict": "surfaces cross",
+    "gap": 0,
+    "method": "exact: measured on the generated triangles, to floating-point precision (the surfaces cross)"
+   },
+   {
+    "detail": 3,
+    "verdict": "surfaces cross",
+    "gap": 0,
+    "method": "exact: measured on the generated triangles, to floating-point precision (the surfaces cross)"
+   }
+  ]
+ },
+ "rootInTorso": [
+  {
+   "detail": 0,
+   "deepest": 0.070471,
+   "fraction": 0.25,
+   "method": "sampled: an approximation from a limited set of points. Only closed primitives have an inside"
+  },
+  {
+   "detail": 1,
+   "deepest": 0.093934,
+   "fraction": 0.380435,
+   "method": "sampled: an approximation from a limited set of points. Only closed primitives have an inside"
+  },
+  {
+   "detail": 2,
+   "deepest": 0.095925,
+   "fraction": 0.395062,
+   "method": "sampled: an approximation from a limited set of points. Only closed primitives have an inside"
+  },
+  {
+   "detail": 3,
+   "deepest": 0.097664,
+   "fraction": 0.388889,
+   "method": "sampled: an approximation from a limited set of points. Only closed primitives have an inside"
+  }
+ ],
+ "acrossPoses": {
+  "wing.left and arm.left": {
+   "before": {
+    "least": {
+     "gap": 0,
+     "pose": "run",
+     "time": 0.416667
+    },
+    "worst": {
+     "inside": 0.030383,
+     "pose": "kick",
+     "time": 0.4
+    }
+   },
+   "after": {
+    "least": {
+     "gap": 0.116887,
+     "pose": "kick",
+     "time": 0.333333
+    },
+    "worst": null
+   }
+  },
+  "wing.left and spike.left": {
+   "before": {
+    "least": {
+     "gap": 0.176569,
+     "pose": "bind"
+    },
+    "worst": null
+   },
+   "after": {
+    "least": {
+     "gap": 0.044675,
+     "pose": "bind"
+    },
+    "worst": null
+   }
+  },
+  "wing.left and head": {
+   "before": {
+    "least": {
+     "gap": 0,
+     "pose": "bind"
+    },
+    "worst": {
+     "inside": 0.051332,
+     "pose": "special",
+     "time": 0.283333
+    }
+   },
+   "after": {
+    "least": {
+     "gap": 0.0398,
+     "pose": "special",
+     "time": 0.283333
+    },
+    "worst": null
+   }
+  }
+ },
+ "symmetry": {
+  "before": [
+   {
+    "detail": 0,
+    "symmetric": true,
+    "largest": 0,
+    "average": 0
+   },
+   {
+    "detail": 1,
+    "symmetric": true,
+    "largest": 0,
+    "average": 0
+   },
+   {
+    "detail": 2,
+    "symmetric": true,
+    "largest": 0,
+    "average": 0
+   },
+   {
+    "detail": 3,
+    "symmetric": true,
+    "largest": 0,
+    "average": 0
+   }
+  ],
+  "after": [
+   {
+    "detail": 0,
+    "symmetric": true,
+    "largest": 0,
+    "average": 0
+   },
+   {
+    "detail": 1,
+    "symmetric": true,
+    "largest": 0,
+    "average": 0
+   },
+   {
+    "detail": 2,
+    "symmetric": true,
+    "largest": 0,
+    "average": 0
+   },
+   {
+    "detail": 3,
+    "symmetric": true,
+    "largest": 0,
+    "average": 0
+   }
+  ]
+ },
+ "sections": {
+  "before": [
+   {
+    "x": 0.2,
+    "height": 0.334569,
+    "depth": 0.066228,
+    "primitives": [
+     {
+      "id": "armour.wing.left",
+      "height": 0.334569,
+      "depth": 0.066228,
+      "area": 0.020615
+     }
+    ]
+   },
+   {
+    "x": 0.35,
+    "height": 0.721643,
+    "depth": 0.066228,
+    "primitives": [
+     {
+      "id": "armour.wing.left",
+      "height": 0.721643,
+      "depth": 0.066228,
+      "area": 0.04625
+     }
+    ]
+   },
+   {
+    "x": 0.5,
+    "height": 0.980503,
+    "depth": 0.066228,
+    "primitives": [
+     {
+      "id": "armour.wing.left",
+      "height": 0.980503,
+      "depth": 0.066228,
+      "area": 0.064199
+     }
+    ]
+   },
+   {
+    "x": 0.7,
+    "height": 0.656615,
+    "depth": 0.066228,
+    "primitives": [
+     {
+      "id": "armour.wing.left",
+      "height": 0.656615,
+      "depth": 0.066228,
+      "area": 0.041944
+     }
+    ]
+   },
+   {
+    "x": 0.9,
+    "height": 0.140516,
+    "depth": 0.066228,
+    "primitives": [
+     {
+      "id": "armour.wing.left",
+      "height": 0.140516,
+      "depth": 0.066228,
+      "area": 0.007764
+     }
+    ]
+   },
+   {
+    "x": 1.1,
+    "height": 0,
+    "depth": 0,
+    "primitives": []
+   },
+   {
+    "x": 1.3,
+    "height": 0,
+    "depth": 0,
+    "primitives": []
+   }
+  ],
+  "after": [
+   {
+    "x": 0.2,
+    "height": 0.289524,
+    "depth": 0.319405,
+    "primitives": [
+     {
+      "id": "armour.wing.left.root",
+      "height": 0.195804,
+      "depth": 0.235738,
+      "area": 0.036053
+     },
+     {
+      "id": "armour.wing.left.upper.stem",
+      "height": 0.011058,
+      "depth": 0.017166,
+      "area": 0.000072
+     },
+     {
+      "id": "armour.wing.left.upper.core",
+      "height": 0.221236,
+      "depth": 0.15292,
+      "area": 0.02528
+     },
+     {
+      "id": "armour.wing.left.middle.stem",
+      "height": 0.020281,
+      "depth": 0.055396,
+      "area": 0.000562
+     },
+     {
+      "id": "armour.wing.left.middle.core",
+      "height": 0.166012,
+      "depth": 0.137628,
+      "area": 0.020791
+     },
+     {
+      "id": "armour.wing.left.lower.stem",
+      "height": 0.035323,
+      "depth": 0.055607,
+      "area": 0.001381
+     },
+     {
+      "id": "armour.wing.left.lower.core",
+      "height": 0.123262,
+      "depth": 0.122336,
+      "area": 0.013389
+     }
+    ]
+   },
+   {
+    "x": 0.35,
+    "height": 0.383308,
+    "depth": 0.221039,
+    "primitives": [
+     {
+      "id": "armour.wing.left.upper.stem",
+      "height": 0.193893,
+      "depth": 0.069509,
+      "area": 0.011549
+     },
+     {
+      "id": "armour.wing.left.upper.core",
+      "height": 0.228183,
+      "depth": 0.15292,
+      "area": 0.026794
+     },
+     {
+      "id": "armour.wing.left.middle.stem",
+      "height": 0.150803,
+      "depth": 0.062558,
+      "area": 0.008718
+     },
+     {
+      "id": "armour.wing.left.middle.core",
+      "height": 0.132655,
+      "depth": 0.137628,
+      "area": 0.0162
+     },
+     {
+      "id": "armour.wing.left.lower.stem",
+      "height": 0.169829,
+      "depth": 0.055607,
+      "area": 0.00886
+     },
+     {
+      "id": "armour.wing.left.lower.core",
+      "height": 0.088916,
+      "depth": 0.122336,
+      "area": 0.009188
+     }
+    ]
+   },
+   {
+    "x": 0.5,
+    "height": 0.666237,
+    "depth": 0.221039,
+    "primitives": [
+     {
+      "id": "armour.wing.left.upper.stem",
+      "height": 0.368672,
+      "depth": 0.069509,
+      "area": 0.023698
+     },
+     {
+      "id": "armour.wing.left.upper.core",
+      "height": 0.185452,
+      "depth": 0.15292,
+      "area": 0.02026
+     },
+     {
+      "id": "armour.wing.left.middle.stem",
+      "height": 0.281324,
+      "depth": 0.062558,
+      "area": 0.016883
+     },
+     {
+      "id": "armour.wing.left.middle.core",
+      "height": 0.099299,
+      "depth": 0.137628,
+      "area": 0.01161
+     },
+     {
+      "id": "armour.wing.left.lower.blade",
+      "height": 0.234478,
+      "depth": 0.055607,
+      "area": 0.012677
+     },
+     {
+      "id": "armour.wing.left.lower.core",
+      "height": 0.05457,
+      "depth": 0.122336,
+      "area": 0.004986
+     }
+    ]
+   },
+   {
+    "x": 0.7,
+    "height": 0.786503,
+    "depth": 0.187675,
+    "primitives": [
+     {
+      "id": "armour.wing.left.upper.blade",
+      "height": 0.401933,
+      "depth": 0.069509,
+      "area": 0.026332
+     },
+     {
+      "id": "armour.wing.left.upper.stem",
+      "height": 0.045088,
+      "depth": 0.054697,
+      "area": 0.001233
+     },
+     {
+      "id": "armour.wing.left.upper.core",
+      "height": 0.128478,
+      "depth": 0.15292,
+      "area": 0.011547
+     },
+     {
+      "id": "armour.wing.left.middle.blade",
+      "height": 0.267467,
+      "depth": 0.062558,
+      "area": 0.016293
+     },
+     {
+      "id": "armour.wing.left.middle.core",
+      "height": 0.054823,
+      "depth": 0.137628,
+      "area": 0.005488
+     },
+     {
+      "id": "armour.wing.left.lower.blade",
+      "height": 0.134114,
+      "depth": 0.055607,
+      "area": 0.007096
+     },
+     {
+      "id": "armour.wing.left.lower.core",
+      "height": 0.001427,
+      "depth": 0.008859,
+      "area": 0.000004
+     }
+    ]
+   },
+   {
+    "x": 0.9,
+    "height": 0.899895,
+    "depth": 0.187675,
+    "primitives": [
+     {
+      "id": "armour.wing.left.upper.blade",
+      "height": 0.302591,
+      "depth": 0.069509,
+      "area": 0.019294
+     },
+     {
+      "id": "armour.wing.left.upper.core",
+      "height": 0.071504,
+      "depth": 0.15292,
+      "area": 0.002835
+     },
+     {
+      "id": "armour.wing.left.middle.blade",
+      "height": 0.170017,
+      "depth": 0.062558,
+      "area": 0.010197
+     },
+     {
+      "id": "armour.wing.left.middle.core",
+      "height": 0.003058,
+      "depth": 0.019681,
+      "area": 0.000018
+     },
+     {
+      "id": "armour.wing.left.lower.blade",
+      "height": 0.033751,
+      "depth": 0.055607,
+      "area": 0.001515
+     }
+    ]
+   },
+   {
+    "x": 1.1,
+    "height": 0.609326,
+    "depth": 0.107739,
+    "primitives": [
+     {
+      "id": "armour.wing.left.upper.blade",
+      "height": 0.176293,
+      "depth": 0.069509,
+      "area": 0.010515
+     },
+     {
+      "id": "armour.wing.left.middle.blade",
+      "height": 0.072566,
+      "depth": 0.062558,
+      "area": 0.0041
+     }
+    ]
+   },
+   {
+    "x": 1.3,
+    "height": 0.049996,
+    "depth": 0.069509,
+    "primitives": [
+     {
+      "id": "armour.wing.left.upper.blade",
+      "height": 0.049996,
+      "depth": 0.069509,
+      "area": 0.001736
+     }
+    ]
+   }
+  ]
+ },
+ "knockedDown": {
+  "before": -0.149583,
+  "after": -0.511802
+ }
+}

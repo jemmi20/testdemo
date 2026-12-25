@@ -1,0 +1,87 @@
+{
+ "limitPercent": 15,
+ "crumb": [
+  {
+   "detail": 0,
+   "poweredBefore": 1064,
+   "poweredAfter": 1212,
+   "changePercent": 13.909774,
+   "normalBefore": 972,
+   "normalAfter": 972,
+   "meshesBefore": 7,
+   "meshesAfter": 7
+  },
+  {
+   "detail": 1,
+   "poweredBefore": 6572,
+   "poweredAfter": 6616,
+   "changePercent": 0.669507,
+   "normalBefore": 5344,
+   "normalAfter": 5344,
+   "meshesBefore": 7,
+   "meshesAfter": 7
+  },
+  {
+   "detail": 2,
+   "poweredBefore": 11480,
+   "poweredAfter": 11904,
+   "changePercent": 3.69338,
+   "normalBefore": 9220,
+   "normalAfter": 9220,
+   "meshesBefore": 7,
+   "meshesAfter": 7
+  },
+  {
+   "detail": 3,
+   "poweredBefore": 19596,
+   "poweredAfter": 20552,
+   "changePercent": 4.878547,
+   "normalBefore": 15792,
+   "normalAfter": 15792,
+   "meshesBefore": 7,
+   "meshesAfter": 7
+  }
+ ],
+ "morel": [
+  {
+   "detail": 0,
+   "poweredBefore": 1216,
+   "poweredAfter": 1376,
+   "changePercent": 13.157895,
+   "normalBefore": 1132,
+   "normalAfter": 1132,
+   "meshesBefore": 7,
+   "meshesAfter": 7
+  },
+  {
+   "detail": 1,
+   "poweredBefore": 5540,
+   "poweredAfter": 5828,
+   "changePercent": 5.198556,
+   "normalBefore": 4704,
+   "normalAfter": 4704,
+   "meshesBefore": 7,
+   "meshesAfter": 7
+  },
+  {
+   "detail": 2,
+   "poweredBefore": 9836,
+   "poweredAfter": 10404,
+   "changePercent": 5.774705,
+   "normalBefore": 8448,
+   "normalAfter": 8448,
+   "meshesBefore": 7,
+   "meshesAfter": 7
+  },
+  {
+   "detail": 3,
+   "poweredBefore": 16356,
+   "poweredAfter": 16900,
+   "changePercent": 3.325997,
+   "normalBefore": 13872,
+   "normalAfter": 13872,
+   "meshesBefore": 7,
+   "meshesAfter": 7
+  }
+ ]
+}

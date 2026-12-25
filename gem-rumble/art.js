@@ -132,38 +132,54 @@ const Art = (() => {
   // IDs are unique within a body part and tier. The faceted and detailed versions
   // of a piece share one, dots make groups, and left is the fighter's own left (+x).
   const side = a => a < 0 ? 'right' : 'left';
-  const face = (skin, iris) => [
+  const face = (skin, iris, jaw) => [ // jaw is how far forward the skin is at the mouth
     ...[-1, 1].flatMap(a => { const eye = `eye.${side(a)}.`; return [
       named(eye + 'white', lo(box('#ffffff', a * 0.17, 0.42, 0.485, 0.15, 0.2, 0.04))), named(eye + 'iris', lo(box(iris, a * 0.155, 0.41, 0.51, 0.09, 0.15, 0.03))),
       named(eye + 'white', hi(ball('#ffffff', a * 0.17, 0.42, 0.462, 0.085, 0.112, 0.045))), named(eye + 'iris', hi(ball(iris, a * 0.158, 0.41, 0.49, 0.052, 0.082, 0.03))), named(eye + 'highlight', hi(ball('#ffffff', a * 0.158 + 0.018, 0.445, 0.515, 0.016, 0.02, 0.01))),
     ]; }),
-    named('mouth', box('#7a2b2b', 0, 0.21, 0.495, 0.15, 0.05, 0.03)),
+    named('mouth', box('#7a2b2b', 0, 0.21, jaw, 0.15, 0.05, 0.045, [0.42, 0, 0])),
     named('nose', ball(skin, 0, 0.31, 0.52, 0.055, 0.05, 0.05, 0)),
   ];
   const looks = {
     crumb: {
       glow: '#ff8a1e',
       head: () => { const s = '#f3bf94', h = '#8a4a22', w = '#fffaf0'; return [
-        named('skin', ball(s, 0, 0.4, 0, 0.52, 0.48, 0.5, 2)), ...face(s, '#3b2314'),
-        named('hair', ball(h, 0, 0.5, -0.1, 0.54, 0.44, 0.46)), named('eyebrow.right', box(h, -0.17, 0.57, 0.5, 0.18, 0.045, 0.05, [0, 0, -0.2])), named('eyebrow.left', box(h, 0.17, 0.57, 0.5, 0.18, 0.045, 0.05, [0, 0, 0.2])),
+        named('skin', ball(s, 0, 0.4, 0, 0.52, 0.48, 0.5, 2)), ...face(s, '#3b2314', 0.457),
+        named('hair', ball(h, 0, 0.5, -0.1, 0.54, 0.44, 0.46)), named('eyebrow.right', box(h, -0.17, 0.57, 0.437, 0.18, 0.045, 0.05, [-0.4, -0.32, -0.33])), named('eyebrow.left', box(h, 0.17, 0.57, 0.437, 0.18, 0.045, 0.05, [-0.4, 0.32, 0.33])),
         named('hat.band', cyl(w, 0, 0.8, 0, 0.42, 0.4, 0.24, 10)), named('hat.crown.main', ball(w, 0, 1.06, 0, 0.5, 0.26, 0.5, 2)), named('hat.crown.puff.left', ball(w, 0.26, 1.13, 0.12, 0.27, 0.22, 0.27)), named('hat.crown.puff.right', ball(w, -0.27, 1.14, -0.02, 0.27, 0.22, 0.27))]; },
       torso: () => [named('shirt', lo(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.31, 0.56, 8))), named('shirt', hi(cyl('#2f8f9d', 0, 0.28, 0, 0.24, 0.275, 0.56, 8))), named('apron.bib', box('#fff4dc', 0, 0.24, 0.24, 0.38, 0.46, 0.12)), named('neckerchief', box('#d9583b', 0, 0.55, 0.05, 0.44, 0.12, 0.42)), named('apron.pocket', box('#e8b45a', 0, 0.2, 0.31, 0.2, 0.13, 0.04))],
       arm: () => [named('sleeve', cyl('#2f8f9d', 0, -0.12, 0, 0.1, 0.12, 0.26, 6)), named('mitt', ball('#f3a24b', 0, -0.36, 0, 0.17, 0.18, 0.18, 0))],
       leg: () => [named('trouser', cyl('#3a4a63', 0, -0.13, 0, 0.13, 0.12, 0.28, 6)), named('shoe', box('#6b3f24', 0, -0.32, 0.05, 0.23, 0.14, 0.34))],
-      armour: () => [named('pauldron.right', ball('#ffcf40', -0.36, 0.5, 0, 0.2, 0.17, 0.22, 0)), named('pauldron.left', ball('#ffcf40', 0.36, 0.5, 0, 0.2, 0.17, 0.22, 0)), named('chestplate', box('#ffcf40', 0, 0.33, 0.28, 0.44, 0.3, 0.12)),
-        named('flame.right', cyl('#ff7a1a', -0.2, 0.62, -0.34, 0.01, 0.12, 0.6, 5, [-0.6, 0, 0.35])), named('flame.left', cyl('#ff7a1a', 0.2, 0.62, -0.34, 0.01, 0.12, 0.6, 5, [-0.6, 0, -0.35]))],
+      armour: () => { const gold = '#ffcf40', flame = '#ff7a1a', crust = '#f3a24b', flour = '#fff4dc'; return [
+        ...[-1, 1].flatMap(a => { const pad = `pauldron.${side(a)}.`, fire = `flame.${side(a)}.`, tilt = [0, 0, -a * 0.4], lick = most => u => 0.004 + 0.05 * (1 - u) ** 2 + most * Math.sin(Math.PI * u ** 0.75); return [
+          named(pad + 'plate', lo(ball(gold, a * 0.4, 0.43, 0, 0.155, 0.13, 0.17, 0))), named(pad + 'plate', Object.assign(turned(gold, a * 0.4, 0.42, 0, [[0.16, 0], [0.16, 0.1], [0.09, 0.14], [0, 0.14]]), { r: tilt })),
+          named(pad + 'rim', cyl(flame, a * 0.4, 0.42, 0, 0.165, 0.19, 0.05, 6, tilt)),
+          named(fire + 'stem', lo(cyl(flame, a * 0.19, 0.44, -0.38, 0.1, 0.08, 0.56, 5, [-1.27, 0, -a * 0.47]))),
+          named(fire + 'outer', lo(cyl(flame, a * 0.62, 0.9, -0.54, 0.01, 0.14, 0.96, 5, [0.11, 0, -a * 0.74]))), named(fire + 'outer', sweep(flame, [[a * 0.06, 0.34, -0.14], [a * 0.28, 0.34, -0.8], [a * 0.5, 0.9, -0.8], [a * 0.95, 1.25, -0.5]], lick(0.12), 6, 5)),
+          named(fire + 'inner', lo(cyl(gold, a * 0.21, 0.67, -0.55, 0.01, 0.085, 0.9, 5, [-0.77, 0, -a * 0.29]))), named(fire + 'inner', sweep(gold, [[a * 0.05, 0.36, -0.14], [a * 0.12, 0.3, -0.7], [a * 0.12, 0.7, -0.95], [a * 0.34, 1, -0.8]], lick(0.085), 6, 5)),
+        ]; }),
+        named('chestplate.plate', box(gold, 0, 0.33, 0.28, 0.44, 0.3, 0.12)), named('chestplate.loaf', ball(crust, 0, 0.33, 0.33, 0.17, 0.1, 0.09, 0)),
+        ...[-1, 0, 1].map(i => named('chestplate.score.' + ['right', 'middle', 'left'][i + 1], sweep(flour, [[i * 0.08 - 0.025, 0.27, 0.401 - 0.015 * i * i], [i * 0.08, 0.33, 0.452 - 0.012 * i * i], [i * 0.08 + 0.025, 0.39, 0.401 - 0.015 * i * i]], u => 0.004 + 0.016 * Math.sin(Math.PI * u), 4, 3))),
+      ]; },
     },
     morel: {
       glow: '#35e0a0',
       head: () => { const s = '#d9a177', cap = '#7a35b8', d = '#fffaf0'; return [
-        named('skin', ball(s, 0, 0.4, 0, 0.5, 0.46, 0.48, 2)), ...face(s, '#1d5a3c'),
+        named('skin', ball(s, 0, 0.4, 0, 0.5, 0.46, 0.48, 2)), ...face(s, '#1d5a3c', 0.435),
         named('cap.gills', cyl(d, 0, 0.66, 0, 0.8, 0.52, 0.12, 10)), named('cap.dome', lo(ball(cap, 0, 0.74, 0, 0.84, 0.5, 0.84, 2))), named('cap.dome', turned(cap, 0, 0.74, 0, [[0.84, -0.04], [0.84, 0.25], [0.35, 0.5], [0, 0.5]])),
         named('cap.spot.front.left', ball(d, 0.36, 1.02, 0.42, 0.16, 0.1, 0.16, 1)), named('cap.spot.front.right', ball(d, -0.4, 1.04, 0.32, 0.2, 0.12, 0.18, 1)), named('cap.spot.top', ball(d, 0.02, 1.2, 0.08, 0.2, 0.08, 0.18, 1)), named('cap.spot.back.left', ball(d, 0.4, 1.06, -0.32, 0.18, 0.1, 0.18, 1)), named('cap.spot.back.right', ball(d, -0.3, 1.08, -0.42, 0.16, 0.1, 0.16, 1))]; },
       torso: () => [named('tunic', cyl('#4f7d3a', 0, 0.26, 0, 0.2, 0.36, 0.6, 8)), named('belt', cyl('#e6c25c', 0, 0.2, 0, 0.33, 0.34, 0.08, 8)), named('collar', cyl('#8fc05a', 0, 0.55, 0, 0.18, 0.33, 0.16, 7))],
       arm: () => [named('sleeve', cyl('#4f7d3a', 0, -0.12, 0, 0.09, 0.13, 0.26, 6)), named('hand', ball('#c98f68', 0, -0.35, 0, 0.15, 0.16, 0.16, 0))],
       leg: () => [named('trouser', cyl('#5c4632', 0, -0.13, 0, 0.12, 0.12, 0.28, 6)), named('boot', box('#3c5e2c', 0, -0.32, 0.05, 0.22, 0.14, 0.34))],
       armour: () => [named('spike.right', cyl('#55f0b0', -0.36, 0.56, 0, 0.02, 0.2, 0.36, 5, [0, 0, 0.7])), named('spike.left', cyl('#55f0b0', 0.36, 0.56, 0, 0.02, 0.2, 0.36, 5, [0, 0, -0.7])), named('crystal', ball('#b8ffd8', 0, 0.36, 0.26, 0.17, 0.2, 0.12, 0)),
-        named('wing.right', box('#55f0b0', -0.42, 0.45, -0.32, 0.5, 0.7, 0.05, [0, 0.4, 0.5])), named('wing.left', box('#55f0b0', 0.42, 0.45, -0.32, 0.5, 0.7, 0.05, [0, -0.4, -0.5]))],
+        ...[-1, 1].flatMap(a => { const wing = `wing.${side(a)}.`, green = '#55f0b0', pale = '#b8ffd8', b = 0.5; return [
+          named(wing + 'root', ball(pale, a * 0.12, 0.38, -0.25, 0.075, 0.1, 0.12, 0)),
+          ...[['upper', 0.95, 1.3, 0.3, 0.05, 0], ['middle', 1.35, 1, 0.26, 0.045, -0.03], ['lower', 1.8, 0.75, 0.2, 0.04, -0.06]].flatMap(([id, c, l, w, t, o]) => {
+            const at = d => [a * (0.17 + d * Math.sin(c) * Math.cos(b) + o * Math.sin(b)), 0.44 + d * Math.cos(c), -0.3 - d * Math.sin(c) * Math.sin(b) + o * Math.cos(b)], out = [0, a * b, -a * c];
+            return [named(wing + id + '.blade', as('prism', {}, part(prism, green, at(l * 0.36), [w, l * 0.64, t], out))), named(wing + id + '.stem', as('prism', {}, part(prism, green, at(l * 0.36), [w, l * 0.36, t], [0, a * b, Math.PI - a * c]))),
+              named(wing + id + '.core', as('prism', {}, part(prism, pale, at(-0.04), [w * 0.5, l * 0.7, t * 2.2], out)))];
+          }),
+        ]; })],
     },
   };
   const rigs = {}, pieces = ['head', 'torso', 'arm', 'leg', 'armour'], grain = 0.03;
