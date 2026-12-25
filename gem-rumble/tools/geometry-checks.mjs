@@ -19,7 +19,7 @@ import { cut, sweepAll } from './pose-clearance.mjs';
 import { GAME, EMPTY, loadArt, loadInspector, motionSource, visit, parse } from './inspect-geometry.mjs';
 import { open } from '../../medieval-village/tools/browser.mjs';
 
-const argv = process.argv.slice(2), other = argv.indexOf('--baseline'), BASELINE = other < 0 ? '4b275e3' : argv.splice(other, 2)[1], KINDS = ['crumb', 'morel'], TIERS = [0, 1, 2, 3], CLI = join(GAME, 'tools/inspect-geometry.mjs');
+const argv = process.argv.slice(2), other = argv.indexOf('--baseline'), BASELINE = other < 0 ? 'ec57f1c' : argv.splice(other, 2)[1], KINDS = ['crumb', 'morel'], TIERS = [0, 1, 2, 3], CLI = join(GAME, 'tools/inspect-geometry.mjs');
 const FIELDS = ['head', 'torso', 'armL', 'armR', 'legL', 'legR', 'armour'], near = (a, b, e = 1e-5) => Math.abs(a - b) <= e, all = (a, b, e) => a.length === b.length && a.every((v, i) => near(v, b[i], e));
 const hash = (...arrays) => { const h = createHash('sha256'); for (const a of arrays) h.update(typeof a === 'string' ? a : Buffer.from(a.buffer, a.byteOffset, a.byteLength)); return h.digest('hex'); };
 const RANDOM = '(seed => { let s = seed; const f = () => { f.used++; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.used = 0; return f; })', seeded = (0, eval)(RANDOM);
@@ -32,8 +32,8 @@ let before; const baselineGame = () => {
 
 // Pieces that differ from BASELINE on purpose, and on which tiers. Every other piece must be bit-identical, and these must differ.
 const BOTH = ['right', 'left'], CHANGED = {
-  crumb: Object.fromEntries(BOTH.flatMap(s => ['plate', 'rim'].map(n => [`armour.pauldron.${s}.${n}`, TIERS]))), // GR-2.1: clear of the mitts when knocked down
-  morel: { 'head.nose': TIERS, ...Object.fromEntries(BOTH.flatMap(s => ['white', 'iris'].map(n => [`head.eye.${s}.${n}`, [0]]))) }, // GR-2.1: set into the face
+  crumb: {}, // for example 'head.nose': [0, 1]
+  morel: {},
 };
 
 // ---------- frozen IDs: changing one breaks saved queries, so it must be deliberate ----------
