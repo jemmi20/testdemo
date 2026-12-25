@@ -1,0 +1,1573 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Reference geometry",
+ "description": "One schema for every file the reference tools write. The kind field picks the definition.",
+ "type": "object",
+ "required": [
+  "schema",
+  "kind",
+  "name",
+  "sourceSha256"
+ ],
+ "properties": {
+  "schema": {
+   "const": "reference-geometry/1"
+  },
+  "kind": {
+   "enum": [
+    "manifest",
+    "scene",
+    "topology",
+    "geometry",
+    "evaluated",
+    "normalized",
+    "landmarks",
+    "measurements",
+    "sections",
+    "surface",
+    "validation"
+   ]
+  },
+  "name": {
+   "type": "string"
+  },
+  "sourceSha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "manifest"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/manifest"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "scene"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/scene"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "topology"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/topology"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "geometry"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/geometry"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "evaluated"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/evaluated"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "normalized"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/normalized"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "landmarks"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/landmarks"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "measurements"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/measurements"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "sections"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/sections"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "surface"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/surface"
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
+      "const": "validation"
+     }
+    }
+   },
+   "then": {
+    "$ref": "#/$defs/validation"
+   }
+  }
+ ],
+ "$defs": {
+  "vec3": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "matrix": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "number"
+    },
+    "minItems": 4,
+    "maxItems": 4
+   },
+   "minItems": 4,
+   "maxItems": 4
+  },
+  "triangle": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 0
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "box": {
+   "type": "object",
+   "required": [
+    "min",
+    "max",
+    "size",
+    "center"
+   ],
+   "properties": {
+    "min": {
+     "$ref": "#/$defs/vec3"
+    },
+    "max": {
+     "$ref": "#/$defs/vec3"
+    },
+    "size": {
+     "$ref": "#/$defs/vec3"
+    },
+    "center": {
+     "$ref": "#/$defs/vec3"
+    }
+   }
+  },
+  "summary": {
+   "type": "object",
+   "required": [
+    "vertices",
+    "edges",
+    "polygons",
+    "triangulated",
+    "polygonTypes",
+    "components",
+    "closed"
+   ],
+   "properties": {
+    "vertices": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "edges": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "polygons": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "triangulated": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "polygonTypes": {
+     "type": "object",
+     "required": [
+      "triangles",
+      "quads",
+      "ngons"
+     ],
+     "properties": {
+      "triangles": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "quads": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "ngons": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "components": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "closed": {
+     "type": "boolean"
+    }
+   }
+  },
+  "manifest": {
+   "type": "object",
+   "required": [
+    "file",
+    "bytes",
+    "sha256Before",
+    "sha256After",
+    "savedByBlender",
+    "extractedWith",
+    "safety",
+    "savedInEditMode",
+    "selection",
+    "evaluatedFile"
+   ],
+   "properties": {
+    "file": {
+     "type": "string"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "sha256Before": {
+     "type": "string"
+    },
+    "sha256After": {
+     "type": "string"
+    },
+    "savedByBlender": {
+     "type": "string"
+    },
+    "extractedWith": {
+     "type": "object",
+     "required": [
+      "blender",
+      "build",
+      "python"
+     ],
+     "properties": {
+      "blender": {
+       "type": "string"
+      },
+      "build": {
+       "type": "string"
+      },
+      "python": {
+       "type": "string"
+      }
+     }
+    },
+    "safety": {
+     "type": "object",
+     "required": [
+      "background",
+      "embeddedScriptsAllowed",
+      "factorySettings",
+      "savesSource"
+     ],
+     "properties": {
+      "background": {
+       "type": "boolean"
+      },
+      "embeddedScriptsAllowed": {
+       "const": false
+      },
+      "factorySettings": {
+       "type": "boolean"
+      },
+      "savesSource": {
+       "const": false
+      }
+     }
+    },
+    "savedInEditMode": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "selection": {
+     "type": "object",
+     "required": [
+      "object",
+      "data",
+      "how",
+      "excluded"
+     ],
+     "properties": {
+      "object": {
+       "type": "string"
+      },
+      "data": {
+       "type": "string"
+      },
+      "how": {
+       "type": "string"
+      },
+      "excluded": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "evaluatedFile": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "scene": {
+   "type": "object",
+   "required": [
+    "scenes",
+    "activeScene",
+    "units",
+    "armatures",
+    "embeddedScripts",
+    "objects"
+   ],
+   "properties": {
+    "scenes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "activeScene": {
+     "type": "string"
+    },
+    "units": {
+     "type": "object",
+     "required": [
+      "system",
+      "scaleLength",
+      "lengthUnit"
+     ],
+     "properties": {
+      "system": {
+       "type": "string"
+      },
+      "scaleLength": {
+       "type": "number"
+      },
+      "lengthUnit": {
+       "type": "string"
+      }
+     }
+    },
+    "armatures": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "embeddedScripts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "objects": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "type",
+       "isMesh",
+       "matrixWorld",
+       "scale"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "type": {
+        "type": "string"
+       },
+       "isMesh": {
+        "type": "boolean"
+       },
+       "matrixWorld": {
+        "$ref": "#/$defs/matrix"
+       },
+       "scale": {
+        "$ref": "#/$defs/vec3"
+       }
+      }
+     }
+    }
+   }
+  },
+  "topology": {
+   "type": "object",
+   "required": [
+    "summary",
+    "normalsPoint",
+    "edges",
+    "polygons",
+    "polygonMaterials",
+    "polygonSmooth",
+    "materials",
+    "triangulation",
+    "components",
+    "defects"
+   ],
+   "properties": {
+    "summary": {
+     "$ref": "#/$defs/summary"
+    },
+    "normalsPoint": {
+     "type": "string"
+    },
+    "edges": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+     }
+    },
+    "polygons": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "minItems": 3
+     }
+    },
+    "polygonMaterials": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "polygonSmooth": {
+     "type": "array",
+     "items": {
+      "type": "boolean"
+     }
+    },
+    "materials": {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "triangulation": {
+     "type": "object",
+     "required": [
+      "triangles",
+      "trianglePolygons"
+     ],
+     "properties": {
+      "triangles": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/triangle"
+       }
+      },
+      "trianglePolygons": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    },
+    "components": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "vertices",
+       "polygons",
+       "edges",
+       "eulerCharacteristic"
+      ],
+      "properties": {
+       "vertices": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        }
+       },
+       "polygons": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        }
+       },
+       "edges": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "eulerCharacteristic": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "defects": {
+     "type": "object",
+     "required": [
+      "boundaryEdges",
+      "boundaryLoops",
+      "nonManifoldEdges",
+      "nonManifoldVertices",
+      "looseEdges",
+      "looseVertices",
+      "inconsistentWindingEdges",
+      "zeroLengthEdges",
+      "zeroAreaPolygons",
+      "verticesAtSamePoint",
+      "nonPlanarPolygons",
+      "concavePolygons",
+      "selfIntersectingPolygons"
+     ],
+     "properties": {
+      "boundaryEdges": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+       }
+      },
+      "boundaryLoops": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "closed",
+         "vertices"
+        ],
+        "properties": {
+         "closed": {
+          "type": "boolean"
+         },
+         "vertices": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        }
+       }
+      },
+      "nonManifoldEdges": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+       }
+      },
+      "nonManifoldVertices": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "looseEdges": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+       }
+      },
+      "looseVertices": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "inconsistentWindingEdges": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+       }
+      },
+      "zeroLengthEdges": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "zeroAreaPolygons": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "verticesAtSamePoint": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "nonPlanarPolygons": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "polygon",
+         "deviation"
+        ],
+        "properties": {
+         "polygon": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "deviation": {
+          "type": "number"
+         }
+        }
+       }
+      },
+      "concavePolygons": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "selfIntersectingPolygons": {
+       "type": "array",
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "minItems": 2,
+        "maxItems": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  "geometry": {
+   "type": "object",
+   "required": [
+    "matrices",
+    "local",
+    "world",
+    "uvLayers",
+    "vertexGroups"
+   ],
+   "properties": {
+    "matrices": {
+     "type": "object",
+     "required": [
+      "localToWorld",
+      "worldToLocal",
+      "mirrored"
+     ],
+     "properties": {
+      "localToWorld": {
+       "$ref": "#/$defs/matrix"
+      },
+      "worldToLocal": {
+       "$ref": "#/$defs/matrix"
+      },
+      "mirrored": {
+       "type": "boolean"
+      }
+     }
+    },
+    "local": {
+     "type": "object",
+     "required": [
+      "vertices",
+      "vertexNormals",
+      "polygonNormals",
+      "polygonAreas",
+      "polygonCenters"
+     ],
+     "properties": {
+      "vertices": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/vec3"
+       }
+      },
+      "vertexNormals": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/vec3"
+       }
+      },
+      "polygonNormals": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/vec3"
+       }
+      },
+      "polygonAreas": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "polygonCenters": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/vec3"
+       }
+      }
+     }
+    },
+    "world": {
+     "type": "object",
+     "required": [
+      "vertices"
+     ],
+     "properties": {
+      "vertices": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/vec3"
+       }
+      }
+     }
+    },
+    "uvLayers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "corners"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "corners": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+         }
+        }
+       }
+      }
+     }
+    },
+    "vertexGroups": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "weights"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "weights": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "evaluated": {
+   "type": "object",
+   "required": [
+    "summary",
+    "modifiers",
+    "vertices",
+    "edges",
+    "polygons",
+    "triangles",
+    "trianglePolygons",
+    "polygonNormals",
+    "polygonAreas"
+   ],
+   "properties": {
+    "summary": {
+     "$ref": "#/$defs/summary"
+    },
+    "modifiers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "vertices": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/vec3"
+     }
+    },
+    "edges": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+     }
+    },
+    "polygons": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "minItems": 3
+     }
+    },
+    "triangles": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/triangle"
+     }
+    },
+    "trianglePolygons": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "polygonNormals": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/vec3"
+     }
+    },
+    "polygonAreas": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  "normalized": {
+   "type": "object",
+   "required": [
+    "profile",
+    "convention",
+    "matrices",
+    "vertices",
+    "polygonRegions",
+    "regionStatus"
+   ],
+   "properties": {
+    "profile": {
+     "type": "string"
+    },
+    "convention": {
+     "type": "object",
+     "required": [
+      "handed",
+      "axesInWorld",
+      "originInWorld",
+      "blenderUnitsPerUnit",
+      "mirrored"
+     ],
+     "properties": {
+      "handed": {
+       "const": "right"
+      },
+      "axesInWorld": {
+       "type": "object",
+       "required": [
+        "x",
+        "y",
+        "z"
+       ],
+       "properties": {
+        "x": {
+         "$ref": "#/$defs/vec3"
+        },
+        "y": {
+         "$ref": "#/$defs/vec3"
+        },
+        "z": {
+         "$ref": "#/$defs/vec3"
+        }
+       }
+      },
+      "originInWorld": {
+       "$ref": "#/$defs/vec3"
+      },
+      "blenderUnitsPerUnit": {
+       "type": "number"
+      },
+      "mirrored": {
+       "const": false
+      }
+     }
+    },
+    "matrices": {
+     "type": "object",
+     "required": [
+      "worldToNormalized",
+      "normalizedToWorld",
+      "localToNormalized",
+      "normalizedToLocal"
+     ],
+     "properties": {
+      "worldToNormalized": {
+       "$ref": "#/$defs/matrix"
+      },
+      "normalizedToWorld": {
+       "$ref": "#/$defs/matrix"
+      },
+      "localToNormalized": {
+       "$ref": "#/$defs/matrix"
+      },
+      "normalizedToLocal": {
+       "$ref": "#/$defs/matrix"
+      }
+     }
+    },
+    "vertices": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/vec3"
+     }
+    },
+    "polygonRegions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "regionStatus": {
+     "enum": [
+      "inferred",
+      "not analysed"
+     ]
+    }
+   }
+  },
+  "landmarks": {
+   "type": "object",
+   "required": [
+    "unit",
+    "landmarks",
+    "notIdentified"
+   ],
+   "properties": {
+    "unit": {
+     "type": "string"
+    },
+    "landmarks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "region",
+       "position",
+       "sourceVertex",
+       "positionIs",
+       "meaningIs",
+       "method",
+       "blenderLocal"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "region": {
+        "type": "string"
+       },
+       "position": {
+        "$ref": "#/$defs/vec3"
+       },
+       "sourceVertex": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "positionIs": {
+        "enum": [
+         "measured"
+        ]
+       },
+       "meaningIs": {
+        "enum": [
+         "inferred"
+        ]
+       },
+       "method": {
+        "type": "string"
+       },
+       "blenderLocal": {
+        "$ref": "#/$defs/vec3"
+       }
+      }
+     }
+    },
+    "notIdentified": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "why"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "why": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "measurements": {
+   "type": "object",
+   "required": [
+    "unit",
+    "blenderUnitsPerUnit",
+    "overall",
+    "regions",
+    "profile"
+   ],
+   "properties": {
+    "unit": {
+     "type": "string"
+    },
+    "blenderUnitsPerUnit": {
+     "type": "number"
+    },
+    "overall": {
+     "type": "object",
+     "required": [
+      "bounds",
+      "width",
+      "length",
+      "thickness",
+      "surfaceArea",
+      "surfaceCenter",
+      "volume",
+      "principalAxes",
+      "orientedBox"
+     ],
+     "properties": {
+      "bounds": {
+       "$ref": "#/$defs/box"
+      },
+      "width": {
+       "type": "number"
+      },
+      "length": {
+       "type": "number"
+      },
+      "thickness": {
+       "type": "number"
+      },
+      "surfaceArea": {
+       "type": "number"
+      },
+      "surfaceCenter": {
+       "$ref": "#/$defs/vec3"
+      },
+      "volume": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "principalAxes": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "axis",
+         "spread"
+        ],
+        "properties": {
+         "axis": {
+          "$ref": "#/$defs/vec3"
+         },
+         "spread": {
+          "type": "number"
+         }
+        }
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "orientedBox": {
+       "type": "object",
+       "required": [
+        "center",
+        "axes",
+        "size"
+       ],
+       "properties": {
+        "center": {
+         "$ref": "#/$defs/vec3"
+        },
+        "axes": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/vec3"
+         }
+        },
+        "size": {
+         "$ref": "#/$defs/vec3"
+        }
+       }
+      }
+     }
+    },
+    "regions": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "status",
+       "rule",
+       "polygons",
+       "vertices",
+       "area"
+      ],
+      "properties": {
+       "status": {
+        "enum": [
+         "inferred",
+         "not analysed"
+        ]
+       },
+       "rule": {
+        "type": "string"
+       },
+       "polygons": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "vertices": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "area": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "profile": {
+     "type": "object"
+    }
+   }
+  },
+  "sections": {
+   "type": "object",
+   "required": [
+    "unit",
+    "notes",
+    "sections"
+   ],
+   "properties": {
+    "unit": {
+     "type": "string"
+    },
+    "notes": {
+     "type": "object"
+    },
+    "sections": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "group",
+       "plane",
+       "contourCount",
+       "contours"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "group": {
+        "type": "string"
+       },
+       "plane": {
+        "type": "object",
+        "required": [
+         "origin",
+         "normal",
+         "u",
+         "v"
+        ],
+        "properties": {
+         "origin": {
+          "$ref": "#/$defs/vec3"
+         },
+         "normal": {
+          "$ref": "#/$defs/vec3"
+         },
+         "u": {
+          "$ref": "#/$defs/vec3"
+         },
+         "v": {
+          "$ref": "#/$defs/vec3"
+         }
+        }
+       },
+       "contourCount": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "contours": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "contour",
+          "closed",
+          "hole",
+          "regions",
+          "width",
+          "thickness",
+          "perimeter",
+          "area",
+          "centroid",
+          "exact"
+         ],
+         "properties": {
+          "contour": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "closed": {
+           "type": "boolean"
+          },
+          "hole": {
+           "type": "boolean"
+          },
+          "regions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "number"
+           }
+          },
+          "width": {
+           "type": "number"
+          },
+          "thickness": {
+           "type": "number"
+          },
+          "perimeter": {
+           "type": "number"
+          },
+          "area": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "centroid": {
+           "$ref": "#/$defs/vec3"
+          },
+          "exact": {
+           "type": "object",
+           "required": [
+            "points",
+            "meshEdges",
+            "alongEdge",
+            "onAuthoredEdge"
+           ],
+           "properties": {
+            "points": {
+             "type": "array",
+             "items": {
+              "$ref": "#/$defs/vec3"
+             },
+             "minItems": 2
+            },
+            "meshEdges": {
+             "type": "array",
+             "items": {
+              "type": "array",
+              "items": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2
+             }
+            },
+            "alongEdge": {
+             "type": "array",
+             "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+             }
+            },
+            "onAuthoredEdge": {
+             "type": "array",
+             "items": {
+              "type": "boolean"
+             }
+            }
+           }
+          },
+          "simplified": {
+           "type": "object",
+           "required": [
+            "count",
+            "points",
+            "maxError",
+            "areaError"
+           ],
+           "properties": {
+            "count": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "points": {
+             "type": "array",
+             "items": {
+              "$ref": "#/$defs/vec3"
+             }
+            },
+            "maxError": {
+             "type": "number"
+            },
+            "areaError": {
+             "type": "number"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "surface": {
+   "type": "object",
+   "required": [
+    "unit",
+    "count",
+    "seed",
+    "columns",
+    "samples"
+   ],
+   "properties": {
+    "unit": {
+     "type": "string"
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "seed": {
+     "type": "integer"
+    },
+    "columns": {
+     "const": [
+      "position",
+      "normal",
+      "triangle",
+      "barycentric",
+      "region"
+     ]
+    },
+    "samples": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "$ref": "#/$defs/vec3"
+       },
+       {
+        "$ref": "#/$defs/vec3"
+       },
+       {
+        "type": "integer",
+        "minimum": 0
+       },
+       {
+        "$ref": "#/$defs/vec3"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "minItems": 5,
+      "maxItems": 5
+     }
+    }
+   }
+  },
+  "validation": {
+   "type": "object",
+   "required": [
+    "tolerances",
+    "results"
+   ],
+   "properties": {
+    "tolerances": {
+     "type": "object"
+    },
+    "results": {
+     "type": "object"
+    }
+   }
+  }
+ }
+}

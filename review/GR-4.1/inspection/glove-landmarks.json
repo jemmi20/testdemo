@@ -1,0 +1,176 @@
+{
+ "schema": "reference-geometry/1",
+ "kind": "landmarks",
+ "name": "glove",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "unit": "normalized",
+ "landmarks": [
+  {
+   "id": "wrist-attachment-center",
+   "region": "cuff-lip",
+   "position": [0.0, 0.0, 0.0],
+   "sourceVertex": null,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "middle of the flat area that closes the cuff",
+   "blenderLocal": [0.4087791, 4.790481137, -0.495040681]
+  },
+  {
+   "id": "cuff-opening-thumb-side",
+   "region": "cuff-lip",
+   "position": [0.255739099, 0.046771984, 0.048662973],
+   "sourceVertex": 125,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "farthest cuff lip vertex in that direction",
+   "blenderLocal": [2.380994081, 4.429783821, -0.870320976]
+  },
+  {
+   "id": "cuff-opening-little-finger-side",
+   "region": "cuff-lip",
+   "position": [-0.258850302, -0.000453037, 0.042162132],
+   "sourceVertex": 138,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "farthest cuff lip vertex in that direction",
+   "blenderLocal": [-1.587428927, 4.793974876, -0.820187628]
+  },
+  {
+   "id": "cuff-opening-palm-side",
+   "region": "cuff-lip",
+   "position": [-0.058260404, 0.047381399, 0.16109247],
+   "sourceVertex": 122,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "farthest cuff lip vertex in that direction",
+   "blenderLocal": [-0.040514894, 4.425084114, -1.737357497]
+  },
+  {
+   "id": "cuff-opening-back-side",
+   "region": "cuff-lip",
+   "position": [-0.059412298, 5.0461e-05, -0.169371559],
+   "sourceVertex": 139,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "farthest cuff lip vertex in that direction",
+   "blenderLocal": [-0.049398102, 4.790091991, 0.811123013]
+  },
+  {
+   "id": "cuff-lip-step-center",
+   "region": "cuff-lip",
+   "position": [-0.002772649, 0.0475, -0.003402996],
+   "sourceVertex": null,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "middle of the outline where the lip steps in",
+   "blenderLocal": [0.387396918, 4.424169487, -0.46879737]
+  },
+  {
+   "id": "wrist-narrowest-center",
+   "region": "wrist",
+   "position": [0.005799091, 0.315, 0.000772515],
+   "sourceVertex": null,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "middle of the outline with the smallest area between cuff and thumb",
+   "blenderLocal": [0.453500669, 2.361256506, -0.500998179]
+  },
+  {
+   "id": "wrist-thumb-side",
+   "region": "wrist",
+   "position": [0.235965793, 0.315, -0.011437385],
+   "sourceVertex": null,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "widest point of that outline",
+   "blenderLocal": [2.22850582, 2.361256506, -0.40683758]
+  },
+  {
+   "id": "wrist-little-finger-side",
+   "region": "wrist",
+   "position": [-0.223580719, 0.315, -0.006258594],
+   "sourceVertex": null,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "widest point of that outline",
+   "blenderLocal": [-1.315436104, 2.361256506, -0.446775506]
+  },
+  {
+   "id": "palm-little-finger-edge",
+   "region": "palm",
+   "position": [-0.263437506, 0.621243764, -0.00303914],
+   "sourceVertex": 45,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "farthest palm vertex from the thumb side",
+   "blenderLocal": [-1.622804642, -0.00044157, -0.471603364]
+  },
+  {
+   "id": "finger-bend-center",
+   "region": "fingers",
+   "position": [0.006862801, 0.76, 0.004035067],
+   "sourceVertex": null,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "middle of the outline where the middle line starts to bend",
+   "blenderLocal": [0.461703812, -1.070505274, -0.526158408]
+  },
+  {
+   "id": "fingertip",
+   "region": "fingertip",
+   "position": [-0.053006797, 1.0, 0.068878443],
+   "sourceVertex": 33,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "farthest vertex from the cuff",
+   "blenderLocal": [0.0, -2.921343088, -1.02621913]
+  },
+  {
+   "id": "thumb-base-center",
+   "region": "thumb",
+   "position": [0.23712822, 0.594449442, 0.065120853],
+   "sourceVertex": null,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "average of the thumb's base loop",
+   "blenderLocal": [2.237470252, 0.206191531, -0.99724125]
+  },
+  {
+   "id": "thumb-tip",
+   "region": "thumb",
+   "position": [0.320952488, 0.707152653, 0.193427676],
+   "sourceVertex": 161,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "farthest thumb vertex along the thumb's axis",
+   "blenderLocal": [2.883908272, -0.662955821, -1.98672092]
+  },
+  {
+   "id": "thumb-cleft",
+   "region": "thumb",
+   "position": [0.263808015, 0.709947241, 0.084298776],
+   "sourceVertex": 148,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "vertex where outlines across the hand split into hand and thumb",
+   "blenderLocal": [2.443220139, -0.684507191, -1.145138025]
+  },
+  {
+   "id": "thumb-outer-junction",
+   "region": "thumb-transition",
+   "position": [0.232054586, 0.452947865, 0.113804088],
+   "sourceVertex": 19,
+   "positionIs": "measured",
+   "meaningIs": "inferred",
+   "method": "base loop vertex nearest the cuff",
+   "blenderLocal": [2.198343277, 1.29742682, -1.372677803]
+  }
+ ],
+ "notIdentified": [
+  {"name": "separate fingers and finger gaps", "why": "the finger end is one smooth mitten body"},
+  {"name": "knuckles and finger joints", "why": "no edges or bumps mark them. Only one overall bend can be measured"},
+  {"name": "thumb joint", "why": "the thumb has no crease along its length"},
+  {"name": "seams, stitching and fold lines", "why": "no seam or sharp edge is marked"},
+  {"name": "inside of the cuff", "why": "the cuff is closed by a flat face, so there is no opening or wall thickness to measure"}
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "schema": "reference-geometry/1",
+ "kind": "validation",
+ "name": "glove",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "about": "Greatest differences found between the exported JSON and the source mesh. Blender units unless the name says otherwise.",
+ "tolerances": {"roundTrip": 1e-09, "planeNormalized": 2e-09, "edgePointNormalized": 2e-09, "surfaceBlenderUnits": 2e-05, "normal": 1e-06, "relativeArea": 1e-05},
+ "results": {
+  "mesh": {
+   "counts": true,
+   "vertices": true,
+   "edges": true,
+   "polygons": true,
+   "triangles": true,
+   "perItem": true,
+   "indices": true,
+   "trianglesFill": true,
+   "materials": true,
+   "normals": 0.0,
+   "unitNormals": 1.10118e-07,
+   "areas": 0.0,
+   "finite": true,
+   "normalizedError": 7.48e-10,
+   "roundTripLocal": 0.0,
+   "roundTripWorld": 0.0,
+   "worldError": 1.6905e-07,
+   "reconstructionError": 1.71713e-07,
+   "scaleSpread": 0.0,
+   "skew": 0.0,
+   "determinantSign": 1.0
+  },
+  "sections": {
+   "plane": 9.34e-10,
+   "edge": 7.73e-10,
+   "surface": 1.215701e-06,
+   "simplifiedPlane": 9.21e-10,
+   "simplifiedSurfaceSide": 3.57628e-07,
+   "realEdges": true,
+   "ordered": true,
+   "counts": true,
+   "points": 1971,
+   "bisectLengthDifference": 3.336397e-06
+  },
+  "samples": {
+   "2048": {"count": true, "surface": 1.771756e-06, "barycentric": 8.46e-10, "normal": 8.48e-10, "inside": true, "regions": true, "shareError": 1.408511700462},
+   "512": {"count": true, "surface": 1.192093e-06, "barycentric": 8.34e-10, "normal": 7.79e-10, "inside": true, "regions": true, "shareError": 1.592296892607},
+   "8192": {"count": true, "surface": 1.735713e-06, "barycentric": 8.51e-10, "normal": 8.48e-10, "inside": true, "regions": true, "shareError": 1.34135990252}
+  },
+  "views": [
+   {"view": "front", "pixels": 313600, "modelPixels": 39099, "differing": 0},
+   {"view": "back", "pixels": 313600, "modelPixels": 39119, "differing": 0},
+   {"view": "left", "pixels": 313600, "modelPixels": 55562, "differing": 0},
+   {"view": "right", "pixels": 313600, "modelPixels": 55568, "differing": 0},
+   {"view": "top", "pixels": 313600, "modelPixels": 126709, "differing": 0},
+   {"view": "bottom", "pixels": 313600, "modelPixels": 126698, "differing": 0},
+   {"view": "three-quarter", "pixels": 313600, "modelPixels": 98623, "differing": 0},
+   {"view": "three-quarter below", "pixels": 313600, "modelPixels": 84423, "differing": 0}
+  ]
+ }
+}

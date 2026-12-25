@@ -4,18 +4,20 @@ Starting point: `70c504b`, the accepted GR-2.1 artwork. The work is in commits `
 
 **Result:** Crumb now follows the supplied chef turnaround on all four detail tiers. All 136 checks pass on the new PC, with the same results as before. Morel, both levels, the rules and the animation are unchanged. The new body does touch itself more in some moves, listed below.
 
-## Owner acceptance: 0 of 6
+## Owner acceptance: 6 of 6
+
+Accepted by the owner on 25 December 2026, in the GR-4.2 brief.
 
 ![The reference, the old Crumb and the new one, on tier 0](../../gem-rumble/docs/evidence/gr-3/reference-match.png)
 
-- [ ] 1. **Lowest tier.** In the picture above, the bottom row resembles the reference closely enough, including the simpler hat.
-- [ ] 2. **Four angles.** He is the same character from the front, three-quarter, side and back.
-- [ ] 3. **Four tiers.** In [tiers.png](../../gem-rumble/docs/evidence/gr-3/tiers.png), each tier looks better than the last and is still the same Crumb.
-- [ ] 4. **Normal and powered up.** Open `gem-rumble/index.html`, play as Crumb and power up. Both forms look right. Pictures: [powered.png](../../gem-rumble/docs/evidence/gr-3/powered.png).
-- [ ] 5. **Play and movement.** Run, jump, punch, kick, carry a crate and use the special. Play feels as before, and the contacts listed below are acceptable for now.
-- [ ] 6. **Everything else.** Morel, the Harbour and the Crossroads look as before.
+- [x] 1. **Lowest tier.** In the picture above, the bottom row resembles the reference closely enough, including the simpler hat.
+- [x] 2. **Four angles.** He is the same character from the front, three-quarter, side and back.
+- [x] 3. **Four tiers.** In [tiers.png](../../gem-rumble/docs/evidence/gr-3/tiers.png), each tier looks better than the last and is still the same Crumb.
+- [x] 4. **Normal and powered up.** Open `gem-rumble/index.html`, play as Crumb and power up. Both forms look right. Pictures: [powered.png](../../gem-rumble/docs/evidence/gr-3/powered.png).
+- [x] 5. **Play and movement.** Run, jump, punch, kick, carry a crate and use the special. Play feels as before, and the contacts listed below are acceptable for now.
+- [x] 6. **Everything else.** Morel, the Harbour and the Crossroads look as before.
 
-If all six are ticked, the next step is to move the geometry baseline to the GR-3 commit. It has not been moved.
+The geometry baseline has since moved to `e9756bc`, and the list of expected changes is empty. All 136 checks pass against it: [results](baseline-finalized.json).
 
 ## What changed
 

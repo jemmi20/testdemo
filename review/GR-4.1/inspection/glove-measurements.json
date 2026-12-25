@@ -1,0 +1,640 @@
+{
+ "schema": "reference-geometry/1",
+ "kind": "measurements",
+ "name": "glove",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "unit": "normalized units. Multiply lengths by blenderUnitsPerUnit, areas by its square and volumes by its cube",
+ "blenderUnitsPerUnit": 7.711824225,
+ "overall": {
+  "bounds": {
+   "min": [-0.263437506, -0.001188157, -0.169371559],
+   "max": [0.35416039, 1.0, 0.193427676],
+   "size": [0.617597896, 1.001188157, 0.362799235],
+   "center": [0.045361442, 0.499405922, 0.012028058]
+  },
+  "width": 0.617597896,
+  "length": 1.001188157,
+  "thickness": 0.362799235,
+  "surfaceArea": 1.468941398,
+  "surfaceCenter": [0.01699276, 0.44862438, 0.015100283],
+  "volume": 0.085897839,
+  "volumeCenter": [0.012499819, 0.427579791, 0.008652603],
+  "volumeNote": "The surface is closed, so the volume is valid. Bent polygons are measured on Blender's triangles.",
+  "principalAxes": [
+   {"axis": [0.04635552, 0.997349962, 0.056073343], "spread": 0.308587896},
+   {"axis": [0.997227587, -0.049474794, 0.055582231], "spread": 0.166173657},
+   {"axis": [-0.058209153, -0.053341341, 0.996878325], "spread": 0.087697258}
+  ],
+  "orientedBox": {
+   "center": [0.039782094, 0.49309444, 0.02441635],
+   "axes": [[0.04635552, 0.997349962, 0.056073343], [0.997227587, -0.049474794, 0.055582231], [-0.058209153, -0.053341341, 0.996878325]],
+   "size": [1.019530137, 0.627629429, 0.336490442]
+  },
+  "orientedBoxNote": "Lined up with the principal axes. It is not the smallest possible box."
+ },
+ "blenderUnits": {"size": [4.762806416, 7.720987082, 2.797843933], "surfaceArea": 87.361224905, "volume": 39.396133817},
+ "edgeAngles": {"note": "angle between the two polygons at each edge. 0 is flat", "over15": 183, "over40": 102, "over65": 58, "largest": 98.322730726, "edges": 341},
+ "regions": {
+  "cuff-lip": {
+   "status": "inferred",
+   "rule": "before y 0.0475, where the outline steps in the most. Includes the flat face that closes the cuff. Polygons are placed by the average of their corners, so edges are uneven",
+   "polygons": 38,
+   "vertices": 48,
+   "area": 0.223222052,
+   "bounds": {
+    "min": [-0.258850302, -0.001188157, -0.169371559],
+    "max": [0.255739099, 0.048037065, 0.16109247],
+    "size": [0.514589401, 0.049225222, 0.33046403],
+    "center": [-0.001555601, 0.023424454, -0.004139544]
+   }
+  },
+  "cuff": {
+   "status": "inferred",
+   "rule": "from the lip to y 0.275. Polygons are placed by the average of their corners, so edges are uneven",
+   "polygons": 25,
+   "vertices": 38,
+   "area": 0.328591305,
+   "bounds": {
+    "min": [-0.240403589, 0.04616467, -0.169356851],
+    "max": [0.237653593, 0.315500549, 0.142513081],
+    "size": [0.478057181, 0.269335878, 0.311869932],
+    "center": [-0.001374998, 0.180832609, -0.013421885]
+   }
+  },
+  "wrist": {
+   "status": "inferred",
+   "rule": "y 0.275 to 0.445, where the outline's area is within 10% of its smallest. Polygons are placed by the average of their corners, so edges are uneven",
+   "polygons": 12,
+   "vertices": 24,
+   "area": 0.131496464,
+   "bounds": {
+    "min": [-0.241530414, 0.308048902, -0.113010876],
+    "max": [0.256920801, 0.429612161, 0.111926545],
+    "size": [0.498451215, 0.121563259, 0.224937421],
+    "center": [0.007695193, 0.368830531, -0.000542165]
+   }
+  },
+  "palm": {
+   "status": "inferred",
+   "rule": "y 0.445 to 0.760. Polygons are placed by the average of their corners, so edges are uneven",
+   "polygons": 31,
+   "vertices": 47,
+   "area": 0.35740611,
+   "bounds": {
+    "min": [-0.263437506, 0.392845815, -0.09404922],
+    "max": [0.272018402, 0.759407123, 0.098975054],
+    "size": [0.535455908, 0.366561308, 0.193024274],
+    "center": [0.004290448, 0.576126469, 0.002462917]
+   }
+  },
+  "fingers": {
+   "status": "inferred",
+   "rule": "y 0.760 to 0.900, from where the middle line starts to bend. One mitten body with no separate fingers. Polygons are placed by the average of their corners, so edges are uneven",
+   "polygons": 14,
+   "vertices": 29,
+   "area": 0.187408497,
+   "bounds": {
+    "min": [-0.260822726, 0.75085751, -0.064192423],
+    "max": [0.272018402, 0.958948715, 0.133363189],
+    "size": [0.532841127, 0.208091205, 0.197555612],
+    "center": [0.005597838, 0.854903113, 0.034585383]
+   }
+  },
+  "fingertip": {
+   "status": "inferred",
+   "rule": "past y 0.900, where the width drops below 90% of the finger body's widest. Polygons are placed by the average of their corners, so edges are uneven",
+   "polygons": 16,
+   "vertices": 25,
+   "area": 0.109745107,
+   "bounds": {
+    "min": [-0.244079606, 0.849170935, -0.025434234],
+    "max": [0.247546458, 1.0, 0.134843801],
+    "size": [0.491626065, 0.150829065, 0.160278035],
+    "center": [0.001733426, 0.924585467, 0.054704784]
+   }
+  },
+  "thumb": {
+   "status": "inferred",
+   "rule": "beyond the authored edge loop through source vertices [22, 168, 19, 62, 170, 60, 149]",
+   "polygons": 22,
+   "vertices": 27,
+   "area": 0.087037219,
+   "bounds": {
+    "min": [0.177748926, 0.452947865, 0.008586492],
+    "max": [0.35416039, 0.721383393, 0.193427676],
+    "size": [0.176411464, 0.268435528, 0.184841184],
+    "center": [0.265954658, 0.587165629, 0.101007084]
+   }
+  },
+  "thumb-transition": {
+   "status": "inferred",
+   "rule": "polygons of the hand that touch that loop",
+   "polygons": 11,
+   "vertices": 21,
+   "area": 0.044034646,
+   "bounds": {
+    "min": [0.076664208, 0.392845815, -0.014046283],
+    "max": [0.286188399, 0.759407123, 0.113804088],
+    "size": [0.209524191, 0.366561308, 0.127850371],
+    "center": [0.181426304, 0.576126469, 0.049878902]
+   }
+  }
+ },
+ "profile": {
+  "status": "sizes are measured, names are inferred",
+  "unit": "normalized, hand length = 1",
+  "handedness": {
+   "status": "inferred",
+   "geometry": "right",
+   "ownerSays": "left",
+   "agrees": false,
+   "palmFaces": [0.0, 0.0, 1.0],
+   "evidence": {"fingertipOffsetTowardsPalm": 0.072145137, "thumbTipOffsetTowardsPalm": 0.192655161, "mirroredInBlender": false},
+   "rule": "On a left hand, palm x fingers points to the thumb. On a right hand it points away from it",
+   "action": "Reported only. Nothing was mirrored"
+  },
+  "limitsAlongY": {
+   "lipEnd": 0.0475,
+   "wristNarrowest": 0.315,
+   "wristStart": 0.275,
+   "wristEnd": 0.445,
+   "thumbSeparate": [0.71, 0.72],
+   "fingerBend": 0.76,
+   "fingertip": 0.9
+  },
+  "cuffLip": {
+   "y": 0.035,
+   "area": 0.136777798,
+   "width": 0.514555546,
+   "thickness": 0.330449646,
+   "perimeter": 1.379074155,
+   "length": 0.0475,
+   "standsProud": {"eachSideAcross": 0.019177416, "eachSideThrough": 0.019036849}
+  },
+  "cuffBelowLip": {"y": 0.06, "area": 0.112153077, "width": 0.476200715, "thickness": 0.292375948, "perimeter": 1.258530592},
+  "wristNarrowest": {"y": 0.315, "area": 0.082617115, "width": 0.459546512, "thickness": 0.224916615, "perimeter": 1.133874847},
+  "handJustPastThumb": {"y": 0.725, "area": 0.06913211, "width": 0.532867975, "thickness": 0.151340088, "perimeter": 1.248367216},
+  "handWidestPastThumb": 0.532867975,
+  "fingerBend": {"y": 0.76, "area": 0.063396782, "width": 0.53175303, "thickness": 0.129661208, "perimeter": 1.206282931, "tipOffsetTowardsPalm": 0.068882585},
+  "thumb": {
+   "axis": [0.598383129, 0.499272596, 0.626629481],
+   "length": 0.18682949,
+   "baseLoopLength": 0.696363746,
+   "degreesFromFingers": 60.048113026,
+   "degreesTowardsPalm": 38.801887192,
+   "separateFromHand": {"from": 0.71, "to": 0.72, "note": "the only part of y where an outline across the hand shows hand and thumb apart"}
+  },
+  "scanAlongY": [
+   {
+    "y": 0.005,
+    "width": 0.514572894,
+    "thickness": 0.330450425,
+    "perimeter": 1.379073886,
+    "area": 0.136776411,
+    "center": [4.628e-06, 0.005, 2.677e-06],
+    "count": 1
+   },
+   {
+    "y": 0.025,
+    "width": 0.514561329,
+    "thickness": 0.330449906,
+    "perimeter": 1.379074065,
+    "area": 0.136777318,
+    "center": [1.8281e-05, 0.025, 8.277e-06],
+    "count": 1
+   },
+   {
+    "y": 0.045,
+    "width": 0.514549764,
+    "thickness": 0.330449387,
+    "perimeter": 1.379074244,
+    "area": 0.136778295,
+    "center": [3.0997e-05, 0.045, 1.4129e-05],
+    "count": 1
+   },
+   {
+    "y": 0.065,
+    "width": 0.475495754,
+    "thickness": 0.291943119,
+    "perimeter": 1.256746196,
+    "area": 0.111855524,
+    "center": [-3.7857e-05, 0.065, -0.000267426],
+    "count": 1
+   },
+   {
+    "y": 0.085,
+    "width": 0.472675912,
+    "thickness": 0.290211802,
+    "perimeter": 1.249608614,
+    "area": 0.110657663,
+    "center": [-0.000151445, 0.085, -0.000380371],
+    "count": 1
+   },
+   {
+    "y": 0.105,
+    "width": 0.46985607,
+    "thickness": 0.288480484,
+    "perimeter": 1.242471032,
+    "area": 0.109447564,
+    "center": [-0.000248496, 0.105, -0.000471736],
+    "count": 1
+   },
+   {
+    "y": 0.125,
+    "width": 0.467036228,
+    "thickness": 0.286749167,
+    "perimeter": 1.23533345,
+    "area": 0.108225229,
+    "center": [-0.000326684, 0.125, -0.00054183],
+    "count": 1
+   },
+   {
+    "y": 0.145,
+    "width": 0.464216385,
+    "thickness": 0.28501785,
+    "perimeter": 1.228195868,
+    "area": 0.106990656,
+    "center": [-0.00038356, 0.145, -0.000590957],
+    "count": 1
+   },
+   {
+    "y": 0.165,
+    "width": 0.461396543,
+    "thickness": 0.283286532,
+    "perimeter": 1.221058286,
+    "area": 0.105743845,
+    "center": [-0.000416552, 0.165, -0.000619423],
+    "count": 1
+   },
+   {
+    "y": 0.185,
+    "width": 0.458576701,
+    "thickness": 0.281555215,
+    "perimeter": 1.213920704,
+    "area": 0.104484797,
+    "center": [-0.000422944, 0.185, -0.000627536],
+    "count": 1
+   },
+   {
+    "y": 0.205,
+    "width": 0.455756858,
+    "thickness": 0.279823898,
+    "perimeter": 1.206783122,
+    "area": 0.103213512,
+    "center": [-0.000399872, 0.205, -0.000615599],
+    "count": 1
+   },
+   {
+    "y": 0.225,
+    "width": 0.453595006,
+    "thickness": 0.272847043,
+    "perimeter": 1.195803179,
+    "area": 0.10020854,
+    "center": [0.000577364, 0.225, -0.000453756],
+    "count": 1
+   },
+   {
+    "y": 0.245,
+    "width": 0.452110838,
+    "thickness": 0.262191656,
+    "perimeter": 1.181811178,
+    "area": 0.096068867,
+    "center": [0.002014334, 0.245, -0.000193645],
+    "count": 1
+   },
+   {
+    "y": 0.265,
+    "width": 0.454166704,
+    "thickness": 0.251536269,
+    "perimeter": 1.167819176,
+    "area": 0.092046187,
+    "center": [0.003275929, 0.265, 6.2044e-05],
+    "count": 1
+   },
+   {
+    "y": 0.285,
+    "width": 0.456222571,
+    "thickness": 0.240880882,
+    "perimeter": 1.153827175,
+    "area": 0.088140499,
+    "center": [0.004351721, 0.285, 0.000319397],
+    "count": 1
+   },
+   {
+    "y": 0.305,
+    "width": 0.458278437,
+    "thickness": 0.230225495,
+    "perimeter": 1.139835174,
+    "area": 0.084351804,
+    "center": [0.005230869, 0.305, 0.000585632],
+    "count": 1
+   },
+   {
+    "y": 0.325,
+    "width": 0.462990868,
+    "thickness": 0.222118849,
+    "perimeter": 1.142923675,
+    "area": 0.082974695,
+    "center": [0.005850859, 0.325, 0.001111685],
+    "count": 1
+   },
+   {
+    "y": 0.345,
+    "width": 0.46987958,
+    "thickness": 0.216523318,
+    "perimeter": 1.161227825,
+    "area": 0.083694648,
+    "center": [0.006020519, 0.345, 0.001718404],
+    "count": 1
+   },
+   {
+    "y": 0.365,
+    "width": 0.476768292,
+    "thickness": 0.210927786,
+    "perimeter": 1.179531974,
+    "area": 0.084389928,
+    "center": [0.006299186, 0.365, 0.002263314],
+    "count": 1
+   },
+   {
+    "y": 0.385,
+    "width": 0.483657005,
+    "thickness": 0.205332254,
+    "perimeter": 1.197836124,
+    "area": 0.085060535,
+    "center": [0.006647514, 0.385, 0.002745266],
+    "count": 1
+   },
+   {
+    "y": 0.405,
+    "width": 0.490545717,
+    "thickness": 0.199736722,
+    "perimeter": 1.220608023,
+    "area": 0.085805268,
+    "center": [0.007269794, 0.405, 0.003258168],
+    "count": 1
+   },
+   {
+    "y": 0.425,
+    "width": 0.500728338,
+    "thickness": 0.196424061,
+    "perimeter": 1.247806664,
+    "area": 0.087303935,
+    "center": [0.009792735, 0.425, 0.004295398],
+    "count": 1
+   },
+   {
+    "y": 0.445,
+    "width": 0.51757675,
+    "thickness": 0.204414313,
+    "perimeter": 1.279570991,
+    "area": 0.0901984,
+    "center": [0.013205311, 0.445, 0.004838677],
+    "count": 1
+   },
+   {
+    "y": 0.465,
+    "width": 0.534665005,
+    "thickness": 0.211840635,
+    "perimeter": 1.314315802,
+    "area": 0.093485176,
+    "center": [0.016879779, 0.465, 0.005701162],
+    "count": 1
+   },
+   {
+    "y": 0.485,
+    "width": 0.554163565,
+    "thickness": 0.218457433,
+    "perimeter": 1.353448942,
+    "area": 0.096961124,
+    "center": [0.021487854, 0.485, 0.006825992],
+    "count": 1
+   },
+   {
+    "y": 0.505,
+    "width": 0.571604949,
+    "thickness": 0.225074231,
+    "perimeter": 1.3889469,
+    "area": 0.098597364,
+    "center": [0.025028882, 0.505, 0.0073535],
+    "count": 1
+   },
+   {
+    "y": 0.525,
+    "width": 0.584349727,
+    "thickness": 0.231691028,
+    "perimeter": 1.418919442,
+    "area": 0.099419715,
+    "center": [0.02780075, 0.525, 0.007655548],
+    "count": 1
+   },
+   {
+    "y": 0.545,
+    "width": 0.591812039,
+    "thickness": 0.239883748,
+    "perimeter": 1.445686325,
+    "area": 0.10037401,
+    "center": [0.030762569, 0.545, 0.008244134],
+    "count": 1
+   },
+   {
+    "y": 0.565,
+    "width": 0.59927435,
+    "thickness": 0.250218939,
+    "perimeter": 1.475644645,
+    "area": 0.101376094,
+    "center": [0.03370812, 0.565, 0.009054494],
+    "count": 1
+   },
+   {
+    "y": 0.585,
+    "width": 0.606736661,
+    "thickness": 0.260554129,
+    "perimeter": 1.506345831,
+    "area": 0.10232784,
+    "center": [0.036421312, 0.585, 0.01002881],
+    "count": 1
+   },
+   {
+    "y": 0.605,
+    "width": 0.613305102,
+    "thickness": 0.270889319,
+    "perimeter": 1.536374234,
+    "area": 0.103159261,
+    "center": [0.038748154, 0.605, 0.011127766],
+    "count": 1
+   },
+   {
+    "y": 0.625,
+    "width": 0.616820574,
+    "thickness": 0.275651808,
+    "perimeter": 1.556327828,
+    "area": 0.102938012,
+    "center": [0.040386514, 0.625, 0.012260559],
+    "count": 1
+   },
+   {
+    "y": 0.645,
+    "width": 0.613737911,
+    "thickness": 0.273998117,
+    "perimeter": 1.557170029,
+    "area": 0.099361332,
+    "center": [0.042906336, 0.645, 0.014265987],
+    "count": 1
+   },
+   {
+    "y": 0.665,
+    "width": 0.608773637,
+    "thickness": 0.272344427,
+    "perimeter": 1.551502327,
+    "area": 0.095291103,
+    "center": [0.044349806, 0.665, 0.015715988],
+    "count": 1
+   },
+   {
+    "y": 0.685,
+    "width": 0.603809339,
+    "thickness": 0.270430543,
+    "perimeter": 1.573924401,
+    "area": 0.090605113,
+    "center": [0.044508853, 0.685, 0.016891165],
+    "count": 1
+   },
+   {
+    "y": 0.705,
+    "width": 0.595820934,
+    "thickness": 0.267950132,
+    "perimeter": 1.636393515,
+    "area": 0.081671545,
+    "center": [0.034496361, 0.705, 0.013765209],
+    "count": 1
+   },
+   {
+    "y": 0.725,
+    "width": 0.532867975,
+    "thickness": 0.151340088,
+    "perimeter": 1.248367216,
+    "area": 0.06913211,
+    "center": [0.006514209, 0.725, 0.000647654],
+    "count": 1
+   },
+   {
+    "y": 0.745,
+    "width": 0.532766575,
+    "thickness": 0.13457971,
+    "perimeter": 1.220067984,
+    "area": 0.06515071,
+    "center": [0.007174916, 0.745, 0.001126286],
+    "count": 1
+   },
+   {
+    "y": 0.765,
+    "width": 0.530145799,
+    "thickness": 0.12965585,
+    "perimeter": 1.202345967,
+    "area": 0.062992172,
+    "center": [0.006352218, 0.765, 0.005548712],
+    "count": 1
+   },
+   {
+    "y": 0.785,
+    "width": 0.523716879,
+    "thickness": 0.129634418,
+    "perimeter": 1.186598109,
+    "area": 0.061403146,
+    "center": [0.004747398, 0.785, 0.011667876],
+    "count": 1
+   },
+   {
+    "y": 0.805,
+    "width": 0.517287958,
+    "thickness": 0.129612986,
+    "perimeter": 1.170850252,
+    "area": 0.059861184,
+    "center": [0.003872002, 0.805, 0.017879206],
+    "count": 1
+   },
+   {
+    "y": 0.825,
+    "width": 0.510859038,
+    "thickness": 0.129591553,
+    "perimeter": 1.155102395,
+    "area": 0.058366287,
+    "center": [0.003765762, 0.825, 0.024166164],
+    "count": 1
+   },
+   {
+    "y": 0.845,
+    "width": 0.504430117,
+    "thickness": 0.129570121,
+    "perimeter": 1.139354537,
+    "area": 0.056918455,
+    "center": [0.004468829, 0.845, 0.030510074],
+    "count": 1
+   },
+   {
+    "y": 0.865,
+    "width": 0.498001196,
+    "thickness": 0.130255726,
+    "perimeter": 1.125342746,
+    "area": 0.056223226,
+    "center": [0.006111427, 0.865, 0.037741265],
+    "count": 1
+   },
+   {
+    "y": 0.885,
+    "width": 0.490660003,
+    "thickness": 0.132403068,
+    "perimeter": 1.108060306,
+    "area": 0.055025417,
+    "center": [0.007171492, 0.885, 0.04551855],
+    "count": 1
+   },
+   {
+    "y": 0.905,
+    "width": 0.470953611,
+    "thickness": 0.13455041,
+    "perimeter": 1.075933337,
+    "area": 0.053258748,
+    "center": [0.00806387, 0.905, 0.053390711],
+    "count": 1
+   },
+   {
+    "y": 0.925,
+    "width": 0.448922152,
+    "thickness": 0.139015055,
+    "perimeter": 1.040873144,
+    "area": 0.051388632,
+    "center": [0.00814553, 0.925, 0.061185186],
+    "count": 1
+   },
+   {
+    "y": 0.945,
+    "width": 0.426890693,
+    "thickness": 0.135126668,
+    "perimeter": 0.97695778,
+    "area": 0.047709858,
+    "center": [0.011237744, 0.945, 0.067443316],
+    "count": 1
+   },
+   {
+    "y": 0.965,
+    "width": 0.403224164,
+    "thickness": 0.117590506,
+    "perimeter": 0.87137325,
+    "area": 0.033818747,
+    "center": [0.01895947, 0.965, 0.072044908],
+    "count": 1
+   },
+   {
+    "y": 0.985,
+    "width": 0.262249534,
+    "thickness": 0.057318788,
+    "perimeter": 0.549106329,
+    "area": 0.011103864,
+    "center": [0.015053944, 0.985, 0.072917651],
+    "count": 1
+   }
+  ]
+ }
+}

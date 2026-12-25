@@ -1,0 +1,3459 @@
+diff --git a/gem-rumble/tools/reference-geometry/README.md b/gem-rumble/tools/reference-geometry/README.md
+new file mode 100644
+index 0000000..7cdd0af
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/README.md
+@@ -0,0 +1,86 @@
++# Reference geometry tools
++
++For coding agents. These tools read a model the owner made in Blender and describe it as JSON: exact points and polygons, measurements, cross-sections and surface samples. Blender runs without opening its window. The game uses none of this.
++
++Tested with Blender 5.0.1. Nothing else needs installing.
++
++## Run it
++
++From the project's main folder, in PowerShell:
++
++```powershell
++$blender = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"   # check yours with: & $blender --version
++$tools = "gem-rumble\tools\reference-geometry"
++$safe = "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1"
++$source = "reference\crumb gloves.blend"
++$out = "review\GR-4.1\inspection"
++
++& $blender $safe --python "$tools\extract_reference.py" -- --source $source --out $out --name glove
++& $blender $safe --python "$tools\analyze_reference.py" -- --in $out --name glove --profile glove
++& $blender $safe --python "$tools\verify_reference.py"  -- --source $source --in $out --name glove --profile glove
++& $blender $safe --python "$tools\render_reference.py"  -- --source $source --in $out --name glove --profile glove --out gem-rumble\docs\evidence\gr-4.1
++```
++
++Extracting and analysing take a few seconds, pictures about 17 seconds, and the full checks about 35 seconds.
++
++- `--factory-startup` keeps your own add-ons out of the run.
++- `--disable-autoexec` blocks scripts stored inside the `.blend` file.
++- The `.blend` file is only read. Its SHA-256 is compared before and after.
++
++## Files
++
++| File | What it does |
++|---|---|
++| `extract_reference.py` | Reads the scene and one mesh, exactly as authored. Knows nothing about gloves |
++| `analyze_reference.py` | Adds normalized coordinates, measurements, sections and samples. Reads only the JSON |
++| `profiles/generic.py` | Default profile for any mesh: axes from its shape, no named parts |
++| `profiles/glove.py` | Everything that is specific to Crumb's glove |
++| `render_reference.py` | Draws the source, and separately the JSON in an empty scene |
++| `verify_reference.py` | Checks the JSON against the source, and the tools on shapes with known answers |
++| `refmath.py` | The shared maths, in plain Python |
++| `schema/` | One JSON Schema for every output file |
++
++## Options
++
++| Option | Use |
++|---|---|
++| `--source`, `--out`, `--in`, `--name` | Where to read and write, and the first part of file names |
++| `--mesh "Name"` | Which object to read. Required when a file has more than one mesh |
++| `--profile` | `generic` or `glove` |
++| `--samples 512,2048,8192` | Sizes of the surface point clouds |
++| `--seed` | Random seed, 41041 by default |
++| `--sections 8` | Cuts along each axis, for the generic profile |
++| `--parts` | Run only some checks, such as `json,fixtures` |
++| `--report FILE`, `--validation FILE` | Save the check results, or the measured differences |
++
++An unclear choice of mesh stops with exit code 2 and a list of the meshes. Nothing is guessed.
++
++## What to read first
++
++| Question | File |
++|---|---|
++| What is in the Blender file? | `scene-inspection.json` |
++| How big is each part? | `<name>-measurements.json` |
++| What outline does it have here? | `<name>-cross-sections.json`. Use `simplified` for a loft, `exact` for checking |
++| Where is the thumb tip, the wrist, and so on? | `<name>-landmarks.json` |
++| Which way is up? | `<name>-normalized.json`, under `convention` |
++| Exact points and polygons? | `<name>-geometry.json` and `<name>-topology.json` |
++| A quick idea of the whole surface? | `<name>-surface-512.json` |
++
++`polygons` is the authored shape. `triangles` is only Blender's own way of splitting it, used for calculating. If the mesh has modifiers, the modified shape goes to a separate `<name>-evaluated.json`.
++
++"Measured" values come straight from the shape. "Inferred" means the agent decided what a part is.
++
++## Add another model
++
++1. Extract it, then analyse it with the generic profile.
++2. If its parts need names, copy `profiles/glove.py` and change it. A profile has five functions: `frame`, `regions`, `landmarks`, `sections` and `measurements`. It can also have a `VIEWS` table with picture captions.
++3. Run `verify_reference.py` with that profile.
++
++## Limits
++
++- One mesh object at a time.
++- Bones, shape keys and textures are listed, not exported. Vertex weights are exported.
++- Bent polygons are measured on Blender's triangles. Another program may split them differently.
++- Self-crossing surfaces are found only between triangles that share no corner.
++- Sections of a surface with edges shared by three or more polygons stay complete, but how they are divided into contours is arbitrary.
+diff --git a/gem-rumble/tools/reference-geometry/analyze_reference.py b/gem-rumble/tools/reference-geometry/analyze_reference.py
+new file mode 100644
+index 0000000..e9ecd62
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/analyze_reference.py
+@@ -0,0 +1,142 @@
++"""Turns extracted JSON into normalized coordinates, measurements, cross-sections and surface samples.
++
++    blender --background --factory-startup --python-exit-code 1 --python analyze_reference.py -- --in folder --name glove --profile glove
++
++It reads only the JSON, never the .blend file, so any Python 3.10 or later can run it too:
++
++    python analyze_reference.py --in folder --name glove --profile glove
++"""
++import argparse
++import importlib
++import math
++import os
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++sys.dont_write_bytecode = True
++import refmath as R
++
++SEED = 41041
++
++
++def load(folder, name, profile="generic", sections=8):
++    """Everything a profile needs. world is measured from the exact local coordinates."""
++    topo, geo = R.read(os.path.join(folder, f"{name}-topology.json")), R.read(os.path.join(folder, f"{name}-geometry.json"))
++    return context(topo["polygons"], topo["edges"], topo["triangulation"]["triangles"], topo["triangulation"]["trianglePolygons"], geo["local"]["vertices"], geo["matrices"]["localToWorld"], importlib.import_module(f"profiles.{profile}"), topo["defects"], sections)
++
++
++def context(polygons, edges, tris, poly_of, vertices, to_world, profile, faults=None, sections=8):
++    mirrored = R.det3(to_world) < 0
++    if mirrored: tris = [t[::-1] for t in tris]  # a mirrored object turns its faces inside out, so turn them back
++    ctx = {"polygons": polygons, "edges": edges, "polygonCount": len(polygons), "mirrored": mirrored, "options": {"sections": sections}, "profile": profile, "local": vertices, "toWorld": to_world,
++           "world": {"points": [R.apply(to_world, p) for p in vertices], "tris": tris, "polyOf": poly_of}}
++    ctx["closed"] = R.is_closed(faults or R.topology(len(vertices), polygons, edges))
++    f = profile.frame(ctx)
++    x, y = f["x"], f["y"]
++    rot = [x, y, R.cross(x, y)]
++    s = 1 / f["length"]
++    into = [R.mul(r, s) + [-R.dot(r, f["origin"]) * s] for r in rot] + [[0.0, 0.0, 0.0, 1.0]]
++    ctx.update(frame=f, scale=s, worldToNormalized=into, normalizedToWorld=R.inverse(into), localToNormalized=R.matmul(into, to_world))
++    ctx["normalizedToLocal"] = R.inverse(ctx["localToNormalized"])
++    ctx["mesh"] = {"points": [R.apply(ctx["localToNormalized"], p) for p in vertices], "tris": tris, "polyOf": poly_of}
++    ctx["regions"], ctx["regionRules"] = profile.regions(ctx)
++    return ctx
++
++
++def measure(ctx):
++    M, P, polys, names = ctx["mesh"], ctx["mesh"]["points"], ctx["polygons"], ctx["regions"]
++    s, box = R.surface(M), R.bounds(P)
++    areas, normals = [0.0] * len(polys), [[0.0] * 3 for _ in polys]
++    for t, i in zip(M["tris"], M["polyOf"]):
++        n = R.tri_cross(P, t)
++        areas[i] += R.norm(n) / 2; normals[i] = R.add(normals[i], n)
++    owner = {}
++    for i, p in enumerate(polys):
++        for k, a in enumerate(p): owner.setdefault(R.edge(a, p[(k + 1) % len(p)]), []).append(i)
++    folds = [math.degrees(math.acos(max(-1, min(1, R.dot(R.unit(normals[u[0]]), R.unit(normals[u[1]])))))) for u in owner.values() if len(u) == 2]
++    k3 = ctx["frame"]["length"]
++    parts = {}
++    for r in ctx["regionRules"]:
++        ids = [i for i, n in enumerate(names) if n == r]
++        vs = sorted({v for i in ids for v in polys[i]})
++        parts[r] = {**ctx["regionRules"][r], "polygons": len(ids), "vertices": len(vs), "area": sum(areas[i] for i in ids), "bounds": R.bounds([P[v] for v in vs]) if vs else None}
++    solid = R.solid(M) if ctx["closed"] else None
++    return {
++        "unit": "normalized units. Multiply lengths by blenderUnitsPerUnit, areas by its square and volumes by its cube", "blenderUnitsPerUnit": k3,
++        "overall": {
++            "bounds": box, "width": box["size"][0], "length": box["size"][1], "thickness": box["size"][2], "surfaceArea": s["area"], "surfaceCenter": s["centroid"],
++            "volume": solid["volume"] if solid else None, "volumeCenter": solid["centroid"] if solid else None, "volumeNote": "The surface is closed, so the volume is valid. Bent polygons are measured on Blender's triangles." if solid else "The surface is not closed, so it has no valid volume.",
++            "principalAxes": s["axes"], "orientedBox": R.oriented_box(P, [a["axis"] for a in s["axes"]]), "orientedBoxNote": "Lined up with the principal axes. It is not the smallest possible box."},
++        "blenderUnits": {"size": R.bounds(ctx["world"]["points"])["size"], "surfaceArea": s["area"] * k3 ** 2, "volume": solid["volume"] * k3 ** 3 if solid else None},
++        "edgeAngles": {"note": "angle between the two polygons at each edge. 0 is flat", "over15": sum(a > 15 for a in folds), "over40": sum(a > 40 for a in folds), "over65": sum(a > 65 for a in folds), "largest": max(folds, default=0), "edges": len(folds)},
++        "regions": parts, "profile": ctx["profile"].measurements(ctx),
++    }
++
++
++def cut(ctx):
++    out, M = [], ctx["mesh"]
++    authored = {R.edge(*e) for e in ctx["edges"]}
++    for q in ctx["profile"].sections(ctx):
++        s = R.section(M, q["origin"], q["normal"], q["across"])
++        rows = []
++        for i, c in enumerate(s["contours"]):
++            share = {}
++            for k, t in enumerate(c["triangles"]):
++                if t is None: continue
++                r = ctx["regions"][M["polyOf"][t]]
++                share[r] = share.get(r, 0) + math.dist(c["points"][k], c["points"][(k + 1) % len(c["points"])])
++            whole = sum(share.values()) or 1
++            row = {"contour": i, "closed": c["closed"], "hole": c["area"] is not None and c["area"] < 0, "regions": {r: share[r] / whole for r in sorted(share, key=lambda r: -share[r])},
++                   **{k: c[k] for k in ("width", "thickness", "perimeter")}, "area": abs(c["area"]) if c["area"] else None, "centroid": c["centroid"], "roundness": c.get("roundness"), "solidity": c.get("solidity"),
++                   "exact": {"points": c["points"], "meshEdges": c["edges"], "alongEdge": c["t"], "onAuthoredEdge": [tuple(e) in authored for e in c["edges"]]}}
++            if c["closed"] and c["area"]: row["simplified"] = {"count": q["outline"], **R.simplify(c, q["outline"], s)}
++            rows.append(row)
++        out.append({"id": q["id"], "group": q["group"], "plane": {k: s[k] for k in ("origin", "normal", "u", "v")}, "contourCount": len(rows), "contours": rows})
++    return out
++
++
++def analyze(folder, name, profile="generic", counts=(512, 2048, 8192), seed=SEED, sections=8):
++    ctx = load(folder, name, profile, sections)
++    head = {"name": name, "sourceSha256": R.read(os.path.join(folder, "source-manifest.json"))["sourceSha256"]}
++    save = lambda part, kind, body: R.write(os.path.join(folder, f"{name}-{part}.json"), kind, head, R.tidy(body))
++    f, back = ctx["frame"], ctx["normalizedToLocal"]
++    axes = [f["x"], f["y"], R.cross(f["x"], f["y"])]
++    R.write(os.path.join(folder, f"{name}-normalized.json"), "normalized", head, {
++        **R.tidy({"profile": profile, "about": ctx["profile"].DESCRIPTION, "convention": {
++            "handed": "right", "axesInWorld": dict(zip("xyz", axes)), "originInWorld": f["origin"], "blenderUnitsPerUnit": f["length"], "unitsPerBlenderUnit": ctx["scale"], "scaling": "the same on every axis", "mirrored": False, "notes": f["notes"],
++            "warning": "These are not Gem Rumble's axes. Convert on purpose when the shape is used."}}),
++        "matrices": {"convention": "row by row, for column vectors. The world matrices are not rounded", **{k: ctx[k] for k in ("worldToNormalized", "normalizedToWorld", "localToNormalized", "normalizedToLocal")}},
++        **R.tidy({"vertices": ctx["mesh"]["points"], "polygonRegions": ctx["regions"], "regionStatus": "inferred" if profile != "generic" else "not analysed"})})
++    marks, missing = ctx["profile"].landmarks(ctx)
++    save("landmarks", "landmarks", {"unit": "normalized", "landmarks": [{**m, "blenderLocal": R.apply(back, m["position"])} for m in marks], "notIdentified": missing})
++    save("measurements", "measurements", measure(ctx))
++    save("cross-sections", "sections", {
++        "unit": "normalized", "notes": {
++            "exact": "Points where the plane crosses the triangulated surface. Each lies on the mesh edge given, alongEdge of the way from its first vertex to its second.",
++            "simplified": "A fixed number of points for a loft outline. All lie on the exact contour, start at the point nearest in angle to +u and run anticlockwise seen from the normal's tip.",
++            "error": "maxError is the greatest distance between the two outlines, tested at 17 places on every edge. areaError is a fraction.", "width": "along u", "thickness": "along v",
++            "solidity": "area divided by the area of a rubber band around the outline. 1 means no hollows", "roundness": "1 for a circle"},
++        "sections": cut(ctx)})
++    for n in counts:
++        rows = R.sample(ctx["mesh"], n, seed)
++        save(f"surface-{n}", "surface", {
++            "unit": "normalized", "count": n, "seed": seed, "method": "The surface is cut into equal shares of area and one random point is drawn in each (Python random.Random). triangle is a row of the topology file's triangulation, and barycentric follows its corner order" + (", reversed because the object is mirrored." if ctx["mirrored"] else "."),
++            "columns": ["position", "normal", "triangle", "barycentric", "region"],
++            "samples": [[r["point"], r["normal"], r["triangle"], r["barycentric"], ctx["regions"][ctx["mesh"]["polyOf"][r["triangle"]]]] for r in rows]})
++    return ctx
++
++
++def main():
++    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
++    p = argparse.ArgumentParser(prog="analyze_reference.py")
++    p.add_argument("--in", dest="folder", required=True); p.add_argument("--name", default="reference")
++    p.add_argument("--profile", default="generic", choices=sorted(f[:-3] for f in os.listdir(os.path.join(HERE, "profiles")) if f.endswith(".py") and f != "__init__.py"))
++    p.add_argument("--samples", default="512,2048,8192", help="point counts, separated by commas"); p.add_argument("--seed", type=int, default=SEED)
++    p.add_argument("--sections", type=int, default=8, help="cuts along each axis, for the generic profile")
++    a = p.parse_args(argv)
++    ctx = analyze(a.folder, a.name, a.profile, [int(n) for n in a.samples.split(",") if n], a.seed, a.sections)
++    print(f"analysed {a.name}: {len(ctx['polygons'])} polygons, profile {a.profile}")
++
++
++if __name__ == "__main__": main()
+diff --git a/gem-rumble/tools/reference-geometry/extract_reference.py b/gem-rumble/tools/reference-geometry/extract_reference.py
+new file mode 100644
+index 0000000..abaa96c
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/extract_reference.py
+@@ -0,0 +1,228 @@
++"""Writes one authored Blender mesh, and a report on its whole scene, as JSON. Runs inside Blender:
++
++    blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python extract_reference.py -- \
++        --source model.blend --out folder [--name crate] [--mesh "Object name"]
++
++It never saves the .blend file, never repairs the mesh and knows nothing about what the model shows.
++"""
++import argparse
++import math
++import os
++import sys
++
++import bpy
++from mathutils.bvhtree import BVHTree
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++sys.dont_write_bytecode = True
++import refmath as R
++
++
++class SelectionError(Exception):
++    pass
++
++
++def rows(m): return [list(r) for r in m]
++def script_args(): return sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
++
++
++def open_source(path):
++    if not os.path.isfile(path): raise SelectionError(f"there is no file at {path}")
++    bpy.ops.wm.open_mainfile(filepath=os.path.abspath(path), load_ui=False, use_scripts=False)
++    return leave_edit_mode()
++
++
++def leave_edit_mode():
++    """A file saved in Edit Mode hides its UVs from scripts. Leaves that mode in memory only, and checks nothing moved."""
++    names = []
++    for o in sorted((o for o in bpy.context.view_layer.objects if o.type == "MESH" and o.mode == "EDIT"), key=lambda o: o.name):
++        shape = lambda: ([tuple(v.co) for v in o.data.vertices], [tuple(e.vertices) for e in o.data.edges], [tuple(p.vertices) for p in o.data.polygons])
++        before = shape()
++        bpy.context.view_layer.objects.active = o
++        bpy.ops.object.mode_set(mode="OBJECT")
++        if shape() != before: raise RuntimeError(f'leaving Edit Mode changed "{o.name}", so its stored shape is uncertain')
++        names.append(o.name)
++    return names
++
++
++def select_mesh(name=None):
++    """The mesh object to read. Without a name there must be exactly one, so nothing is ever guessed."""
++    meshes = sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: o.name)
++    listed = ", ".join(f'"{o.name}"' for o in meshes) or "none"
++    if name is not None:
++        o = bpy.data.objects.get(name)
++        if o is None: raise SelectionError(f'no object is called "{name}". Mesh objects: {listed}')
++        if o.type != "MESH": raise SelectionError(f'"{name}" is a {o.type.lower()}, not a mesh. Mesh objects: {listed}')
++    else:
++        if len(meshes) != 1: raise SelectionError(f"expected one mesh object but found {len(meshes)}: {listed}. Choose one with --mesh")
++        o = meshes[0]
++    if not o.data.polygons: raise SelectionError(f'"{o.name}" has no polygons')
++    return o
++
++
++def mesh_data(me):
++    """A mesh exactly as stored. Coordinates are 32-bit numbers and are written without rounding."""
++    me.calc_loop_triangles()
++    verts, polys = [list(v.co) for v in me.vertices], [list(p.vertices) for p in me.polygons]
++    edges = [list(e.vertices) for e in me.edges]
++    attr = me.attributes.get("sharp_edge")
++    return {
++        "vertices": verts, "edges": edges, "polygons": polys,
++        "triangles": [list(t.vertices) for t in me.loop_triangles], "trianglePolygons": [t.polygon_index for t in me.loop_triangles],
++        "sharpEdges": [i for i, d in enumerate(attr.data) if d.value] if attr else [],
++        "seamEdges": [e.index for e in me.edges if e.use_seam],
++        "polygonMaterials": [p.material_index for p in me.polygons], "polygonSmooth": [p.use_smooth for p in me.polygons],
++        "vertexNormals": [list(v.normal) for v in me.vertices], "polygonNormals": [list(p.normal) for p in me.polygons],
++        "polygonAreas": [p.area for p in me.polygons], "polygonCenters": [list(p.center) for p in me.polygons],
++        "uvLayers": [{"name": l.name, "corners": [[list(l.uv[i].vector) for i in p.loop_indices] for p in me.polygons]} for l in me.uv_layers],
++    }
++
++
++def as_mesh(d): return {"points": d["vertices"], "tris": d["triangles"], "polyOf": d["trianglePolygons"]}
++
++
++def defects(d, topo):
++    """Things that can trip up a reconstruction. They are reported and never repaired."""
++    V, same = d["vertices"], {}
++    for i, p in enumerate(V): same.setdefault(tuple(p), []).append(i)
++    bent, dented = [], []
++    for i, p in enumerate(d["polygons"]):
++        n = d["polygonNormals"][i]
++        off = max(abs(R.dot(R.sub(V[k], d["polygonCenters"][i]), n)) for k in p)
++        if off > 1e-5: bent.append({"polygon": i, "deviation": R.tidy(off)})
++        if len(p) > 3 and any(R.dot(R.cross(R.sub(V[p[k]], V[p[k - 1]]), R.sub(V[p[(k + 1) % len(p)]], V[p[k]])), n) < -1e-9 for k in range(len(p))): dented.append(i)
++    tree = BVHTree.FromPolygons(V, d["triangles"], epsilon=0.0)
++    hits = sorted({(d["trianglePolygons"][a], d["trianglePolygons"][b]) for a, b in tree.overlap(tree) if a < b and not set(d["triangles"][a]) & set(d["triangles"][b])})
++    return {
++        **{k: topo[k] for k in ("boundaryEdges", "boundaryLoops", "nonManifoldEdges", "nonManifoldVertices", "looseEdges", "looseVertices", "inconsistentWindingEdges")},
++        "zeroLengthEdges": [i for i, (a, b) in enumerate(d["edges"]) if math.dist(V[a], V[b]) < 1e-9],
++        "zeroAreaPolygons": [i for i, a in enumerate(d["polygonAreas"]) if a < 1e-12],
++        "verticesAtSamePoint": [g for g in same.values() if len(g) > 1],
++        "nonPlanarPolygons": bent, "concavePolygons": dented,
++        "selfIntersectingPolygons": [list(h) for h in hits],
++        "selfIntersectionNote": "Pairs whose triangles share a vertex are not tested.",
++    }
++
++
++def summary(d, topo):
++    sides = [len(p) for p in d["polygons"]]
++    return {
++        "vertices": len(d["vertices"]), "edges": len(d["edges"]), "polygons": len(sides), "triangulated": len(d["triangles"]),
++        "polygonTypes": {"triangles": sides.count(3), "quads": sides.count(4), "ngons": sum(s > 4 for s in sides)},
++        "polygonsBySides": {str(s): sides.count(s) for s in sorted(set(sides))},
++        "components": len(topo["components"]), "closed": R.is_closed(topo),
++    }
++
++
++def orientation(d, topo):
++    if not R.is_closed(topo): return "not closed, so inside and outside are undefined"
++    return "outwards" if R.solid(as_mesh(d))["volume"] > 0 else "inwards"
++
++
++def describe_scene():
++    sc, u, out = bpy.context.scene, bpy.context.scene.unit_settings, []
++    for o in sorted(bpy.data.objects, key=lambda o: o.name):
++        one = {
++            "name": o.name, "type": o.type, "isMesh": o.type == "MESH", "parent": o.parent.name if o.parent else None, "collections": sorted(c.name for c in o.users_collection),
++            "visible": o.visible_get(), "hiddenInRender": o.hide_render, "location": list(o.location), "rotationMode": o.rotation_mode, "rotationEuler": list(o.rotation_euler), "scale": list(o.scale),
++            "matrixWorld": rows(o.matrix_world), "constraints": [c.type for c in o.constraints], "animated": bool(o.animation_data and (o.animation_data.action or o.animation_data.drivers)),
++        }
++        if o.type == "MESH":
++            me = o.data
++            d = mesh_data(me)
++            topo = R.topology(len(d["vertices"]), d["polygons"], d["edges"])
++            faults = defects(d, topo)
++            one["mesh"] = {
++                "data": me.name, "users": me.users, "dimensions": list(o.dimensions), **summary(d, topo),
++                "defects": {k: len(v) for k, v in faults.items() if isinstance(v, list)}, "normalsPoint": orientation(d, topo),
++                "modifiers": [{"name": m.name, "type": m.type, "inViewport": m.show_viewport, "inRender": m.show_render} for m in o.modifiers],
++                "materials": [s.material.name if s.material else None for s in o.material_slots], "uvLayers": [l.name for l in me.uv_layers],
++                "vertexGroups": [g.name for g in o.vertex_groups], "shapeKeys": [k.name for k in me.shape_keys.key_blocks] if me.shape_keys else [],
++                "armatures": sorted({m.object.name for m in o.modifiers if m.type == "ARMATURE" and m.object} | ({o.parent.name} if o.parent and o.parent.type == "ARMATURE" else set())),
++                "attributes": [{"name": a.name, "domain": a.domain, "type": a.data_type} for a in me.attributes],
++            }
++        out.append(one)
++    return {
++        "scenes": [s.name for s in bpy.data.scenes], "activeScene": sc.name,
++        "units": {"system": u.system, "scaleLength": u.scale_length, "lengthUnit": u.length_unit},
++        "blenderAxes": "right-handed, +Z up", "armatures": sorted(a.name for a in bpy.data.armatures), "embeddedScripts": sorted(t.name for t in bpy.data.texts),
++        "linkedLibraries": sorted(l.filepath for l in bpy.data.libraries), "objects": out,
++    }
++
++
++def topology_body(d, o):
++    topo = R.topology(len(d["vertices"]), d["polygons"], d["edges"])
++    return {
++        "summary": summary(d, topo), "normalsPoint": orientation(d, topo),
++        "note": "polygons is the authored topology, with corners in winding order. triangles is only Blender's own division of those polygons, kept for calculating.",
++        "edges": d["edges"], "polygons": d["polygons"], "polygonMaterials": d["polygonMaterials"], "polygonSmooth": d["polygonSmooth"],
++        "materials": [s.material.name if s.material else None for s in o.material_slots], "sharpEdges": d["sharpEdges"], "seamEdges": d["seamEdges"],
++        "triangulation": {"triangles": d["triangles"], "trianglePolygons": d["trianglePolygons"]},
++        "components": topo["components"], "defects": defects(d, topo),
++    }
++
++
++def geometry_body(d, o):
++    to_world = rows(o.matrix_world)
++    back = R.inverse(to_world)
++    return {
++        "note": "Local values are Blender's stored 32-bit numbers, unrounded. Row k belongs to source vertex or polygon k.",
++        "matrices": {"convention": "row by row, for column vectors: world = localToWorld * local", "localToWorld": to_world, "worldToLocal": R.tidy(back, 12), "mirrored": R.det3(to_world) < 0},
++        "local": {k: d[k] for k in ("vertices", "vertexNormals", "polygonNormals", "polygonAreas", "polygonCenters")},
++        "world": {"vertices": R.tidy([R.apply(to_world, p) for p in d["vertices"]])},
++        "uvLayers": d["uvLayers"],
++        "vertexGroups": [{"name": g.name, "weights": [[v.index, w.weight] for v in o.data.vertices for w in v.groups if w.group == g.index]} for g in o.vertex_groups],
++    }
++
++
++def evaluated(o):
++    """The mesh after its modifiers. Kept apart, and never used in place of the authored one."""
++    if not o.modifiers: return None
++    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
++    me = ev.to_mesh()
++    d = mesh_data(me)
++    ev.to_mesh_clear()
++    return d
++
++
++def extract(source, out, name, mesh=None):
++    before = R.sha256(source) if os.path.isfile(source) else None
++    editing = open_source(source)
++    o = select_mesh(mesh)
++    os.makedirs(out, exist_ok=True)
++    head = {"name": name, "sourceSha256": before}
++    scene, d, ev = describe_scene(), mesh_data(o.data), evaluated(o)
++    R.write(os.path.join(out, "scene-inspection.json"), "scene", head, scene)
++    R.write(os.path.join(out, f"{name}-topology.json"), "topology", head, topology_body(d, o))
++    R.write(os.path.join(out, f"{name}-geometry.json"), "geometry", head, geometry_body(d, o))
++    extra = os.path.join(out, f"{name}-evaluated.json")
++    if ev:
++        topo = R.topology(len(ev["vertices"]), ev["polygons"], ev["edges"])
++        R.write(extra, "evaluated", head, {"summary": summary(ev, topo), "modifiers": [m.type for m in o.modifiers], **{k: ev[k] for k in ("vertices", "edges", "polygons", "triangles", "trianglePolygons", "polygonNormals", "polygonAreas")}})
++    after = R.sha256(source)
++    if after != before: raise RuntimeError("the source file changed while it was being read")
++    R.write(os.path.join(out, "source-manifest.json"), "manifest", head, {
++        "file": os.path.basename(source), "bytes": os.path.getsize(source), "sha256Before": before, "sha256After": after, "savedByBlender": ".".join(map(str, bpy.data.version)),
++        "extractedWith": {"blender": bpy.app.version_string, "build": bpy.app.build_hash.decode(), "python": sys.version.split()[0]},
++        "safety": {"background": bpy.app.background, "embeddedScriptsAllowed": bpy.context.preferences.filepaths.use_scripts_auto_execute, "factorySettings": bpy.app.factory_startup, "savesSource": False},
++        "savedInEditMode": editing, "editModeNote": "These objects were taken out of Edit Mode in memory. Their stored vertices, edges and polygons did not change." if editing else None,
++        "selection": {"object": o.name, "data": o.data.name, "how": "named with --mesh" if mesh else "the only mesh object in the file", "excluded": [f"{x.name} ({x.type})" for x in sorted(bpy.data.objects, key=lambda x: x.name) if x != o]},
++        "authored": "modifiers are not applied", "evaluatedFile": os.path.basename(extra) if ev else None, "evaluatedNote": None if ev else "The mesh has no modifiers, so there is no separate evaluated shape.",
++    })
++    return o
++
++
++def main():
++    p = argparse.ArgumentParser(prog="extract_reference.py")
++    p.add_argument("--source", required=True); p.add_argument("--out", required=True)
++    p.add_argument("--name", default="reference", help="first part of the output file names"); p.add_argument("--mesh", help="object to read, when the file has more than one mesh")
++    a = p.parse_args(script_args())
++    try: o = extract(a.source, a.out, a.name, a.mesh)
++    except SelectionError as e:
++        print(f"SELECTION ERROR: {e}", file=sys.stderr)
++        sys.stderr.flush()
++        os._exit(2)
++    print(f'extracted "{o.name}" to {a.out}')
++
++
++if __name__ == "__main__": main()
+diff --git a/gem-rumble/tools/reference-geometry/profiles/__init__.py b/gem-rumble/tools/reference-geometry/profiles/__init__.py
+new file mode 100644
+index 0000000..26da092
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/profiles/__init__.py
+@@ -0,0 +1 @@
++"""One file per reference model. Everything a profile says about meaning is inferred, never read from the .blend file."""
+diff --git a/gem-rumble/tools/reference-geometry/profiles/generic.py b/gem-rumble/tools/reference-geometry/profiles/generic.py
+new file mode 100644
+index 0000000..4a33333
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/profiles/generic.py
+@@ -0,0 +1,36 @@
++"""The profile used when none is named. It orients any mesh by its own shape and says nothing about what it is."""
++import refmath as R
++
++DESCRIPTION = "Any mesh: axes from its shape, no named regions"
++
++
++def frame(ctx):
++    """Longest direction to y, next to x. Axes are the world axes nearest to the principal axes."""
++    W, axes = ctx["world"], [a["axis"] for a in R.surface(ctx["world"])["axes"]]
++    free, picked = [0, 1, 2], []
++    for a in axes[:2]:
++        k = max(free, key=lambda k: abs(a[k]))
++        free.remove(k); picked.append([float(i == k) for i in range(3)])
++    y, x = picked
++    box = R.bounds(W["points"])
++    return {"origin": box["center"], "x": x, "y": y, "length": max(box["size"]), "notes": {
++        "x": "measured: world axis nearest the second principal axis", "y": "measured: world axis nearest the longest principal axis", "z": "x cross y",
++        "origin": "measured: middle of the bounding box", "scale": "1 unit is the longest side of the bounding box"}}
++
++
++def regions(ctx): return ["whole"] * ctx["polygonCount"], {"whole": {"status": "not analysed", "rule": "the whole mesh"}}
++def landmarks(ctx): return [], []
++
++
++def sections(ctx):
++    b, out = R.bounds(ctx["mesh"]["points"]), []
++    for k, name in enumerate("xyz"):
++        n, across = [float(i == k) for i in range(3)], [float(i == (k + 1) % 3) for i in range(3)]
++        for i in range(ctx["options"]["sections"]):
++            o = [0.0, 0.0, 0.0]
++            o[k] = b["min"][k] + b["size"][k] * (i + 0.5) / ctx["options"]["sections"]
++            out.append({"id": f"{name}{i + 1:02d}", "group": f"across-{name}", "origin": o, "normal": n, "across": across, "outline": 12})
++    return out
++
++
++def measurements(ctx): return {}
+diff --git a/gem-rumble/tools/reference-geometry/profiles/glove.py b/gem-rumble/tools/reference-geometry/profiles/glove.py
+new file mode 100644
+index 0000000..22a3544
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/profiles/glove.py
+@@ -0,0 +1,222 @@
++"""Crumb's glove, `reference/crumb gloves.blend`. Every region and landmark here is inferred from the shape.
++
++If the glove is remodelled, THUMB_BASE must be chosen again. The profile stops with a message when that loop is missing.
++"""
++import math
++
++import refmath as R
++
++DESCRIPTION = "Crumb's mitten: cuff, wrist, palm, fingers and thumb"
++OWNER_SAYS = "left"  # from the GR-4.1 brief
++THUMB_BASE = [22, 168, 19, 62, 170, 60, 149]  # source vertices of the authored edge loop where the thumb leaves the hand
++VIEWS = {"front": "fingertips", "back": "cuff end", "left": "little-finger side", "right": "thumb side", "top": "back of the hand", "bottom": "palm side"}  # what Blender's own views show
++STEP = 0.005  # spacing of the scan along the hand, in normalized units
++
++
++def split_thumb(ctx):
++    """Polygons on the thumb side of the base loop, which must be a real loop of edges that cuts the mesh in two."""
++    pairs = {R.edge(a, THUMB_BASE[(i + 1) % len(THUMB_BASE)]) for i, a in enumerate(THUMB_BASE)}
++    if not pairs <= {R.edge(*e) for e in ctx["edges"]}: raise ValueError("glove profile: the thumb's base loop is not in this mesh. Choose THUMB_BASE again")
++    near = {}
++    for i, p in enumerate(ctx["polygons"]):
++        for k, a in enumerate(p): near.setdefault(R.edge(a, p[(k + 1) % len(p)]), []).append(i)
++    sides, left = [], set(range(len(ctx["polygons"])))
++    while left:
++        side, stack = set(), [min(left)]
++        while stack:
++            i = stack.pop()
++            if i in side: continue
++            side.add(i)
++            p = ctx["polygons"][i]
++            for k, a in enumerate(p):
++                e = R.edge(a, p[(k + 1) % len(p)])
++                if e not in pairs: stack += near[e]
++        sides.append(side); left -= side
++    if len(sides) != 2: raise ValueError(f"glove profile: the thumb's base loop makes {len(sides)} pieces, not 2. Choose THUMB_BASE again")
++    return min(sides, key=len)
++
++
++def frame(ctx):
++    W = ctx["world"]
++    P, longest = W["points"], R.surface(W)["axes"][0]["axis"]
++    k = max(range(3), key=lambda k: abs(longest[k]))  # the hand was modelled along a world axis, so use that and record how far off the principal axis is
++    axis = [float(i == k) for i in range(3)]
++    spans = [min(p[k] for p in P), max(p[k] for p in P)]
++    flat = [0.0, 0.0]  # flat area facing out at each end: the cuff is cut off flat, the fingertips are not
++    middle = [[0.0] * 3, [0.0] * 3]
++    for t in W["tris"]:
++        n = R.tri_cross(P, t)
++        a, c = R.norm(n) / 2, R.mul(R.add(R.add(P[t[0]], P[t[1]]), P[t[2]]), 1 / 3)
++        for end, s in ((0, -1), (1, 1)):
++            if n[k] * s / (2 * a) > 0.99 and abs(c[k] - spans[end]) < 0.02 * (spans[1] - spans[0]): flat[end] += a; middle[end] = R.add(middle[end], R.mul(c, a))
++    cuff = 0 if flat[0] > flat[1] else 1
++    y, origin = R.mul(axis, 1.0 if cuff == 0 else -1.0), R.mul(middle[cuff], 1 / flat[cuff])
++    thumb = split_thumb(ctx)
++    tip = R.mul([sum(P[v][i] for v in {v for f in thumb for v in ctx["polygons"][f]}) for i in range(3)], 1 / len({v for f in thumb for v in ctx["polygons"][f]}))
++    others = [i for i in range(3) if i != k]
++    body = {v for i, p in enumerate(ctx["polygons"]) if i not in thumb for v in p}
++    size = {i: max(P[v][i] for v in body) - min(P[v][i] for v in body) for i in others}
++    w = max(others, key=lambda i: size[i])
++    x = [float(i == w) * (1 if tip[w] > origin[w] else -1) for i in range(3)]
++    length = max(R.dot(R.sub(p, origin), y) for p in P)
++    return {"origin": origin, "x": x, "y": y, "length": length, "notes": {
++        "x": "across the palm, towards the thumb. The direction is measured. That this lobe is the thumb is inferred",
++        "y": "from wrist to fingertips. The axis is measured. That the flat end is the cuff is inferred",
++        "z": "x cross y. See handedness for which side is the palm",
++        "origin": "wrist attachment center: middle of the flat area that closes the cuff. Its position is measured, its purpose inferred",
++        "scale": "1 unit is the distance from the origin to the farthest fingertip point, along y",
++        "tilt": {"degreesFromLongestPrincipalAxis": math.degrees(math.acos(min(1, abs(longest[k])))), "why": "The thumb pulls the principal axis sideways. The glove is modelled along a Blender axis, so that axis is used"},
++        "flatAreaAtEnds": {"cuff": flat[cuff], "fingertips": flat[1 - cuff]}, "bodySizeWithoutThumb": {"xyz"[i]: s for i, s in size.items()}}}
++
++
++def scan(ctx):
++    """Size of the largest outline at even steps from cuff (0) to fingertips (1)."""
++    if "scan" not in ctx:
++        rows = []
++        for i in range(1, round(1 / STEP)):
++            c = R.section(ctx["mesh"], [0, i * STEP, 0], [0, 1, 0], [1, 0, 0])["contours"]
++            rows.append({"y": i * STEP, "area": c[0]["area"], "width": c[0]["width"], "thickness": c[0]["thickness"], "perimeter": c[0]["perimeter"], "center": c[0]["centroid"], "count": len(c)})
++        ctx["scan"] = rows
++    return ctx["scan"]
++
++
++def limits(ctx):
++    """Where each region starts along y, found from changes in the outline."""
++    if "limits" in ctx: return ctx["limits"]
++    rows = scan(ctx)
++    lip = max(range(1, len(rows) // 4), key=lambda i: rows[i - 1]["perimeter"] - rows[i]["perimeter"])
++    before = [r for r in rows if rows[lip]["y"] <= r["y"] < 0.5]
++    wrist = min(before, key=lambda r: r["area"])
++    slim = [r["y"] for r in before if r["area"] <= 1.1 * wrist["area"]]
++    split = [r["y"] for r in rows if r["count"] > 1]
++    lean = lambda i: (rows[i + 5]["center"][2] - rows[i - 5]["center"][2]) / (rows[i + 5]["y"] - rows[i - 5]["y"])
++    first = next(i for i, r in enumerate(rows) if r["y"] > max(split) + 5 * STEP)
++    slopes = [(rows[i]["y"], lean(i)) for i in range(first, len(rows) - 15)]
++    top = max(s for _, s in slopes)
++    bend = next(y for y, s in slopes if s > top / 2)
++    after = [r for r in rows if r["y"] > max(split)]
++    widest = max(r["width"] for r in after)
++    ctx["limits"] = {"lipEnd": rows[lip]["y"] - STEP / 2, "wristNarrowest": wrist["y"], "wristStart": min(slim), "wristEnd": max(slim), "thumbSeparate": [min(split), max(split)], "fingerBend": bend, "fingertip": next(r["y"] for r in after if r["width"] < 0.9 * widest)}
++    return ctx["limits"]
++
++
++def regions(ctx):
++    L, thumb = limits(ctx), split_thumb(ctx)
++    P, ring = ctx["mesh"]["points"], set(THUMB_BASE)
++    names, polys = [], ctx["polygons"]
++    for i, p in enumerate(polys):
++        y = sum(P[v][1] for v in p) / len(p)
++        if i in thumb: names.append("thumb")
++        elif ring & set(p): names.append("thumb-transition")
++        else: names.append("cuff-lip" if y < L["lipEnd"] else "cuff" if y < L["wristStart"] else "wrist" if y < L["wristEnd"] else "palm" if y < L["fingerBend"] else "fingers" if y < L["fingertip"] else "fingertip")
++    rules = {
++        "cuff-lip": f"before y {L['lipEnd']:.4f}, where the outline steps in the most. Includes the flat face that closes the cuff",
++        "cuff": f"from the lip to y {L['wristStart']:.3f}", "wrist": f"y {L['wristStart']:.3f} to {L['wristEnd']:.3f}, where the outline's area is within 10% of its smallest",
++        "palm": f"y {L['wristEnd']:.3f} to {L['fingerBend']:.3f}", "fingers": f"y {L['fingerBend']:.3f} to {L['fingertip']:.3f}, from where the middle line starts to bend. One mitten body with no separate fingers",
++        "fingertip": f"past y {L['fingertip']:.3f}, where the width drops below 90% of the finger body's widest",
++        "thumb": f"beyond the authored edge loop through source vertices {THUMB_BASE}", "thumb-transition": "polygons of the hand that touch that loop"}
++    return names, {k: {"status": "inferred", "rule": v + ("" if k.startswith("thumb") else ". Polygons are placed by the average of their corners, so edges are uneven")} for k, v in rules.items()}
++
++
++def thumb_axis(ctx):
++    P, thumb = ctx["mesh"]["points"], split_thumb(ctx)
++    mean = lambda vs: R.mul([sum(P[v][k] for v in vs) for k in range(3)], 1 / len(vs))
++    base = mean(THUMB_BASE)
++    inner = sorted({v for f in thumb for v in ctx["polygons"][f]} - set(THUMB_BASE))
++    axis = R.unit(R.sub(mean(inner), base))
++    tip = max(inner, key=lambda v: R.dot(R.sub(P[v], base), axis))
++    return base, axis, tip, R.dot(R.sub(P[tip], base), axis)
++
++
++def handedness(ctx):
++    """Which hand this is, from three directions: fingers, thumb and palm."""
++    rows, L = scan(ctx), limits(ctx)
++    near = lambda y: min(rows, key=lambda r: abs(r["y"] - y))
++    curl = rows[-3]["center"][2] - near(L["wristNarrowest"])["center"][2]
++    base, axis, tip, length = thumb_axis(ctx)
++    lean = ctx["mesh"]["points"][tip][2] - near(L["wristNarrowest"])["center"][2]
++    if curl * lean <= 0: return {"status": "uncertain", "why": "the fingers and thumb bend to opposite sides", "ownerSays": OWNER_SAYS, "agrees": None}
++    palm = [0.0, 0.0, math.copysign(1.0, curl)]
++    hand = "left" if R.dot(R.cross(palm, [0, 1, 0]), [1, 0, 0]) > 0 else "right"
++    return {
++        "status": "inferred", "geometry": hand, "ownerSays": OWNER_SAYS, "agrees": hand == OWNER_SAYS, "palmFaces": palm,
++        "evidence": {"fingertipOffsetTowardsPalm": abs(curl), "thumbTipOffsetTowardsPalm": abs(lean), "mirroredInBlender": ctx["mirrored"]},
++        "rule": "On a left hand, palm x fingers points to the thumb. On a right hand it points away from it",
++        "action": "Reported only. Nothing was mirrored"}
++
++
++def landmarks(ctx):
++    L, P = limits(ctx), ctx["mesh"]["points"]
++    names, polys, out = regions(ctx)[0], ctx["polygons"], []
++    used = lambda r: sorted({v for i, p in enumerate(polys) if names[i] in r for v in p})
++    body = used(["cuff-lip", "cuff", "wrist", "palm", "fingers", "fingertip", "thumb-transition"])
++
++    def put(id, region, point, how, vertex=None): out.append({"id": id, "region": region, "position": point, "sourceVertex": vertex, "positionIs": "measured", "meaningIs": "inferred", "method": how})
++    def at(id, region, v, how): put(id, region, P[v][:], how, v)
++    put("wrist-attachment-center", "cuff-lip", [0.0, 0.0, 0.0], "middle of the flat area that closes the cuff")
++    lip = used(["cuff-lip"])
++    for id, k, s in (("cuff-opening-thumb-side", 0, 1), ("cuff-opening-little-finger-side", 0, -1), ("cuff-opening-palm-side", 2, 1), ("cuff-opening-back-side", 2, -1)): at(id, "cuff-lip", max(lip, key=lambda v: P[v][k] * s), "farthest cuff lip vertex in that direction")
++    slice_at = lambda y: R.section(ctx["mesh"], [0, y, 0], [0, 1, 0], [1, 0, 0])["contours"][0]
++    put("cuff-lip-step-center", "cuff-lip", slice_at(L["lipEnd"])["centroid"], "middle of the outline where the lip steps in")
++    c = slice_at(L["wristNarrowest"])
++    put("wrist-narrowest-center", "wrist", c["centroid"], "middle of the outline with the smallest area between cuff and thumb")
++    for id, s in (("wrist-thumb-side", 1), ("wrist-little-finger-side", -1)): put(id, "wrist", max(c["points"], key=lambda p: p[0] * s), "widest point of that outline")
++    palm = [v for v in used(["palm", "thumb-transition"]) if v in body and v not in THUMB_BASE]
++    at("palm-little-finger-edge", "palm", min(palm, key=lambda v: P[v][0]), "farthest palm vertex from the thumb side")
++    put("finger-bend-center", "fingers", slice_at(L["fingerBend"])["centroid"], "middle of the outline where the middle line starts to bend")
++    at("fingertip", "fingertip", max(body, key=lambda v: P[v][1]), "farthest vertex from the cuff")
++    base, axis, tip, length = thumb_axis(ctx)
++    put("thumb-base-center", "thumb", base, "average of the thumb's base loop")
++    at("thumb-tip", "thumb", tip, "farthest thumb vertex along the thumb's axis")
++    cleft = max((v for v in used(["thumb"]) if P[v][1] <= L["thumbSeparate"][0] + 1e-9), key=lambda v: P[v][1])
++    at("thumb-cleft", "thumb", cleft, "vertex where outlines across the hand split into hand and thumb")
++    at("thumb-outer-junction", "thumb-transition", min(THUMB_BASE, key=lambda v: P[v][1]), "base loop vertex nearest the cuff")
++    missing = [{"name": n, "why": w} for n, w in (
++        ("separate fingers and finger gaps", "the finger end is one smooth mitten body"), ("knuckles and finger joints", "no edges or bumps mark them. Only one overall bend can be measured"),
++        ("thumb joint", "the thumb has no crease along its length"), ("seams, stitching and fold lines", "no seam or sharp edge is marked"),
++        ("inside of the cuff", "the cuff is closed by a flat face, so there is no opening or wall thickness to measure"))]
++    return out, missing
++
++
++def sections(ctx):
++    L, out = limits(ctx), []
++
++    def put(id, group, origin, normal, across, outline=12): out.append({"id": id, "group": group, "origin": origin, "normal": normal, "across": across, "outline": outline})
++    def cut(group, ys):
++        for y in ys: put(f"{group}-{round(y * 1000):03d}", group, [0.0, y, 0.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0])
++    between = lambda a, b, n: [round(a + (b - a) * i / (n - 1), 3) for i in range(n)]
++    lo, hi = L["thumbSeparate"]
++    base_y = [ctx["mesh"]["points"][v][1] for v in THUMB_BASE]
++    cut("cuff", [round(L["lipEnd"] / 2, 3), round(L["lipEnd"] - 0.003, 3), round(L["lipEnd"] + 0.006, 3), round((L["lipEnd"] + L["wristStart"]) / 2, 3), round(L["wristStart"] - 0.01, 3)])
++    cut("wrist", sorted({*between(L["wristStart"], L["wristEnd"], 3), round(L["wristNarrowest"], 3)}))
++    cut("transition", between(min(base_y) - 0.01, lo - 0.004, 9) + between(lo + 0.002, hi, 3))
++    cut("palm", between(hi + 0.006, L["fingerBend"], 3))
++    cut("fingers", between(L["fingerBend"] + 0.03, L["fingertip"], 5))
++    cut("fingertip", between(L["fingertip"] + 0.02, 0.995, 5))
++    b = R.bounds(ctx["mesh"]["points"])
++    for i in range(7):
++        x = round(b["min"][0] + b["size"][0] * (i + 0.5) / 7, 3)
++        put(f"side-{i + 1}", "longitudinal-side", [x, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 24)
++        z = round(b["min"][2] + b["size"][2] * (i + 0.5) / 7, 3)
++        put(f"flat-{i + 1}", "longitudinal-flat", [0.0, 0.0, z], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], 24)
++    base, axis, tip, length = thumb_axis(ctx)
++    for f in (-0.3, -0.15, 0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9): put(f"thumb-{'in' if f < 0 else 'at'}-{abs(round(f * 100)):02d}", "thumb" if f >= 0 else "thumb-transition", R.add(base, R.mul(axis, f * length)), axis, [0.0, 1.0, 0.0], 8)
++    return out
++
++
++def measurements(ctx):
++    L, rows = limits(ctx), scan(ctx)
++    base, axis, tip, length = thumb_axis(ctx)
++    near = lambda y: {k: v for k, v in min(rows, key=lambda r: abs(r["y"] - y)).items() if k in ("y", "width", "thickness", "perimeter", "area")}
++    lip, neck = near(L["lipEnd"] - 0.01), near(L["lipEnd"] + 0.01)
++    past = [r for r in rows if r["y"] > L["thumbSeparate"][1]]
++    P, ring = ctx["mesh"]["points"], THUMB_BASE
++    return {
++        "status": "sizes are measured, names are inferred", "unit": "normalized, hand length = 1", "handedness": handedness(ctx), "limitsAlongY": L,
++        "cuffLip": {**lip, "length": L["lipEnd"], "standsProud": {"eachSideAcross": (lip["width"] - neck["width"]) / 2, "eachSideThrough": (lip["thickness"] - neck["thickness"]) / 2}},
++        "cuffBelowLip": neck, "wristNarrowest": near(L["wristNarrowest"]), "handJustPastThumb": near(L["thumbSeparate"][1] + STEP), "handWidestPastThumb": max(r["width"] for r in past),
++        "fingerBend": {**near(L["fingerBend"]), "tipOffsetTowardsPalm": abs(rows[-3]["center"][2] - min(rows, key=lambda r: abs(r["y"] - L["fingerBend"]))["center"][2])},
++        "thumb": {"axis": axis, "length": length, "baseLoopLength": sum(math.dist(P[a], P[ring[i - 1]]) for i, a in enumerate(ring)), "degreesFromFingers": math.degrees(math.acos(axis[1])), "degreesTowardsPalm": math.degrees(math.asin(abs(axis[2]))),
++                  "separateFromHand": {"from": L["thumbSeparate"][0], "to": L["thumbSeparate"][1], "note": "the only part of y where an outline across the hand shows hand and thumb apart"}},
++        "scanAlongY": [{k: r[k] for k in ("y", "width", "thickness", "perimeter", "area", "center", "count")} for r in rows[::4]],
++    }
+diff --git a/gem-rumble/tools/reference-geometry/refmath.py b/gem-rumble/tools/reference-geometry/refmath.py
+new file mode 100644
+index 0000000..2e19ea1
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/refmath.py
+@@ -0,0 +1,382 @@
++"""Geometry maths for reference models. Plain Python: no Blender, no other packages.
++
++A mesh here is {"points": [[x, y, z]], "tris": [[a, b, c]], "polyOf": [polygon index of each triangle]}, with
++triangles wound so that their normals point outwards.
++"""
++import bisect
++import hashlib
++import json
++import math
++import random
++
++SCHEMA = "reference-geometry/1"
++
++
++# ---------- vectors and matrices (matrices are 4x4, row by row, and act on column vectors) ----------
++def sub(a, b): return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
++def add(a, b): return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
++def mul(a, k): return [a[0] * k, a[1] * k, a[2] * k]
++def dot(a, b): return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
++def cross(a, b): return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
++def norm(a): return math.sqrt(dot(a, a))
++def lerp(a, b, t): return [a[i] + (b[i] - a[i]) * t for i in range(3)]
++
++
++def unit(a):
++    length = norm(a)
++    return mul(a, 1 / length) if length else [0.0, 0.0, 0.0]
++
++
++def matmul(a, b): return [[sum(a[r][k] * b[k][c] for k in range(4)) for c in range(4)] for r in range(4)]
++def apply(m, p): return [m[r][0] * p[0] + m[r][1] * p[1] + m[r][2] * p[2] + m[r][3] for r in range(3)]
++def turn(m, v): return [m[r][0] * v[0] + m[r][1] * v[1] + m[r][2] * v[2] for r in range(3)]
++def det3(m): return dot(m[0][:3], cross(m[1][:3], m[2][:3]))
++
++
++def inverse(m):
++    """Inverse of an affine matrix."""
++    d = det3(m)
++    if abs(d) < 1e-15: raise ValueError("the matrix flattens space and cannot be inverted")
++    a, b, c = m[0][:3], m[1][:3], m[2][:3]
++    cols = [mul(cross(b, c), 1 / d), mul(cross(c, a), 1 / d), mul(cross(a, b), 1 / d)]
++    rows = [[cols[k][r] for k in range(3)] for r in range(3)]
++    t = [m[r][3] for r in range(3)]
++    return [rows[r] + [-dot(rows[r], t)] for r in range(3)] + [[0.0, 0.0, 0.0, 1.0]]
++
++
++def eigen(m):
++    """Eigenvalues and vectors of a symmetric 3x3 matrix, largest first (Jacobi rotations)."""
++    a, v = [r[:] for r in m], [[float(i == j) for j in range(3)] for i in range(3)]
++    for _ in range(60):
++        p, q = max(((0, 1), (0, 2), (1, 2)), key=lambda k: abs(a[k[0]][k[1]]))
++        if abs(a[p][q]) < 1e-15: break
++        h = (a[q][q] - a[p][p]) / (2 * a[p][q])
++        t = (1 if h >= 0 else -1) / (abs(h) + math.sqrt(h * h + 1))
++        c = 1 / math.sqrt(t * t + 1)
++        s = t * c
++        for k in range(3): a[k][p], a[k][q] = c * a[k][p] - s * a[k][q], s * a[k][p] + c * a[k][q]
++        for k in range(3): a[p][k], a[q][k] = c * a[p][k] - s * a[q][k], s * a[p][k] + c * a[q][k]
++        for k in range(3): v[k][p], v[k][q] = c * v[k][p] - s * v[k][q], s * v[k][p] + c * v[k][q]
++    out = []
++    for i in sorted(range(3), key=lambda i: -a[i][i]):
++        axis = [v[k][i] for k in range(3)]
++        if max(axis, key=abs) < 0: axis = mul(axis, -1)  # the sign means nothing, so make it repeatable
++        out.append((a[i][i], axis))
++    return out
++
++
++# ---------- measuring ----------
++def tri_cross(P, t): return cross(sub(P[t[1]], P[t[0]]), sub(P[t[2]], P[t[0]]))
++
++
++def bounds(P):
++    lo, hi = [min(p[k] for p in P) for k in range(3)], [max(p[k] for p in P) for k in range(3)]
++    return {"min": lo, "max": hi, "size": sub(hi, lo), "center": mul(add(lo, hi), 0.5)}
++
++
++def surface(mesh):
++    """Area, area centroid and principal axes, integrated exactly over the triangles."""
++    P, total, first = mesh["points"], 0.0, [0.0] * 3
++    second = [[0.0] * 3 for _ in range(3)]
++    for t in mesh["tris"]:
++        a, s = norm(tri_cross(P, t)) / 2, [sum(P[i][k] for i in t) for k in range(3)]
++        total += a
++        for k in range(3):
++            first[k] += a * s[k] / 3
++            for j in range(3): second[k][j] += a / 12 * (sum(P[i][k] * P[i][j] for i in t) + s[k] * s[j])
++    if not total: raise ValueError("the surface has no area")
++    c = mul(first, 1 / total)
++    axes = eigen([[second[k][j] / total - c[k] * c[j] for j in range(3)] for k in range(3)])
++    return {"area": total, "centroid": c, "axes": [{"axis": v, "spread": math.sqrt(max(0.0, w))} for w, v in axes]}
++
++
++def solid(mesh):
++    """Signed volume and its centroid. Only meaningful for a closed, consistently wound surface."""
++    P, v6, c = mesh["points"], 0.0, [0.0] * 3
++    for a, b, d in mesh["tris"]:
++        v = dot(P[a], cross(P[b], P[d]))
++        v6 += v
++        for k in range(3): c[k] += v * (P[a][k] + P[b][k] + P[d][k]) / 4
++    return {"volume": v6 / 6, "centroid": mul(c, 1 / v6) if abs(v6) > 1e-15 else None}
++
++
++def oriented_box(P, axes):
++    spans = [(min(dot(p, a) for p in P), max(dot(p, a) for p in P)) for a in axes]
++    c = [sum(axes[i][k] * sum(spans[i]) / 2 for i in range(3)) for k in range(3)]
++    return {"center": c, "axes": axes, "size": [b - a for a, b in spans]}
++
++
++def nearest_on_triangle(p, a, b, c):
++    ab, ac, ap = sub(b, a), sub(c, a), sub(p, a)
++    d1, d2 = dot(ab, ap), dot(ac, ap)
++    if d1 <= 0 and d2 <= 0: return a
++    bp = sub(p, b)
++    d3, d4 = dot(ab, bp), dot(ac, bp)
++    if d3 >= 0 and d4 <= d3: return b
++    vc = d1 * d4 - d3 * d2
++    if vc <= 0 <= d1 and d3 <= 0: return lerp(a, b, d1 / (d1 - d3) if d1 != d3 else 0)
++    cp = sub(p, c)
++    d5, d6 = dot(ab, cp), dot(ac, cp)
++    if d6 >= 0 and d5 <= d6: return c
++    vb = d5 * d2 - d1 * d6
++    if vb <= 0 <= d2 and d6 <= 0: return lerp(a, c, d2 / (d2 - d6) if d2 != d6 else 0)
++    va = d3 * d6 - d5 * d4
++    if va <= 0 and d4 >= d3 and d5 >= d6:
++        k = (d4 - d3) + (d5 - d6)
++        return lerp(b, c, (d4 - d3) / k if k else 0)
++    k = 1 / (va + vb + vc)
++    return add(a, add(mul(ab, vb * k), mul(ac, vc * k)))
++
++
++def distance_to_surface(p, mesh):
++    P = mesh["points"]
++    return min(norm(sub(p, nearest_on_triangle(p, P[a], P[b], P[c]))) for a, b, c in mesh["tris"])
++
++
++# ---------- topology ----------
++def edge(a, b): return (a, b) if a < b else (b, a)
++
++
++def topology(count, polygons, edges):
++    """Defects and connected pieces of a polygon mesh, as authored."""
++    uses = {edge(*e): [] for e in edges}
++    for i, p in enumerate(polygons):
++        for k, a in enumerate(p): uses.setdefault(edge(a, p[(k + 1) % len(p)]), []).append((i, a < p[(k + 1) % len(p)]))
++    boundary = sorted(e for e, u in uses.items() if len(u) == 1)
++    parent = list(range(count))
++
++    def root(i):
++        while parent[i] != i: parent[i] = parent[parent[i]]; i = parent[i]
++        return i
++    for a, b in uses: parent[max(root(a), root(b))] = min(root(a), root(b))
++    groups = {}
++    for i in range(count): groups.setdefault(root(i), []).append(i)
++    where = {r: k for k, r in enumerate(sorted(groups))}
++    pieces = [{"vertices": groups[r], "polygons": [], "edges": 0} for r in sorted(groups)]
++    for i, p in enumerate(polygons): pieces[where[root(p[0])]]["polygons"].append(i)
++    for a, _ in uses: pieces[where[root(a)]]["edges"] += 1
++    for p in pieces: p["eulerCharacteristic"] = len(p["vertices"]) - p["edges"] + len(p["polygons"])
++    fans = []  # vertices where two or more separate fans of faces touch at one point
++    at = {}
++    for i, p in enumerate(polygons):
++        for k, a in enumerate(p): at.setdefault(a, []).append((p[k - 1], p[(k + 1) % len(p)]))
++    for v, ends in sorted(at.items()):
++        link = {}
++        for a, b in ends: link.setdefault(a, set()).add(b); link.setdefault(b, set()).add(a)
++        seen, stack = set(), [min(link)]
++        while stack:
++            n = stack.pop()
++            if n not in seen: seen.add(n); stack += link[n]
++        if len(seen) < len(link): fans.append(v)
++    return {
++        "boundaryEdges": boundary, "boundaryLoops": loops(boundary),
++        "nonManifoldEdges": sorted(e for e, u in uses.items() if len(u) > 2),
++        "looseEdges": sorted(e for e, u in uses.items() if not u),
++        "looseVertices": sorted(set(range(count)) - set(v for e in uses for v in e)),
++        "nonManifoldVertices": fans,
++        "inconsistentWindingEdges": sorted(e for e, u in uses.items() if len(u) == 2 and u[0][1] == u[1][1]),
++        "components": pieces,
++    }
++
++
++def loops(edges):
++    """Joins edges end to end. A loop that closes repeats nothing; a chain that does not is marked open."""
++    link, out = {}, []
++    for a, b in edges: link.setdefault(a, set()).add(b); link.setdefault(b, set()).add(a)
++    while link:
++        ends = sorted(v for v in link if len(link[v]) % 2)
++        start = at = ends[0] if ends else min(link)
++        path = [start]
++        while link.get(at):
++            to = min(link[at])
++            for x, y in ((at, to), (to, at)):
++                link[x].discard(y)
++                if not link[x]: del link[x]
++            at = to
++            if at == start: break
++            path.append(at)
++        out.append({"closed": at == start, "vertices": path})
++    return out
++
++
++def is_closed(t): return not (t["boundaryEdges"] or t["nonManifoldEdges"] or t["looseEdges"] or t["inconsistentWindingEdges"])
++
++
++# ---------- cross-sections ----------
++def plane_axes(normal, across):
++    """In-plane axes u and v with u x v = normal. u is the given direction, flattened onto the plane."""
++    n = unit(normal)
++    u = sub(across, mul(n, dot(across, n)))
++    if norm(u) < 1e-9: raise ValueError("the across direction is parallel to the plane normal")
++    u = unit(u)
++    return n, u, cross(n, u)
++
++
++def section(mesh, origin, normal, across, tol=1e-9):
++    """Every contour where a plane cuts the surface, in order.
++
++    A vertex lying on the plane counts as just above it, so each contour stays whole and a face lying in the plane adds
++    nothing. Seen from the tip of the normal, outer contours run anticlockwise and holes run clockwise.
++    """
++    P = mesh["points"]
++    n, u, v = plane_axes(normal, across)
++    d = [dot(sub(p, origin), n) for p in P]
++    d = [0.0 if abs(x) < tol else x for x in d]
++    out, into, nodes = {}, {}, {}
++    for i, t in enumerate(mesh["tris"]):
++        up = [d[k] >= 0 for k in t]
++        if all(up) or not any(up): continue
++        rise = fall = None
++        for k in range(3):
++            a, b = t[k], t[(k + 1) % 3]
++            if up[k] == up[(k + 1) % 3]: continue
++            e = edge(a, b)
++            if e not in nodes:
++                s = d[e[0]] / (d[e[0]] - d[e[1]])
++                nodes[e] = {"edge": list(e), "t": s, "p": lerp(P[e[0]], P[e[1]], s)}
++            if up[k]: rise = e
++            else: fall = e
++        out.setdefault(rise, []).append((fall, i))  # from where the outline leaves the upper side to where it returns
++        into[fall] = into.get(fall, 0) + 1
++    contours = []
++    while any(out.values()):
++        live = sorted(e for e in out if out[e])
++        heads = [e for e in live if len(out[e]) > into.get(e, 0)]
++        start = at = (heads or live)[0]
++        path, faces = [at], []
++        while out.get(at):
++            out[at].sort()
++            to, face = out[at].pop(0)
++            into[to] -= 1
++            faces.append(face)
++            at = to
++            if at == start: break
++            path.append(at)
++        closed = at == start
++        pts, src, via = [], [], []
++        for k, e in enumerate(path):  # points that fall on one vertex are the same point, so keep one
++            p = nodes[e]["p"]
++            if pts and norm(sub(p, pts[-1])) <= tol * 10:
++                if via and k < len(faces): via[-1] = faces[k]
++                continue
++            pts.append(p); src.append(nodes[e]); via.append(faces[k] if k < len(faces) else None)
++        while closed and len(pts) > 1 and norm(sub(pts[0], pts[-1])) <= tol * 10: pts.pop(); src.pop(); via.pop()
++        if len(pts) < (3 if closed else 2): continue
++        flat = [[dot(sub(p, origin), u), dot(sub(p, origin), v)] for p in pts]
++        contours.append({"closed": closed, "points": pts, "flat": flat, "edges": [s["edge"] for s in src], "t": [s["t"] for s in src], "triangles": via, **measure(flat, closed)})
++    contours.sort(key=lambda c: (-abs(c["area"] or 0), c["edges"]))
++    for c in contours: c["centroid"] = add(origin, add(mul(u, c["flatCentroid"][0]), mul(v, c["flatCentroid"][1])))
++    return {"origin": origin, "normal": n, "u": u, "v": v, "contours": contours}
++
++
++def measure(F, closed):
++    n, pairs = len(F), list(zip(F, F[1:] + F[:1])) if closed else list(zip(F, F[1:]))
++    lengths = [math.dist(a, b) for a, b in pairs]
++    x, y = [p[0] for p in F], [p[1] for p in F]
++    out = {"width": max(x) - min(x), "thickness": max(y) - min(y), "perimeter": sum(lengths), "area": None}
++    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in pairs) / 2 if closed else 0
++    if closed and abs(area) > 1e-15:
++        out["area"] = area
++        out["flatCentroid"] = [sum((a[k] + b[k]) * (a[0] * b[1] - b[0] * a[1]) for a, b in pairs) / (6 * area) for k in (0, 1)]
++        out["roundness"] = 4 * math.pi * abs(area) / out["perimeter"] ** 2  # 1 for a circle
++        out["solidity"] = abs(area) / polygon_area(hull(F))  # 1 when nothing curves inwards
++    else:
++        whole = sum(lengths) or 1
++        out["flatCentroid"] = [sum((a[k] + b[k]) / 2 * s for (a, b), s in zip(pairs, lengths)) / whole for k in (0, 1)]
++    return out
++
++
++def polygon_area(F): return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(F, F[1:] + F[:1])) / 2
++
++
++def hull(F):
++    pts = sorted(set(map(tuple, F)))
++
++    def half(ps):
++        h = []
++        for p in ps:
++            while len(h) > 1 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0: h.pop()
++            h.append(p)
++        return h[:-1]
++    return [list(p) for p in half(pts) + half(pts[::-1])]
++
++
++def to_segment(p, a, b):
++    d = [b[0] - a[0], b[1] - a[1]]
++    l2 = d[0] ** 2 + d[1] ** 2
++    t = max(0.0, min(1.0, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l2)) if l2 else 0.0
++    return math.dist(p, [a[0] + d[0] * t, a[1] + d[1] * t])
++
++
++def simplify(contour, count, plane):
++    """One contour as exactly `count` points, ready to be one outline of a loft.
++
++    The points that matter least to the area go first. If the contour has too few points, its longest edges are split.
++    All points stay on the exact contour. Every outline runs anticlockwise and starts at the point nearest in angle to
++    +u, seen from the centroid, so point k of one outline roughly matches point k of the next.
++    """
++    L, c = [p[:] for p in contour["flat"]], contour["flatCentroid"]
++    if contour["area"] < 0: L.reverse()
++    while len(L) > count:
++        cost = [abs(polygon_area([L[k - 1], L[k], L[(k + 1) % len(L)]])) for k in range(len(L))]
++        L.pop(min(range(len(L)), key=lambda k: (cost[k], k)))
++    while len(L) < count:
++        k = max(range(len(L)), key=lambda k: (math.dist(L[k], L[(k + 1) % len(L)]), -k))
++        b = L[(k + 1) % len(L)]
++        L.insert(k + 1, [(L[k][0] + b[0]) / 2, (L[k][1] + b[1]) / 2])
++    start = min(range(len(L)), key=lambda k: abs(math.atan2(L[k][1] - c[1], L[k][0] - c[0])))
++    L = L[start:] + L[:start]
++
++    def far(A, B):  # greatest distance from outline A to outline B, looking at 17 places on every edge
++        return max(min(to_segment([a[0] + (b[0] - a[0]) * s / 16, a[1] + (b[1] - a[1]) * s / 16], p, q) for p, q in zip(B, B[1:] + B[:1])) for a, b in zip(A, A[1:] + A[:1]) for s in range(17))
++    E = contour["flat"]
++    o, u, v = plane["origin"], plane["u"], plane["v"]
++    area = abs(contour["area"])
++    return {"points": [add(o, add(mul(u, p[0]), mul(v, p[1]))) for p in L], "maxError": max(far(E, L), far(L, E)), "areaError": polygon_area(L) / area - 1}
++
++
++# ---------- surface samples ----------
++def sample(mesh, count, seed):
++    """Points spread evenly by area. The surface is cut into `count` equal shares and one point is drawn in each."""
++    P, sums, total, rnd = mesh["points"], [], 0.0, random.Random(seed)
++    for t in mesh["tris"]: total += norm(tri_cross(P, t)) / 2; sums.append(total)
++    out = []
++    for i in range(count):
++        k = min(bisect.bisect_right(sums, (i + rnd.random()) / count * total), len(sums) - 1)
++        r, s = math.sqrt(rnd.random()), rnd.random()
++        bary = [round(1 - r, 9), round(r * (1 - s), 9)]
++        bary.append(round(1 - bary[0] - bary[1], 9))
++        a, b, c = (P[j] for j in mesh["tris"][k])
++        out.append({"triangle": k, "barycentric": bary, "point": [a[j] * bary[0] + b[j] * bary[1] + c[j] * bary[2] for j in range(3)], "normal": unit(tri_cross(P, mesh["tris"][k]))})
++    return out
++
++
++# ---------- files ----------
++def tidy(v, places=9):
++    """Rounds calculated numbers, so the same input always gives the same text."""
++    if isinstance(v, float):
++        if not math.isfinite(v): raise ValueError("a calculated number is not finite")
++        return round(v, places) + 0.0
++    if isinstance(v, dict): return {k: tidy(x, places) for k, x in v.items()}
++    if isinstance(v, (list, tuple)): return [tidy(x, places) for x in v]
++    return v
++
++
++def dumps(v, pad=""):
++    line = json.dumps(v, ensure_ascii=False, allow_nan=False)
++    if len(line) < 150 or not isinstance(v, (dict, list)) or (isinstance(v, list) and not any(isinstance(x, (dict, list)) for x in v)): return line
++    inner = pad + " "
++    if isinstance(v, dict): return "{\n" + ",\n".join(f"{inner}{json.dumps(k)}: {dumps(x, inner)}" for k, x in v.items()) + f"\n{pad}}}"
++    return "[\n" + ",\n".join(inner + dumps(x, inner) for x in v) + f"\n{pad}]"
++
++
++def write(path, kind, head, body):
++    with open(path, "w", encoding="utf-8", newline="\n") as f: f.write(dumps({"schema": SCHEMA, "kind": kind, **head, **body}) + "\n")
++
++
++def read(path):
++    with open(path, encoding="utf-8") as f: return json.load(f)
++
++
++def sha256(path):
++    with open(path, "rb") as f: return hashlib.sha256(f.read()).hexdigest()
+diff --git a/gem-rumble/tools/reference-geometry/render_reference.py b/gem-rumble/tools/reference-geometry/render_reference.py
+new file mode 100644
+index 0000000..3ebdcae
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/render_reference.py
+@@ -0,0 +1,253 @@
++"""Draws the source model, and separately the exported JSON, without opening Blender's window.
++
++    blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python render_reference.py -- \
++        --source model.blend --in folder --name glove --profile glove --out pictures
++
++The JSON pictures are built in an empty scene from the topology and normalized files alone.
++"""
++import argparse
++import importlib
++import os
++import sys
++import tempfile
++
++import bpy
++import numpy as np
++from mathutils import Matrix, Vector
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++sys.dont_write_bytecode = True
++import extract_reference as X
++import refmath as R
++
++# name: (direction the camera looks from, up)
++VIEWS = {
++    "front": ((0, -1, 0), (0, 0, 1)), "back": ((0, 1, 0), (0, 0, 1)), "left": ((-1, 0, 0), (0, 0, 1)), "right": ((1, 0, 0), (0, 0, 1)),
++    "top": ((0, 0, 1), (0, 1, 0)), "bottom": ((0, 0, -1), (0, -1, 0)), "three-quarter": ((1, -1, 0.8), (0, 0, 1)), "three-quarter below": ((1, -1, -0.8), (0, 0, 1)),
++}
++PAPER = (0.93, 0.93, 0.92)
++COLOURS = [(0.93, 0.55, 0.14), (0.16, 0.5, 0.86), (0.2, 0.66, 0.38), (0.84, 0.25, 0.27), (0.56, 0.36, 0.8), (0.1, 0.65, 0.68), (0.9, 0.42, 0.68), (0.55, 0.5, 0.2)]
++SIZE = 560
++
++
++def material(rgb):
++    key = "ref-" + "-".join(f"{c:.3f}" for c in rgb)
++    m = bpy.data.materials.get(key) or bpy.data.materials.new(key)
++    m.diffuse_color = (*rgb, 1); m.roughness = 0.9
++    return m
++
++
++def put(name, data, colours=()):
++    o = bpy.data.objects.new(name, data)
++    for c in colours: data.materials.append(material(c))
++    bpy.context.scene.collection.objects.link(o)
++    return o
++
++
++def solid(points, polygons, colours=((0.72, 0.72, 0.74),), which=None):
++    me = bpy.data.meshes.new("json")
++    me.from_pydata([tuple(p) for p in points], [], polygons)
++    o = put("json", me, colours)
++    if which: me.polygons.foreach_set("material_index", which)
++    return o
++
++
++def lines(paths, rgb, thick):
++    cu = bpy.data.curves.new("lines", "CURVE")
++    cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", thick, 1
++    for pts, closed in paths:
++        s = cu.splines.new("POLY")
++        s.points.add(len(pts) - 1)
++        for p, q in zip(s.points, pts): p.co = (*q, 1)
++        s.use_cyclic_u = closed
++    return put("lines", cu, [rgb])
++
++
++def dots(points, radius, rgb):
++    corners, faces = [(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)], [(0, 1, 2), (0, 3, 1), (0, 2, 3), (1, 3, 2)]
++    return solid([[p[k] + c[k] * radius for k in range(3)] for p in points for c in corners], [[i * 4 + k for k in f] for i in range(len(points)) for f in faces], [rgb])
++
++
++class Stage:
++    """One camera with fixed framing, so every view has the same scale."""
++
++    def __init__(self, center, reach):
++        sc = bpy.context.scene
++        sc.render.engine, sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = "BLENDER_WORKBENCH", SIZE, SIZE, 100
++        sc.render.image_settings.file_format, sc.render.image_settings.compression, sc.view_settings.view_transform = "PNG", 100, "Standard"
++        d = sc.display
++        d.shading.light, d.shading.color_type, d.shading.show_cavity, d.render_aa = "STUDIO", "MATERIAL", False, "8"
++        sc.render.film_transparent, sc.render.image_settings.color_mode = True, "RGBA"  # the background would otherwise come from each file's own world
++        cam = bpy.data.cameras.new("ref")
++        cam.type, cam.ortho_scale, cam.clip_end = "ORTHO", reach * 1.12, reach * 20
++        self.camera, self.center, self.reach, self.texts = put("ref", cam), Vector(center), reach, []
++        sc.camera = self.camera
++
++    def write(self, text, at, size, centred=False):
++        t = bpy.data.curves.new("text", "FONT")
++        t.body, t.size = text, size
++        if centred: t.align_x = t.align_y = "CENTER"
++        o = put("text", t, [(0.08, 0.08, 0.1)])
++        o.matrix_world = Matrix.Translation(at) @ self.turn.to_4x4()
++        self.texts.append(o)
++
++    def look(self, away, up):
++        back = Vector(away).normalized()
++        right = Vector(up).cross(back).normalized()
++        self.right, self.up, self.back = right, back.cross(right), back
++        self.turn = Matrix((right, self.up, back)).transposed()
++        self.camera.matrix_world = Matrix.Translation(self.center + back * self.reach * 5) @ self.turn.to_4x4()
++        for o in self.texts: bpy.data.objects.remove(o)
++        self.texts = []
++
++    def shoot(self, caption=""):
++        r = self.reach
++        if caption: self.write(caption, self.center + self.back * r * 4 - self.right * r * 0.53 - self.up * r * 0.535, r * 0.036)
++        with tempfile.TemporaryDirectory() as d:
++            bpy.context.scene.render.filepath = os.path.join(d, "x.png")
++            bpy.ops.render.render(write_still=True)
++            im = bpy.data.images.load(os.path.join(d, "x.png"))
++            px = np.empty(SIZE * SIZE * 4, dtype=np.float32)
++            im.pixels.foreach_get(px)
++            bpy.data.images.remove(im)
++        px = px.reshape(SIZE, SIZE, 4)
++        px[:, :, :3] = px[:, :, :3] * px[:, :, 3:] + np.array(PAPER, dtype=np.float32) * (1 - px[:, :, 3:])
++        px[:, :, 3] = 1
++        return px
++
++
++def sheet(tiles, across, path):
++    down = -(-len(tiles) // across)
++    out = np.ones((down * SIZE, across * SIZE, 4), dtype=np.float32) * np.array([*PAPER, 1], dtype=np.float32)
++    for i, t in enumerate(tiles): y, x = (down - 1 - i // across) * SIZE, i % across * SIZE; out[y:y + SIZE, x:x + SIZE] = t
++    im = bpy.data.images.new("sheet", across * SIZE, down * SIZE)
++    im.pixels.foreach_set(out.ravel())
++    im.filepath_raw, im.file_format = os.path.abspath(path), "PNG"
++    im.save()
++    bpy.data.images.remove(im)
++
++
++def framing(points):
++    b = R.bounds(points)
++    return b["center"], max(b["size"])
++
++
++def source_stage(path, mesh=None):
++    X.open_source(path)
++    o = X.select_mesh(mesh)
++    for x in bpy.data.objects: x.hide_render = x != o
++    o.data.materials.clear()
++    o.data.materials.append(material((0.72, 0.72, 0.74)))
++    o.modifiers.clear()
++    pts = [list(o.matrix_world @ v.co) for v in o.data.vertices]
++    return o, pts, Stage(*framing(pts))
++
++
++def json_shape(folder, name):
++    """The model rebuilt from its normalized coordinates and put back in Blender's world."""
++    bpy.ops.wm.read_factory_settings(use_empty=True)
++    topo, nrm = R.read(os.path.join(folder, f"{name}-topology.json")), R.read(os.path.join(folder, f"{name}-normalized.json"))
++    to = nrm["matrices"]["normalizedToWorld"]
++    return topo, nrm, to, [R.apply(to, p) for p in nrm["vertices"]]
++
++
++def view_pixels(stage):
++    out = {}
++    for v, (a, up) in VIEWS.items(): stage.look(a, up); out[v] = stage.shoot()
++    return out
++
++
++def compare(source, folder, name, mesh=None):
++    """Draws the source and the JSON shape alike and counts the pixels that differ."""
++    was = view_pixels(source_stage(source, mesh)[2])
++    topo, _, _, pts = json_shape(folder, name)
++    solid(pts, topo["polygons"])
++    now = view_pixels(Stage(*framing(pts)))
++    return [{"view": v, "pixels": SIZE * SIZE, "modelPixels": int((np.abs(was[v] - was[v][0, 0]).max(axis=2) > 0.01).sum()), "differing": int((np.abs(was[v] - now[v]).max(axis=2) > 4 / 255).sum())} for v in VIEWS]
++
++
++def draw(source, folder, name, out, profile="generic", mesh=None):
++    os.makedirs(out, exist_ok=True)
++    seen = getattr(importlib.import_module(f"profiles.{profile}"), "VIEWS", {})
++    label = lambda v: v.capitalize() + (f": {seen[v]}" if v in seen else "")
++
++    def tour(stage, note, views=VIEWS):
++        tiles = []
++        for v in views: stage.look(*VIEWS[v]); tiles.append(stage.shoot(f"{label(v)} ({note})"))
++        return tiles
++    o, pts, stage = source_stage(source, mesh)
++    sheet(tour(stage, "source"), 4, os.path.join(out, "source-views.png"))
++    thin = stage.reach * 0.0016
++    lines([([pts[i] for i in e.vertices], False) for e in o.data.edges], (0.1, 0.12, 0.2), thin)
++    four = ["top", "bottom", "right", "three-quarter below"]
++    sheet(tour(stage, "source edges", four), 4, os.path.join(out, "source-wireframe.png"))
++
++    topo, nrm, to, pts = json_shape(folder, name)
++    solid(pts, topo["polygons"])
++    stage = Stage(*framing(pts))
++    sheet(tour(stage, "from JSON"), 4, os.path.join(out, "json-views.png"))
++
++    cuts = R.read(os.path.join(folder, f"{name}-cross-sections.json"))["sections"]
++    groups = list(dict.fromkeys(q["group"] for q in cuts))
++    lengthwise = [g for g in groups if g.startswith("longitudinal")]
++    for file, kind in (("cross-sections.png", "exact"), ("simplified-outlines.png", "simplified")):
++        tiles = []
++        for note, chosen in (("outlines across", [g for g in groups if g not in lengthwise]), ("outlines lengthwise", lengthwise)):
++            if not chosen: continue
++            json_shape(folder, name)
++            stage = Stage(*framing(pts))
++            for i, g in enumerate(chosen):
++                paths = [([R.apply(to, p) for p in c[kind]["points"]], c["closed"]) for q in cuts if q["group"] == g for c in q["contours"] if kind in c]
++                lines(paths, COLOURS[groups.index(g) % len(COLOURS)], thin * 1.3)
++                if kind == "simplified": dots([p for path, _ in paths for p in path], thin * 2.6, (0.1, 0.12, 0.2))
++            tiles += tour(stage, f"{note}, {kind}", ["bottom", "three-quarter below"])
++        sheet(tiles, 4, os.path.join(out, file))
++
++    names = list(dict.fromkeys(nrm["polygonRegions"]))
++    marks = R.read(os.path.join(folder, f"{name}-landmarks.json"))["landmarks"]
++    json_shape(folder, name)
++    solid(pts, topo["polygons"], [tuple(0.35 + 0.6 * c for c in COLOURS[i % len(COLOURS)]) for i in range(len(names))], [names.index(r) for r in nrm["polygonRegions"]])
++    stage, tiles = Stage(*framing(pts)), []
++    for v in four[:3]:
++        stage.look(*VIEWS[v])
++        extra = []
++        for i, m in enumerate(marks):
++            p = Vector(R.apply(to, m["position"]))
++            front = p + stage.back * (stage.reach * 2 - (p - stage.center).dot(stage.back))  # in front of the model, so none is hidden
++            extra.append(dots([front], thin * 3.2, (0.75, 0.05, 0.1)))
++            stage.write(str(i + 1), front + stage.right * thin * 11 + stage.up * thin * 9 + stage.back * thin * 20, stage.reach * 0.036, True)
++        tiles.append(stage.shoot(f"{label(v)} (inferred)"))
++        for o in extra: bpy.data.objects.remove(o)
++    json_shape(folder, name)
++    stage = Stage(*framing(pts))
++    stage.look(*VIEWS["top"])
++    corner, gap = stage.center - stage.right * stage.reach * 0.5 + stage.up * stage.reach * 0.47, stage.reach * 0.0385
++    for i, m in enumerate(marks): stage.write(f"{i + 1}  {m['id']}", corner - stage.up * gap * i, stage.reach * 0.034)
++    for i, r in enumerate(names):
++        at = corner - stage.up * gap * (len(marks) + 1 + i)
++        dots([at + stage.right * gap * 0.3 + stage.up * gap * 0.25], gap * 0.28, tuple(0.35 + 0.6 * c for c in COLOURS[i % len(COLOURS)])); stage.write(r, at + stage.right * gap, stage.reach * 0.034)
++    tiles.append(stage.shoot())
++    sheet(tiles, 4, os.path.join(out, "landmarks.png"))
++
++    tiles = []
++    for file in sorted((f for f in os.listdir(folder) if f.startswith(f"{name}-surface-")), key=lambda f: int(f.split("-")[-1][:-5])):
++        json_shape(folder, name)
++        stage, s = Stage(*framing(pts)), R.read(os.path.join(folder, file))
++        for i, r in enumerate(names):
++            some = [R.apply(to, x[0]) for x in s["samples"] if x[4] == r]
++            if some: dots(some, stage.reach * 0.1 / s["count"] ** 0.5, COLOURS[i % len(COLOURS)])
++        stage.look(*VIEWS["bottom"])
++        tiles.append(stage.shoot(f"{label('bottom')} ({s['count']} samples)"))
++    if tiles: sheet(tiles, len(tiles), os.path.join(out, "surface-samples.png"))
++
++
++def main():
++    p = argparse.ArgumentParser(prog="render_reference.py")
++    for k in ("--source", "--out"): p.add_argument(k, required=True)
++    p.add_argument("--in", dest="folder", required=True); p.add_argument("--name", default="reference"); p.add_argument("--profile", default="generic"); p.add_argument("--mesh")
++    a = p.parse_args(X.script_args())
++    draw(a.source, a.folder, a.name, a.out, a.profile, a.mesh)
++    print(f"drew {a.name} to {a.out}")
++
++
++if __name__ == "__main__": main()
+diff --git a/gem-rumble/tools/reference-geometry/schema/geometry-reference.schema.json b/gem-rumble/tools/reference-geometry/schema/geometry-reference.schema.json
+new file mode 100644
+index 0000000..e613b11
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/schema/geometry-reference.schema.json
+@@ -0,0 +1,1573 @@
++{
++ "$schema": "https://json-schema.org/draft/2020-12/schema",
++ "title": "Reference geometry",
++ "description": "One schema for every file the reference tools write. The kind field picks the definition.",
++ "type": "object",
++ "required": [
++  "schema",
++  "kind",
++  "name",
++  "sourceSha256"
++ ],
++ "properties": {
++  "schema": {
++   "const": "reference-geometry/1"
++  },
++  "kind": {
++   "enum": [
++    "manifest",
++    "scene",
++    "topology",
++    "geometry",
++    "evaluated",
++    "normalized",
++    "landmarks",
++    "measurements",
++    "sections",
++    "surface",
++    "validation"
++   ]
++  },
++  "name": {
++   "type": "string"
++  },
++  "sourceSha256": {
++   "type": "string",
++   "pattern": "^[0-9a-f]{64}$"
++  }
++ },
++ "allOf": [
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "manifest"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/manifest"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "scene"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/scene"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "topology"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/topology"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "geometry"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/geometry"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "evaluated"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/evaluated"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "normalized"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/normalized"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "landmarks"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/landmarks"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "measurements"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/measurements"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "sections"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/sections"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "surface"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/surface"
++   }
++  },
++  {
++   "if": {
++    "properties": {
++     "kind": {
++      "const": "validation"
++     }
++    }
++   },
++   "then": {
++    "$ref": "#/$defs/validation"
++   }
++  }
++ ],
++ "$defs": {
++  "vec3": {
++   "type": "array",
++   "items": {
++    "type": "number"
++   },
++   "minItems": 3,
++   "maxItems": 3
++  },
++  "matrix": {
++   "type": "array",
++   "items": {
++    "type": "array",
++    "items": {
++     "type": "number"
++    },
++    "minItems": 4,
++    "maxItems": 4
++   },
++   "minItems": 4,
++   "maxItems": 4
++  },
++  "triangle": {
++   "type": "array",
++   "items": {
++    "type": "integer",
++    "minimum": 0
++   },
++   "minItems": 3,
++   "maxItems": 3
++  },
++  "box": {
++   "type": "object",
++   "required": [
++    "min",
++    "max",
++    "size",
++    "center"
++   ],
++   "properties": {
++    "min": {
++     "$ref": "#/$defs/vec3"
++    },
++    "max": {
++     "$ref": "#/$defs/vec3"
++    },
++    "size": {
++     "$ref": "#/$defs/vec3"
++    },
++    "center": {
++     "$ref": "#/$defs/vec3"
++    }
++   }
++  },
++  "summary": {
++   "type": "object",
++   "required": [
++    "vertices",
++    "edges",
++    "polygons",
++    "triangulated",
++    "polygonTypes",
++    "components",
++    "closed"
++   ],
++   "properties": {
++    "vertices": {
++     "type": "integer",
++     "minimum": 0
++    },
++    "edges": {
++     "type": "integer",
++     "minimum": 0
++    },
++    "polygons": {
++     "type": "integer",
++     "minimum": 0
++    },
++    "triangulated": {
++     "type": "integer",
++     "minimum": 0
++    },
++    "polygonTypes": {
++     "type": "object",
++     "required": [
++      "triangles",
++      "quads",
++      "ngons"
++     ],
++     "properties": {
++      "triangles": {
++       "type": "integer",
++       "minimum": 0
++      },
++      "quads": {
++       "type": "integer",
++       "minimum": 0
++      },
++      "ngons": {
++       "type": "integer",
++       "minimum": 0
++      }
++     }
++    },
++    "components": {
++     "type": "integer",
++     "minimum": 0
++    },
++    "closed": {
++     "type": "boolean"
++    }
++   }
++  },
++  "manifest": {
++   "type": "object",
++   "required": [
++    "file",
++    "bytes",
++    "sha256Before",
++    "sha256After",
++    "savedByBlender",
++    "extractedWith",
++    "safety",
++    "savedInEditMode",
++    "selection",
++    "evaluatedFile"
++   ],
++   "properties": {
++    "file": {
++     "type": "string"
++    },
++    "bytes": {
++     "type": "integer",
++     "minimum": 0
++    },
++    "sha256Before": {
++     "type": "string"
++    },
++    "sha256After": {
++     "type": "string"
++    },
++    "savedByBlender": {
++     "type": "string"
++    },
++    "extractedWith": {
++     "type": "object",
++     "required": [
++      "blender",
++      "build",
++      "python"
++     ],
++     "properties": {
++      "blender": {
++       "type": "string"
++      },
++      "build": {
++       "type": "string"
++      },
++      "python": {
++       "type": "string"
++      }
++     }
++    },
++    "safety": {
++     "type": "object",
++     "required": [
++      "background",
++      "embeddedScriptsAllowed",
++      "factorySettings",
++      "savesSource"
++     ],
++     "properties": {
++      "background": {
++       "type": "boolean"
++      },
++      "embeddedScriptsAllowed": {
++       "const": false
++      },
++      "factorySettings": {
++       "type": "boolean"
++      },
++      "savesSource": {
++       "const": false
++      }
++     }
++    },
++    "savedInEditMode": {
++     "type": "array",
++     "items": {
++      "type": "string"
++     }
++    },
++    "selection": {
++     "type": "object",
++     "required": [
++      "object",
++      "data",
++      "how",
++      "excluded"
++     ],
++     "properties": {
++      "object": {
++       "type": "string"
++      },
++      "data": {
++       "type": "string"
++      },
++      "how": {
++       "type": "string"
++      },
++      "excluded": {
++       "type": "array",
++       "items": {
++        "type": "string"
++       }
++      }
++     }
++    },
++    "evaluatedFile": {
++     "type": [
++      "string",
++      "null"
++     ]
++    }
++   }
++  },
++  "scene": {
++   "type": "object",
++   "required": [
++    "scenes",
++    "activeScene",
++    "units",
++    "armatures",
++    "embeddedScripts",
++    "objects"
++   ],
++   "properties": {
++    "scenes": {
++     "type": "array",
++     "items": {
++      "type": "string"
++     }
++    },
++    "activeScene": {
++     "type": "string"
++    },
++    "units": {
++     "type": "object",
++     "required": [
++      "system",
++      "scaleLength",
++      "lengthUnit"
++     ],
++     "properties": {
++      "system": {
++       "type": "string"
++      },
++      "scaleLength": {
++       "type": "number"
++      },
++      "lengthUnit": {
++       "type": "string"
++      }
++     }
++    },
++    "armatures": {
++     "type": "array",
++     "items": {
++      "type": "string"
++     }
++    },
++    "embeddedScripts": {
++     "type": "array",
++     "items": {
++      "type": "string"
++     }
++    },
++    "objects": {
++     "type": "array",
++     "items": {
++      "type": "object",
++      "required": [
++       "name",
++       "type",
++       "isMesh",
++       "matrixWorld",
++       "scale"
++      ],
++      "properties": {
++       "name": {
++        "type": "string"
++       },
++       "type": {
++        "type": "string"
++       },
++       "isMesh": {
++        "type": "boolean"
++       },
++       "matrixWorld": {
++        "$ref": "#/$defs/matrix"
++       },
++       "scale": {
++        "$ref": "#/$defs/vec3"
++       }
++      }
++     }
++    }
++   }
++  },
++  "topology": {
++   "type": "object",
++   "required": [
++    "summary",
++    "normalsPoint",
++    "edges",
++    "polygons",
++    "polygonMaterials",
++    "polygonSmooth",
++    "materials",
++    "triangulation",
++    "components",
++    "defects"
++   ],
++   "properties": {
++    "summary": {
++     "$ref": "#/$defs/summary"
++    },
++    "normalsPoint": {
++     "type": "string"
++    },
++    "edges": {
++     "type": "array",
++     "items": {
++      "type": "array",
++      "items": {
++       "type": "integer",
++       "minimum": 0
++      },
++      "minItems": 2,
++      "maxItems": 2
++     }
++    },
++    "polygons": {
++     "type": "array",
++     "items": {
++      "type": "array",
++      "items": {
++       "type": "integer",
++       "minimum": 0
++      },
++      "minItems": 3
++     }
++    },
++    "polygonMaterials": {
++     "type": "array",
++     "items": {
++      "type": "integer",
++      "minimum": 0
++     }
++    },
++    "polygonSmooth": {
++     "type": "array",
++     "items": {
++      "type": "boolean"
++     }
++    },
++    "materials": {
++     "type": "array",
++     "items": {
++      "type": [
++       "string",
++       "null"
++      ]
++     }
++    },
++    "triangulation": {
++     "type": "object",
++     "required": [
++      "triangles",
++      "trianglePolygons"
++     ],
++     "properties": {
++      "triangles": {
++       "type": "array",
++       "items": {
++        "$ref": "#/$defs/triangle"
++       }
++      },
++      "trianglePolygons": {
++       "type": "array",
++       "items": {
++        "type": "integer",
++        "minimum": 0
++       }
++      }
++     }
++    },
++    "components": {
++     "type": "array",
++     "items": {
++      "type": "object",
++      "required": [
++       "vertices",
++       "polygons",
++       "edges",
++       "eulerCharacteristic"
++      ],
++      "properties": {
++       "vertices": {
++        "type": "array",
++        "items": {
++         "type": "integer",
++         "minimum": 0
++        }
++       },
++       "polygons": {
++        "type": "array",
++        "items": {
++         "type": "integer",
++         "minimum": 0
++        }
++       },
++       "edges": {
++        "type": "integer",
++        "minimum": 0
++       },
++       "eulerCharacteristic": {
++        "type": "integer"
++       }
++      }
++     }
++    },
++    "defects": {
++     "type": "object",
++     "required": [
++      "boundaryEdges",
++      "boundaryLoops",
++      "nonManifoldEdges",
++      "nonManifoldVertices",
++      "looseEdges",
++      "looseVertices",
++      "inconsistentWindingEdges",
++      "zeroLengthEdges",
++      "zeroAreaPolygons",
++      "verticesAtSamePoint",
++      "nonPlanarPolygons",
++      "concavePolygons",
++      "selfIntersectingPolygons"
++     ],
++     "properties": {
++      "boundaryEdges": {
++       "type": "array",
++       "items": {
++        "type": "array",
++        "items": {
++         "type": "integer",
++         "minimum": 0
++        },
++        "minItems": 2,
++        "maxItems": 2
++       }
++      },
++      "boundaryLoops": {
++       "type": "array",
++       "items": {
++        "type": "object",
++        "required": [
++         "closed",
++         "vertices"
++        ],
++        "properties": {
++         "closed": {
++          "type": "boolean"
++         },
++         "vertices": {
++          "type": "array",
++          "items": {
++           "type": "integer",
++           "minimum": 0
++          }
++         }
++        }
++       }
++      },
++      "nonManifoldEdges": {
++       "type": "array",
++       "items": {
++        "type": "array",
++        "items": {
++         "type": "integer",
++         "minimum": 0
++        },
++        "minItems": 2,
++        "maxItems": 2
++       }
++      },
++      "nonManifoldVertices": {
++       "type": "array",
++       "items": {
++        "type": "integer",
++        "minimum": 0
++       }
++      },
++      "looseEdges": {
++       "type": "array",
++       "items": {
++        "type": "array",
++        "items": {
++         "type": "integer",
++         "minimum": 0
++        },
++        "minItems": 2,
++        "maxItems": 2
++       }
++      },
++      "looseVertices": {
++       "type": "array",
++       "items": {
++        "type": "integer",
++        "minimum": 0
++       }
++      },
++      "inconsistentWindingEdges": {
++       "type": "array",
++       "items": {
++        "type": "array",
++        "items": {
++         "type": "integer",
++         "minimum": 0
++        },
++        "minItems": 2,
++        "maxItems": 2
++       }
++      },
++      "zeroLengthEdges": {
++       "type": "array",
++       "items": {
++        "type": "integer",
++        "minimum": 0
++       }
++      },
++      "zeroAreaPolygons": {
++       "type": "array",
++       "items": {
++        "type": "integer",
++        "minimum": 0
++       }
++      },
++      "verticesAtSamePoint": {
++       "type": "array",
++       "items": {
++        "type": "array",
++        "items": {
++         "type": "integer",
++         "minimum": 0
++        }
++       }
++      },
++      "nonPlanarPolygons": {
++       "type": "array",
++       "items": {
++        "type": "object",
++        "required": [
++         "polygon",
++         "deviation"
++        ],
++        "properties": {
++         "polygon": {
++          "type": "integer",
++          "minimum": 0
++         },
++         "deviation": {
++          "type": "number"
++         }
++        }
++       }
++      },
++      "concavePolygons": {
++       "type": "array",
++       "items": {
++        "type": "integer",
++        "minimum": 0
++       }
++      },
++      "selfIntersectingPolygons": {
++       "type": "array",
++       "items": {
++        "type": "array",
++        "items": {
++         "type": "integer",
++         "minimum": 0
++        },
++        "minItems": 2,
++        "maxItems": 2
++       }
++      }
++     }
++    }
++   }
++  },
++  "geometry": {
++   "type": "object",
++   "required": [
++    "matrices",
++    "local",
++    "world",
++    "uvLayers",
++    "vertexGroups"
++   ],
++   "properties": {
++    "matrices": {
++     "type": "object",
++     "required": [
++      "localToWorld",
++      "worldToLocal",
++      "mirrored"
++     ],
++     "properties": {
++      "localToWorld": {
++       "$ref": "#/$defs/matrix"
++      },
++      "worldToLocal": {
++       "$ref": "#/$defs/matrix"
++      },
++      "mirrored": {
++       "type": "boolean"
++      }
++     }
++    },
++    "local": {
++     "type": "object",
++     "required": [
++      "vertices",
++      "vertexNormals",
++      "polygonNormals",
++      "polygonAreas",
++      "polygonCenters"
++     ],
++     "properties": {
++      "vertices": {
++       "type": "array",
++       "items": {
++        "$ref": "#/$defs/vec3"
++       }
++      },
++      "vertexNormals": {
++       "type": "array",
++       "items": {
++        "$ref": "#/$defs/vec3"
++       }
++      },
++      "polygonNormals": {
++       "type": "array",
++       "items": {
++        "$ref": "#/$defs/vec3"
++       }
++      },
++      "polygonAreas": {
++       "type": "array",
++       "items": {
++        "type": "number",
++        "minimum": 0
++       }
++      },
++      "polygonCenters": {
++       "type": "array",
++       "items": {
++        "$ref": "#/$defs/vec3"
++       }
++      }
++     }
++    },
++    "world": {
++     "type": "object",
++     "required": [
++      "vertices"
++     ],
++     "properties": {
++      "vertices": {
++       "type": "array",
++       "items": {
++        "$ref": "#/$defs/vec3"
++       }
++      }
++     }
++    },
++    "uvLayers": {
++     "type": "array",
++     "items": {
++      "type": "object",
++      "required": [
++       "name",
++       "corners"
++      ],
++      "properties": {
++       "name": {
++        "type": "string"
++       },
++       "corners": {
++        "type": "array",
++        "items": {
++         "type": "array",
++         "items": {
++          "type": "array",
++          "items": {
++           "type": "number"
++          },
++          "minItems": 2,
++          "maxItems": 2
++         }
++        }
++       }
++      }
++     }
++    },
++    "vertexGroups": {
++     "type": "array",
++     "items": {
++      "type": "object",
++      "required": [
++       "name",
++       "weights"
++      ],
++      "properties": {
++       "name": {
++        "type": "string"
++       },
++       "weights": {
++        "type": "array",
++        "items": {
++         "type": "array",
++         "items": {
++          "type": "number"
++         }
++        }
++       }
++      }
++     }
++    }
++   }
++  },
++  "evaluated": {
++   "type": "object",
++   "required": [
++    "summary",
++    "modifiers",
++    "vertices",
++    "edges",
++    "polygons",
++    "triangles",
++    "trianglePolygons",
++    "polygonNormals",
++    "polygonAreas"
++   ],
++   "properties": {
++    "summary": {
++     "$ref": "#/$defs/summary"
++    },
++    "modifiers": {
++     "type": "array",
++     "items": {
++      "type": "string"
++     }
++    },
++    "vertices": {
++     "type": "array",
++     "items": {
++      "$ref": "#/$defs/vec3"
++     }
++    },
++    "edges": {
++     "type": "array",
++     "items": {
++      "type": "array",
++      "items": {
++       "type": "integer",
++       "minimum": 0
++      },
++      "minItems": 2,
++      "maxItems": 2
++     }
++    },
++    "polygons": {
++     "type": "array",
++     "items": {
++      "type": "array",
++      "items": {
++       "type": "integer",
++       "minimum": 0
++      },
++      "minItems": 3
++     }
++    },
++    "triangles": {
++     "type": "array",
++     "items": {
++      "$ref": "#/$defs/triangle"
++     }
++    },
++    "trianglePolygons": {
++     "type": "array",
++     "items": {
++      "type": "integer",
++      "minimum": 0
++     }
++    },
++    "polygonNormals": {
++     "type": "array",
++     "items": {
++      "$ref": "#/$defs/vec3"
++     }
++    },
++    "polygonAreas": {
++     "type": "array",
++     "items": {
++      "type": "number"
++     }
++    }
++   }
++  },
++  "normalized": {
++   "type": "object",
++   "required": [
++    "profile",
++    "convention",
++    "matrices",
++    "vertices",
++    "polygonRegions",
++    "regionStatus"
++   ],
++   "properties": {
++    "profile": {
++     "type": "string"
++    },
++    "convention": {
++     "type": "object",
++     "required": [
++      "handed",
++      "axesInWorld",
++      "originInWorld",
++      "blenderUnitsPerUnit",
++      "mirrored"
++     ],
++     "properties": {
++      "handed": {
++       "const": "right"
++      },
++      "axesInWorld": {
++       "type": "object",
++       "required": [
++        "x",
++        "y",
++        "z"
++       ],
++       "properties": {
++        "x": {
++         "$ref": "#/$defs/vec3"
++        },
++        "y": {
++         "$ref": "#/$defs/vec3"
++        },
++        "z": {
++         "$ref": "#/$defs/vec3"
++        }
++       }
++      },
++      "originInWorld": {
++       "$ref": "#/$defs/vec3"
++      },
++      "blenderUnitsPerUnit": {
++       "type": "number"
++      },
++      "mirrored": {
++       "const": false
++      }
++     }
++    },
++    "matrices": {
++     "type": "object",
++     "required": [
++      "worldToNormalized",
++      "normalizedToWorld",
++      "localToNormalized",
++      "normalizedToLocal"
++     ],
++     "properties": {
++      "worldToNormalized": {
++       "$ref": "#/$defs/matrix"
++      },
++      "normalizedToWorld": {
++       "$ref": "#/$defs/matrix"
++      },
++      "localToNormalized": {
++       "$ref": "#/$defs/matrix"
++      },
++      "normalizedToLocal": {
++       "$ref": "#/$defs/matrix"
++      }
++     }
++    },
++    "vertices": {
++     "type": "array",
++     "items": {
++      "$ref": "#/$defs/vec3"
++     }
++    },
++    "polygonRegions": {
++     "type": "array",
++     "items": {
++      "type": "string"
++     }
++    },
++    "regionStatus": {
++     "enum": [
++      "inferred",
++      "not analysed"
++     ]
++    }
++   }
++  },
++  "landmarks": {
++   "type": "object",
++   "required": [
++    "unit",
++    "landmarks",
++    "notIdentified"
++   ],
++   "properties": {
++    "unit": {
++     "type": "string"
++    },
++    "landmarks": {
++     "type": "array",
++     "items": {
++      "type": "object",
++      "required": [
++       "id",
++       "region",
++       "position",
++       "sourceVertex",
++       "positionIs",
++       "meaningIs",
++       "method",
++       "blenderLocal"
++      ],
++      "properties": {
++       "id": {
++        "type": "string"
++       },
++       "region": {
++        "type": "string"
++       },
++       "position": {
++        "$ref": "#/$defs/vec3"
++       },
++       "sourceVertex": {
++        "type": [
++         "integer",
++         "null"
++        ]
++       },
++       "positionIs": {
++        "enum": [
++         "measured"
++        ]
++       },
++       "meaningIs": {
++        "enum": [
++         "inferred"
++        ]
++       },
++       "method": {
++        "type": "string"
++       },
++       "blenderLocal": {
++        "$ref": "#/$defs/vec3"
++       }
++      }
++     }
++    },
++    "notIdentified": {
++     "type": "array",
++     "items": {
++      "type": "object",
++      "required": [
++       "name",
++       "why"
++      ],
++      "properties": {
++       "name": {
++        "type": "string"
++       },
++       "why": {
++        "type": "string"
++       }
++      }
++     }
++    }
++   }
++  },
++  "measurements": {
++   "type": "object",
++   "required": [
++    "unit",
++    "blenderUnitsPerUnit",
++    "overall",
++    "regions",
++    "profile"
++   ],
++   "properties": {
++    "unit": {
++     "type": "string"
++    },
++    "blenderUnitsPerUnit": {
++     "type": "number"
++    },
++    "overall": {
++     "type": "object",
++     "required": [
++      "bounds",
++      "width",
++      "length",
++      "thickness",
++      "surfaceArea",
++      "surfaceCenter",
++      "volume",
++      "principalAxes",
++      "orientedBox"
++     ],
++     "properties": {
++      "bounds": {
++       "$ref": "#/$defs/box"
++      },
++      "width": {
++       "type": "number"
++      },
++      "length": {
++       "type": "number"
++      },
++      "thickness": {
++       "type": "number"
++      },
++      "surfaceArea": {
++       "type": "number"
++      },
++      "surfaceCenter": {
++       "$ref": "#/$defs/vec3"
++      },
++      "volume": {
++       "type": [
++        "number",
++        "null"
++       ]
++      },
++      "principalAxes": {
++       "type": "array",
++       "items": {
++        "type": "object",
++        "required": [
++         "axis",
++         "spread"
++        ],
++        "properties": {
++         "axis": {
++          "$ref": "#/$defs/vec3"
++         },
++         "spread": {
++          "type": "number"
++         }
++        }
++       },
++       "minItems": 3,
++       "maxItems": 3
++      },
++      "orientedBox": {
++       "type": "object",
++       "required": [
++        "center",
++        "axes",
++        "size"
++       ],
++       "properties": {
++        "center": {
++         "$ref": "#/$defs/vec3"
++        },
++        "axes": {
++         "type": "array",
++         "items": {
++          "$ref": "#/$defs/vec3"
++         }
++        },
++        "size": {
++         "$ref": "#/$defs/vec3"
++        }
++       }
++      }
++     }
++    },
++    "regions": {
++     "type": "object",
++     "additionalProperties": {
++      "type": "object",
++      "required": [
++       "status",
++       "rule",
++       "polygons",
++       "vertices",
++       "area"
++      ],
++      "properties": {
++       "status": {
++        "enum": [
++         "inferred",
++         "not analysed"
++        ]
++       },
++       "rule": {
++        "type": "string"
++       },
++       "polygons": {
++        "type": "integer",
++        "minimum": 0
++       },
++       "vertices": {
++        "type": "integer",
++        "minimum": 0
++       },
++       "area": {
++        "type": "number"
++       }
++      }
++     }
++    },
++    "profile": {
++     "type": "object"
++    }
++   }
++  },
++  "sections": {
++   "type": "object",
++   "required": [
++    "unit",
++    "notes",
++    "sections"
++   ],
++   "properties": {
++    "unit": {
++     "type": "string"
++    },
++    "notes": {
++     "type": "object"
++    },
++    "sections": {
++     "type": "array",
++     "items": {
++      "type": "object",
++      "required": [
++       "id",
++       "group",
++       "plane",
++       "contourCount",
++       "contours"
++      ],
++      "properties": {
++       "id": {
++        "type": "string"
++       },
++       "group": {
++        "type": "string"
++       },
++       "plane": {
++        "type": "object",
++        "required": [
++         "origin",
++         "normal",
++         "u",
++         "v"
++        ],
++        "properties": {
++         "origin": {
++          "$ref": "#/$defs/vec3"
++         },
++         "normal": {
++          "$ref": "#/$defs/vec3"
++         },
++         "u": {
++          "$ref": "#/$defs/vec3"
++         },
++         "v": {
++          "$ref": "#/$defs/vec3"
++         }
++        }
++       },
++       "contourCount": {
++        "type": "integer",
++        "minimum": 0
++       },
++       "contours": {
++        "type": "array",
++        "items": {
++         "type": "object",
++         "required": [
++          "contour",
++          "closed",
++          "hole",
++          "regions",
++          "width",
++          "thickness",
++          "perimeter",
++          "area",
++          "centroid",
++          "exact"
++         ],
++         "properties": {
++          "contour": {
++           "type": "integer",
++           "minimum": 0
++          },
++          "closed": {
++           "type": "boolean"
++          },
++          "hole": {
++           "type": "boolean"
++          },
++          "regions": {
++           "type": "object",
++           "additionalProperties": {
++            "type": "number"
++           }
++          },
++          "width": {
++           "type": "number"
++          },
++          "thickness": {
++           "type": "number"
++          },
++          "perimeter": {
++           "type": "number"
++          },
++          "area": {
++           "type": [
++            "number",
++            "null"
++           ]
++          },
++          "centroid": {
++           "$ref": "#/$defs/vec3"
++          },
++          "exact": {
++           "type": "object",
++           "required": [
++            "points",
++            "meshEdges",
++            "alongEdge",
++            "onAuthoredEdge"
++           ],
++           "properties": {
++            "points": {
++             "type": "array",
++             "items": {
++              "$ref": "#/$defs/vec3"
++             },
++             "minItems": 2
++            },
++            "meshEdges": {
++             "type": "array",
++             "items": {
++              "type": "array",
++              "items": {
++               "type": "integer",
++               "minimum": 0
++              },
++              "minItems": 2,
++              "maxItems": 2
++             }
++            },
++            "alongEdge": {
++             "type": "array",
++             "items": {
++              "type": "number",
++              "minimum": 0,
++              "maximum": 1
++             }
++            },
++            "onAuthoredEdge": {
++             "type": "array",
++             "items": {
++              "type": "boolean"
++             }
++            }
++           }
++          },
++          "simplified": {
++           "type": "object",
++           "required": [
++            "count",
++            "points",
++            "maxError",
++            "areaError"
++           ],
++           "properties": {
++            "count": {
++             "type": "integer",
++             "minimum": 0
++            },
++            "points": {
++             "type": "array",
++             "items": {
++              "$ref": "#/$defs/vec3"
++             }
++            },
++            "maxError": {
++             "type": "number"
++            },
++            "areaError": {
++             "type": "number"
++            }
++           }
++          }
++         }
++        }
++       }
++      }
++     }
++    }
++   }
++  },
++  "surface": {
++   "type": "object",
++   "required": [
++    "unit",
++    "count",
++    "seed",
++    "columns",
++    "samples"
++   ],
++   "properties": {
++    "unit": {
++     "type": "string"
++    },
++    "count": {
++     "type": "integer",
++     "minimum": 0
++    },
++    "seed": {
++     "type": "integer"
++    },
++    "columns": {
++     "const": [
++      "position",
++      "normal",
++      "triangle",
++      "barycentric",
++      "region"
++     ]
++    },
++    "samples": {
++     "type": "array",
++     "items": {
++      "type": "array",
++      "prefixItems": [
++       {
++        "$ref": "#/$defs/vec3"
++       },
++       {
++        "$ref": "#/$defs/vec3"
++       },
++       {
++        "type": "integer",
++        "minimum": 0
++       },
++       {
++        "$ref": "#/$defs/vec3"
++       },
++       {
++        "type": "string"
++       }
++      ],
++      "minItems": 5,
++      "maxItems": 5
++     }
++    }
++   }
++  },
++  "validation": {
++   "type": "object",
++   "required": [
++    "tolerances",
++    "results"
++   ],
++   "properties": {
++    "tolerances": {
++     "type": "object"
++    },
++    "results": {
++     "type": "object"
++    }
++   }
++  }
++ }
++}
+diff --git a/gem-rumble/tools/reference-geometry/verify_reference.py b/gem-rumble/tools/reference-geometry/verify_reference.py
+new file mode 100644
+index 0000000..2ab6eb6
+--- /dev/null
++++ b/gem-rumble/tools/reference-geometry/verify_reference.py
+@@ -0,0 +1,476 @@
++"""Checks the exported JSON against the .blend file, and the tools against shapes with known answers.
++
++    blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python verify_reference.py -- \
++        --source model.blend --in folder --name glove --profile glove [--parts json,fixtures] [--report checks.json]
++
++Exits with an error if any check fails. Temporary files go to the system's temporary folder.
++"""
++import argparse
++import copy
++import json
++import math
++import os
++import re
++import subprocess
++import sys
++import tempfile
++import time
++
++import bmesh
++import bpy
++from mathutils import Vector
++from mathutils.bvhtree import BVHTree
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++sys.dont_write_bytecode = True
++import analyze_reference as A
++import extract_reference as X
++import refmath as R
++
++PARTS = ("source", "json", "sections", "samples", "schema", "repeat", "views", "planted", "fixtures", "errors")
++TOL = {"roundTrip": 1e-9, "planeNormalized": 2e-9, "edgePointNormalized": 2e-9, "surfaceBlenderUnits": 2e-5, "normal": 1e-6, "relativeArea": 1e-5}
++CHECKS, RESULTS = [], {}
++
++
++def ok(part, name, passed, note=""):
++    CHECKS.append({"part": part, "name": name, "pass": bool(passed), "note": str(note)})
++    print(f"{'pass' if passed else 'FAIL'}  {part}: {name}{f'  ({note})' if note != '' else ''}", flush=True)
++
++
++def finite(v):
++    if isinstance(v, dict): return all(finite(x) for x in v.values())
++    if isinstance(v, list): return all(finite(x) for x in v)
++    return not isinstance(v, float) or math.isfinite(v)
++
++
++def valid(v, rule, root, at="$"):
++    """The part of JSON Schema that our schema uses. Returns a list of problems."""
++    if "$ref" in rule: return valid(v, root["$defs"][rule["$ref"].split("/")[-1]], root, at)
++    kinds = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None)}
++    is_a = lambda t: (isinstance(v, (int, float)) and not isinstance(v, bool)) if t == "number" else (isinstance(v, int) and not isinstance(v, bool)) if t == "integer" else isinstance(v, kinds[t])
++    want = rule.get("type")
++    if want and not any(is_a(t) for t in (want if isinstance(want, list) else [want])): return [f"{at} is not {want}"]
++    bad = []
++    if "const" in rule and v != rule["const"]: bad.append(f"{at} is not {rule['const']}")
++    if "enum" in rule and v not in rule["enum"]: bad.append(f"{at} is not one of {rule['enum']}")
++    if isinstance(v, str) and "pattern" in rule and not re.search(rule["pattern"], v): bad.append(f"{at} has the wrong form")
++    if isinstance(v, (int, float)) and not (rule.get("minimum", -math.inf) <= v <= rule.get("maximum", math.inf)): bad.append(f"{at} is out of range")
++    if isinstance(v, dict):
++        bad += [f"{at}.{k} is missing" for k in rule.get("required", []) if k not in v]
++        for k, x in v.items():
++            r = rule.get("properties", {}).get(k, rule.get("additionalProperties"))
++            if isinstance(r, dict): bad += valid(x, r, root, f"{at}.{k}")
++    if isinstance(v, list):
++        if not rule.get("minItems", 0) <= len(v) <= rule.get("maxItems", math.inf): bad.append(f"{at} has {len(v)} items")
++        for i, x in enumerate(v):
++            r = rule["prefixItems"][i] if i < len(rule.get("prefixItems", [])) else rule.get("items")
++            if r and len(bad) < 5: bad += valid(x, r, root, f"{at}[{i}]")
++    for r in rule.get("allOf", []):
++        if not valid(v, r["if"], root, at): bad += valid(v, r["then"], root, at)
++    return bad
++
++
++# ---------- comparing files with the source. Each returns what it measured, so planted mistakes can use it too ----------
++class Source:
++    """The mesh read straight from Blender, without the extractor's own reading code."""
++
++    def __init__(self, path, mesh):
++        self.editing = X.open_source(path)
++        o = X.select_mesh(mesh)
++        me = o.data
++        me.calc_loop_triangles()
++        self.object, self.data = o, me
++        self.co = [tuple(v.co) for v in me.vertices]
++        self.edges = [tuple(e.vertices) for e in me.edges]
++        self.polys = [tuple(me.loops[i].vertex_index for i in range(p.loop_start, p.loop_start + p.loop_total)) for p in me.polygons]
++        self.tris = [tuple(t.vertices) for t in me.loop_triangles]
++        self.world = [o.matrix_world @ v.co for v in me.vertices]
++        self.tree = BVHTree.FromPolygons(self.world, self.tris)
++
++    def off(self, p): return self.tree.find_nearest(Vector(p))[3]
++
++
++def files(folder, name): return {p: R.read(os.path.join(folder, f"{name}-{p}.json")) for p in ("topology", "geometry", "normalized", "landmarks", "measurements", "cross-sections")}
++
++
++def compare_mesh(src, d):
++    t, g, n = d["topology"], d["geometry"], d["normalized"]
++    m, count = n["matrices"], len(g["local"]["vertices"])
++    out = {
++        "counts": [count, len(t["edges"]), len(t["polygons"])] == [len(src.co), len(src.edges), len(src.polys)] == [t["summary"][k] for k in ("vertices", "edges", "polygons")],
++        "vertices": [tuple(p) for p in g["local"]["vertices"]] == src.co, "edges": [tuple(e) for e in t["edges"]] == src.edges, "polygons": [tuple(p) for p in t["polygons"]] == src.polys, "triangles": [tuple(x) for x in t["triangulation"]["triangles"]] == src.tris,
++        "perItem": all(len(g["local"][k]) == count for k in ("vertices", "vertexNormals")) and all(len(x) == len(src.polys) for x in (t["polygonMaterials"], t["polygonSmooth"], n["polygonRegions"], *(g["local"][k] for k in ("polygonNormals", "polygonAreas", "polygonCenters")))) and len(n["vertices"]) == count,
++        "indices": all(0 <= i < count for e in t["edges"] + t["polygons"] + t["triangulation"]["triangles"] for i in e) and {R.edge(a, p[(k + 1) % len(p)]) for p in t["polygons"] for k, a in enumerate(p)} <= {R.edge(*e) for e in t["edges"]},
++        "trianglesFill": all(set(x) <= set(t["polygons"][i]) for x, i in zip(t["triangulation"]["triangles"], t["triangulation"]["trianglePolygons"])) and sorted(t["triangulation"]["trianglePolygons"]) == [i for i, p in enumerate(t["polygons"]) for _ in range(len(p) - 2)],
++        "materials": t["polygonMaterials"] == [p.material_index for p in src.data.polygons],
++        "normals": max(math.dist(a, p.normal) for a, p in zip(g["local"]["polygonNormals"], src.data.polygons)), "unitNormals": max(abs(R.norm(v) - 1) for v in g["local"]["polygonNormals"] + g["local"]["vertexNormals"]),
++        "areas": max(abs(a - p.area) for a, p in zip(g["local"]["polygonAreas"], src.data.polygons)),
++        "finite": all(finite(x) for x in d.values()),
++    }
++    there = [R.apply(m["localToNormalized"], p) for p in src.co]
++    out["normalizedError"] = max(math.dist(a, b) for a, b in zip(there, n["vertices"]))
++    out["roundTripLocal"] = max(math.dist(R.apply(m["normalizedToLocal"], p), q) for p, q in zip(there, src.co))
++    out["roundTripWorld"] = max(math.dist(R.apply(m["normalizedToWorld"], R.apply(m["worldToNormalized"], list(p))), p) for p in src.world)
++    out["worldError"] = max(math.dist(a, b) for a, b in zip(g["world"]["vertices"], src.world))
++    back = [R.apply(m["normalizedToWorld"], p) for p in n["vertices"]]
++    out["reconstructionError"] = max(math.dist(a, b) for a, b in zip(back, src.world))
++    rot = [r[:3] for r in m["worldToNormalized"][:3]]
++    lengths = [R.norm(r) for r in rot]
++    out["scaleSpread"] = max(lengths) / min(lengths) - 1
++    out["skew"] = max(abs(R.dot(R.unit(rot[a]), R.unit(rot[b]))) for a, b in ((0, 1), (0, 2), (1, 2)))
++    out["determinantSign"] = math.copysign(1, R.det3(m["worldToNormalized"]))
++    return out
++
++
++def compare_sections(src, d):
++    to, P = d["normalized"]["matrices"]["normalizedToWorld"], [R.apply(d["normalized"]["matrices"]["localToNormalized"], p) for p in src.co]
++    sides = {R.edge(t[k], t[(k + 1) % 3]) for t in src.tris for k in range(3)}
++    out = {"plane": 0.0, "edge": 0.0, "surface": 0.0, "simplifiedPlane": 0.0, "simplifiedSurfaceSide": 0.0, "realEdges": True, "ordered": True, "counts": True, "points": 0}
++    for s in d["cross-sections"]["sections"]:
++        o, n = s["plane"]["origin"], s["plane"]["normal"]
++        out["counts"] &= s["contourCount"] == len(s["contours"])
++        for c in s["contours"]:
++            pts = c["exact"]["points"]
++            for p, e, t in zip(pts, c["exact"]["meshEdges"], c["exact"]["alongEdge"]):
++                out["points"] += 1
++                out["plane"] = max(out["plane"], abs(R.dot(R.sub(p, o), n))); out["edge"] = max(out["edge"], math.dist(p, R.lerp(P[e[0]], P[e[1]], t))); out["surface"] = max(out["surface"], src.off(R.apply(to, p)))
++                out["realEdges"] &= tuple(e) in sides
++            steps = list(zip(pts, pts[1:] + pts[:1])) if c["closed"] else list(zip(pts, pts[1:]))
++            out["surface"] = max(out["surface"], *(src.off(R.apply(to, R.lerp(a, b, 0.5))) for a, b in steps))  # the middle of every step is on the surface only when the order is right
++            out["ordered"] &= abs(sum(math.dist(a, b) for a, b in steps) - c["perimeter"]) < 1e-7
++            for p in c.get("simplified", {}).get("points", []): out["simplifiedPlane"] = max(out["simplifiedPlane"], abs(R.dot(R.sub(p, o), n))); out["simplifiedSurfaceSide"] = max(out["simplifiedSurfaceSide"], src.off(R.apply(to, p)))
++    return out
++
++
++def compare_samples(src, d, s):
++    to, P, tris = d["normalized"]["matrices"]["normalizedToWorld"], [R.apply(d["normalized"]["matrices"]["localToNormalized"], p) for p in src.co], [list(t) for t in src.tris]
++    if d["geometry"]["matrices"]["mirrored"]: tris = [t[::-1] for t in tris]
++    areas = [R.norm(R.tri_cross(P, t)) / 2 for t in tris]
++    total, hits = sum(areas), [0] * len(tris)
++    out = {"count": len(s["samples"]) == s["count"], "surface": 0.0, "barycentric": 0.0, "normal": 0.0, "inside": True, "regions": True}
++    for p, n, t, b, r in s["samples"]:
++        hits[t] += 1
++        out["surface"] = max(out["surface"], src.off(R.apply(to, p))); out["barycentric"] = max(out["barycentric"], math.dist(p, [sum(P[tris[t][k]][i] * b[k] for k in range(3)) for i in range(3)])); out["normal"] = max(out["normal"], math.dist(n, R.unit(R.tri_cross(P, tris[t]))))
++        out["inside"] &= min(b) >= -1e-9 and abs(sum(b) - 1) < 1e-8; out["regions"] &= r == d["normalized"]["polygonRegions"][d["topology"]["triangulation"]["trianglePolygons"][t]]
++    out["shareError"] = max(abs(h - a / total * s["count"]) for h, a in zip(hits, areas))  # equal shares keep every triangle within 2 points of its due
++    return out
++
++
++def cut_with_blender(src, d, s):
++    """The same cut made by Blender's own bisect tool: total length, and how many separate outlines."""
++    to = d["normalized"]["matrices"]["normalizedToWorld"]
++    bm = bmesh.new()
++    vs = [bm.verts.new(p) for p in src.world]
++    for t in src.tris: bm.faces.new([vs[i] for i in t])
++    cut = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-7, plane_co=R.apply(to, s["plane"]["origin"]), plane_no=R.turn(to, s["plane"]["normal"]))["geom_cut"]
++    edges = [e for e in cut if isinstance(e, bmesh.types.BMEdge)]
++    left, count = set(edges), 0
++    while left:
++        stack, count = [left.pop()], count + 1
++        while stack:
++            for v in stack.pop().verts:
++                for e in v.link_edges:
++                    if e in left: left.remove(e); stack.append(e)
++    length = sum(e.calc_length() for e in edges)
++    bm.free()
++    return length, count
++
++
++# ---------- parts ----------
++def part_source(a, src):
++    m = R.read(os.path.join(a.folder, "source-manifest.json"))
++    now = R.sha256(a.source)
++    ok("source", "the .blend file is byte for byte the one that was extracted", now == m["sha256Before"] == m["sha256After"] and os.path.getsize(a.source) == m["bytes"], now[:16])
++    ok("source", "embedded scripts were blocked and Blender ran without a window", bpy.app.background and not bpy.context.preferences.filepaths.use_scripts_auto_execute and m["safety"]["background"])
++    ok("source", "every JSON file names this source", all(R.read(os.path.join(a.folder, f))["sourceSha256"] == now for f in os.listdir(a.folder) if f.endswith(".json") and f != "reconstruction-validation.json"))
++    scene = R.read(os.path.join(a.folder, "scene-inspection.json"))
++    ok("source", "the scene report lists every object with its type", [(o["name"], o["type"]) for o in scene["objects"]] == sorted((o.name, o.type) for o in bpy.data.objects), ", ".join(f"{o['name']} {o['type']}" for o in scene["objects"]))
++    ok("source", "the scene report gives the right modifiers", all(o["mesh"]["modifiers"] == [{"name": m.name, "type": m.type, "inViewport": m.show_viewport, "inRender": m.show_render} for m in bpy.data.objects[o["name"]].modifiers] for o in scene["objects"] if o["isMesh"]))
++
++
++def part_json(a, src):
++    d = files(a.folder, a.name)
++    c = RESULTS["mesh"] = compare_mesh(src, d)
++    s = d["topology"]["summary"]
++    ok("json", "vertex, edge and polygon counts match the source", c["counts"], f"{s['vertices']}, {s['edges']}, {s['polygons']}")
++    ok("json", "every coordinate equals Blender's stored number, in the same order", c["vertices"])
++    ok("json", "edges and polygons match corner for corner, with n-gons kept whole", c["edges"] and c["polygons"], s["polygonTypes"])
++    ok("json", "the triangulation is separate, matches Blender's and exactly fills each polygon", c["triangles"] and c["trianglesFill"], f"{s['triangulated']} triangles")
++    ok("json", "every index resolves and every list has one entry per item", c["indices"] and c["perItem"])
++    ok("json", "all numbers are finite and all normals have length 1", c["finite"] and c["unitNormals"] < TOL["normal"])
++    ok("json", "normals, areas and materials match the source", c["normals"] == 0 and c["areas"] == 0 and c["materials"])
++    ok("json", "normalized coordinates are the source moved by the stated matrix", c["normalizedError"] < TOL["roundTrip"], c["normalizedError"])
++    ok("json", "local and world coordinates survive the trip there and back", max(c["roundTripLocal"], c["roundTripWorld"]) < TOL["roundTrip"], max(c["roundTripLocal"], c["roundTripWorld"]))
++    ok("json", "normalizing keeps proportions: one scale, right angles, no mirroring", c["scaleSpread"] < 1e-12 and c["skew"] < 1e-12 and c["determinantSign"] > 0)
++    ok("json", "the model rebuilt from normalized JSON lands on the source", c["reconstructionError"] < TOL["surfaceBlenderUnits"], f"{c['reconstructionError']:.2e} Blender units at most")
++    me = bpy.data.meshes.new("rebuilt")
++    me.from_pydata([tuple(p) for p in d["geometry"]["local"]["vertices"]], d["topology"]["edges"], d["topology"]["polygons"])
++    ok("json", "Blender finds nothing to repair in the rebuilt mesh", not me.validate() and [tuple(p.vertices) for p in me.polygons] == src.polys)
++    bm = bmesh.new()
++    vs = [bm.verts.new(p) for p in src.world]
++    for t in src.tris: bm.faces.new([vs[i] for i in t])
++    area, vol, m = sum(f.calc_area() for f in bm.faces), bm.calc_volume(signed=True), d["measurements"]["blenderUnits"]
++    closed = all(e.is_manifold and e.is_contiguous for e in bm.edges) and not any(v for v in bm.verts if not v.link_faces)
++    ok("json", "surface area and volume agree with Blender's own", abs(m["surfaceArea"] / area - 1) < TOL["relativeArea"] and (abs(m["volume"] / vol - 1) < TOL["relativeArea"] if closed else m["volume"] is None), f"area {m['surfaceArea']:.4f}, volume {m['volume']}")
++    ok("json", "closed or open is judged as Blender does", d["topology"]["summary"]["closed"] == closed, "closed" if closed else "not closed")
++    bm.free()
++    P = d["normalized"]["vertices"]
++    ok("json", "landmarks on a source vertex sit exactly on it", all(math.dist(x["position"], P[x["sourceVertex"]]) < 2e-9 for x in d["landmarks"]["landmarks"] if x["sourceVertex"] is not None), f"{len(d['landmarks']['landmarks'])} landmarks")
++    ok("json", "region areas add up to the whole surface", abs(sum(r["area"] for r in d["measurements"]["regions"].values()) - d["measurements"]["overall"]["surfaceArea"]) < 1e-7)
++
++
++def part_sections(a, src):
++    d = files(a.folder, a.name)
++    c = RESULTS["sections"] = compare_sections(src, d)
++    ok("sections", "every contour point lies on its plane", c["plane"] < TOL["planeNormalized"], f"{c['points']} points, {c['plane']:.1e} at most")
++    ok("sections", "every contour point lies on the mesh edge it names", c["realEdges"] and c["edge"] < TOL["edgePointNormalized"], f"{c['edge']:.1e} at most")
++    ok("sections", "points, and the middle of every step between them, lie on the source surface", c["surface"] < TOL["surfaceBlenderUnits"], f"{c['surface']:.1e} Blender units at most")
++    ok("sections", "contours are whole and in order", c["ordered"] and c["counts"])
++    ok("sections", "simplified points lie on the plane and on the source surface", c["simplifiedPlane"] < TOL["planeNormalized"] and c["simplifiedSurfaceSide"] < TOL["surfaceBlenderUnits"], f"{c['simplifiedSurfaceSide']:.1e} at most")
++    k, worst, wrong = d["normalized"]["convention"]["blenderUnitsPerUnit"], 0, []
++    for s in d["cross-sections"]["sections"]:
++        length, count = cut_with_blender(src, d, s)
++        worst = max(worst, abs(length - k * sum(x["perimeter"] for x in s["contours"])))
++        if count != len(s["contours"]): wrong.append(s["id"])
++    RESULTS["sections"]["bisectLengthDifference"] = worst
++    many = [f"{s['id']} {s['contourCount']}" for s in d["cross-sections"]["sections"] if s["contourCount"] > 1]
++    ok("sections", "Blender's own bisect tool gives the same total length", worst < 1e-4, f"{len(d['cross-sections']['sections'])} planes, {worst:.1e} Blender units at most")
++    ok("sections", "and the same number of separate contours", not wrong, f"more than one: {', '.join(many) or 'none'}" if not wrong else wrong)
++
++
++def part_samples(a, src):
++    d, RESULTS["samples"] = files(a.folder, a.name), {}
++    for f in sorted(f for f in os.listdir(a.folder) if f.startswith(f"{a.name}-surface-")):
++        s = R.read(os.path.join(a.folder, f))
++        c = RESULTS["samples"][str(s["count"])] = compare_samples(src, d, s)
++        ok("samples", f"{s['count']}: every point lies on the source surface, in the triangle it names", c["count"] and c["inside"] and c["surface"] < TOL["surfaceBlenderUnits"] and c["barycentric"] < 1e-8, f"{c['surface']:.1e} Blender units at most")
++        ok("samples", f"{s['count']}: normals and regions belong to that triangle", c["normal"] < TOL["normal"] and c["regions"])
++        ok("samples", f"{s['count']}: points follow area, not polygon count", c["shareError"] < 2, f"no triangle is more than {c['shareError']:.2f} points from its share")
++
++
++def part_schema(a, src):
++    schema = R.read(os.path.join(HERE, "schema", "geometry-reference.schema.json"))
++    bad = {f: valid(R.read(os.path.join(a.folder, f)), schema, schema)[:3] for f in sorted(os.listdir(a.folder)) if f.endswith(".json")}
++    ok("schema", "every file fits the schema", not any(bad.values()), {f: b for f, b in bad.items() if b} or f"{len(bad)} files")
++    d = R.read(os.path.join(a.folder, f"{a.name}-topology.json"))
++    d["polygons"][0] = [0, 1]
++    ok("schema", "a polygon with two corners is refused", valid(d, schema, schema))
++
++
++def blender(script, *args):
++    return subprocess.Popen([bpy.app.binary_path, "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1", "--python", os.path.join(HERE, script), "--", *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
++
++
++def part_repeat(a, src):
++    counts = sorted(int(f.split("-")[-1][:-5]) for f in os.listdir(a.folder) if f.startswith(f"{a.name}-surface-"))
++    seed = R.read(os.path.join(a.folder, f"{a.name}-surface-{counts[0]}.json"))["seed"] if counts else A.SEED
++    text = lambda folder, f: open(os.path.join(folder, f), encoding="utf-8").read()  # reads CRLF as LF, so a Git checkout on Windows still matches
++    with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
++        for script, args in (("extract_reference.py", ["--source", os.path.abspath(a.source)] + (["--mesh", a.mesh] if a.mesh else [])), ("analyze_reference.py", ["--profile", a.profile, "--samples", ",".join(map(str, counts)), "--seed", str(seed)])):
++            runs = [blender(script, *args, "--out" if "extract" in script else "--in", d, "--name", a.name) for d in (one, two)]
++            for r in runs:
++                log = r.communicate()[0]
++                if r.returncode: raise RuntimeError(log[-2000:])
++        names = sorted(os.listdir(one))
++        ok("repeat", "two fresh Blender runs write identical files", names == sorted(os.listdir(two)) and all(text(one, f) == text(two, f) for f in names), f"{len(names)} files")
++        diff = [f for f in names if not os.path.exists(os.path.join(a.folder, f)) or text(one, f) != text(a.folder, f)]
++        ok("repeat", "and they equal the delivered files", not diff, diff or "all")
++        other = os.path.join(two, f"{a.name}-surface-{counts[0]}.json")
++        first = R.read(other)["samples"]
++        A.analyze(two, a.name, a.profile, [counts[0]], seed + 1)
++        ok("repeat", "a different seed gives different samples", R.read(other)["samples"] != first)
++    ok("repeat", "the source file is still untouched", R.sha256(a.source) == R.read(os.path.join(a.folder, "source-manifest.json"))["sha256Before"])
++
++
++def part_views(a, src):
++    import render_reference as V
++    rows = RESULTS["views"] = V.compare(a.source, a.folder, a.name, a.mesh)
++    worst = max(r["differing"] / max(1, r["modelPixels"]) for r in rows)
++    ok("views", "pictures of the source and of the JSON shape match in every view", worst < 0.001 and all(r["modelPixels"] > 500 for r in rows), f"{len(rows)} views, at most {worst:.4%} of the model's pixels differ")
++    with tempfile.TemporaryDirectory() as tmp:  # the same comparison with one vertex moved must fail
++        for f in ("topology", "normalized"):
++            d = R.read(os.path.join(a.folder, f"{a.name}-{f}.json"))
++            if f == "normalized": d["vertices"][len(d["vertices"]) // 2][0] += 0.03
++            with open(os.path.join(tmp, f"{a.name}-{f}.json"), "w", encoding="utf-8") as out: json.dump(d, out)
++        spoiled = V.compare(a.source, tmp, a.name, a.mesh)
++    ok("views", "one vertex moved by 3% of the model's length shows up", max(r["differing"] / max(1, r["modelPixels"]) for r in spoiled) > 0.001)
++
++
++def part_planted(a, src):
++    """Damages copies of the JSON on purpose. A check that misses the damage would prove nothing."""
++    good = files(a.folder, a.name)
++
++    def spoil(change):
++        d = copy.deepcopy(good)
++        change(d)
++        return d
++
++    def move(d): d["geometry"]["local"]["vertices"][5][0] += 1e-6
++    def nudge(d): d["normalized"]["vertices"][5][1] += 1e-4
++    def flip(d): d["topology"]["polygons"][3].reverse()
++    def stretch(d): d["normalized"]["matrices"]["worldToNormalized"][0] = [x * 1.01 for x in d["normalized"]["matrices"]["worldToNormalized"][0]]
++    def lift(d): p = d["cross-sections"]["sections"][3]; p["contours"][0]["exact"]["points"][2] = R.add(p["contours"][0]["exact"]["points"][2], R.mul(p["plane"]["normal"], 1e-4))
++    def swap(d): p = d["cross-sections"]["sections"][3]["contours"][0]["exact"]; p["points"][2], p["points"][6] = p["points"][6], p["points"][2]
++    ok("planted", "a vertex moved by a millionth is noticed", not compare_mesh(src, spoil(move))["vertices"])
++    ok("planted", "a moved normalized vertex is noticed", compare_mesh(src, spoil(nudge))["reconstructionError"] > TOL["surfaceBlenderUnits"])
++    ok("planted", "a polygon listed backwards is noticed", not compare_mesh(src, spoil(flip))["polygons"])
++    ok("planted", "stretching one axis is noticed", compare_mesh(src, spoil(stretch))["scaleSpread"] > 1e-12)
++    ok("planted", "a contour point off its plane is noticed", compare_sections(src, spoil(lift))["plane"] > TOL["planeNormalized"])
++    c = compare_sections(src, spoil(swap))
++    ok("planted", "contour points in the wrong order are noticed", c["surface"] > TOL["surfaceBlenderUnits"] or not c["ordered"])
++    s = R.read(os.path.join(a.folder, sorted(f for f in os.listdir(a.folder) if f.startswith(f"{a.name}-surface-"))[0]))
++    s["samples"][9][0][2] += 1e-3
++    ok("planted", "a sample off the surface is noticed", compare_samples(src, good, s)["barycentric"] > 1e-8)
++
++
++# ---------- shapes with known answers ----------
++BOX = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
++
++
++def prism(outline, height, low=1.0):
++    """An outline (anticlockwise) pulled up along z. low scales the bottom."""
++    n = len(outline)
++    v = [(x * low, y * low, 0) for x, y in outline] + [(x, y, height) for x, y in outline]
++    return v, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
++
++
++def square(x, y, s=1): return [(x, y), (x + s, y), (x + s, y + s), (x, y + s)]
++
++
++def join(*shapes):
++    v, f = [], []
++    for sv, sf in shapes: f += [tuple(i + len(v) for i in p) for p in sf]; v += sv
++    return v, f
++
++
++def fixture(folder, name, shapes, tweak=None):
++    """Saves a small .blend file and puts it through the same tools as a real reference."""
++    bpy.ops.wm.read_factory_settings(use_empty=True)
++    for i, (v, f) in enumerate(shapes):
++        me = bpy.data.meshes.new(f"shape{i}")
++        me.from_pydata(v, [], f)
++        o = bpy.data.objects.new(f"shape{i}", me)
++        bpy.context.scene.collection.objects.link(o)
++        if tweak: tweak(o)
++    path = os.path.join(folder, f"{name}.blend")
++    bpy.context.view_layer.update()
++    bpy.ops.wm.save_as_mainfile(filepath=path)
++    return path
++
++
++def run(folder, name, shape, tweak=None):
++    path, out = fixture(folder, name, [shape], tweak), os.path.join(folder, name)
++    X.extract(path, out, name)
++    ctx = A.analyze(out, name, "generic", [256])
++    d = files(out, name)
++    a = argparse.Namespace(source=path, folder=out, name=name, mesh=None)
++    src = Source(path, None)
++    m, s, p = compare_mesh(src, d), compare_sections(src, d), compare_samples(src, d, R.read(os.path.join(out, f"{name}-surface-256.json")))
++    schema = R.read(os.path.join(HERE, "schema", "geometry-reference.schema.json"))
++    faithful = all(m[k] for k in ("counts", "vertices", "edges", "polygons", "triangles", "indices", "trianglesFill", "finite")) and m["reconstructionError"] < TOL["surfaceBlenderUnits"] and max(s["plane"], s["edge"]) < 2e-9 and s["surface"] < TOL["surfaceBlenderUnits"] and p["surface"] < TOL["surfaceBlenderUnits"] and p["shareError"] < 2
++    problems = [b for f in os.listdir(out) for b in valid(R.read(os.path.join(out, f)), schema, schema)]
++    ok("fixtures", f"{name}: extracted, cut and sampled faithfully, and fits the schema", faithful and not problems, problems[:2] or "")
++    return d, ctx, out
++
++
++def world_cut(ctx, origin, normal, across=(1, 0, 0)): return R.section(ctx["world"], list(origin), list(normal), list(across))["contours"]
++
++
++def part_fixtures(a, src):
++    near = lambda x, y, t=1e-6: abs(x - y) < t
++    with tempfile.TemporaryDirectory() as tmp:
++        d, ctx, _ = run(tmp, "cube", prism(square(0, 0), 1))
++        c, m = world_cut(ctx, (0, 0, 0.3), (0, 0, 1)), d["measurements"]
++        ok("fixtures", "cube: 8, 12 and 6, volume 1, area 6", list(d["topology"]["summary"].values())[:3] == [8, 12, 6] and near(m["blenderUnits"]["volume"], 1) and near(m["blenderUnits"]["surfaceArea"], 6))
++        ok("fixtures", "cube: a cut is one anticlockwise square", len(c) == 1 and near(c[0]["area"], 1) and near(c[0]["perimeter"], 4) and near(c[0]["solidity"], 1) and math.dist(c[0]["centroid"], (0.5, 0.5, 0.3)) < 1e-9)
++        ok("fixtures", "cube: a cut exactly through a face does not break", len(world_cut(ctx, (0, 0, 0), (0, 0, 1))) == 0 and len(world_cut(ctx, (0, 0, 1), (0, 0, 1))) == 1)
++        d, ctx, _ = run(tmp, "tapered-cylinder", prism([(math.cos(i * math.pi / 8), math.sin(i * math.pi / 8)) for i in range(16)], 2, 0.5))
++        want = lambda r: 8 * r * r * math.sin(math.pi / 8)
++        ok("fixtures", "tapered cylinder: two 16-sided caps are kept as n-gons", d["topology"]["summary"]["polygonTypes"] == {"triangles": 0, "quads": 16, "ngons": 2})
++        ok("fixtures", "tapered cylinder: cuts grow as calculated", all(near(world_cut(ctx, (0, 0, z), (0, 0, 1))[0]["area"], want(0.5 + z / 4)) for z in (0.3, 1.0, 1.7)))
++        L = [(0, 0), (2, 0), (2, 1), (1, 1), (1, 2), (0, 2)]
++        d, ctx, _ = run(tmp, "concave", prism(L, 1))
++        c = world_cut(ctx, (0, 0, 0.5), (0, 0, 1))
++        ok("fixtures", "concave: an L keeps its inner corner", len(c) == 1 and near(c[0]["area"], 3) and near(c[0]["solidity"], 3 / 3.5) and near(d["measurements"]["blenderUnits"]["volume"], 3))
++        ok("fixtures", "concave: its two hollow polygons are reported", len(d["topology"]["defects"]["concavePolygons"]) == 2)
++        fork = [(0, 0), (3, 0), (3, 3), (2, 3), (2, 1), (1, 1), (1, 3), (0, 3)]
++        d, ctx, _ = run(tmp, "branched", prism(fork, 1))
++        low, high = (world_cut(ctx, (0, y, 0), (0, 1, 0)) for y in (0.5, 2))
++        ok("fixtures", "branched: one contour below the fork and two above", [len(low), len(high)] == [1, 2] and near(low[0]["area"], 3) and all(near(x["area"], 1) for x in high))
++        frame = ([(x, y, z) for z in (0, 1) for x, y in square(0, 0, 3) + square(1, 1)], [p for i in range(4) for j in [(i + 1) % 4] for p in [(i, j, 8 + j, 8 + i), (4 + j, 4 + i, 12 + i, 12 + j), (8 + i, 8 + j, 12 + j, 12 + i), (j, i, 4 + i, 4 + j)]])
++        d, ctx, _ = run(tmp, "tunnel", frame)
++        c = world_cut(ctx, (0, 0, 0.5), (0, 0, 1))
++        ok("fixtures", "tunnel: the hole is a second, clockwise contour", len(c) == 2 and near(c[0]["area"], 9) and near(c[1]["area"], -1) and d["topology"]["components"][0]["eulerCharacteristic"] == 0)
++        d, ctx, _ = run(tmp, "disconnected", join(prism(square(0, 0), 1), prism(square(3, 0, 2), 1)))
++        ok("fixtures", "disconnected: two pieces stay two pieces", d["topology"]["summary"]["components"] == 2 and sorted(round(x["area"], 6) for x in world_cut(ctx, (0, 0, 0.5), (0, 0, 1))) == [1, 4])
++        d, ctx, _ = run(tmp, "non-manifold", ([(0, 0, 0), (0, 0, 1), (1, 0, 0), (1, 0, 1), (-1, 1, 0), (-1, 1, 1), (-1, -1, 0), (-1, -1, 1)], [(0, 2, 3, 1), (0, 4, 5, 1), (0, 6, 7, 1)]))
++        t = d["topology"]
++        c = world_cut(ctx, (0, 0, 0.5), (0, 0, 1))
++        ok("fixtures", "non-manifold: the edge shared by three polygons is reported, not repaired", t["defects"]["nonManifoldEdges"] == [[0, 1]] and len(t["polygons"]) == 3 and not t["summary"]["closed"] and d["measurements"]["overall"]["volume"] is None)
++        ok("fixtures", "non-manifold: its cut keeps all three arms", near(sum(x["perimeter"] for x in c), 1 + 2 * math.sqrt(2)) and not any(x["closed"] for x in c))
++        v, f = prism(square(0, 0), 1)
++        d, ctx, _ = run(tmp, "open-tube", (v, f[2:]))
++        c = world_cut(ctx, (0.5, 0, 0), (1, 0, 0), (0, 1, 0))
++        ok("fixtures", "open tube: both rims are boundary loops and a lengthwise cut stays open", [x["closed"] for x in d["topology"]["defects"]["boundaryLoops"]] == [True, True] and len(c) == 2 and not any(x["closed"] for x in c))
++
++        def mirror(o): o.scale, o.location, o.rotation_euler = (-1, 2, 0.5), (3, -1, 2), (0.3, 0.2, 1)
++        d, ctx, _ = run(tmp, "mirrored", prism(L, 1), mirror)
++        ok("fixtures", "mirrored and moved: reported as mirrored, true size kept, volume still positive", d["geometry"]["matrices"]["mirrored"] and near(d["measurements"]["blenderUnits"]["volume"], 3, 1e-5))
++        d, ctx, out = run(tmp, "modified", prism(square(0, 0), 1), lambda o: o.modifiers.new("Smooth", "SUBSURF"))
++        e = R.read(os.path.join(out, "modified-evaluated.json"))
++        ok("fixtures", "modifier: the authored cube is kept and the modified shape is a separate file", d["topology"]["summary"]["vertices"] == 8 and e["summary"]["vertices"] > 8 and e["modifiers"] == ["SUBSURF"], f"8 and {e['summary']['vertices']} vertices")
++
++
++def part_errors(a, src):
++    with tempfile.TemporaryDirectory() as tmp:
++        two = fixture(tmp, "two", [prism(square(0, 0), 1), prism(square(3, 0), 1)])
++        cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
++        bpy.context.scene.collection.objects.link(cam)
++        bpy.ops.wm.save_as_mainfile(filepath=two)
++        empty = fixture(tmp, "empty", [([], [])])
++        out = os.path.join(tmp, "out")
++        cases = [("two meshes and no choice", [two], "expected one mesh object but found 2"), ("a name that does not exist", [two, "--mesh", "glove"], 'no object is called "glove"'), ("a camera chosen as the mesh", [two, "--mesh", "Camera"], "not a mesh"),
++                 ("a mesh with no polygons", [empty], "has no polygons"), ("a missing file", [os.path.join(tmp, "none.blend")], "there is no file")]
++        runs = [(n, want, blender("extract_reference.py", "--source", *args, "--out", out)) for n, args, want in cases]
++        good = blender("extract_reference.py", "--source", two, "--mesh", "shape1", "--out", os.path.join(tmp, "good"))
++        for n, want, r in runs:
++            log = r.communicate()[0]
++            ok("errors", f"{n} stops with a clear message", r.returncode == 2 and want in log, next((l for l in log.splitlines() if "SELECTION ERROR" in l), log[-200:]).replace(tmp, "...")[:170])
++        ok("errors", "nothing is written after an error", not os.path.exists(out))
++        good.communicate()
++        ok("errors", "naming one of the two meshes works", good.returncode == 0 and R.read(os.path.join(tmp, "good", "source-manifest.json"))["selection"]["object"] == "shape1")
++        X.extract(fixture(tmp, "cube", [prism(square(0, 0), 1)]), os.path.join(tmp, "cube"), "cube")
++        try: A.analyze(os.path.join(tmp, "cube"), "cube", "glove", []); said = "no error"
++        except ValueError as e: said = str(e)
++        ok("errors", "the glove profile refuses a mesh that is not this glove", "base loop is not in this mesh" in said, said)
++
++
++def main():
++    p = argparse.ArgumentParser(prog="verify_reference.py")
++    p.add_argument("--source", required=True); p.add_argument("--in", dest="folder", required=True); p.add_argument("--name", default="reference"); p.add_argument("--profile", default="generic"); p.add_argument("--mesh")
++    p.add_argument("--parts", default=",".join(PARTS)); p.add_argument("--report", help="write every check to this file"); p.add_argument("--validation", help="write what was measured to this file")
++    a = p.parse_args(X.script_args())
++    a.source, a.folder = os.path.abspath(a.source), os.path.abspath(a.folder)
++    chosen = a.parts.split(",")
++    if set(chosen) - set(PARTS): p.error(f"unknown part. Choose from {', '.join(PARTS)}")
++    seconds = {}
++    for part in chosen:
++        start = time.time()
++        try: globals()[f"part_{part}"](a, Source(a.source, a.mesh) if part not in ("schema", "repeat", "views", "fixtures", "errors") else None)
++        except Exception as e:
++            import traceback
++            traceback.print_exc()
++            ok(part, "ran to the end", False, repr(e))
++        seconds[part] = round(time.time() - start, 2)
++    failed = [c for c in CHECKS if not c["pass"]]
++    if a.validation:
++        R.write(a.validation, "validation", {"name": a.name, "sourceSha256": R.sha256(a.source)}, {"about": "Greatest differences found between the exported JSON and the source mesh. Blender units unless the name says otherwise.", "tolerances": TOL, "results": R.tidy(RESULTS, 12)})
++    if a.report:
++        with open(a.report, "w", encoding="utf-8", newline="\n") as f: f.write(R.dumps({"passed": len(CHECKS) - len(failed), "failed": len(failed), "blender": bpy.app.version_string, "seconds": seconds, "checks": CHECKS}) + "\n")
++    print(f"\n{len(CHECKS) - len(failed)} passed, {len(failed)} failed, {sum(seconds.values()):.0f} s")
++    sys.stdout.flush()
++    if failed: raise SystemExit(1)
++
++
++if __name__ == "__main__": main()

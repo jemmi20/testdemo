@@ -19,7 +19,7 @@ import { cut, sweepAll } from './pose-clearance.mjs';
 import { GAME, EMPTY, loadArt, loadInspector, motionSource, visit, parse } from './inspect-geometry.mjs';
 import { open } from '../../medieval-village/tools/browser.mjs';
 
-const argv = process.argv.slice(2), other = argv.indexOf('--baseline'), BASELINE = other < 0 ? 'ec57f1c' : argv.splice(other, 2)[1], KINDS = ['crumb', 'morel'], TIERS = [0, 1, 2, 3], CLI = join(GAME, 'tools/inspect-geometry.mjs');
+const argv = process.argv.slice(2), other = argv.indexOf('--baseline'), BASELINE = other < 0 ? 'e9756bc' : argv.splice(other, 2)[1], KINDS = ['crumb', 'morel'], TIERS = [0, 1, 2, 3], CLI = join(GAME, 'tools/inspect-geometry.mjs');
 const FIELDS = ['head', 'torso', 'armL', 'armR', 'legL', 'legR', 'armour'], near = (a, b, e = 1e-5) => Math.abs(a - b) <= e, all = (a, b, e) => a.length === b.length && a.every((v, i) => near(v, b[i], e));
 const hash = (...arrays) => { const h = createHash('sha256'); for (const a of arrays) h.update(typeof a === 'string' ? a : Buffer.from(a.buffer, a.byteOffset, a.byteLength)); return h.digest('hex'); };
 const RANDOM = '(seed => { let s = seed; const f = () => { f.used++; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.used = 0; return f; })', seeded = (0, eval)(RANDOM);
@@ -32,9 +32,9 @@ let before; const baselineGame = () => {
 
 // Pieces that differ from BASELINE on purpose, and on which tiers. Every other piece must be bit-identical, and these must differ.
 // A piece that was added or removed counts as changed. For example 'head.nose': [0, 1]
-const BOTH = ['right', 'left'], CHANGED = { crumb: {}, morel: {} }; // filled in below the IDs
+const BOTH = ['right', 'left'], CHANGED = { crumb: {}, morel: {} };
 // Lines of sheet.html that were changed on purpose: how each one started. Every other line must still be there.
-const PAGE = ["  crumb: { name: 'Crumb', line: 'Baker.", "    normal: [['#fffaf0', 'Hat'], ['#8a4a22'", "    power: [['#ffcf40', 'Gold armour'", "  const extra = [];", "  extra.forEach(o => scene.remove(o));", "    for (const [n, yaw] of VIEWS) row.append("]; // GR-3: colours and text for the new Crumb, who holds his rolling pin on the turnaround
+const PAGE = [];
 
 // ---------- frozen IDs: changing one breaks saved queries, so it must be deliberate ----------
 const EYES = ['right', 'left'].flatMap(s => ['white', 'iris', 'highlight'].map(p => `head.eye.${s}.${p}`)), limbs = (n, ...p) => ['left', 'right'].flatMap(s => p.map(x => `${n}.${s}.${x}`));
@@ -42,9 +42,6 @@ const IDS = {
   crumb: ['head.skin', 'head.nose', 'head.hair', ...BOTH.flatMap(s => ['ear.S', 'eye.S.iris', 'eyebrow.S', 'mustache.S'].map(n => 'head.' + n.replace('S', s))), 'head.hat.band', 'head.hat.crown', 'torso.shirt', 'torso.neck', 'torso.collar.opening', ...['panel', 'pocket', 'waist', 'bow.knot'].map(n => 'torso.apron.' + n), ...BOTH.flatMap(s => ['strap.S', 'bow.S.loop', 'bow.S.tail'].map(n => 'torso.apron.' + n.replace('S', s))), ...limbs('arm', 'sleeve', 'mitt.palm', 'mitt.thumb'), ...limbs('leg', 'trouser', 'shoe'), ...BOTH.flatMap(s => ['pauldron.S.plate', 'pauldron.S.rim', 'flame.S.stem', 'flame.S.outer', 'flame.S.inner'].map(n => 'armour.' + n.replace('S', s))), 'armour.chestplate.plate', 'armour.chestplate.loaf', ...['right', 'middle', 'left'].map(s => 'armour.chestplate.score.' + s)],
   morel: ['head.skin', ...EYES, 'head.mouth', 'head.nose', 'head.cap.gills', 'head.cap.dome', ...['front.left', 'front.right', 'top', 'back.left', 'back.right'].map(s => 'head.cap.spot.' + s), 'torso.tunic', 'torso.belt', 'torso.collar', ...limbs('arm', 'sleeve', 'hand'), ...limbs('leg', 'trouser', 'boot'), 'armour.spike.right', 'armour.spike.left', 'armour.crystal', ...BOTH.flatMap(s => [`armour.wing.${s}.root`, ...['upper', 'middle', 'lower'].flatMap(b => ['blade', 'stem', 'core'].map(n => `armour.wing.${s}.${b}.${n}`))])],
 };
-// GR-3: Crumb was redrawn from a reference picture. Everything but his armour is new, and these old pieces are gone.
-for (const id of IDS.crumb) if (!id.startsWith('armour')) CHANGED.crumb[id] = TIERS;
-Object.assign(CHANGED.crumb, Object.fromEntries(['head.eye.right.white', 'head.eye.left.white', 'head.mouth', 'head.hat.crown.main', 'head.hat.crown.puff.left', 'head.hat.crown.puff.right', 'torso.apron.bib', 'torso.neckerchief', 'arm.left.mitt', 'arm.right.mitt'].map(id => [id, TIERS])), { 'head.eye.right.highlight': [1, 2, 3], 'head.eye.left.highlight': [1, 2, 3] });
 const redrawn = k => Object.keys(CHANGED[k]).length > 0;
 const onTier = (id, d) => id.endsWith('highlight') || id.includes('.score.') ? d > 0 : id.includes('flame') && id.endsWith('stem') ? d === 0 : true; // a few pieces exist only on some tiers
 const GROUPS = { crumb: { 'pauldron.left': 2, 'pauldron.right': 2, 'flame.left': 2, 'flame.right': 2, chestplate: 5 }, morel: { 'wing.left': 10, 'wing.right': 10 } }; // names that were single pieces in GR-1

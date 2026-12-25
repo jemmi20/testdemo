@@ -1,0 +1,19 @@
+{
+ "schema": "reference-geometry/1",
+ "kind": "manifest",
+ "name": "glove",
+ "sourceSha256": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "file": "crumb gloves.blend",
+ "bytes": 106517,
+ "sha256Before": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "sha256After": "a97572d92a1e3b5092095bd94a5cc16e6476cef003c67ce581369e4338eeecf9",
+ "savedByBlender": "5.0.119",
+ "extractedWith": {"blender": "5.0.1", "build": "a3db93c5b259", "python": "3.11.13"},
+ "safety": {"background": true, "embeddedScriptsAllowed": false, "factorySettings": true, "savesSource": false},
+ "savedInEditMode": ["Cube"],
+ "editModeNote": "These objects were taken out of Edit Mode in memory. Their stored vertices, edges and polygons did not change.",
+ "selection": {"object": "Cube", "data": "Cube", "how": "the only mesh object in the file", "excluded": ["Camera (CAMERA)", "Light (LIGHT)"]},
+ "authored": "modifiers are not applied",
+ "evaluatedFile": null,
+ "evaluatedNote": "The mesh has no modifiers, so there is no separate evaluated shape."
+}
